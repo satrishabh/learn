@@ -1,0 +1,170 @@
+[
+  {
+    "slug": "interview-preparation",
+    "name": "Interview Preparation",
+    "description": "Build clear stories, solve technical problems out loud, and practise the interviews you want to pass.",
+    "icon": "🎯",
+    "topics": [
+      {
+        "slug": "behavioral-interviews",
+        "name": "Behavioral Interviews",
+        "summary": "Build honest, specific stories that show how you work with people and make decisions.",
+        "level": "BEGINNER",
+        "lessons": [
+          {
+            "slug": "build-your-story-bank",
+            "title": "Build a story bank with STAR",
+            "content": "## Build a story bank\n\nBehavioral answers are strongest when they describe one real event, your decisions, and the result. Prepare six to eight stories you can adapt rather than memorizing a script.\n\nUse **STAR** as a memory aid:\n\n- **Situation:** Give only the context the listener needs.\n- **Task:** State your responsibility or the goal.\n- **Action:** Explain what *you* did and why. This should be the longest part.\n- **Result:** Share the outcome, evidence, and what you learned.\n\nKeep the setup brief. Use \"I\" for your contribution and \"we\" when describing the team's outcome. If you cannot share a metric, describe a concrete before-and-after.\n\n## Practise it\n\n**Practice:** Write a six-line story about a project you are proud of. Add one follow-up question an interviewer might ask.",
+            "stage": "STARTER"
+          },
+          {
+            "slug": "tell-me-about-yourself",
+            "title": "Answer “Tell me about yourself”",
+            "content": "## Introduce yourself in a minute\n\nTreat this as a short introduction to your fit for the role, not a biography. A useful structure is **present → relevant past → why this role**.\n\n1. Start with your current focus and the kind of problems you solve.\n2. Choose one or two experiences that connect directly to the job.\n3. Close with what you want to build or learn next, tied to this team.\n\nAim for about a minute, then stop and let the interviewer choose where to go deeper. Do not recite your résumé line by line or claim experience you do not have.\n\n## Practise it\n\n**Practice:** Record a 60-second version for one real job description. Remove any sentence that could describe almost any candidate.",
+            "stage": "STARTER"
+          },
+          {
+            "slug": "conflict-and-feedback",
+            "title": "Talk about conflict and feedback",
+            "content": "## Handle disagreement and feedback\n\nInterviewers are looking for how you handle disagreement, not a story where you prove someone else was wrong. Explain the shared goal, the different views, and how you made progress.\n\nA strong answer usually includes:\n\n- What you understood about the other person's concern.\n- The evidence or questions that helped clarify the disagreement.\n- How you agreed on a decision, test, or next step.\n- What changed and what you would do differently now.\n\nFor feedback questions, show that you listened, acted, and checked whether the change helped. Keep confidential details and personal judgments out of the story.\n\n## Practise it\n\n**Practice:** Prepare one respectful disagreement story and one example of feedback you used.",
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "slug": "failure-and-learning",
+            "title": "Discuss a setback with ownership",
+            "content": "## Talk about a setback\n\nChoose a real, bounded setback where you had meaningful responsibility and can explain what changed afterward. Avoid disguising a strength as a weakness or blaming the people around you.\n\nCover four things: the expectation, what went wrong, your part in it, and the adjustment you made. A useful result is not always a success; it can be a better review habit, earlier communication, a safer rollout, or a decision to ask for help sooner.\n\nBe ready for follow-ups about warning signs and what you would do today. The goal is credible reflection, not a perfect ending.\n\n## Practise it\n\n**Practice:** Write a two-minute answer and underline the sentence that shows what you learned.",
+            "stage": "INTERMEDIATE"
+          }
+        ]
+      },
+      {
+        "slug": "coding-interviews",
+        "name": "Coding Interviews",
+        "summary": "Turn an unfamiliar prompt into a correct, tested solution while communicating your reasoning.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "slug": "clarify-before-coding",
+            "title": "Clarify the problem before coding",
+            "content": "## Clarify before you code\n\nBefore reaching for an algorithm, restate the task and agree on its inputs, outputs, constraints, and edge cases. A small clarification can change the right solution.\n\nAsk about input size, duplicates, ordering, empty input, invalid values, and whether the result must be in-place. Then walk through one ordinary example and one boundary case. State any assumptions you still need to make.\n\nThis is not stalling: it shows that you can turn an ambiguous request into a precise contract. Once the contract is clear, describe a simple approach before optimizing it.\n\n## Practise it\n\n**Practice:** Take a problem you already know. Explain its contract and three edge cases without mentioning the solution.",
+            "stage": "STARTER"
+          },
+          {
+            "slug": "brute-force-to-better",
+            "title": "Move from a baseline to an efficient solution",
+            "content": "## From brute force to better\n\nA correct baseline gives you something to reason about. Describe it first, estimate its time and space cost, then use the constraints to decide whether it is sufficient.\n\nLook for repeated work: repeated membership checks may suggest a set; repeated range queries may suggest prefix sums; revisiting subproblems may suggest memoization. Explain the trade-off rather than naming a data structure without a reason.\n\nBefore changing the code, state what the new approach improves and what extra memory it uses. If the baseline already meets the stated limits, say so and focus on correctness.\n\n## Practise it\n\n**Practice:** Solve one array problem twice: first with a straightforward approach, then identify the repeated work you can remove.",
+            "stage": "STARTER"
+          },
+          {
+            "slug": "recognize-common-patterns",
+            "title": "Choose a pattern from the shape of the problem",
+            "content": "## Recognize common patterns\n\nPatterns are useful clues, not a substitute for understanding the prompt. Connect the input structure to an invariant you can explain.\n\n- **Hash map or set:** fast lookup, counting, or detecting repeats.\n- **Two pointers:** a sorted sequence or a pair moving toward a stopping condition.\n- **Sliding window:** a contiguous range that can expand and shrink while maintaining a rule.\n- **Stack:** nested structure or a last-in, first-out decision.\n- **Breadth-first search:** shortest number of edges in an unweighted graph.\n- **Dynamic programming:** overlapping subproblems with a reusable state.\n\nState the invariant and why each update preserves it. If you cannot explain that, reconsider the pattern.\n\n## Practise it\n\n**Practice:** For three problems, write the key invariant before writing code.",
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "slug": "test-and-explain",
+            "title": "Test your solution and explain its cost",
+            "content": "## Test and explain your solution\n\nAfter coding, trace the implementation with a normal input, a boundary case, and a case that exercises the tricky branch. Check loop bounds, initialization, duplicates, and whether every item is processed exactly as intended.\n\nThen summarize complexity in terms of input size. For example, say which operation is repeated and how many times; distinguish auxiliary space from the input itself when it matters. Mention language-specific behavior only when it affects correctness.\n\nIf you find a bug, describe the failing case, fix it, and rerun the trace. Calm, visible debugging is better than silently changing code.\n\n## Practise it\n\n**Practice:** Explain one solution in two minutes, including correctness, tests, time complexity, and space complexity.",
+            "stage": "INTERMEDIATE"
+          }
+        ]
+      },
+      {
+        "slug": "system-design-interviews",
+        "name": "System Design Interviews",
+        "summary": "Structure open-ended design problems around requirements, data, bottlenecks, and trade-offs.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "slug": "scope-the-design",
+            "title": "Scope the problem and its requirements",
+            "content": "## Scope the design\n\nDo not draw boxes until you know what the system must do. Ask who uses it, which actions matter most, what scale is expected, and what constraints are fixed.\n\nSeparate **functional requirements** (the behaviors users need) from **non-functional requirements** (latency, availability, durability, privacy, and cost). Choose only a few to prioritize; not every system can optimize every quality at once.\n\nWrite down assumptions so the interviewer can correct them. Estimate scale only when it changes a design choice, and show the units in your estimate.\n\n## Practise it\n\n**Practice:** Scope a URL shortener in five minutes. Write three functional requirements and two quality goals before drawing anything.",
+            "stage": "STARTER"
+          },
+          {
+            "slug": "design-apis-and-data",
+            "title": "Model the API and the core data",
+            "content": "## Design the APIs and data\n\nChoose a small set of user-facing operations, then make the data model support them. Describe request and response shapes, identifiers, ownership, and the reads and writes each operation performs.\n\nFor each major entity, ask how it is created, read, updated, and deleted. Consider uniqueness, access control, pagination, and what happens when the same request is retried. Avoid adding a database or cache before explaining the access pattern it serves.\n\nThe API and schema should tell the same story. If the requirements include search or ordering, explain how the chosen model supports it.\n\n## Practise it\n\n**Practice:** Sketch create, fetch, and delete APIs plus a minimal data model for a URL shortener.",
+            "stage": "STARTER"
+          },
+          {
+            "slug": "scale-and-reliability",
+            "title": "Find bottlenecks and protect reliability",
+            "content": "## Scale and stay reliable\n\nStart with a simple architecture: clients, an application service, durable storage, and the critical request flow. Trace one read and one write through it before adding complexity.\n\nThen ask what becomes the bottleneck as traffic or data grows. Possible responses include caching a measured hot read, partitioning a growing dataset, queueing work that need not happen in the request, or adding replicas. Each choice adds costs such as stale data, ordering concerns, or operational burden.\n\nDiscuss failure behavior: timeouts, retries with limits, idempotency, backups, and what users see when a dependency is unavailable. Avoid promising that a design is infinitely scalable.\n\n## Practise it\n\n**Practice:** Add one likely bottleneck and one failure mode to your URL-shortener design. Explain a mitigation and its trade-off.",
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "slug": "communicate-tradeoffs",
+            "title": "Drive the conversation with trade-offs",
+            "content": "## Communicate trade-offs\n\nA system-design interview is collaborative. Narrate your plan, check whether you are solving the right problem, and leave room for the interviewer to steer the depth.\n\nWhen presenting a choice, use **requirement → option → trade-off → decision**. For example, explain which latency goal motivates a cache, what consistency it weakens, and how invalidation will work. Name an alternative and why you are not choosing it yet.\n\nUse a focused diagram with labeled arrows and data ownership. Save deep dives for the highest-risk path rather than listing every technology you know.\n\n## Practise it\n\n**Practice:** Give a five-minute design summary, then ask a partner to challenge one assumption.",
+            "stage": "INTERMEDIATE"
+          }
+        ]
+      },
+      {
+        "slug": "sql-interviews",
+        "name": "SQL Interviews",
+        "summary": "Write readable queries and reason carefully about joins, aggregation, nulls, and ranking.",
+        "level": "BEGINNER",
+        "lessons": [
+          {
+            "slug": "read-the-schema",
+            "title": "Read the schema and define the result",
+            "content": "## Read the schema first\n\nBefore writing SQL, identify the table grain: what one row represents, which columns identify it, and how tables relate. Then state the exact output grain. Many incorrect answers return the right columns at the wrong level of detail.\n\nTranslate the prompt into a checklist: selected columns, filters, grouping, ordering, and whether rows with no match must remain. Check whether a join can multiply rows because either side has multiple matches.\n\nWrite a tiny example by hand when the relationship is unclear. It often reveals whether you need a join, aggregation, or subquery.\n\n## Practise it\n\n**Practice:** For a prompt asking for each customer and their order count, state the output grain and the join key before writing a query.",
+            "stage": "STARTER"
+          },
+          {
+            "slug": "joins-and-aggregates",
+            "title": "Use joins and aggregates without changing the grain",
+            "content": "## Joins and aggregates\n\nAn **INNER JOIN** keeps matching rows; a **LEFT JOIN** preserves every row from its left side and fills unmatched columns with `NULL`. Put filters on the right-hand table in the `ON` clause when unmatched left rows must remain.\n\n`GROUP BY` creates one result row per group. Filter individual rows with `WHERE` before grouping and groups with `HAVING` afterward. `COUNT(*)` counts rows; `COUNT(column)` skips nulls.\n\nCheck for duplicate multiplication before trusting a count. If each customer has many orders and many support tickets, joining both child tables directly can inflate both aggregates.\n\n## Practise it\n\n**Practice:** Return every customer and their order count, including customers with no orders.",
+            "stage": "STARTER"
+          },
+          {
+            "slug": "window-functions",
+            "title": "Rank and compare rows with window functions",
+            "content": "## Window functions\n\nA window function calculates across related rows while keeping each row in the result. `PARTITION BY` defines the group, and `ORDER BY` defines its sequence.\n\n```sql\nSELECT\n  employee_id,\n  department_id,\n  salary,\n  ROW_NUMBER() OVER (\n    PARTITION BY department_id\n    ORDER BY salary DESC, employee_id\n  ) AS rank_in_department\nFROM employees;\n```\n\nUse `ROW_NUMBER` for exactly one ordered position per row, `RANK` when ties should share a rank and leave gaps, and `DENSE_RANK` when ties share a rank without gaps. A second ordering column makes tie behavior deterministic.\n\n## Practise it\n\n**Practice:** Return the highest-paid employee in each department. Decide how you want ties handled before choosing the function.",
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "slug": "nulls-and-query-review",
+            "title": "Handle nulls and review your query",
+            "content": "## NULLs and query review\n\n`NULL` means unknown or missing, so compare it with `IS NULL` rather than `= NULL`. Most comparisons involving null produce an unknown result, which a `WHERE` clause does not keep. `COALESCE(value, fallback)` is useful when a specific display or calculation default is appropriate.\n\nBefore finishing, test a row with no related record, duplicate values, a null value, and an empty result. Check that grouping and ordering match the prompt and that your joins do not silently remove required rows.\n\nAvoid adding a default just to hide missing data; explain why the fallback makes sense for the requirement.\n\n## Practise it\n\n**Practice:** Review your customer-order query with a customer who has no orders and explain why that row is or is not returned.",
+            "stage": "INTERMEDIATE"
+          }
+        ]
+      },
+      {
+        "slug": "devops-cloud-interviews",
+        "name": "DevOps & Cloud Interviews",
+        "summary": "Explain delivery systems, troubleshoot production symptoms, and make safe infrastructure trade-offs.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "slug": "troubleshoot-systematically",
+            "title": "Troubleshoot from symptoms to evidence",
+            "content": "## Troubleshoot systematically\n\nA good troubleshooting answer protects users first, then narrows the cause. Clarify the impact, scope, start time, and what changed. State what you would check before proposing a fix.\n\nA practical sequence is:\n\n1. Confirm the symptom using user-facing signals.\n2. Compare healthy and affected instances, regions, or versions.\n3. Check recent changes, dependencies, resource pressure, and relevant logs or traces.\n4. Reduce impact with a reversible mitigation when possible.\n5. Verify recovery and capture follow-up work.\n\nDo not guess a root cause from one graph. Separate what the evidence shows from what you are still testing.\n\n## Practise it\n\n**Practice:** A deployment is followed by elevated API errors. Talk through the first five checks you would make and why.",
+            "stage": "STARTER"
+          },
+          {
+            "slug": "explain-a-delivery-pipeline",
+            "title": "Explain a safe CI/CD pipeline",
+            "content": "## Explain a delivery pipeline\n\nDescribe a pipeline as a sequence of checks that increases confidence in a change: lint and unit tests, build an immutable artifact, scan it, run integration checks, deploy to a representative environment, and verify behavior before promotion.\n\nExplain how the artifact is identified across environments so production runs the same build that passed tests. Discuss approvals or policy checks for high-impact changes, secrets handling through a managed store or short-lived identity, and a rollback path.\n\nA pipeline is not safe just because it is automated. Say what stops promotion, how failures are observed, and how to recover without losing evidence.\n\n## Practise it\n\n**Practice:** Draw a pipeline for a small web service and mark where tests, artifact creation, deployment, and smoke checks happen.",
+            "stage": "STARTER"
+          },
+          {
+            "slug": "kubernetes-first-response",
+            "title": "Respond to a Kubernetes workload issue",
+            "content": "## First response in Kubernetes\n\nWhen a workload is unhealthy, start with the user's symptom and the affected service. Then move from broad status to the specific object and recent events; do not begin by restarting everything.\n\nCheck whether pods are scheduled and ready, inspect events and container state, and compare the desired replica count with what is running. Distinguish common signals: an image-pull failure points toward image access or naming; repeated restarts call for logs and termination details; pending pods may indicate scheduling constraints or capacity.\n\nUse a reversible, scoped action only after understanding its likely effect. Verify the service recovers and report what evidence is still missing.\n\n## Practise it\n\n**Practice:** Explain how you would investigate a deployment whose pods are repeatedly restarting.",
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "slug": "reliability-and-incidents",
+            "title": "Discuss reliability and incident learning",
+            "content": "## Reliability and incidents\n\nReliability is a product decision as well as an operations concern. Explain who depends on the system, what interruption means for them, and which signals show whether the service is healthy.\n\nWhen discussing an incident, lead with impact and response: how you detected it, reduced harm, communicated, and restored service. Then describe contributing conditions and the follow-up that reduces recurrence. Prefer blameless explanations about systems and safeguards over blaming an individual.\n\nIf you mention an availability target or service-level objective, connect it to a user need and a decision such as release risk or error-budget use. Do not invent numbers when the scenario gives none.\n\n## Practise it\n\n**Practice:** Prepare a short incident story that includes user impact, your role, the mitigation, and one concrete prevention step.",
+            "stage": "INTERMEDIATE"
+          }
+        ]
+      }
+    ]
+  }
+]

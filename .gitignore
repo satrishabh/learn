@@ -1,0 +1,16 @@
+node_modules/
+dist/
+target/
+.env
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+*.exe
+.cortex/
+.idea/
+.vscode/
+.cache/
+*.tsbuildinfo
+content-inbox/drafts/
+content-inbox/assets/

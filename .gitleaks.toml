@@ -1,0 +1,16 @@
+# Default gitleaks rules plus the known test fixtures (not credentials). The fingerprints in .gitleaksignore carried
+# commit hashes from the sarvaikam repo, which this repo's fresh history does not have, so the fixtures are allowed by
+# path instead. Add a path here only after confirming the value is a placeholder; rotate anything real.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test fixtures"
+paths = [
+  # JWT signing key used only by Core's in-process tests.
+  '''services/core/src/test/java/com/sarvaikam/core/learning/ProgressApiTest\.java''',
+  '''services/core/src/test/java/com/sarvaikam/core/identity/SessionFlowTest\.java''',
+  # Sample sign-up passwords in auth-service tests.
+  '''services/auth-service/test/profile-client\.test\.cjs''',
+  '''services/auth-service/test/access\.test\.cjs''',
+]

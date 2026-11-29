@@ -1,0 +1,3 @@
+# Individual findings to ignore. Format: <commit>:<file>:<rule>:<line> (the Fingerprint gitleaks prints).
+# Confirm a finding is a placeholder before adding it; rotate anything real instead.
+# Known test fixtures are allowed by path in .gitleaks.toml.

@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+**/target
+**/.terraform
+.git
+.cortex
+.env
+*.tfstate*
+.cache
+content-inbox
+*.tsbuildinfo
+docs
+gitops
+infra
+deploy

@@ -1,0 +1,39 @@
+{
+  "name": "sarvaikam-learn",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "tokens": "node scripts/build-tokens.mjs",
+    "lint:colors": "node scripts/check-raw-colors.mjs",
+    "predev": "npm run tokens",
+    "dev": "vite",
+    "prebuild": "npm run tokens && npm run lint:colors",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test:learning": "tsc -p tsconfig.learning-tests.json && node scripts/mark-tests-commonjs.mjs && node --test tests/learning.test.cjs tests/reading.test.cjs tests/authoring.test.cjs tests/session.test.cjs tests/seo.test.cjs"
+  },
+  "dependencies": {
+    "@fontsource/archivo": "5.3.0",
+    "@fontsource/ibm-plex-mono": "5.3.0",
+    "@fontsource/playfair-display": "5.3.0",
+    "keycloak-js": "^26.2.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "react-router-dom": "^7.18.4",
+    "rehype-highlight": "^7.0.2",
+    "remark-gfm": "^4.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/typography": "^0.5.15",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.47",
+    "tailwindcss": "^3.4.14",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.5"
+  }
+}

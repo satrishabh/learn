@@ -1,0 +1,88 @@
+server:
+  port: 8081
+  servlet:
+    context-path: /api/content
+  # Trust X-Forwarded-* from nginx / the ingress (TLS is terminated there in staging/prod).
+  forward-headers-strategy: framework
+  shutdown: graceful
+  error:
+    include-stacktrace: never
+    include-message: never
+
+spring:
+  application:
+    name: content-service
+  # dev | staging | prod - set from APP_ENV by the container entrypoint.
+  profiles:
+    active: ${APP_ENV:dev}
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/sarvaikam}
+    username: ${DB_USER:sarvaikam}
+    password: ${DB_PASSWORD:sarvaikam}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+  flyway:
+    table: content_flyway_history
+    # The schema is shared with auth-service, which may create its tables first. Baseline below V1
+    # so our own migrations still run on a non-empty schema (the default baseline of 1 skips V1).
+    baseline-on-migrate: true
+    baseline-version: 0
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+app:
+  # No default: the service must not start with a known secret. Set JWT_SECRET (32+ chars).
+  jwt-secret: ${JWT_SECRET}
+  seed-pattern: ${SEED_PATTERN:classpath*:seed/*.json}
+
+logging:
+  # JSON logs are switched on by LOGGING_STRUCTURED_FORMAT_CONSOLE=logstash (set by docker/entrypoint.sh when
+  # LOG_FORMAT=json). Cloud Logging reads the level from a field named "severity".
+  structured:
+    json:
+      rename:
+        level: severity
+  level:
+    root: info
+    com.sarvaikam: ${LOG_LEVEL:info}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+      group:
+        # Readiness also checks the database; liveness stays process-only (see deploy/k8s/content-service.yaml).
+        readiness:
+          include: readinessState,db
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+server:
+  error:
+    include-message: always
+management:
+  endpoint:
+    health:
+      show-details: always
+
+---
+spring:
+  config:
+    activate:
+      on-profile: staging,prod
+  datasource:
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}

@@ -1,0 +1,192 @@
+/* Reels feed: one lesson per screen, snapping vertically like short-video apps. */
+.reels-feed {
+  height: calc(100svh - 300px);
+  min-height: 420px;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  overscroll-behavior-x: none;
+  scrollbar-width: none;
+  border-radius: 22px;
+}
+.reels-feed::-webkit-scrollbar {
+  display: none;
+}
+.reels-feed:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
+}
+
+.reel {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px 24px;
+  border: 1px solid var(--color-chrome-line);
+  border-radius: 22px;
+  background: linear-gradient(160deg, var(--color-surface) 0%, var(--color-reel-wash) 100%);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  touch-action: pan-y;
+  overflow-wrap: anywhere;
+}
+
+.reel-kicker {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-chrome-subtle);
+}
+.reel-title {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  font-weight: 600;
+  color: var(--color-brand);
+}
+.reel-lines {
+  display: grid;
+  gap: 16px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--color-reel-ink);
+}
+.reel-lines li {
+  padding-left: 14px;
+  border-left: 3px solid var(--color-accent);
+}
+.reel-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-chrome-line);
+}
+.reel-source {
+  flex: 1 1 140px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--color-chrome-subtle);
+  overflow-wrap: anywhere;
+}
+
+/* Top bar: the way back and, on phones, the position. Desktop shows only the link. */
+.reels-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.reels-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-brand);
+}
+.reels-count {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .reels-feed {
+    max-width: 680px;
+    height: 78svh;
+    margin: 0 auto;
+  }
+}
+
+/* Phones: the reels fill the whole screen and the bottom bar is hidden on this page. */
+@media (max-width: 1023px) {
+  .app-shell.is-reels {
+    padding-bottom: 0;
+  }
+  .app-shell.is-reels .app-header,
+  .app-shell.is-reels .app-footer {
+    display: none;
+  }
+  .app-shell.is-reels .app-main {
+    max-width: none;
+    padding: 0;
+  }
+  .app-shell.is-reels .reels-page > header {
+    display: none;
+  }
+  .app-shell.is-reels .reels-page,
+  .app-shell.is-reels .reels-feed {
+    height: 100svh;
+    min-height: 0;
+  }
+  .app-shell.is-reels .reels-feed {
+    border-radius: 0;
+  }
+
+  /* The top bar floats over the feed on a solid band, so text scrolls underneath it, not through it. */
+  .app-shell.is-reels .reels-topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 45;
+    margin: 0;
+    padding: calc(env(safe-area-inset-top) + 12px) 16px 22px;
+    background: linear-gradient(to bottom, rgb(255 255 255 / 0.96) 70%, rgb(255 255 255 / 0));
+    pointer-events: none;
+  }
+  .app-shell.is-reels .reels-topbar > * {
+    pointer-events: auto;
+  }
+  .app-shell.is-reels .reels-back {
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--color-surface);
+    box-shadow: 0 6px 20px rgb(var(--color-brand-rgb) / 0.15);
+    white-space: nowrap;
+  }
+  .app-shell.is-reels .reels-count {
+    display: block;
+    margin: 0;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgb(var(--color-brand-rgb) / 0.78);
+    color: var(--color-on-brand);
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Room for the top bar above and the floating bottom bar below. */
+  .app-shell.is-reels .reel {
+    border: 0;
+    border-radius: 0;
+    padding: calc(env(safe-area-inset-top) + 104px) 22px 120px;
+    overflow-y: auto;
+    overscroll-behavior: auto;
+  }
+  .app-shell.is-reels .reel > div:first-child {
+    margin: auto 0;
+    min-width: 0;
+  }
+  .app-shell.is-reels .reel-title {
+    font-size: clamp(1.625rem, 8vw, 2.25rem);
+  }
+  .app-shell.is-reels .reel-lines {
+    font-size: clamp(1.0625rem, 4.6vw, 1.25rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reels-feed {
+    scroll-behavior: auto;
+  }
+}

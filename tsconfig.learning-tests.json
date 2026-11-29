@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["ES2020", "DOM"],
+    "module": "commonjs",
+    "strict": true,
+    "skipLibCheck": true,
+    "rootDir": "src",
+    "outDir": ".cache/learning-tests"
+  },
+  "include": [
+    "src/learning.ts",
+    "src/authoring.ts",
+    "src/practice.ts",
+    "src/readerPreferences.ts",
+    "src/readingOutline.ts",
+    "src/sessionSync.ts",
+    "src/search.ts",
+    "src/quickCheck.ts",
+    "src/seo.ts"
+  ]
+}

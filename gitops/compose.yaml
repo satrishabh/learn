@@ -1,0 +1,72 @@
+# Learn (learn.sarvaikam.com): production stack for a self-hosted, compose-based GitOps tool
+# (Coolify, Dokploy, Komodo, Portainer, ...). The tool watches this repo and redeploys when this file changes.
+# The release workflow (.github/workflows/release.yml) pins `app.image` to each new build's digest, so a merge to
+# main is a deploy. Secrets come from the tool's environment settings, never from git: see .env.example.
+name: learn
+
+services:
+  app:
+    # First pin: the image running in the AIO cluster on 2026-11-30. The release workflow replaces this line.
+    image: ghcr.io/satrishabh/sarvaikam@sha256:9b6605c124fd837aa55006ab6ef32571f97288876a0f1273968bc70ee1cb94fb
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      # Same mode as the cluster release: staging/prod validation (no demo secrets), legacy progress backend.
+      APP_ENV: staging
+      EMBEDDED_DB: "false"
+      DB_HOST: db
+      DB_PORT: "5432"
+      # Plain TCP on the stack's private network; the database has no published port.
+      DB_SSLMODE: disable
+      POSTGRES_DB: learn
+      POSTGRES_USER: learn
+      POSTGRES_PASSWORD: ${LEARN_DB_PASSWORD:?set LEARN_DB_PASSWORD}
+      DB_URL: jdbc:postgresql://db:5432/learn?sslmode=disable&currentSchema=sarvaikam
+      SPRING_FLYWAY_DEFAULT_SCHEMA: sarvaikam
+      SPRING_JPA_PROPERTIES_HIBERNATE_DEFAULT_SCHEMA: sarvaikam
+      REELS_DB_URL: jdbc:postgresql://db:5432/learn?sslmode=disable&currentSchema=sarvaikam_reels
+      REELS_DB_USER: learn_reels
+      REELS_DB_PASSWORD: ${REELS_DB_PASSWORD:?set REELS_DB_PASSWORD}
+      DB_SYNCHRONIZE: "false"
+      DB_POOL_SIZE: "3"
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "3"
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET (32+ random characters)}
+      # Sign-in through the User Profile Manager (Keycloak), which stays at profile.sarvaikam.com.
+      PROFILE_CLIENT_ID: sarvaikam-learn
+      PROFILE_ISSUER: ${PROFILE_ISSUER:-https://profile.sarvaikam.com/realms/sarvaikam}
+      PROFILE_API_CLIENT_ID: ${PROFILE_API_CLIENT_ID:-sarvaikam-learn-api}
+      PROFILE_API_CLIENT_SECRET: ${PROFILE_API_CLIENT_SECRET:?set PROFILE_API_CLIENT_SECRET}
+      PROFILE_REGISTRATION_CLIENT_ID: ${PROFILE_REGISTRATION_CLIENT_ID:-sarvaikam-learn-registration}
+      PROFILE_REGISTRATION_CLIENT_SECRET: ${PROFILE_REGISTRATION_CLIENT_SECRET:?set PROFILE_REGISTRATION_CLIENT_SECRET}
+    # nginx inside the image serves the web app and /api/* on 8080. Point the tool's domain at app:8080;
+    # the tool's proxy terminates TLS (the image sends HSTS outside dev).
+    expose: ["8080"]
+    mem_limit: 2g
+    cpus: 1.0
+    stop_grace_period: 30s
+    # The image's own HEALTHCHECK calls /ready (all services up).
+
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: learn
+      POSTGRES_USER: learn_admin
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?set DB_ADMIN_PASSWORD}
+      # Read by db-init/10-learn-roles.sh on the first start only.
+      LEARN_DB_PASSWORD: ${LEARN_DB_PASSWORD}
+      REELS_DB_PASSWORD: ${REELS_DB_PASSWORD}
+    volumes:
+      # Postgres 18 images keep data under /var/lib/postgresql/18/docker, so mount the parent.
+      - learn-db:/var/lib/postgresql
+      - ./db-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U learn_admin -d learn"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    mem_limit: 512m
+
+volumes:
+  learn-db:

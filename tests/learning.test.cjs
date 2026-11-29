@@ -1,0 +1,241 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const {
+  pathTopics,
+  progressPercent,
+  topicState,
+  groupedLessons,
+  orderedLessons,
+} = require("../.cache/learning-tests/learning.js");
+
+test("levels preserve lessons and sequence while keeping deep dives optional", () => {
+  const lessons = [
+    { id: 1, slug: "internals", stage: "DEEP_DIVE", stepNumber: 1 },
+    { id: 2, slug: "locks", stage: "ADVANCED", stepNumber: 2 },
+    { id: 3, slug: "setup", stage: "STARTER", stepNumber: 3 },
+    { id: 4, slug: "legacy", stepNumber: 4 },
+  ];
+  assert.deepEqual(orderedLessons(lessons).map(l => l.slug), ["setup", "legacy", "locks", "internals"]);
+  const groups = groupedLessons(lessons);
+  assert.equal(groups.length, 4);
+  assert.equal(groups[1].lessons.length, 0);
+  assert.match(groups[3].description, /Optional/);
+  assert.equal(new Set(groups.flatMap(g => g.lessons.map(l => l.id))).size, lessons.length);
+  assert.equal(lessons[0].slug, "internals");
+});
+const learningPaths = require('../services/content-service/src/main/resources/engineering-paths.json');
+const practiceQuestions = require('../services/content-service/src/main/resources/practice-questions.json');
+
+test("a learning path preserves its sequence while omitting unpublished and empty topics", () => {
+  const path = learningPaths.find(p => p.slug === "backend");
+  const java = { slug: "java", lessonCount: 4 };
+  const sql = { slug: "databases-sql", lessonCount: 3 };
+  const empty = { slug: "spring-boot", lessonCount: 0 };
+  const result = pathTopics(path, [{ topics: [sql, empty, java] }]);
+  assert.deepEqual(
+    result.map((t) => t.slug),
+    ["java", "databases-sql"],
+  );
+  assert.equal(
+    result.reduce((n, t) => n + t.lessonCount, 0),
+    7,
+  );
+});
+
+test("an empty topic is not presented as complete and progress stays bounded", () => {
+  assert.equal(topicState(0, 0), "No lessons yet");
+  assert.equal(progressPercent(0, 0), 0);
+  assert.equal(progressPercent(20, 4), 100);
+  assert.equal(topicState(0, 4), "Not started");
+  assert.equal(topicState(2, 4), "In progress");
+  assert.equal(topicState(4, 4), "Complete");
+});
+
+const seedDir = path.resolve(
+  __dirname,
+  "../services/content-service/src/main/resources/seed",
+);
+const published = new Map();
+const lessonKeys = new Set();
+for (const file of fs.readdirSync(seedDir).filter((f) => f.endsWith(".json"))) {
+  const data = JSON.parse(
+    fs.readFileSync(path.join(seedDir, file), "utf8").replace(/^\uFEFF/, ""),
+  );
+  for (const category of data)
+    for (const topic of category.topics) {
+      for (const lesson of topic.lessons) {
+        const key = `${topic.slug}/${lesson.slug}`;
+        assert.ok(!lessonKeys.has(key), `Duplicate lesson: ${key}`);
+        lessonKeys.add(key);
+        assert.ok(["STARTER", "INTERMEDIATE", "ADVANCED", "DEEP_DIVE"].includes(lesson.stage), `Missing or invalid level: ${key}`);
+      }
+      published.set(
+        topic.slug,
+        (published.get(topic.slug) || 0) + topic.lessons.length,
+      );
+    }
+}
+
+test("career paths link to real lesson-bearing catalogue topics without duplicates", () => {
+  for (const path of learningPaths) {
+    assert.equal(new Set(path.topics).size, path.topics.length, path.slug);
+    for (const slug of path.topics)
+      assert.ok(
+        published.get(slug) > 0,
+        `${path.slug} links to missing content ${slug}`,
+      );
+  }
+});
+
+test("practice question links, timer suggestions, hints, and review data are complete", () => {
+  assert.equal(
+    new Set(practiceQuestions.map((q) => q.id)).size,
+    practiceQuestions.length,
+  );
+  const supported = new Set([
+    "Coding",
+    "System design",
+    "SQL",
+    "Behavioral",
+    "Cloud & DevOps",
+    "AI engineering",
+  ]);
+  for (const q of practiceQuestions) {
+    assert.ok(
+      published.get(q.topic) > 0,
+      `${q.id}: missing related lesson topic`,
+    );
+    assert.ok(supported.has(q.category), q.id);
+    assert.ok([5, 10, 15, 20, 30].includes(q.minutes), q.id);
+    assert.ok(
+      q.prompt.length > 50 &&
+        q.constraints.length >= 2 &&
+        q.hints.length >= 1 &&
+        q.criteria.length >= 3 &&
+        q.outline.length >= 3,
+      q.id,
+    );
+  }
+});
+
+const {
+  readReaderPreferences,
+  saveReaderPreferences,
+  defaultReaderPreferences,
+} = require("../.cache/learning-tests/readerPreferences.js");
+function withStorage(t, implementation) {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: implementation,
+  });
+  t.after(() => {
+    if (previous) Object.defineProperty(globalThis, "localStorage", previous);
+    else delete globalThis.localStorage;
+  });
+}
+test("reader settings safely recover from malformed or unsupported saved values", (t) => {
+  withStorage(t, { getItem: () => "{broken" });
+  assert.deepEqual(readReaderPreferences(), defaultReaderPreferences);
+  globalThis.localStorage.getItem = () =>
+    JSON.stringify({
+      size: 200,
+      font: "unknown",
+      theme: "unknown",
+      spacing: "unknown",
+    });
+  assert.deepEqual(readReaderPreferences(), defaultReaderPreferences);
+});
+test("reader settings round-trip without changing lesson or account data", (t) => {
+  const stored = new Map();
+  withStorage(t, {
+    getItem: (key) => stored.get(key),
+    setItem: (key, value) => stored.set(key, value),
+  });
+  const settings = {
+    size: 22,
+    font: "serif",
+    theme: "night",
+    spacing: "compact",
+  };
+  assert.equal(saveReaderPreferences(settings), true);
+  assert.deepEqual(readReaderPreferences(), settings);
+  assert.deepEqual([...stored.keys()], ["sarvaikam.reader.v1"]);
+});
+test("blocked browser storage does not break the reader", (t) => {
+  withStorage(t, {
+    getItem: () => {
+      throw new Error("Blocked");
+    },
+    setItem: () => {
+      throw new Error("Blocked");
+    },
+  });
+  assert.deepEqual(readReaderPreferences(), defaultReaderPreferences);
+  assert.equal(saveReaderPreferences(defaultReaderPreferences), false);
+});
+
+test("backend path seed follows the requested engineering priority", () => {
+  const ordered = [...learningPaths].sort((a, b) => a.priority - b.priority);
+  assert.deepEqual(ordered.map(p => p.slug), ['gen-ai', 'ai-ml', 'cloud', 'backend', 'full-stack', 'forward-deployed']);
+  assert.deepEqual(ordered.map(p => p.priority), [1, 2, 3, 4, 5, 6]);
+});
+
+const { nextInPath } = require("../.cache/learning-tests/learning.js");
+const { practiceForTopic } = require("../.cache/learning-tests/practice.js");
+
+test("finishing a topic leads to the next published topic, preferring the followed path", () => {
+  const paths = [
+    { slug: "backend", priority: 4, topics: ["java", "spring-boot", "databases-sql"] },
+    { slug: "full-stack", priority: 5, topics: ["java", "react"] },
+  ];
+  const categories = [{ topics: [
+    { slug: "java", lessonCount: 3 }, { slug: "spring-boot", lessonCount: 0 },
+    { slug: "databases-sql", lessonCount: 2 }, { slug: "react", lessonCount: 4 },
+  ] }];
+  assert.equal(nextInPath("java", paths, categories).topic.slug, "databases-sql", "skips empty topics, highest priority first");
+  assert.equal(nextInPath("java", paths, categories, "full-stack").topic.slug, "react", "the followed path wins");
+  assert.equal(nextInPath("databases-sql", paths, categories), null, "last topic of every path");
+  assert.equal(nextInPath("unknown", paths, categories), null);
+});
+
+test("practice opens the topic's own exercise when there is one", () => {
+  const sql = practiceForTopic("sql-interviews", practiceQuestions);
+  assert.equal(sql.topic, "sql-interviews");
+  assert.equal(practiceForTopic("no-such-topic", practiceQuestions), undefined);
+});
+
+const { snippetParts } = require("../.cache/learning-tests/search.js");
+
+test("search snippets split into plain and matched text without HTML", () => {
+  assert.deepEqual(snippetParts("a \u0002vector\u0003 <b>store</b> \u0002db\u0003"), [
+    { text: "a ", match: false },
+    { text: "vector", match: true },
+    { text: " <b>store</b> ", match: false },
+    { text: "db", match: true },
+  ]);
+  assert.deepEqual(snippetParts("no matches"), [{ text: "no matches", match: false }]);
+  assert.deepEqual(snippetParts("cut \u0002off"), [{ text: "cut ", match: false }, { text: "off", match: true }]);
+});
+
+const { quickCheckScore } = require("../.cache/learning-tests/quickCheck.js");
+
+test("quick check scores right answers and treats skipped questions as wrong", () => {
+  const questions = [{ answer: 1 }, { answer: 0 }, { answer: 2 }];
+  assert.equal(quickCheckScore(questions, [1, 0, 2]), 3);
+  assert.equal(quickCheckScore(questions, [1, 1, undefined]), 1);
+  assert.equal(quickCheckScore(questions, []), 0);
+});
+
+const { needsOnboarding } = require("../.cache/learning-tests/learning.js");
+
+test("onboarding shows once per account until a path is chosen or it is skipped on this device", () => {
+  const fresh = { id: "u1", learningPreferences: null };
+  assert.equal(needsOnboarding(null, ""), false, "signed out");
+  assert.equal(needsOnboarding(fresh, ""), true);
+  assert.equal(needsOnboarding(fresh, "u1"), false, "skipped here");
+  assert.equal(needsOnboarding(fresh, "someone-else"), true, "another account skipped");
+  assert.equal(needsOnboarding({ id: "u1", learningPreferences: { path: "gen-ai", dailyGoal: 3 } }, ""), false);
+});
