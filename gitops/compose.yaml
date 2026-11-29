@@ -7,7 +7,7 @@ name: learn
 services:
   app:
     # First pin: the image running in the AIO cluster on 2026-11-30. The release workflow replaces this line.
-    image: ghcr.io/satrishabh/sarvaikam@sha256:9b6605c124fd837aa55006ab6ef32571f97288876a0f1273968bc70ee1cb94fb
+    image: ghcr.io/satrishabh/learn@sha256:86bfdb34847c00efe9acb9e1759c24e988597ef170589940f49a4ce74fb9fd70
     restart: unless-stopped
     depends_on:
       db: { condition: service_healthy }
