@@ -7,7 +7,7 @@ name: learn
 services:
   app:
     # Pinned by the release workflow to the latest main build. Revert a "deploy:" commit to roll back.
-    image: ghcr.io/satrishabh/learn@sha256:86bfdb34847c00efe9acb9e1759c24e988597ef170589940f49a4ce74fb9fd70
+    image: ghcr.io/satrishabh/learn@sha256:6c1c18bbed8172e0ab939dc733f84deebf77adee34abd4966103a34b6d4c4b0d
     restart: unless-stopped
     depends_on:
       db: { condition: service_healthy }
