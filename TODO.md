@@ -23,12 +23,15 @@ uses the image already live in the cluster, so the WIP only reaches production t
 
 | # | Owner | Task | Done when |
 |---|---|---|---|
-| 1 | you | Pick the tool (Coolify, Dokploy, Komodo, Portainer) and the host (≥ 4 GB RAM); tell me its address | answer here |
-| 2 | you | `gh auth login` on this PC: run `! D:\2026\.tools-bin\gh\bin\gh.exe auth login` in the Claude prompt | `gh auth status` OK |
-| 3 | you | Repo name (`satrishabh/learn`?) and private or public | answer here |
-| 4 | Claude | `npm ci`, `npm run test:learning` and `npm run build`; `git init`; first commit; `gh repo create`; push | CI green |
-| 5 | Claude | Run the release workflow once (`workflow_dispatch`) | a `deploy:` commit pins `ghcr.io/satrishabh/learn@sha256:…` |
-| 6 | you | Install the tool on the host; connect the repo (`gitops/compose.yaml`, auto-deploy); GHCR registry login; enter the env values; temporary domain | stack up, `/ready` 200 |
+| 1 | ✅ | Tool: **Coolify**. Keep the new build (WIP content) as the first deploy (owner, 2026-11-30) | done |
+| 2 | ✅ | `gh` signed in as satrishabh | done |
+| 3 | ✅ | https://github.com/satrishabh/learn (private) | done |
+| 4 | ✅ | Local tests (web 39/39, auth 49/49) + build; first CI run all green | done |
+| 5 | ✅ | First release: `59dbd42 deploy: learn 7361d67`, `ghcr.io/satrishabh/learn@sha256:86bfdb34…` | done |
+| 6a | you | Server: address, SSH user and key (Ubuntu 22.04/24.04 or Debian 12, ≥ 2 vCPU / 4 GB, ports 22, 80, 443 and 8000 open). The old EC2 host 18.195.52.212 does not answer on SSH | answer here |
+| 6b | Claude | Install Coolify (official installer) | dashboard on :8000 |
+| 6c | you | Create the first Coolify admin account | signed in |
+| 6d | Claude + you | Connect the repo (GitHub App or deploy key), `gitops/compose.yaml`, auto-deploy, GHCR registry login, env values, temporary domain | stack up, `/ready` 200 |
 | 7 | Claude + you | Rehearsal: export → restore → check sign-in, lessons, progress and admin on the temporary domain | checks pass |
 | 8 | you (Claude runs the commands) | Final copy + DNS switch of learn.sarvaikam.com, about 5 minutes of downtime | site serves from the host |
 | 9 | you | After a few stable days: delete the `sarvaikam` project in the AIO portal; remove the learn rule from `dev/native-applications` | cluster release gone |
