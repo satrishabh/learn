@@ -30,6 +30,7 @@ import LessonCards from "../components/LessonCards";
 import ReaderSettings from "../components/ReaderSettings";
 import ReadingPosition from "../components/ReadingPosition";
 import useReaderPreferences from "../useReaderPreferences";
+import { SITE_URL, STATIC_SITE } from "../site";
 import {
   lessonCards,
   outlineFromMarkdown,
@@ -192,7 +193,7 @@ export default function LessonPage() {
   // text reaches the page head.
   useEffect(() => {
     if (!lesson) return;
-    const origin = window.location.origin;
+    const origin = STATIC_SITE ? SITE_URL : window.location.origin;
     const url = `${origin}/topics/${lesson.topicSlug}/${lesson.slug}`;
     const title = `${lesson.title} · ${lesson.topicName} | Sarvaikam`;
     document.title = title;
@@ -576,7 +577,8 @@ export default function LessonPage() {
             before marking the lesson complete.
           </p>
         </section>
-        <LessonAssets key={lesson.id} lessonId={lesson.id} />
+        {/* File attachments live in a storage bucket behind the server; the static site has none. */}
+        {!STATIC_SITE && <LessonAssets key={lesson.id} lessonId={lesson.id} />}
         {!lesson.next && (
           <section aria-labelledby="whats-next" className="mt-10 rounded-2xl border border-line bg-surface p-6">
             <p className="text-sm font-medium text-muted">

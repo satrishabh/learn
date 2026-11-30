@@ -1,0 +1,139 @@
+[
+  {
+    "slug": "gen-ai",
+    "name": "Gen AI Engineering",
+    "subtitle": "Build useful generative AI applications.",
+    "description": "Learn language model foundations, retrieval, evaluation, and production delivery. Build applications whose outputs you can inspect and improve.",
+    "icon": "spark",
+    "tone": "violet",
+    "priority": 1,
+    "topics": [
+      "python",
+      "transformers",
+      "llms",
+      "vector-databases",
+      "mlops"
+    ],
+    "outcomes": [
+      "Build retrieval and language model workflows",
+      "Evaluate outputs and handle uncertain results",
+      "Deploy and observe AI applications"
+    ]
+  },
+  {
+    "slug": "ai-ml",
+    "name": "AI / ML Engineering",
+    "subtitle": "Turn data into dependable models.",
+    "description": "Connect Python, machine learning, deep learning, and MLOps. Practise building models, measuring errors, and operating the full model lifecycle.",
+    "icon": "chart",
+    "tone": "teal",
+    "priority": 2,
+    "topics": [
+      "python",
+      "machine-learning",
+      "deep-learning",
+      "transformers",
+      "mlops"
+    ],
+    "outcomes": [
+      "Prepare data and train baseline models",
+      "Compare models using suitable evaluation",
+      "Ship and monitor model pipelines"
+    ]
+  },
+  {
+    "slug": "cloud",
+    "name": "Cloud Platform Engineering",
+    "subtitle": "Make reliable delivery a skill.",
+    "description": "Follow infrastructure from containers to orchestration, cloud, automation, and operating production systems.",
+    "icon": "cloud",
+    "tone": "blue",
+    "priority": 3,
+    "topics": [
+      "docker",
+      "kubernetes",
+      "terraform",
+      "aws",
+      "azure",
+      "gcp",
+      "ci-cd",
+      "helm-gitops",
+      "observability",
+      "devops-cloud-interviews"
+    ],
+    "outcomes": [
+      "Build repeatable cloud infrastructure",
+      "Operate delivery pipelines and platforms",
+      "Reason about reliability and production incidents"
+    ]
+  },
+  {
+    "slug": "backend",
+    "name": "Backend Engineering",
+    "subtitle": "Build services that hold up.",
+    "description": "Connect language fundamentals, APIs, data, and distributed systems. Practise explaining your decisions and handling failure.",
+    "icon": "layers",
+    "tone": "teal",
+    "priority": 4,
+    "topics": [
+      "java",
+      "spring-boot",
+      "databases-sql",
+      "redis",
+      "microservices",
+      "system-design-interviews"
+    ],
+    "outcomes": [
+      "Build and reason about APIs",
+      "Choose data and caching strategies",
+      "Explain system trade-offs"
+    ]
+  },
+  {
+    "slug": "full-stack",
+    "name": "Full-stack Foundations",
+    "subtitle": "Connect the application from interface to data.",
+    "description": "Connect typed application code, APIs, persistence, and deployment. Use the Java full-stack guides and Node.js topics to build and explain a working application.",
+    "icon": "code",
+    "tone": "violet",
+    "priority": 5,
+    "topics": [
+      "java",
+      "nodejs",
+      "typescript-nestjs",
+      "spring-boot",
+      "databases-sql",
+      "docker",
+      "coding-interviews"
+    ],
+    "outcomes": [
+      "Connect interfaces, APIs, and persistence",
+      "Build and test typed application code",
+      "Deliver a working application"
+    ]
+  },
+  {
+    "slug": "forward-deployed",
+    "name": "Forward Deployed Engineering",
+    "subtitle": "Turn customer problems into deployed solutions.",
+    "description": "Work from discovery and integration to deployment, evaluation, and handoff. Combine software, cloud, and AI foundations with customer-facing engineering.",
+    "icon": "target",
+    "tone": "blue",
+    "priority": 6,
+    "topics": [
+      "forward-deployed-engineer",
+      "python",
+      "databases-sql",
+      "llms",
+      "vector-databases",
+      "docker",
+      "observability",
+      "behavioral-interviews"
+    ],
+    "outcomes": [
+      "Define customer workflows and success measures",
+      "Build and evaluate integrated solutions",
+      "Deploy, operate, and hand off customer projects"
+    ]
+  }
+]

@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react';
 
 // In dev, proxy API calls to locally running services (same paths nginx routes in prod).
 export default defineConfig({
+  // "/" on a custom domain; the Pages workflow sets "/learn/" while the site is served from <owner>.github.io/learn.
+  base: process.env.BASE_PATH || '/',
   plugins: [react()],
   server: {
     port: 5173,

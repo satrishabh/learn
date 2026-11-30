@@ -1,11 +1,42 @@
 # Sarvaikam Learn - Learn Trending Tech, Step by Step
 
-This is Learn (learn.sarvaikam.com) on its own. It was split out of the `sarvaikam` repo, which keeps the
-sarvaikam.com home site (`website/`), and out of aio-gitops, which keeps the shared Helm chart.
+This is Learn (learn.sarvaikam.com) on its own. It was split out of the `sarvaikam` repo (which keeps the
+sarvaikam.com home site, `website/`) and out of aio-gitops.
 
+## How it runs now: a static site on GitHub Pages
+
+There's no server, the same as Beltaly. GitHub Actions builds the site and GitHub Pages hosts it.
+
+- **Content** lives in [content/](content/README.md): the catalogue, one Markdown file per lesson, paths, practice
+  and quick checks. To change the site, edit those files and push to `main`. The
+  [Pages workflow](.github/workflows/pages.yml) validates the content, tests and builds the site, and deploys it.
+- **Learners need no account.** Progress, bookmarks, reading settings and practice drafts are saved in each
+  browser's localStorage. Search runs in the browser.
 - **The web app is the repo root**: `src/`, `public/`, `index.html`, `package.json`, `vite.config.ts`.
-- **The backends sit beside it** in `services/`.
-- **Production runs without Kubernetes**: `gitops/compose.yaml` is deployed by a self-hosted GitOps tool, and the release workflow pins each new image there. See [gitops/README.md](gitops/README.md) for the tool setup and the cutover from the AIO cluster.
+  `VITE_STATIC_SITE=true` (`--mode static`) switches it to static data and local learner data (`src/staticApi.ts`),
+  and hides the sign-in, account and admin pages.
+
+| Command | What |
+|---|---|
+| `npm run dev:static` | Local preview of the static site on :5173 |
+| `npm run content` | Validate `content/` and build `public/data/` + `public/sitemap.xml` |
+| `npm run build:static` | The Pages build: content, app, one HTML page per route, `404.html` (set `BASE_PATH=/learn/` for a project sub-path) |
+
+### Publishing and the custom domain
+
+1. Until a domain is set, the site is at `https://satrishabh.github.io/learn/`.
+2. At the DNS provider for sarvaikam.com, replace the `learn` record (today an A record to the AKS ingress) with
+   **CNAME `learn` → `satrishabh.github.io`**.
+3. GitHub → Settings → Secrets and variables → Actions → Variables: add `CUSTOM_DOMAIN` = `learn.sarvaikam.com`.
+4. Settings → Pages → Custom domain: `learn.sarvaikam.com`. Wait for the DNS check, then tick **Enforce HTTPS**.
+5. Re-run the workflow. With `CUSTOM_DOMAIN` set, the build uses `https://learn.sarvaikam.com` and base path `/`.
+
+### What the static site leaves out
+
+These need a server: sign-in and accounts, cross-device progress, business applications, the content studio,
+people management and lesson file attachments. Their code is still here (`services/`, `docker/`, the
+`AdminPage`/`LoginPage` pages) and the server build still works, but nothing deploys it. Everything below
+describes that server build.
 
 Lesson and practice bodies now use the private GCP bucket when configured; metadata stays in PostgreSQL. Reels have a dedicated database, backend feed, and Reel studio with course, step, heading, content, and source attribution. See [backend content storage and rollout](docs/backend-content.md).
 

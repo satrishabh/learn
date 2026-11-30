@@ -166,6 +166,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
+/**
+ * The static site (no server): every visitor is the browser's local learner, so progress, bookmarks and settings
+ * work and stay in this browser. There is no sign-in, so the session calls are inert.
+ */
+export function LocalAuthProvider({ initialUser, children }: { initialUser: User; children: ReactNode }) {
+  const [user, setUser] = useState<User>(initialUser);
+  const value = useMemo<AuthState>(() => ({
+    user, ready: true, error: '', signedOutCount: 0, signInMode: null,
+    login: async () => { throw new Error('Sign-in is not available on this site.'); },
+    refreshUser: async () => { setUser(await api.me()); },
+    applyUser: (next: User) => setUser(next),
+    logout: async () => {},
+    logoutEverywhere: async () => {},
+  }), [user]);
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
 export function useAuth() {
   const value = useContext(AuthContext);
   if (!value) throw new Error('useAuth must be used inside AuthProvider');

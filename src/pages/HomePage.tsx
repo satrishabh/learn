@@ -14,6 +14,7 @@ import useLearningPaths from "../useLearningPaths";
 import useCatalogue from "../useCatalogue";
 import LessonResults from "../components/LessonResults";
 import Onboarding from "../components/Onboarding";
+import { STATIC_SITE } from "../site";
 
 export default function HomePage() {
   const { paths, error: pathsError, retry: retryPaths } = useLearningPaths();
@@ -478,6 +479,8 @@ export default function HomePage() {
           <p className="surface p-6 text-sm text-muted">Topics appear here once the library loads.</p>
         )}
       </section>
+      {/* Business access is an account feature, so the static site leaves it out. */}
+      {!STATIC_SITE && (
       <section className="flex flex-wrap items-center justify-between gap-7 rounded-2xl border border-line bg-accent-soft p-7 sm:p-9">
         <div>
           <p className="eyebrow">BETTER, TOGETHER</p>
@@ -499,6 +502,7 @@ export default function HomePage() {
           <Icon name="arrow" className="h-4 w-4" />
         </Link>
       </section>
+      )}
     </div>
   );
 }

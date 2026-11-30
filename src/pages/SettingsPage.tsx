@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
 import ReaderSettings from "../components/ReaderSettings";
 import useReaderPreferences from "../useReaderPreferences";
+import { STATIC_SITE } from "../site";
 
 const shortcuts: [string, string][] = [
   ["→ or ↑", "Next section in the swipe deck"],
@@ -44,7 +45,11 @@ export default function SettingsPage() {
       <header>
         <p className="eyebrow">Settings</p>
         <h1 className="mt-2 text-3xl font-semibold">Reading, shortcuts and account</h1>
-        <p className="mt-2 text-muted">Changes apply straight away and follow your account when you are signed in.</p>
+        <p className="mt-2 text-muted">
+          {STATIC_SITE
+            ? "Changes apply straight away and are saved in this browser."
+            : "Changes apply straight away and follow your account when you are signed in."}
+        </p>
       </header>
 
       <section className="surface p-6" aria-labelledby="settings-reading">
@@ -75,8 +80,13 @@ export default function SettingsPage() {
       </section>
 
       <section className="surface p-6" aria-labelledby="settings-account">
-        <h2 id="settings-account" className="text-xl font-semibold">Account</h2>
-        {user ? (
+        <h2 id="settings-account" className="text-xl font-semibold">{STATIC_SITE ? "Your data" : "Account"}</h2>
+        {STATIC_SITE ? (
+          <p className="mt-4 text-muted">
+            There are no accounts on this site. Your progress, bookmarks, settings and practice drafts are saved in
+            this browser only. They don't move to other devices, and clearing this site's data removes them.
+          </p>
+        ) : user ? (
           <>
             <dl className="mt-4 grid gap-3 text-sm">
               <div className="flex justify-between gap-4">

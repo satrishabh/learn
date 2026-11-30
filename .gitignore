@@ -12,5 +12,8 @@ target/
 .vscode/
 .cache/
 *.tsbuildinfo
+# Generated from content/ by scripts/build-content.mjs
+public/data/
+public/sitemap.xml
 content-inbox/drafts/
 content-inbox/assets/

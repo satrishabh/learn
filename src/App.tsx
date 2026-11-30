@@ -1,7 +1,8 @@
 ﻿import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "./auth";
 import { can } from "./api";
+import { SITE_URL, STATIC_SITE } from "./site";
 import { goalStore } from "./engagement";
 import { followPath } from "./learning";
 import { applyPageMeta, defaultDescription } from "./seo";
@@ -112,7 +113,8 @@ export default function App() {
     document.title = `${title} | Sarvaikam`;
     // One canonical URL per page (no query or hash), so shared and tracked links don't split search ranking.
     const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    const url = new URL(location.pathname, window.location.origin).href;
+    // The static site may be served from a sub-path (<owner>.github.io/learn): canonical URLs name the public site.
+    const url = new URL(location.pathname, STATIC_SITE ? SITE_URL : window.location.origin).href;
     if (canonical) canonical.href = url;
     // Site defaults; a page with its own content (a lesson) replaces them once it has loaded.
     applyPageMeta({ title: document.title, description: SITE_DESCRIPTION, url, structuredData: null });
@@ -248,7 +250,7 @@ export default function App() {
             <NavLink to="/settings" className="workspace-nav hidden lg:inline-flex">
               Settings
             </NavLink>
-            {!ready ? (
+            {STATIC_SITE ? null : !ready ? (
               // Holds the account slot's size while the session check runs, so "Sign in" never flashes.
               <span className="block h-10 w-10 sm:w-36" aria-hidden="true" />
             ) : user ? (
@@ -287,9 +289,11 @@ export default function App() {
         onClose={() => setOpen(false)}
       >
         <p className="mb-5 text-sm text-muted">
-          {user
-            ? `Signed in as ${user.name}`
-            : "Learn at your pace. Sign in to save progress."}
+          {STATIC_SITE
+            ? "Learn at your pace. Your progress is saved in this browser."
+            : user
+              ? `Signed in as ${user.name}`
+              : "Learn at your pace. Sign in to save progress."}
         </p>
         <nav aria-label="Mobile navigation" className="grid gap-1">
           {links}
@@ -297,10 +301,12 @@ export default function App() {
             <Icon name="play" className="h-4 w-4" />
             Practice room
           </NavLink>
-          <NavLink to={user ? "/profile" : "/login"} className="workspace-nav">
-            <Icon name="user" className="h-4 w-4" />
-            {user ? "Your account & access" : "Sign in or register"}
-          </NavLink>
+          {!STATIC_SITE && (
+            <NavLink to={user ? "/profile" : "/login"} className="workspace-nav">
+              <Icon name="user" className="h-4 w-4" />
+              {user ? "Your account & access" : "Sign in or register"}
+            </NavLink>
+          )}
           <NavLink to="/settings" className="workspace-nav">
             <Icon name="menu" className="h-4 w-4" />
             Settings
@@ -309,10 +315,11 @@ export default function App() {
         <div className="mt-6 border-t border-line pt-5 text-sm">
           <p className="font-semibold">Learning details</p>
           <p className="mt-2 text-muted">
-            Your lesson completion is saved to your account. Practice drafts
-            stay in this browser.
+            {STATIC_SITE
+              ? "Lesson completion, bookmarks, settings and practice drafts are saved in this browser only. Clearing this site's data removes them."
+              : "Your lesson completion is saved to your account. Practice drafts stay in this browser."}
           </p>
-          {user && (
+          {user && !STATIC_SITE && (
             <button
               className="outline-btn mt-5"
               onClick={signOut}
@@ -352,12 +359,21 @@ export default function App() {
               path="/topics/:topicSlug/:lessonSlug"
               element={<LessonPage />}
             />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/admin" element={<AdminPage />} />
-            <Route path="/profile" element={<ProfilePage />} />
             <Route path="/settings" element={<SettingsPage />} />
-            <Route path="/profile/business" element={<BusinessAccessPage />} />
-            <Route path="/admin/users" element={<UsersPage />} />
+            {STATIC_SITE ? (
+              // Accounts and the content studio need a server; old links land on the home page.
+              ["/login", "/admin", "/admin/users", "/profile", "/profile/business"].map((path) => (
+                <Route key={path} path={path} element={<Navigate to="/" replace />} />
+              ))
+            ) : (
+              <>
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/admin" element={<AdminPage />} />
+                <Route path="/profile" element={<ProfilePage />} />
+                <Route path="/profile/business" element={<BusinessAccessPage />} />
+                <Route path="/admin/users" element={<UsersPage />} />
+              </>
+            )}
             <Route path="/privacy" element={<LegalPage kind="privacy" />} />
             <Route path="/terms" element={<LegalPage kind="terms" />} />
             <Route path="/contact" element={<LegalPage kind="contact" />} />
@@ -441,7 +457,7 @@ export default function App() {
             <Link className="hover:text-accent" to="/contact">
               Contact
             </Link>
-            {user ? (
+            {STATIC_SITE ? null : user ? (
               <button
                 onClick={signOut}
                 className="hover:text-accent"

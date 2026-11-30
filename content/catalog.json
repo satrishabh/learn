@@ -1,0 +1,1812 @@
+[
+  {
+    "id": 1,
+    "slug": "infrastructure-as-code",
+    "name": "Infrastructure as Code",
+    "description": "Provision and manage cloud infrastructure declaratively and repeatably.",
+    "icon": null,
+    "topics": [
+      {
+        "id": 1,
+        "slug": "terraform",
+        "name": "Terraform",
+        "summary": "HashiCorp's declarative IaC tool for provisioning infrastructure across AWS, Azure, GCP and more.",
+        "level": "BEGINNER",
+        "lessons": [
+          {
+            "id": 1,
+            "slug": "what-is-terraform",
+            "title": "What is Terraform and why IaC?",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 2,
+            "slug": "first-configuration",
+            "title": "Your first configuration",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 3,
+            "slug": "variables-outputs",
+            "title": "Variables, outputs and locals",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 4,
+            "slug": "state-and-backends",
+            "title": "Remote state and backends",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 5,
+            "slug": "modules-and-workflows",
+            "title": "Modules and team workflows",
+            "step": 5,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 6,
+            "slug": "advanced-hcl",
+            "title": "Advanced HCL: dynamic blocks, expressions and validation",
+            "step": 6,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 7,
+            "slug": "testing-and-policy",
+            "title": "Testing Terraform and policy as code",
+            "step": 7,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 8,
+            "slug": "project-multi-env",
+            "title": "Project: multi-environment infrastructure",
+            "step": 8,
+            "stage": "ADVANCED"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "slug": "compute-and-orchestration",
+    "name": "Compute: VMs, Containers & Kubernetes",
+    "description": "From virtual machines to containers to orchestrating them at scale.",
+    "icon": null,
+    "topics": [
+      {
+        "id": 2,
+        "slug": "virtual-machines",
+        "name": "Virtual Machines",
+        "summary": "Understand hypervisors, VM images, networking and when VMs still beat containers.",
+        "level": "BEGINNER",
+        "lessons": [
+          {
+            "id": 9,
+            "slug": "hypervisors",
+            "title": "How virtualization works",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 10,
+            "slug": "launch-a-vm",
+            "title": "Launch and connect to a cloud VM",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 11,
+            "slug": "images-and-provisioning",
+            "title": "Images, cloud-init and Packer",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 12,
+            "slug": "scaling-vms",
+            "title": "Scaling VMs and when to choose them",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "slug": "docker",
+        "name": "Docker",
+        "summary": "Package applications into portable container images and run them anywhere.",
+        "level": "BEGINNER",
+        "lessons": [
+          {
+            "id": 13,
+            "slug": "containers-vs-vms",
+            "title": "Containers vs VMs",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 14,
+            "slug": "dockerfile",
+            "title": "Writing a Dockerfile",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 15,
+            "slug": "multi-stage-builds",
+            "title": "Multi-stage builds and small images",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 16,
+            "slug": "compose",
+            "title": "Docker Compose for multi-service apps",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 17,
+            "slug": "networking-volumes",
+            "title": "Networking and volumes",
+            "step": 5,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 18,
+            "slug": "security-best-practices",
+            "title": "Image security and production best practices",
+            "step": 6,
+            "stage": "ADVANCED"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "slug": "kubernetes",
+        "name": "Kubernetes",
+        "summary": "Orchestrate containers: scheduling, self-healing, scaling and service discovery.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 19,
+            "slug": "architecture",
+            "title": "Kubernetes architecture",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 20,
+            "slug": "pods-deployments",
+            "title": "Pods, Deployments and ReplicaSets",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 21,
+            "slug": "services-ingress",
+            "title": "Services and Ingress",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 22,
+            "slug": "config-secrets",
+            "title": "ConfigMaps, Secrets and probes",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 23,
+            "slug": "scaling-helm",
+            "title": "Autoscaling, Helm and GitOps",
+            "step": 5,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 24,
+            "slug": "storage",
+            "title": "Persistent storage: PV, PVC and StatefulSets",
+            "step": 6,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 25,
+            "slug": "rbac-security",
+            "title": "RBAC, network policies and pod security",
+            "step": 7,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 26,
+            "slug": "troubleshooting",
+            "title": "Troubleshooting a broken deployment",
+            "step": 8,
+            "stage": "ADVANCED"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "slug": "cloud",
+    "name": "Cloud Platforms",
+    "description": "Core services of the three major public clouds.",
+    "icon": null,
+    "topics": [
+      {
+        "id": 5,
+        "slug": "aws",
+        "name": "AWS",
+        "summary": "Amazon Web Services: IAM, networking, compute, storage and managed databases.",
+        "level": "BEGINNER",
+        "lessons": [
+          {
+            "id": 27,
+            "slug": "accounts-iam",
+            "title": "Accounts, regions and IAM",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 28,
+            "slug": "vpc-networking",
+            "title": "VPC networking",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 29,
+            "slug": "compute-storage",
+            "title": "Compute and storage",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 30,
+            "slug": "databases-and-ops",
+            "title": "Databases, monitoring and cost",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 31,
+            "slug": "serverless",
+            "title": "Serverless with Lambda, API Gateway and DynamoDB",
+            "step": 5,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 32,
+            "slug": "well-architected",
+            "title": "Well-Architected design and cost control",
+            "step": 6,
+            "stage": "ADVANCED"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "slug": "azure",
+        "name": "Microsoft Azure",
+        "summary": "Azure resource groups, Entra ID, VNets, AKS and managed PostgreSQL.",
+        "level": "BEGINNER",
+        "lessons": [
+          {
+            "id": 33,
+            "slug": "hierarchy-identity",
+            "title": "Resource hierarchy and Entra ID",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 34,
+            "slug": "networking",
+            "title": "VNets and network security",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 35,
+            "slug": "compute-containers",
+            "title": "Compute and containers",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 36,
+            "slug": "data-and-monitoring",
+            "title": "Data services and monitoring",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 37,
+            "slug": "serverless-integration",
+            "title": "Azure Functions, Service Bus and Event Grid",
+            "step": 5,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 38,
+            "slug": "governance",
+            "title": "Governance: Policy, landing zones and cost",
+            "step": 6,
+            "stage": "ADVANCED"
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "slug": "gcp",
+        "name": "Google Cloud (GCP)",
+        "summary": "Projects, IAM, VPC, GKE, Cloud Run, Cloud SQL and BigQuery.",
+        "level": "BEGINNER",
+        "lessons": [
+          {
+            "id": 39,
+            "slug": "projects-iam",
+            "title": "Projects and IAM",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 40,
+            "slug": "vpc",
+            "title": "Global VPC networking",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 41,
+            "slug": "compute",
+            "title": "Compute Engine, Cloud Run and GKE",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 42,
+            "slug": "data-ai",
+            "title": "Data and AI services",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 43,
+            "slug": "bigquery",
+            "title": "BigQuery hands-on",
+            "step": 5,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 44,
+            "slug": "security-ops",
+            "title": "Security and operations on GCP",
+            "step": 6,
+            "stage": "ADVANCED"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "slug": "languages",
+    "name": "Programming Languages",
+    "description": "The languages powering modern backends, tooling and AI.",
+    "icon": null,
+    "topics": [
+      {
+        "id": 8,
+        "slug": "java",
+        "name": "Java",
+        "summary": "Modern Java 21: records, streams, virtual threads and the JVM ecosystem.",
+        "level": "BEGINNER",
+        "lessons": [
+          {
+            "id": 45,
+            "slug": "setup-basics",
+            "title": "JDK setup and basics",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 49,
+            "slug": "build-tools",
+            "title": "Maven, Gradle and testing",
+            "step": 5,
+            "stage": "STARTER"
+          },
+          {
+            "id": 52,
+            "slug": "full-stack-core-java",
+            "title": "Core Java: from source code to a tested module",
+            "step": 8,
+            "stage": "STARTER"
+          },
+          {
+            "id": 59,
+            "slug": "full-stack-frontend-foundations",
+            "title": "Frontend foundations for Java developers",
+            "step": 15,
+            "stage": "STARTER"
+          },
+          {
+            "id": 46,
+            "slug": "oop-records",
+            "title": "Classes, interfaces and records",
+            "step": 2,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 47,
+            "slug": "collections-streams",
+            "title": "Collections and streams",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 48,
+            "slug": "concurrency",
+            "title": "Concurrency and virtual threads",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 53,
+            "slug": "full-stack-oop-design",
+            "title": "OOP, generics and concurrent work",
+            "step": 9,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 54,
+            "slug": "full-stack-collections-lab",
+            "title": "Collections and stream processing lab",
+            "step": 10,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 55,
+            "slug": "full-stack-jdbc-transactions",
+            "title": "JDBC transactions and database access",
+            "step": 11,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 60,
+            "slug": "thread-lifecycle-memory-model",
+            "title": "Threads, lifecycle and the Java Memory Model",
+            "step": 16,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 61,
+            "slug": "executors-futures-cancellation",
+            "title": "Executors, futures, cancellation and overload",
+            "step": 17,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 69,
+            "slug": "modern-java-clean-code-design",
+            "title": "Modern Java patterns and clean code",
+            "step": 25,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 51,
+            "slug": "modern-patterns",
+            "title": "Modern Java patterns and clean code",
+            "step": 7,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 56,
+            "slug": "full-stack-hibernate-loading",
+            "title": "Hibernate relationships and query behavior",
+            "step": 12,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 57,
+            "slug": "full-stack-spring-service",
+            "title": "Spring services, security and operations",
+            "step": 13,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 58,
+            "slug": "full-stack-api-integration",
+            "title": "Full-stack integration and delivery capstone",
+            "step": 14,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 62,
+            "slug": "locks-conditions-deadlocks",
+            "title": "Locks, conditions and deadlock prevention",
+            "step": 18,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 63,
+            "slug": "coordination-atomics-concurrent-collections",
+            "title": "Atomics, concurrent collections and coordination",
+            "step": 19,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 64,
+            "slug": "java21-virtual-threads",
+            "title": "Java 21 virtual threads and resource limits",
+            "step": 20,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 65,
+            "slug": "async-composition-structured-concurrency",
+            "title": "CompletableFuture and structured concurrency boundaries",
+            "step": 21,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 67,
+            "slug": "gc-mechanics-collector-selection",
+            "title": "GC deep dive: reachability, G1 and ZGC",
+            "step": 23,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 50,
+            "slug": "jvm-internals",
+            "title": "JVM internals: memory, GC and performance",
+            "step": 6,
+            "stage": "DEEP_DIVE"
+          },
+          {
+            "id": 66,
+            "slug": "jvm-execution-memory-deep-dive",
+            "title": "JVM deep dive: class loading, memory and JIT",
+            "step": 22,
+            "stage": "DEEP_DIVE"
+          },
+          {
+            "id": 68,
+            "slug": "jvm-performance-investigation",
+            "title": "Performance lab: JFR, GC logs and memory budgets",
+            "step": 24,
+            "stage": "DEEP_DIVE"
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "slug": "nodejs",
+        "name": "Node.js",
+        "summary": "JavaScript on the server: the event loop, async I/O, npm and HTTP services.",
+        "level": "BEGINNER",
+        "lessons": [
+          {
+            "id": 70,
+            "slug": "event-loop",
+            "title": "The event loop",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 71,
+            "slug": "async-await",
+            "title": "Promises and async/await",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 72,
+            "slug": "http-server",
+            "title": "Building an HTTP API",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 73,
+            "slug": "npm-production",
+            "title": "npm and production readiness",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 74,
+            "slug": "streams-performance",
+            "title": "Streams, worker threads and performance",
+            "step": 5,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 75,
+            "slug": "testing-security",
+            "title": "Testing and securing Node.js apps",
+            "step": 6,
+            "stage": "ADVANCED"
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "slug": "python",
+        "name": "Python",
+        "summary": "The language of data and AI: syntax, packaging, typing and async.",
+        "level": "BEGINNER",
+        "lessons": [
+          {
+            "id": 76,
+            "slug": "basics",
+            "title": "Syntax and data structures",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 77,
+            "slug": "environments",
+            "title": "Virtual environments and packaging",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 78,
+            "slug": "typing-testing",
+            "title": "Type hints, dataclasses and pytest",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 79,
+            "slug": "apis-async",
+            "title": "APIs with FastAPI and asyncio",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 80,
+            "slug": "data-stack",
+            "title": "The Python data stack: NumPy, pandas, Polars",
+            "step": 5,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 81,
+            "slug": "advanced-python",
+            "title": "Advanced Python: decorators, generators, async",
+            "step": 6,
+            "stage": "ADVANCED"
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "slug": "golang",
+        "name": "Go (Golang)",
+        "summary": "Simple, fast, compiled: goroutines, channels and cloud-native tooling.",
+        "level": "BEGINNER",
+        "lessons": [
+          {
+            "id": 82,
+            "slug": "basics",
+            "title": "Go basics and modules",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 83,
+            "slug": "structs-interfaces",
+            "title": "Structs, interfaces and errors",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 84,
+            "slug": "concurrency",
+            "title": "Goroutines and channels",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 85,
+            "slug": "http-services",
+            "title": "HTTP services in Go",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 86,
+            "slug": "generics-testing",
+            "title": "Generics, testing and benchmarks",
+            "step": 5,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 87,
+            "slug": "production-go",
+            "title": "Production Go: context, shutdown and profiling",
+            "step": 6,
+            "stage": "ADVANCED"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "slug": "ai",
+    "name": "AI: ML, Deep Learning & LLMs",
+    "description": "From classical machine learning to transformers and large language models.",
+    "icon": null,
+    "topics": [
+      {
+        "id": 12,
+        "slug": "machine-learning",
+        "name": "Machine Learning",
+        "summary": "Supervised and unsupervised learning, evaluation and scikit-learn workflows.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 88,
+            "slug": "ml-fundamentals",
+            "title": "What is machine learning?",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 89,
+            "slug": "first-model",
+            "title": "Train your first model",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 90,
+            "slug": "evaluation",
+            "title": "Evaluation and overfitting",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 91,
+            "slug": "features-pipelines",
+            "title": "Feature engineering and pipelines",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 92,
+            "slug": "unsupervised",
+            "title": "Unsupervised learning: clustering and PCA",
+            "step": 5,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 93,
+            "slug": "project-churn",
+            "title": "Project: end-to-end churn prediction",
+            "step": 6,
+            "stage": "ADVANCED"
+          }
+        ]
+      },
+      {
+        "id": 13,
+        "slug": "deep-learning",
+        "name": "Deep Learning",
+        "summary": "Neural networks, backpropagation, CNNs and training with PyTorch.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 94,
+            "slug": "neural-networks",
+            "title": "Neurons, layers and activations",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 95,
+            "slug": "pytorch-basics",
+            "title": "PyTorch training loop",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 96,
+            "slug": "cnns-rnns",
+            "title": "CNNs and sequence models",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 97,
+            "slug": "training-tips",
+            "title": "Training at scale",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 98,
+            "slug": "computer-vision-project",
+            "title": "Project: image classifier with transfer learning",
+            "step": 5,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 99,
+            "slug": "generative-models",
+            "title": "Generative models: autoencoders, GANs, diffusion",
+            "step": 6,
+            "stage": "ADVANCED"
+          }
+        ]
+      },
+      {
+        "id": 14,
+        "slug": "transformers",
+        "name": "Transformers",
+        "summary": "Attention, encoder/decoder architectures and the Hugging Face ecosystem.",
+        "level": "ADVANCED",
+        "lessons": [
+          {
+            "id": 100,
+            "slug": "attention",
+            "title": "Self-attention explained",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 101,
+            "slug": "architecture",
+            "title": "Encoder, decoder and positional encoding",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 102,
+            "slug": "hugging-face",
+            "title": "Using Hugging Face Transformers",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 103,
+            "slug": "fine-tuning",
+            "title": "Fine-tuning and LoRA",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 104,
+            "slug": "build-from-scratch",
+            "title": "Build a mini transformer block from scratch",
+            "step": 5,
+            "stage": "DEEP_DIVE"
+          },
+          {
+            "id": 105,
+            "slug": "efficiency",
+            "title": "Efficient transformers: KV cache, quantization, MoE",
+            "step": 6,
+            "stage": "DEEP_DIVE"
+          }
+        ]
+      },
+      {
+        "id": 15,
+        "slug": "llms",
+        "name": "Large Language Models (LLMs)",
+        "summary": "Prompting, embeddings, RAG, agents and running LLMs in production.",
+        "level": "ADVANCED",
+        "lessons": [
+          {
+            "id": 106,
+            "slug": "how-llms-work",
+            "title": "How LLMs work",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 107,
+            "slug": "prompting",
+            "title": "Prompt engineering",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 108,
+            "slug": "embeddings-rag",
+            "title": "Embeddings and RAG",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 109,
+            "slug": "agents-production",
+            "title": "Agents, tools and production",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 110,
+            "slug": "build-rag-app",
+            "title": "Project: build a RAG chatbot over your docs",
+            "step": 5,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 111,
+            "slug": "agents-mcp",
+            "title": "Tool calling, agents and MCP",
+            "step": 6,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 112,
+            "slug": "llmops",
+            "title": "LLMOps: evaluation, serving and cost",
+            "step": 7,
+            "stage": "ADVANCED"
+          }
+        ]
+      },
+      {
+        "id": 16,
+        "slug": "mlops",
+        "name": "MLOps",
+        "summary": "Take models from notebook to production: tracking, registry, serving and monitoring.",
+        "level": "ADVANCED",
+        "lessons": [
+          {
+            "id": 113,
+            "slug": "lifecycle",
+            "title": "The ML lifecycle and why MLOps",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 114,
+            "slug": "mlflow",
+            "title": "Experiment tracking and registry with MLflow",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 115,
+            "slug": "serving",
+            "title": "Model serving patterns",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 116,
+            "slug": "monitoring",
+            "title": "Monitoring models in production",
+            "step": 4,
+            "stage": "ADVANCED"
+          }
+        ]
+      },
+      {
+        "id": 17,
+        "slug": "vector-databases",
+        "name": "Vector Databases & Semantic Search",
+        "summary": "Store embeddings and search by meaning: the backbone of RAG and recommendations.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 117,
+            "slug": "embeddings",
+            "title": "Embeddings and similarity",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 118,
+            "slug": "ann-indexes",
+            "title": "Approximate nearest neighbour indexes",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 119,
+            "slug": "choosing",
+            "title": "Choosing a vector store",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 120,
+            "slug": "hybrid-search",
+            "title": "Hybrid search and re-ranking",
+            "step": 4,
+            "stage": "ADVANCED"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "slug": "backend",
+    "name": "Backend Frameworks",
+    "description": "Build production APIs with Spring Boot and TypeScript.",
+    "icon": null,
+    "topics": [
+      {
+        "id": 18,
+        "slug": "spring-boot",
+        "name": "Spring Boot",
+        "summary": "Build REST APIs in Java with Spring Boot 3, JPA, security and testing.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 121,
+            "slug": "getting-started",
+            "title": "Bootstrap a project",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 122,
+            "slug": "rest-controllers",
+            "title": "REST controllers and validation",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 123,
+            "slug": "data-jpa",
+            "title": "Spring Data JPA and Flyway",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 124,
+            "slug": "security-testing",
+            "title": "Security, testing and observability",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 125,
+            "slug": "exception-handling",
+            "title": "Global error handling and API design",
+            "step": 5,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 126,
+            "slug": "caching-messaging",
+            "title": "Caching, async messaging and resilience",
+            "step": 6,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 127,
+            "slug": "native-and-deploy",
+            "title": "Production: Docker, native images and Kubernetes",
+            "step": 7,
+            "stage": "DEEP_DIVE"
+          }
+        ]
+      },
+      {
+        "id": 19,
+        "slug": "typescript-nestjs",
+        "name": "TypeScript & NestJS",
+        "summary": "Type-safe backends with TypeScript and the NestJS framework.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 128,
+            "slug": "typescript-essentials",
+            "title": "TypeScript essentials",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 129,
+            "slug": "nest-architecture",
+            "title": "NestJS modules, controllers and providers",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 130,
+            "slug": "validation-persistence",
+            "title": "DTO validation and persistence",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 131,
+            "slug": "auth-testing",
+            "title": "Auth, guards and testing",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 132,
+            "slug": "advanced-types",
+            "title": "Advanced TypeScript types",
+            "step": 5,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 133,
+            "slug": "microservices-nest",
+            "title": "NestJS microservices, queues and GraphQL",
+            "step": 6,
+            "stage": "ADVANCED"
+          }
+        ]
+      },
+      {
+        "id": 20,
+        "slug": "microservices",
+        "name": "Microservices Architecture",
+        "summary": "Service boundaries, communication, data ownership and resilience patterns.",
+        "level": "ADVANCED",
+        "lessons": [
+          {
+            "id": 134,
+            "slug": "when-and-why",
+            "title": "Monolith vs microservices",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 135,
+            "slug": "communication",
+            "title": "Sync vs async communication",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 136,
+            "slug": "data-patterns",
+            "title": "Data ownership, sagas and the outbox",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 137,
+            "slug": "resilience",
+            "title": "Resilience patterns",
+            "step": 4,
+            "stage": "ADVANCED"
+          }
+        ]
+      },
+      {
+        "id": 21,
+        "slug": "redis",
+        "name": "Redis & Caching",
+        "summary": "In-memory data structures for caching, sessions, rate limiting and queues.",
+        "level": "BEGINNER",
+        "lessons": [
+          {
+            "id": 138,
+            "slug": "data-structures",
+            "title": "Redis data structures",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 139,
+            "slug": "caching-patterns",
+            "title": "Caching patterns",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 140,
+            "slug": "rate-limiting-sessions",
+            "title": "Rate limiting, sessions and locks",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "slug": "data",
+    "name": "Data Platforms",
+    "description": "Databases, lakehouses and cloud data warehouses.",
+    "icon": null,
+    "topics": [
+      {
+        "id": 22,
+        "slug": "databases-sql",
+        "name": "Databases & SQL",
+        "summary": "Relational modelling, SQL, indexing and choosing the right database.",
+        "level": "BEGINNER",
+        "lessons": [
+          {
+            "id": 141,
+            "slug": "relational-model",
+            "title": "Relational modelling",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 142,
+            "slug": "sql-queries",
+            "title": "Joins, aggregates and window functions",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 143,
+            "slug": "indexes-transactions",
+            "title": "Indexes and transactions",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 144,
+            "slug": "choosing",
+            "title": "OLTP vs OLAP vs NoSQL",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 146,
+            "slug": "data-modeling-warehouse",
+            "title": "Dimensional modelling for analytics",
+            "step": 6,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 145,
+            "slug": "postgres-deep-dive",
+            "title": "PostgreSQL deep dive",
+            "step": 5,
+            "stage": "DEEP_DIVE"
+          }
+        ]
+      },
+      {
+        "id": 23,
+        "slug": "databricks",
+        "name": "Databricks",
+        "summary": "The lakehouse: Spark, Delta Lake, Unity Catalog and ML on Databricks.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 147,
+            "slug": "lakehouse",
+            "title": "The lakehouse concept",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 148,
+            "slug": "spark-basics",
+            "title": "Apache Spark DataFrames",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 149,
+            "slug": "delta-medallion",
+            "title": "Delta Lake and the medallion architecture",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 150,
+            "slug": "governance-ml",
+            "title": "Unity Catalog, workflows and ML",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 151,
+            "slug": "structured-streaming",
+            "title": "Structured Streaming and Auto Loader",
+            "step": 5,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 152,
+            "slug": "performance-cost",
+            "title": "Spark performance and cost tuning",
+            "step": 6,
+            "stage": "DEEP_DIVE"
+          }
+        ]
+      },
+      {
+        "id": 24,
+        "slug": "snowflake",
+        "name": "Snowflake",
+        "summary": "The AI Data Cloud: warehouses, loading data, Snowpark and Cortex AI.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 153,
+            "slug": "architecture",
+            "title": "Snowflake architecture",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 154,
+            "slug": "loading-data",
+            "title": "Databases, stages and loading data",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 155,
+            "slug": "pipelines",
+            "title": "Transformations: Dynamic Tables, Streams and Tasks",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 156,
+            "slug": "snowpark-cortex",
+            "title": "Snowpark and Cortex AI",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 157,
+            "slug": "security-governance",
+            "title": "Security and governance in Snowflake",
+            "step": 5,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 158,
+            "slug": "performance-cost",
+            "title": "Performance tuning and cost management",
+            "step": 6,
+            "stage": "DEEP_DIVE"
+          }
+        ]
+      },
+      {
+        "id": 25,
+        "slug": "kafka",
+        "name": "Apache Kafka & Event Streaming",
+        "summary": "Durable, scalable event streams for microservices and real-time data pipelines.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 159,
+            "slug": "core-concepts",
+            "title": "Topics, partitions and consumer groups",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 160,
+            "slug": "produce-consume",
+            "title": "Produce and consume events",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 161,
+            "slug": "reliability",
+            "title": "Delivery guarantees and schemas",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 162,
+            "slug": "ecosystem",
+            "title": "Kafka Connect, stream processing and managed Kafka",
+            "step": 4,
+            "stage": "ADVANCED"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "slug": "devops",
+    "name": "DevOps & Platform Engineering",
+    "description": "Ship safely and often: pipelines, GitOps, observability and reliability.",
+    "icon": null,
+    "topics": [
+      {
+        "id": 26,
+        "slug": "ci-cd",
+        "name": "CI/CD with GitHub Actions",
+        "summary": "Automate build, test, security scanning and deployment on every commit.",
+        "level": "BEGINNER",
+        "lessons": [
+          {
+            "id": 163,
+            "slug": "concepts",
+            "title": "CI/CD concepts",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 164,
+            "slug": "first-workflow",
+            "title": "Your first GitHub Actions workflow",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 165,
+            "slug": "build-push-images",
+            "title": "Build, scan and push container images",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 166,
+            "slug": "deploy-strategies",
+            "title": "Deployment strategies and environments",
+            "step": 4,
+            "stage": "ADVANCED"
+          }
+        ]
+      },
+      {
+        "id": 27,
+        "slug": "helm-gitops",
+        "name": "Helm & GitOps (Argo CD)",
+        "summary": "Package Kubernetes apps with Helm and continuously deploy them from Git.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 167,
+            "slug": "helm-basics",
+            "title": "Helm charts",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 168,
+            "slug": "helm-vs-kustomize",
+            "title": "Helm vs Kustomize",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 169,
+            "slug": "argocd",
+            "title": "GitOps with Argo CD",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 170,
+            "slug": "progressive-delivery",
+            "title": "Progressive delivery with Argo Rollouts",
+            "step": 4,
+            "stage": "ADVANCED"
+          }
+        ]
+      },
+      {
+        "id": 28,
+        "slug": "observability",
+        "name": "Observability: Prometheus, Grafana & OpenTelemetry",
+        "summary": "Metrics, logs and traces to understand and debug distributed systems.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 171,
+            "slug": "three-pillars",
+            "title": "Metrics, logs and traces",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 172,
+            "slug": "prometheus-grafana",
+            "title": "Prometheus and Grafana",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 173,
+            "slug": "opentelemetry",
+            "title": "Distributed tracing with OpenTelemetry",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 174,
+            "slug": "slos-alerting",
+            "title": "SLOs, alerting and incident response",
+            "step": 4,
+            "stage": "ADVANCED"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "slug": "interview-preparation",
+    "name": "Interview Preparation",
+    "description": "Build clear stories, solve technical problems out loud, and practise the interviews you want to pass.",
+    "icon": "🎯",
+    "topics": [
+      {
+        "id": 29,
+        "slug": "behavioral-interviews",
+        "name": "Behavioral Interviews",
+        "summary": "Build honest, specific stories that show how you work with people and make decisions.",
+        "level": "BEGINNER",
+        "lessons": [
+          {
+            "id": 175,
+            "slug": "build-your-story-bank",
+            "title": "Build a story bank with STAR",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 176,
+            "slug": "tell-me-about-yourself",
+            "title": "Answer “Tell me about yourself”",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 177,
+            "slug": "conflict-and-feedback",
+            "title": "Talk about conflict and feedback",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 178,
+            "slug": "failure-and-learning",
+            "title": "Discuss a setback with ownership",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          }
+        ]
+      },
+      {
+        "id": 30,
+        "slug": "coding-interviews",
+        "name": "Coding Interviews",
+        "summary": "Turn an unfamiliar prompt into a correct, tested solution while communicating your reasoning.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 179,
+            "slug": "clarify-before-coding",
+            "title": "Clarify the problem before coding",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 180,
+            "slug": "brute-force-to-better",
+            "title": "Move from a baseline to an efficient solution",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 181,
+            "slug": "recognize-common-patterns",
+            "title": "Choose a pattern from the shape of the problem",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 182,
+            "slug": "test-and-explain",
+            "title": "Test your solution and explain its cost",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          }
+        ]
+      },
+      {
+        "id": 31,
+        "slug": "system-design-interviews",
+        "name": "System Design Interviews",
+        "summary": "Structure open-ended design problems around requirements, data, bottlenecks, and trade-offs.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 183,
+            "slug": "scope-the-design",
+            "title": "Scope the problem and its requirements",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 184,
+            "slug": "design-apis-and-data",
+            "title": "Model the API and the core data",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 185,
+            "slug": "scale-and-reliability",
+            "title": "Find bottlenecks and protect reliability",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 186,
+            "slug": "communicate-tradeoffs",
+            "title": "Drive the conversation with trade-offs",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          }
+        ]
+      },
+      {
+        "id": 32,
+        "slug": "sql-interviews",
+        "name": "SQL Interviews",
+        "summary": "Write readable queries and reason carefully about joins, aggregation, nulls, and ranking.",
+        "level": "BEGINNER",
+        "lessons": [
+          {
+            "id": 187,
+            "slug": "read-the-schema",
+            "title": "Read the schema and define the result",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 188,
+            "slug": "joins-and-aggregates",
+            "title": "Use joins and aggregates without changing the grain",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 189,
+            "slug": "window-functions",
+            "title": "Rank and compare rows with window functions",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 190,
+            "slug": "nulls-and-query-review",
+            "title": "Handle nulls and review your query",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          }
+        ]
+      },
+      {
+        "id": 33,
+        "slug": "devops-cloud-interviews",
+        "name": "DevOps & Cloud Interviews",
+        "summary": "Explain delivery systems, troubleshoot production symptoms, and make safe infrastructure trade-offs.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 191,
+            "slug": "troubleshoot-systematically",
+            "title": "Troubleshoot from symptoms to evidence",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 192,
+            "slug": "explain-a-delivery-pipeline",
+            "title": "Explain a safe CI/CD pipeline",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 193,
+            "slug": "kubernetes-first-response",
+            "title": "Respond to a Kubernetes workload issue",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 194,
+            "slug": "reliability-and-incidents",
+            "title": "Discuss reliability and incident learning",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "slug": "forward-deployed-engineering",
+    "name": "Forward Deployed Engineering",
+    "description": "Work with customers inside their environment, turn messy problems into working software, and carry what you learn back to the product.",
+    "icon": null,
+    "topics": [
+      {
+        "id": 34,
+        "slug": "forward-deployed-engineer",
+        "name": "Forward Deployed Engineer (FDE)",
+        "summary": "Scope real customer problems, prototype against real data, evaluate before trusting, ship inside the customer's controls, measure impact, and hand off so the work outlives you.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 195,
+            "slug": "role-overview",
+            "title": "What a forward deployed engineer does",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 196,
+            "slug": "customer-discovery",
+            "title": "Discovery: finding the problem worth solving",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 197,
+            "slug": "building-prototypes",
+            "title": "Prototype against real data, then decide",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 198,
+            "slug": "data-access-and-security",
+            "title": "Working safely inside customer systems",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 199,
+            "slug": "evaluation-and-guardrails",
+            "title": "Evaluate AI solutions before customers rely on them",
+            "step": 5,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 200,
+            "slug": "production-handoff",
+            "title": "From deployment to ownership",
+            "step": 6,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 201,
+            "slug": "measuring-impact",
+            "title": "Measuring impact and return on investment",
+            "step": 7,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 202,
+            "slug": "communicating-trade-offs",
+            "title": "Communicating trade-offs and risks",
+            "step": 8,
+            "stage": "ADVANCED"
+          }
+        ]
+      }
+    ]
+  }
+]
