@@ -38,6 +38,12 @@ const details: Record<
     question: "node-concurrency-limit",
     outcome: "Explain the event loop, async code and TypeScript types, and build APIs that hold up.",
   },
+  "go-interviews": {
+    icon: "code",
+    area: "GO",
+    question: "go-nil-error-interface",
+    outcome: "Explain slices, interfaces, goroutines and the runtime, and write idiomatic Go.",
+  },
   "system-design-interviews": {
     icon: "layers",
     area: "SYSTEMS THINKING",
@@ -186,7 +192,7 @@ export default function InterviewPrepPage() {
       </section>
       <section id="tracks">
         <SectionHeading
-          kicker="EIGHT WAYS TO GET SHARPER"
+          kicker="NINE WAYS TO GET SHARPER"
           title="Choose the conversation you’re preparing for."
           description="Study the foundations in each track, then try a related exercise in the practice room."
         />

@@ -83,11 +83,83 @@ Use `slices.Equal`, `maps.Equal` or a hand-written method when you need value eq
 
 Save as `values.go`.
 
-@@CODE:values@@
+```go
+package main
+
+import (
+	"fmt"
+	"strings"
+	"unicode/utf8"
+)
+
+type Point struct{ X, Y int }
+
+type Counter struct{ n int }
+
+func (c Counter) IncValue()    { c.n++ } // works on a copy
+func (c *Counter) IncPointer() { c.n++ } // works on the caller's value
+
+type Animal struct{ Name string }
+
+func (a Animal) Describe() string { return "animal " + a.Name }
+
+type Dog struct {
+	Animal // embedded: its fields and methods are promoted
+	Breed  string
+}
+
+func main() {
+	var p Point
+	var s []int
+	var m map[string]int
+	var ptr *Point
+	fmt.Println(p, s == nil, len(s), m == nil, m["missing"], ptr == nil)
+
+	a := Point{1, 2}
+	b := a // assignment copies the whole struct
+	b.X = 10
+	fmt.Println(a, b, a == Point{1, 2})
+
+	var c Counter
+	c.IncValue()
+	c.IncPointer() // Go takes &c for you because c is addressable
+	fmt.Println(c.n)
+
+	d := Dog{Animal: Animal{Name: "Rex"}, Breed: "collie"}
+	fmt.Println(d.Describe(), d.Name, d.Animal.Name)
+
+	word := "héllo"
+	fmt.Println(len(word), utf8.RuneCountInString(word), word[1])
+	var parts []string
+	for i, r := range word { // i is a byte offset, r is a rune
+		parts = append(parts, fmt.Sprintf("%d:%c", i, r))
+	}
+	fmt.Println(strings.Join(parts, " "))
+
+	bs := []byte(word) // the conversion copies the bytes
+	bs[0] = 'H'
+	fmt.Println(word, string(bs))
+
+	bad := string([]byte{0xff, 'a'})
+	for _, r := range bad {
+		fmt.Printf("%U ", r)
+	}
+	fmt.Println(utf8.ValidString(bad))
+}
+```
 
 Run `go run values.go`. Expected output:
 
-@@OUT:values@@
+```text
+{0 0} true 0 true 0 true
+{1 2} {10 2} true
+1
+animal Rex Rex Rex
+6 5 195
+0:h 1:é 3:l 4:l 5:o
+héllo Héllo
+U+FFFD U+0061 false
+```
 
 Read it line by line. `b := a` copied the struct, so `a` kept `X: 1`. `IncValue` changed a copy and was lost, and
 `IncPointer` changed `c`. `"héllo"` is six bytes but five runes, `word[1]` is the first byte of `é` (195), and the

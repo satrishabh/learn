@@ -33,7 +33,8 @@
       "machine-learning",
       "deep-learning",
       "transformers",
-      "mlops"
+      "mlops",
+      "python-interviews"
     ],
     "outcomes": [
       "Prepare data and train baseline models",
@@ -105,6 +106,7 @@
       "spring-boot",
       "databases-sql",
       "docker",
+      "nodejs-interviews",
       "coding-interviews"
     ],
     "outcomes": [

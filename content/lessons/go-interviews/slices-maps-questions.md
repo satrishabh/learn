@@ -76,11 +76,87 @@ Two related traps that did not change:
 
 Save as `slices.go`.
 
-@@CODE:slices@@
+```go
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"maps"
+	"slices"
+	"strings"
+)
+
+func main() {
+	// Two appends to the same slice share its spare capacity.
+	base := make([]int, 3, 4)
+	x := append(base, 1)
+	y := append(base, 2) // writes to the same backing array slot as x[3]
+	fmt.Println(x, y, len(base), cap(base))
+
+	// A sub-slice can overwrite its parent's elements.
+	nums := []int{1, 2, 3, 4, 5}
+	head := nums[:2]
+	head = append(head, 99) // cap(head) is 5, so this writes nums[2]
+	fmt.Println(nums, head)
+
+	// A full slice expression caps the capacity, so append must copy.
+	nums = []int{1, 2, 3, 4, 5}
+	safe := nums[:2:2]
+	safe = append(safe, 99)
+	fmt.Println(nums, safe)
+
+	// copy copies min(len(dst), len(src)) elements.
+	dst := make([]int, 2)
+	n := copy(dst, []int{7, 8, 9})
+	fmt.Println(n, dst)
+
+	// nil and empty slices behave the same, except where nil is observable.
+	var nilSlice []string
+	empty := []string{}
+	a, _ := json.Marshal(nilSlice)
+	b, _ := json.Marshal(empty)
+	fmt.Println(len(nilSlice), len(empty), nilSlice == nil, empty == nil, string(a), string(b))
+
+	// Map iteration order is unspecified: sort the keys for stable output.
+	ages := map[string]int{"cara": 31, "abe": 40, "bo": 25}
+	var pairs []string
+	for _, k := range slices.Sorted(maps.Keys(ages)) {
+		pairs = append(pairs, fmt.Sprintf("%s=%d", k, ages[k]))
+	}
+	fmt.Println(strings.Join(pairs, " "))
+
+	// comma-ok tells "missing" apart from "present with the zero value".
+	ages["dee"] = 0
+	_, okDee := ages["dee"]
+	_, okEve := ages["eve"]
+	fmt.Println(ages["dee"], okDee, ages["eve"], okEve)
+
+	// Since Go 1.22, each loop iteration has its own variable.
+	var prints []func() int
+	for i := range 3 {
+		prints = append(prints, func() int { return i })
+	}
+	var got []int
+	for _, f := range prints {
+		got = append(got, f())
+	}
+	fmt.Println(got)
+}
+```
 
 Run `go run slices.go`. Expected output:
 
-@@OUT:slices@@
+```text
+[0 0 0 2] [0 0 0 2] 3 4
+[1 2 99 4 5] [1 2 99]
+[1 2 3 4 5] [1 2 99]
+2 [7 8]
+0 0 true false null []
+abe=40 bo=25 cara=31
+0 true 0 false
+[0 1 2]
+```
 
 The first line shows both appends writing the same slot, so `x` changed after it was created. The second line
 shows the sub-slice overwriting `nums[2]`, and the third shows the full slice expression preventing it.

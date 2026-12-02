@@ -1962,5 +1962,165 @@
       "Sync: each device pulls changes since its last cursor; conflicting edits create a conflicted copy.",
       "Sharing: permission rows and revocable link tokens, checked on every read; then quotas, scanning and monitoring."
     ]
+  },
+  {
+    "id": "go-slice-aliasing",
+    "category": "Coding",
+    "title": "Find the slice that changed behind your back",
+    "difficulty": "Foundation",
+    "minutes": 10,
+    "topic": "go-interviews",
+    "prompt": "A report function takes the first three scores with top := scores[:3], appends a bonus score with top = append(top, bonus), and prints both. Afterwards the caller's scores slice has a different fourth element, but only for some inputs. Explain exactly why, and fix the function so the caller's slice never changes.",
+    "constraints": [
+      "scores can be any length of at least three.",
+      "The caller keeps using scores after the call.",
+      "Explain the bug in terms of the slice header: pointer, length and capacity."
+    ],
+    "hints": [
+      "What is cap(scores[:3]) when scores has ten elements? And when it has exactly three?",
+      "Which append writes into the existing backing array, and which allocates a new one?"
+    ],
+    "criteria": [
+      "I explained that slicing shares the backing array.",
+      "I explained that append writes in place when length is below capacity.",
+      "I explained why the bug appears only when scores has more than three elements.",
+      "I fixed it with a full slice expression or slices.Clone.",
+      "I described a test that checks the caller's slice is unchanged."
+    ],
+    "outline": [
+      "scores[:3] has length 3 but capacity len(scores), pointing at the same array.",
+      "With spare capacity, append writes bonus into scores[3]: the caller sees it.",
+      "With exactly three elements there is no spare capacity, so append copies and the bug hides.",
+      "Fix: top := scores[:3:3], or top := slices.Clone(scores[:3]), before appending.",
+      "Test: copy scores, call the function, and compare with slices.Equal."
+    ]
+  },
+  {
+    "id": "go-nil-error-interface",
+    "category": "Coding",
+    "title": "Fix the nil error that wasn't nil",
+    "difficulty": "Foundation",
+    "minutes": 10,
+    "topic": "go-interviews",
+    "prompt": "A validate function declares var verr *ValidationError, sets it only when a field is invalid, and ends with return verr. Its return type is error. Every caller now logs a failure, even for valid input, but printing the error shows <nil>. Explain why, and fix the function and the pattern that caused it.",
+    "constraints": [
+      "ValidationError has a pointer receiver Error method.",
+      "Callers check if err != nil.",
+      "Explain what an interface value contains."
+    ],
+    "hints": [
+      "When is an interface value equal to nil?",
+      "What dynamic type does the returned error have when verr is a nil pointer?"
+    ],
+    "criteria": [
+      "I explained that an interface is a pair of dynamic type and value.",
+      "I explained that a nil *ValidationError inside an error makes the error non-nil.",
+      "I returned a literal nil on success.",
+      "I recommended declaring error variables with type error.",
+      "I wrote or described a test that calls validate with valid input and asserts err == nil."
+    ],
+    "outline": [
+      "return verr converts a nil *ValidationError to error: (type *ValidationError, value nil).",
+      "That interface is not nil, because its type is set.",
+      "fmt prints <nil> because it formats the nil pointer inside.",
+      "Fix: if invalid { return &ValidationError{...} }; return nil.",
+      "Test valid input asserts err == nil, so the bug can't come back."
+    ]
+  },
+  {
+    "id": "go-error-design",
+    "category": "Coding",
+    "title": "Design errors for a repository layer",
+    "difficulty": "Intermediate",
+    "minutes": 15,
+    "topic": "go-interviews",
+    "prompt": "Design the errors for a UserRepository with GetByID(ctx, id) backed by a SQL database. The HTTP handler above it must return 404 when the user doesn't exist, 400 when the id is invalid, and 500 for anything else, and the logs must show the full cause. Write the error types, the repository code paths, and the handler's checks.",
+    "constraints": [
+      "The handler must not import database/sql or compare error strings.",
+      "Logs must keep the original database error.",
+      "Callers must be able to read which field was invalid."
+    ],
+    "hints": [
+      "Which condition needs only a yes or no, and which needs data? That decides sentinel or typed.",
+      "Where does sql.ErrNoRows get translated, and should you wrap it or replace it?"
+    ],
+    "criteria": [
+      "I used a sentinel ErrNotFound for the missing user.",
+      "I used a typed *InvalidIDError carrying the field or value.",
+      "I added context with fmt.Errorf and %w so the chain stays inspectable.",
+      "I translated sql.ErrNoRows inside the repository instead of leaking it.",
+      "The handler used errors.Is and errors.As (or errors.AsType) to choose the status."
+    ],
+    "outline": [
+      "var ErrNotFound = errors.New(\"user not found\"); type InvalidIDError struct{ ID string }.",
+      "Validate the id first and return &InvalidIDError{ID: id}.",
+      "On sql.ErrNoRows return fmt.Errorf(\"get user %s: %w\", id, ErrNotFound).",
+      "Wrap other database errors with %w and the operation name for the logs.",
+      "Handler: errors.Is(err, ErrNotFound) gives 404, errors.As to *InvalidIDError gives 400, otherwise log and 500."
+    ]
+  },
+  {
+    "id": "go-goroutine-leak",
+    "category": "Coding",
+    "title": "Fix a goroutine leak",
+    "difficulty": "Intermediate",
+    "minutes": 15,
+    "topic": "go-interviews",
+    "prompt": "A service calls three pricing backends concurrently. Each call runs in its own goroutine and sends its result on an unbuffered channel. The function returns the first successful price. After a day in production, the goroutine count is in the hundreds of thousands and memory keeps growing. Explain the leak and fix it.",
+    "constraints": [
+      "The function must still return as soon as the first price arrives.",
+      "Slow backends must stop work when the caller no longer needs them.",
+      "The caller passes a context.Context."
+    ],
+    "hints": [
+      "What happens to the second and third goroutines when they try to send after the function has returned?",
+      "Which two changes make every send able to finish, and every backend call able to stop?"
+    ],
+    "criteria": [
+      "I explained that the remaining senders block forever on the unbuffered channel.",
+      "I fixed the blocked sends with a buffered channel of size three, or a select on ctx.Done().",
+      "I derived a cancellable context and cancelled it when returning.",
+      "I passed the context into each backend call so slow calls stop.",
+      "I described how to confirm the fix with the goroutine profile or a goroutine count in a test."
+    ],
+    "outline": [
+      "The first receive returns; the other two goroutines block on ch <- price with no receiver.",
+      "ctx, cancel := context.WithCancel(parent); defer cancel().",
+      "results := make(chan result, 3), so every send can complete.",
+      "Each goroutine calls the backend with ctx and sends once.",
+      "Check /debug/pprof/goroutine, or the goroutineleak profile in Go 1.27, before and after."
+    ]
+  },
+  {
+    "id": "go-concurrent-cache",
+    "category": "Coding",
+    "title": "Build a concurrent cache that loads each key once",
+    "difficulty": "Advanced",
+    "minutes": 20,
+    "topic": "go-interviews",
+    "prompt": "Write a Cache type with Get(ctx, key) (string, error) that returns a cached value or loads it with a slow loader function. When a hundred goroutines ask for the same missing key at once, the loader must run once and all of them must get its result. A caller whose context is cancelled must stop waiting.",
+    "constraints": [
+      "Safe for concurrent use: go test -race must pass.",
+      "Don't hold a lock while the loader runs.",
+      "A failed load must not be cached forever."
+    ],
+    "hints": [
+      "Store an in-flight entry per key that waiting goroutines can block on, such as a struct with a done channel.",
+      "Closing a channel wakes every waiter at once. Where does the waiter's select on ctx.Done() go?"
+    ],
+    "criteria": [
+      "I guarded the map with a sync.Mutex and kept the critical sections short.",
+      "I ran the loader outside the lock and only once per key.",
+      "Waiters blocked on a channel that is closed when the load finishes.",
+      "Waiters selected on ctx.Done() and returned ctx.Err() when cancelled.",
+      "I removed failed entries and tested with many goroutines under -race."
+    ],
+    "outline": [
+      "type entry struct{ done chan struct{}; val string; err error }; the cache has mu sync.Mutex and m map[string]*entry.",
+      "Get locks, looks up the key; if missing, stores a new entry and becomes the loader; then unlocks.",
+      "The loader calls the function, sets val and err, then close(e.done); on error it deletes the entry under the lock.",
+      "Waiters: select { case <-e.done: return e.val, e.err; case <-ctx.Done(): return \"\", ctx.Err() }.",
+      "Test: 100 goroutines with a counting loader, assert one call, and run with -race."
+    ]
   }
 ]

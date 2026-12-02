@@ -1909,6 +1909,85 @@
         ]
       },
       {
+        "id": 38,
+        "slug": "go-interviews",
+        "name": "Go Interviews",
+        "summary": "Answer Go questions on values, slices, interfaces, errors, concurrency and the runtime with the mechanism, an example and the trade-off.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 236,
+            "slug": "how-go-interviews-work",
+            "title": "How Go interviews work and how to answer",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 237,
+            "slug": "types-values-questions",
+            "title": "Values, pointers, structs and strings",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 238,
+            "slug": "slices-maps-questions",
+            "title": "Slices and maps: headers, aliasing and loop variables",
+            "step": 3,
+            "stage": "STARTER"
+          },
+          {
+            "id": 239,
+            "slug": "interfaces-methods-questions",
+            "title": "Interfaces, method sets and generics",
+            "step": 4,
+            "stage": "STARTER"
+          },
+          {
+            "id": 240,
+            "slug": "errors-defer-panic-questions",
+            "title": "Errors, defer, panic and recover",
+            "step": 5,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 241,
+            "slug": "goroutines-channels-questions",
+            "title": "Goroutines and channels: closing, select and leaks",
+            "step": 6,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 242,
+            "slug": "go-coding-round",
+            "title": "Coding rounds in idiomatic Go",
+            "step": 7,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 243,
+            "slug": "sync-context-questions",
+            "title": "The sync package, context and the race detector",
+            "step": 8,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 244,
+            "slug": "runtime-performance-questions",
+            "title": "Scheduler, garbage collector and profiling",
+            "step": 9,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 245,
+            "slug": "mock-interview-plan",
+            "title": "A Go mock interview and a two-week plan",
+            "step": 10,
+            "stage": "DEEP_DIVE"
+          }
+        ]
+      },
+      {
         "id": 31,
         "slug": "system-design-interviews",
         "name": "System Design Interviews",

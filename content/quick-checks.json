@@ -7238,5 +7238,311 @@
       "answer": 1,
       "explain": "The seats are no longer held by that hold, so the sale can't complete without overselling; refund instead."
     }
+  ],
+  "go-interviews/how-go-interviews-work": [
+    {
+      "question": "Which answer to \"Is a Go map safe to use from several goroutines?\" best matches the four-move structure?",
+      "options": [
+        "Explains that concurrent writes are a race that usually crashes with a fatal error recover can't catch, gives the mutex fix, says when sync.Map fits, and mentions finding it with -race",
+        "\"No, you need a mutex.\"",
+        "Lists every function in the sync package",
+        "Says it depends, and waits for the interviewer to narrow the question"
+      ],
+      "answer": 0,
+      "explain": "A strong answer defines, shows the mechanism, gives the trade-off or trap, and connects it to experience or a way to verify it."
+    },
+    {
+      "question": "A module's go.mod says `go 1.21`, and you build it with Go 1.27. How do `for` loop variables behave?",
+      "options": [
+        "Each iteration gets its own variable, because the toolchain is 1.27",
+        "One variable is shared by all iterations, because the module declares go 1.21",
+        "It doesn't compile until you change the go directive",
+        "It depends on GOMAXPROCS"
+      ],
+      "answer": 1,
+      "explain": "The per-iteration loop variable applies to modules that declare go 1.22 or later. Older modules keep the old semantics with a newer toolchain."
+    }
+  ],
+  "go-interviews/types-values-questions": [
+    {
+      "question": "What does `len(\"héllo\")` return?",
+      "options": [
+        "5",
+        "6",
+        "10",
+        "It depends on the platform"
+      ],
+      "answer": 1,
+      "explain": "len counts bytes. In UTF-8, é is two bytes, so the string is six bytes but five runes."
+    },
+    {
+      "question": "A struct type has a field of type `[]string`. What happens if you compare two values of it with `==`?",
+      "options": [
+        "It compares the slices element by element",
+        "It compares the slice headers' pointers",
+        "It doesn't compile, because structs containing slices aren't comparable",
+        "It compiles but always returns false"
+      ],
+      "answer": 2,
+      "explain": "Slices aren't comparable, so neither is a struct that contains one. Use slices.Equal or a method of your own."
+    },
+    {
+      "question": "`c` is a local `Counter` variable, and `Inc` has a pointer receiver. What does `c.Inc()` do?",
+      "options": [
+        "It doesn't compile, because c isn't a pointer",
+        "Go calls (&c).Inc(), so the change is visible in c",
+        "It changes a copy of c, so c is unchanged",
+        "It panics with a nil pointer dereference"
+      ],
+      "answer": 1,
+      "explain": "c is addressable, so Go takes its address for you. A map element isn't addressable, so the same call on m[k] doesn't compile."
+    }
+  ],
+  "go-interviews/slices-maps-questions": [
+    {
+      "question": "`base := make([]int, 3, 4)`, then `x := append(base, 1)` and `y := append(base, 2)`. What is `x`?",
+      "options": [
+        "[0 0 0 1]",
+        "[0 0 0 2]",
+        "[0 0 0]",
+        "[0 0 0 1 2]"
+      ],
+      "answer": 1,
+      "explain": "base has spare capacity, so both appends write the same slot of the shared backing array. The second append overwrites the first."
+    },
+    {
+      "question": "How does `encoding/json` encode a nil `[]string` and an empty `[]string{}`?",
+      "options": [
+        "Both as []",
+        "Both as null",
+        "nil as null, empty as []",
+        "nil as [], empty as null"
+      ],
+      "answer": 2,
+      "explain": "Both have length 0 and work with append and range, but encoding/json writes null for a nil slice and [] for an empty one."
+    },
+    {
+      "question": "What happens when you assign to a key in a nil map: `var m map[string]int; m[\"a\"] = 1`?",
+      "options": [
+        "The map is created automatically",
+        "It panics: assignment to entry in nil map",
+        "It is silently ignored",
+        "It doesn't compile"
+      ],
+      "answer": 1,
+      "explain": "Reading a nil map returns the zero value, but writing panics. Create maps with make or a literal."
+    }
+  ],
+  "go-interviews/interfaces-methods-questions": [
+    {
+      "question": "A function returns `error`, and its last line is `return p` where `p` is a nil `*MyError`. What does the caller's `err != nil` evaluate to?",
+      "options": [
+        "false, because the pointer is nil",
+        "true, because the interface holds a type even though the value is nil",
+        "It panics",
+        "It doesn't compile"
+      ],
+      "answer": 1,
+      "explain": "An interface is nil only when both its dynamic type and value are nil. Here the type is *MyError, so the error isn't nil."
+    },
+    {
+      "question": "`Area` is declared on `*Circle`. Which of these satisfies `interface{ Area() float64 }`?",
+      "options": [
+        "Only Circle",
+        "Only *Circle",
+        "Both Circle and *Circle",
+        "Neither, because interfaces need value receivers"
+      ],
+      "answer": 1,
+      "explain": "The method set of Circle has only value-receiver methods. The method set of *Circle has both, so only *Circle satisfies the interface."
+    },
+    {
+      "question": "What does the `~` in a constraint such as `~float64` mean?",
+      "options": [
+        "Approximately equal floating-point values",
+        "Any type whose underlying type is float64",
+        "Only the predeclared type float64",
+        "Any numeric type"
+      ],
+      "answer": 1,
+      "explain": "~T matches every type whose underlying type is T, so a defined type like `type Celsius float64` satisfies it."
+    }
+  ],
+  "go-interviews/errors-defer-panic-questions": [
+    {
+      "question": "`err := fmt.Errorf(\"load: %w\", ErrNotFound)`. What are `err == ErrNotFound` and `errors.Is(err, ErrNotFound)`?",
+      "options": [
+        "true and true",
+        "false and true",
+        "true and false",
+        "false and false"
+      ],
+      "answer": 1,
+      "explain": "== checks only the outer error, which is the wrapper. errors.Is walks the chain created by %w and finds the sentinel."
+    },
+    {
+      "question": "`x := 1; defer fmt.Println(x); x = 2`. What does the deferred call print when the function returns?",
+      "options": [
+        "1, because the argument is evaluated when the defer statement runs",
+        "2, because deferred calls run at the end",
+        "Nothing, because x changed",
+        "It doesn't compile"
+      ],
+      "answer": 0,
+      "explain": "A deferred call's arguments are evaluated immediately. A deferred closure that reads x would print 2."
+    },
+    {
+      "question": "A goroutine started by your handler panics. Where can `recover` stop that panic?",
+      "options": [
+        "In a deferred function in main",
+        "In any deferred function anywhere in the program",
+        "Only in a deferred function running in that same goroutine",
+        "Nowhere: panics can never be recovered"
+      ],
+      "answer": 2,
+      "explain": "recover works only when called directly in a deferred function of the panicking goroutine. Otherwise the whole program crashes."
+    }
+  ],
+  "go-interviews/goroutines-channels-questions": [
+    {
+      "question": "What happens when you receive from a closed channel that has no buffered values left?",
+      "options": [
+        "It panics",
+        "It blocks forever",
+        "It returns the zero value immediately, and ok is false",
+        "It returns the last value sent"
+      ],
+      "answer": 2,
+      "explain": "A closed channel first delivers any buffered values, then returns the zero value with ok == false. Sending on it, or closing it again, panics."
+    },
+    {
+      "question": "Which statement about `select` is true?",
+      "options": [
+        "When several cases are ready, it picks the first one listed",
+        "When several cases are ready, it picks one at random",
+        "A case on a nil channel panics",
+        "A default case makes select block until a channel is ready"
+      ],
+      "answer": 1,
+      "explain": "select chooses uniformly at random among ready cases. A nil channel case is never ready, and default makes select non-blocking."
+    },
+    {
+      "question": "A function starts three goroutines that send on an unbuffered channel, then returns after the first receive. What happens to the other two?",
+      "options": [
+        "They are cancelled automatically",
+        "Their sends are dropped and they exit",
+        "They block forever: a goroutine leak",
+        "The runtime reports a deadlock and exits"
+      ],
+      "answer": 2,
+      "explain": "Nobody receives their values, so they block forever. The deadlock detector only fires when every goroutine is blocked. Use a buffer of 3 or select on a cancelled context."
+    }
+  ],
+  "go-interviews/go-coding-round": [
+    {
+      "question": "What is `-7 % 3` in Go?",
+      "options": [
+        "2",
+        "-1",
+        "1",
+        "-2"
+      ],
+      "answer": 1,
+      "explain": "Integer division truncates toward zero, so the remainder takes the sign of the dividend: -7 = -2*3 + (-1)."
+    },
+    {
+      "question": "In a backtracking solution you write `results = append(results, path)` and later keep appending to `path`. What goes wrong?",
+      "options": [
+        "Nothing: append copies path",
+        "Stored results can change later, because they share path's backing array",
+        "It doesn't compile",
+        "It panics with index out of range"
+      ],
+      "answer": 1,
+      "explain": "append stores the slice header, not a copy of the elements. Store slices.Clone(path) instead."
+    }
+  ],
+  "go-interviews/sync-context-questions": [
+    {
+      "question": "Which statement about the race detector is true?",
+      "options": [
+        "It finds every possible data race in the program",
+        "It can only find races in code that actually runs while it is enabled",
+        "It prevents data races at run time",
+        "It works without any tests or running code"
+      ],
+      "answer": 1,
+      "explain": "The race detector only finds races that happen at run time, so it depends on tests that exercise the concurrent paths."
+    },
+    {
+      "question": "A goroutine already holds `mu`, a `sync.Mutex`, and calls `mu.Lock()` again. What happens?",
+      "options": [
+        "The lock count goes up to 2",
+        "It blocks forever, because Go mutexes aren't re-entrant",
+        "It panics with \"mutex already locked\"",
+        "The second call is ignored"
+      ],
+      "answer": 1,
+      "explain": "Go's Mutex isn't re-entrant. Locking it again from the same goroutine waits for an unlock that never comes."
+    },
+    {
+      "question": "Why should you call the `cancel` function returned by `context.WithTimeout` even if the work finished in time?",
+      "options": [
+        "Otherwise the work is retried",
+        "To release the context's resources now instead of when the timer fires or the parent is cancelled",
+        "Because Wait won't return without it",
+        "To make ctx.Err() return nil"
+      ],
+      "answer": 1,
+      "explain": "Until cancel is called, the child context and its timer stay alive. go vet reports a lost cancel function."
+    }
+  ],
+  "go-interviews/runtime-performance-questions": [
+    {
+      "question": "In the scheduler's G, M and P model, what limits how many goroutines run Go code at the same moment?",
+      "options": [
+        "The number of Ms (OS threads)",
+        "The number of Ps, which is GOMAXPROCS",
+        "The number of Gs",
+        "The GOGC setting"
+      ],
+      "answer": 1,
+      "explain": "An M needs a P to run Go code, and there are GOMAXPROCS Ps. There can be more Ms than Ps, for example while some are blocked in system calls."
+    },
+    {
+      "question": "What does `GOMEMLIMIT` do?",
+      "options": [
+        "Sets a hard cap; the program is killed when it is reached",
+        "Sets a soft memory limit; the GC runs more often as total memory approaches it",
+        "Sets the maximum goroutine stack size",
+        "Turns the garbage collector off"
+      ],
+      "answer": 1,
+      "explain": "GOMEMLIMIT is a soft limit that makes the GC work harder near the limit. Set too low, the program can spend most of its time collecting."
+    }
+  ],
+  "go-interviews/mock-interview-plan": [
+    {
+      "question": "On the 0 to 3 rubric, which answer scores 3?",
+      "options": [
+        "A correct one-sentence definition",
+        "A correct definition with a code example",
+        "Correct, with the mechanism, a trade-off or trap, and when you'd use it",
+        "A long answer that covers every related topic"
+      ],
+      "answer": 2,
+      "explain": "A 3 needs the mechanism, a trade-off or trap, and when you'd use it. Length alone doesn't score."
+    },
+    {
+      "question": "What is the main use of your mock interview score?",
+      "options": [
+        "Predicting whether you'll pass the real interview",
+        "Finding the parts you're weakest in, so you know what to study next",
+        "Comparing yourself with other candidates",
+        "Deciding whether to skip the coding round"
+      ],
+      "answer": 1,
+      "explain": "The pattern matters more than the total: a run of low scores in one part tells you what to practise next."
+    }
   ]
 }
