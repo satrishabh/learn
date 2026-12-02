@@ -49,7 +49,7 @@ their expected output is written down.
 | C7 | Deeper interview tracks | Coding, SQL and system design interview topics: more worked problems (4 lessons each today) | done 2026-12-03: coding 246-249 (Python), SQL 250-253 (run on PostgreSQL 19 via PGlite), system design 254-257 (every estimate recomputed); 7 practice exercises |
 | C8 | Quick checks everywhere | Quick checks for the lessons that have none (175 of 202 today) | done 2026-12-03: all 257 lessons have quick checks. Errors found while writing them were fixed (Snowflake grants, resource monitor and result cache; Spring `@EnableCaching`, RFC 9457; Redis rate limiter; Helm upgrade; CI scan before push) |
 | C9 | Thin lessons everywhere | 115 lessons are under 1.3 KB (the thinnest about 0.4 KB: `databases-sql/indexes-transactions`, `databricks/lakehouse`, `llms/embeddings-rag`, `databases-sql/sql-queries`, `docker/multi-stage-builds`). Expand them topic by topic to the Java-topic format, with verified worked examples, and refresh their quick checks | next |
-| C10 | Small accuracy fixes | `terraform/state-and-backends` uses `dynamodb_table` for S3 locking; newer Terraform prefers `use_lockfile = true`. `kafka/produce-consume` is code only | next |
+| C10 | Small accuracy fixes | `terraform/state-and-backends`: S3 locking with `use_lockfile` (DynamoDB locking is deprecated). `kafka/produce-consume`: explain keys, partitions, consumer groups and offsets | done 2026-12-03 |
 
 **How the content is verified:** worked examples are re-run from the lesson text with the pinned runtimes in
 `D:\2026\.tools-bin` (`jdk`, `python`, `go-sdk`, Node 24) and SQL on PGlite, and the output must match the

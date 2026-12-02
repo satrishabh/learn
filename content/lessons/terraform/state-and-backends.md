@@ -8,11 +8,15 @@ terraform {
     bucket         = "my-tf-state"
     key            = "prod/network.tfstate"
     region         = "us-east-1"
-    dynamodb_table = "tf-locks"
+    use_lockfile   = true
     encrypt        = true
   }
 }
 ```
+
+`use_lockfile = true` locks the state with a lock file in the same S3 bucket. Older configurations use a DynamoDB
+table (`dynamodb_table`) for locking. The S3 backend now marks that argument as deprecated, so use
+`use_lockfile` in new code.
 
 Equivalent backends exist for Azure (`azurerm` storage account) and GCP (`gcs` bucket).
 

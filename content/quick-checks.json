@@ -2554,6 +2554,17 @@
       ],
       "answer": 0,
       "explain": "`poll(1.0)` waits up to a second and may return nothing, so the loop checks `msg and not msg.error()` before printing."
+    },
+    {
+      "question": "Why do all of `user-7`'s events arrive in order?",
+      "options": [
+        "The key always maps them to the same partition, and Kafka orders events within a partition",
+        "Kafka orders every event in a topic",
+        "The consumer sorts events by key",
+        "`flush()` sends them one at a time"
+      ],
+      "answer": 0,
+      "explain": "The producer hashes the key to choose a partition. Ordering is only guaranteed within one partition."
     }
   ],
   "kafka/reliability": [
@@ -3436,6 +3447,17 @@
       ],
       "answer": 2,
       "explain": "State holds the real attributes of your resources, which can include passwords and keys, so it must not sit in version control."
+    },
+    {
+      "question": "In the S3 backend, what does `use_lockfile = true` do?",
+      "options": [
+        "Locks the state with a lock file in the same S3 bucket, with no DynamoDB table needed",
+        "Stops anyone from reading the state",
+        "Encrypts the state file",
+        "Keeps a local copy of the state"
+      ],
+      "answer": 0,
+      "explain": "S3-native locking replaces the deprecated `dynamodb_table` locking."
     }
   ],
   "terraform/modules-and-workflows": [
