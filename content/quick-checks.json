@@ -272,107 +272,107 @@
   ],
   "transformers/fine-tuning": [
     {
-      "question": "How does LoRA make fine-tuning cheaper?",
+      "question": "What does LoRA train instead of updating a layer's full weight matrix?",
       "options": [
-        "It trains small adapter matrices instead of every weight",
-        "It skips evaluation",
-        "It uses a smaller vocabulary",
-        "It removes attention layers"
+        "Two thin matrices whose product forms a low-rank update to the frozen weights",
+        "A new output head on top of the model, with every other layer frozen",
+        "A shortened vocabulary, so the embedding matrix becomes much smaller",
+        "Only the bias terms of each attention layer, with the weights frozen"
       ],
       "answer": 0,
-      "explain": "LoRA/QLoRA train small adapters, often on one GPU."
+      "explain": "LoRA learns (alpha / r) * B @ A with a small rank r. For a 4096 by 4096 layer and r = 8 that is 65,536 weights instead of about 16.8 million."
     },
     {
-      "question": "What should you try before fine-tuning?",
+      "question": "Why does LoRA initialise the matrix `B` to zeros?",
       "options": [
-        "Better prompts or retrieval",
-        "A bigger model",
-        "Training from scratch",
-        "Removing the baseline"
+        "So the adapted model starts out exactly the same as the pretrained one",
+        "So the adapter uses no memory until the first optimiser step runs",
+        "So the update can be merged into the base weights during training",
+        "So the rank of the update can grow automatically during training"
       ],
       "answer": 0,
-      "explain": "Choose the smallest change that works."
+      "explain": "With B at zero, B @ A is zero, so training starts from the pretrained model's behaviour."
     },
     {
-      "question": "What should a fine-tuned model always be evaluated against?",
+      "question": "According to the lesson, what is usually the better way to give a model new or changing facts?",
       "options": [
-        "A held-out set and a baseline",
-        "Its own training data",
-        "Nothing if the loss went down",
-        "A random model only"
+        "Retrieval (RAG), which puts relevant documents into the prompt",
+        "Full fine-tuning on the new facts every time they change",
+        "Training a LoRA adapter with a very high rank on the facts",
+        "Quantising the model so it has room to store more facts"
       ],
       "answer": 0,
-      "explain": "The lesson says to compare against a held-out set and a baseline."
+      "explain": "Fine-tuning suits behaviour such as a strict format or style. Facts that change are better fetched at query time."
     }
   ],
   "transformers/build-from-scratch": [
     {
-      "question": "What does `x = x + self.attn(self.ln1(x))` add around the attention layer?",
+      "question": "Why is the causal mask applied with minus infinity rather than zero before the softmax?",
       "options": [
-        "A residual connection",
-        "A dropout layer",
-        "A positional encoding",
-        "A softmax"
+        "exp(-inf) is 0, so future tokens get exactly zero weight; exp(0) is 1",
+        "Zero would make the softmax divide by zero and return NaN values",
+        "Minus infinity makes attention faster because those scores are skipped",
+        "Zero would mask the current token as well as the future tokens"
       ],
       "answer": 0,
-      "explain": "Adding the input back is a residual connection."
+      "explain": "Masked scores must vanish after the softmax. A score of 0 still gets weight, so the future would leak in."
     },
     {
-      "question": "What does `is_causal=True` ensure in the attention call?",
+      "question": "In the mini GPT, what should the very first training loss be close to?",
       "options": [
-        "Each token only attends to earlier tokens",
-        "Attention runs on the CPU",
-        "Keys and values are cached",
-        "Heads are merged"
+        "ln(vocab_size), the loss of a uniform guess over the vocabulary",
+        "Zero, because the embeddings start with small random values",
+        "One, because cross-entropy is always normalised to that value",
+        "The number of layers multiplied by the number of attention heads"
       ],
       "answer": 0,
-      "explain": "Causal masking stops tokens from seeing the future, as a GPT needs."
+      "explain": "With small initial weights the model guesses uniformly. Here the first loss was 2.969 against ln(19) = 2.944."
     },
     {
-      "question": "What turns the final block output into next-token predictions?",
+      "question": "How does the worked example prove that its attention cannot see future tokens?",
       "options": [
-        "A linear layer to vocabulary logits",
-        "Another attention head",
-        "The LayerNorm",
-        "The position embeddings"
+        "It changes token 7 and checks that outputs 0 to 6 stay the same",
+        "It counts the zeros in the weight matrix after every training step",
+        "It trains without the mask and compares the final training loss",
+        "It reverses the input order and checks that the output is reversed"
       ],
       "answer": 0,
-      "explain": "The output layer maps to logits over the vocabulary."
+      "explain": "If a later token changes, only outputs at that position and after it may change. Output 7 changed and outputs 0 to 6 did not."
     }
   ],
   "transformers/efficiency": [
     {
-      "question": "What does a KV cache reuse during generation?",
+      "question": "Why is token-by-token decoding usually limited by memory bandwidth rather than compute?",
       "options": [
-        "Keys and values of previous tokens",
-        "The whole model weights",
-        "The tokenizer",
-        "Previous user prompts"
+        "Each step reads all the model's weights from memory to produce just one token",
+        "Each step must sort the whole vocabulary before choosing the next token",
+        "Each step stores a new full copy of the model's weights in GPU memory",
+        "Each step recomputes the prompt from scratch, even with a KV cache"
       ],
       "answer": 0,
-      "explain": "It avoids recomputing keys and values for tokens already processed."
+      "explain": "With small batches there is little arithmetic per weight read. That is why smaller weights (quantisation) and fewer active weights (MoE) speed up decoding."
     },
     {
-      "question": "How does speculative decoding work?",
+      "question": "How does grouped-query attention reduce the size of the KV cache?",
       "options": [
-        "A small draft model proposes tokens and the big model verifies them",
-        "The model guesses several answers and picks one at random",
-        "Tokens are generated in reverse",
-        "Weights are stored in 4-bit"
+        "Several query heads share one key/value head, so fewer keys and values are stored",
+        "It stores only the keys and recomputes the values whenever they are needed",
+        "It drops the oldest tokens from the cache once the context is full",
+        "It quantises the cache to 4 bits while keeping every head separate"
       ],
       "answer": 0,
-      "explain": "The draft model speeds things up; the big model keeps quality."
+      "explain": "The cache scales with the number of KV heads. In the example, 8 KV heads instead of 32 cut it from 4 GiB to 1 GiB."
     },
     {
-      "question": "What does 4-bit or 8-bit quantization mainly cut?",
+      "question": "In a mixture-of-experts layer, what do compute and memory each depend on?",
       "options": [
-        "Memory, by 2-4x",
-        "The context window",
-        "The number of experts",
-        "Training data"
+        "Compute follows the active experts per token; memory must hold all experts",
+        "Compute and memory both follow only the experts each token is routed to",
+        "Compute follows all experts; memory holds only the router's weights",
+        "Compute and memory both follow the total number of experts in the layer"
       ],
       "answer": 0,
-      "explain": "Lower-precision weights take less memory."
+      "explain": "Each token runs only its top-k experts, but any token may need any expert, so all of them stay in memory."
     }
   ],
   "llms/how-llms-work": [
@@ -1704,26 +1704,37 @@
   ],
   "machine-learning/first-model": [
     {
-      "question": "What does `model.score(X_te, y_te)` report for the random forest classifier?",
+      "question": "Why does the lesson train a `DummyClassifier` before the real model?",
       "options": [
-        "Accuracy on the training rows it was fitted on",
-        "Accuracy on held-out rows it did not see during training",
-        "The share of features the forest actually used",
-        "The loss value reached at the end of training"
+        "To get a know-nothing score that the real model must clearly beat",
+        "To pre-train weights that the k-NN model then starts from",
+        "To find the best value of `n_neighbors` for the real model",
+        "To remove outlier flowers from the training rows before fitting"
       ],
-      "answer": 1,
-      "explain": "For a classifier `score` returns accuracy, and here it is computed on the test split held back from training."
+      "answer": 0,
+      "explain": "The baseline always predicts the most common class. A real model that can't clearly beat it points to a problem with the data, features or code."
     },
     {
-      "question": "You change `random_state` and the score moves a lot between runs. What does the lesson conclude?",
+      "question": "What does `stratify=y` do in `train_test_split`?",
       "options": [
-        "The model is overfitting and needs more trees",
-        "The estimate is unstable, so you need more data or cross-validation",
-        "The highest score you saw is the true accuracy",
-        "`random_state` should be removed so results vary freely"
+        "It keeps the same mix of classes in the training and test parts",
+        "It sorts the rows by label before taking the last quarter as test data",
+        "It scales every feature so that each class has the same average",
+        "It fixes the shuffle so that every run produces the same split"
       ],
-      "answer": 1,
-      "explain": "A score that swings with the split is an unreliable estimate; more data or cross-validation steadies it."
+      "answer": 0,
+      "explain": "Stratifying keeps class proportions equal in both parts. Fixing the shuffle is the job of `random_state`."
+    },
+    {
+      "question": "The same k-NN model scores between 0.947 and 1.0 on five different splits. What does that show?",
+      "options": [
+        "A single small test split gives a noisy estimate of performance",
+        "The model is overfitting, so it needs far fewer neighbours",
+        "The iris labels change between runs, so the data is unreliable",
+        "Accuracy is the wrong metric for any dataset with three classes"
+      ],
+      "answer": 0,
+      "explain": "With 38 test rows, one mistake moves accuracy by 2.6 points, so the score depends on the shuffle. Cross-validation, in the next lesson, gives a steadier estimate."
     }
   ],
   "machine-learning/evaluation": [
@@ -1798,98 +1809,142 @@
   ],
   "machine-learning/unsupervised": [
     {
-      "question": "Your data has clusters of irregular shapes and some outliers. Which algorithm suits it?",
+      "question": "Why did K-Means on the unscaled wine data match the cultivars so poorly?",
       "options": [
-        "K-Means",
-        "DBSCAN",
-        "PCA",
-        "Logistic regression"
-      ],
-      "answer": 1,
-      "explain": "DBSCAN is density-based, so it finds clusters of arbitrary shape and marks outliers; K-Means assumes roughly spherical clusters."
-    },
-    {
-      "question": "What is PCA used for in the example?",
-      "options": [
-        "Compressing the features to two while keeping variance",
-        "Assigning each row to one of four clusters",
-        "Flagging anomalies in the scaled rows of the data",
-        "Choosing the number of clusters for K-Means"
+        "Proline's large numbers dominated the distances, so it clustered on proline alone",
+        "K-Means cannot use more than two features without running PCA first",
+        "The wine dataset has too few rows for K-Means to find three clusters",
+        "Unscaled data makes K-Means stop after a single iteration every time"
       ],
       "answer": 0,
-      "explain": "PCA reduces many features to a few components that keep the variance, which is also handy for plotting."
+      "explain": "K-Means uses Euclidean distance. Proline's standard deviation is about 314, so it drowned out the other features until the data was standardised."
+    },
+    {
+      "question": "How does the lesson choose the number of clusters without using labels?",
+      "options": [
+        "Pick the k with the highest silhouette score",
+        "Pick the k with the lowest inertia, which is always best",
+        "Pick the k that gives the highest adjusted Rand index",
+        "Pick the k that keeps 90% of the variance in PCA"
+      ],
+      "answer": 0,
+      "explain": "The silhouette compares each row's own cluster with the nearest other one, and needs no labels. Inertia always falls as k grows, and ARI needs reference labels."
+    },
+    {
+      "question": "Why does DBSCAN separate the two half-moons when K-Means cannot?",
+      "options": [
+        "It grows clusters through dense regions, so it can follow curved shapes",
+        "It runs K-Means many times and keeps the result with the best score",
+        "It projects the data with PCA first, which straightens the curves",
+        "It is told the true number of clusters, so it never splits a shape"
+      ],
+      "answer": 0,
+      "explain": "DBSCAN connects points that have enough neighbours within eps, so a cluster can be any shape. K-Means assumes round blobs around centres."
     }
   ],
   "machine-learning/project-churn": [
     {
-      "question": "Why should the churn data be split by time rather than randomly?",
+      "question": "Why does the churn project split the data by month instead of randomly?",
       "options": [
-        "A random split would let the model learn from the future it is meant to predict",
-        "Time-based splits always give a larger training set",
-        "Gradient boosting cannot train on randomly ordered rows",
-        "A random split removes the label column"
+        "A random split lets the model learn from later months and mixes the same learner into both sides",
+        "A random split always produces too few churners in the test set to compute ROC-AUC",
+        "scikit-learn pipelines only accept training rows that are sorted by date",
+        "Splitting by month makes gradient boosting train faster than logistic regression"
       ],
       "answer": 0,
-      "explain": "Splitting by time keeps future information out of training, matching how the model will be used."
+      "explain": "Production always predicts a month it hasn't seen. Training on months 1-4, choosing on month 5 and reporting on month 6 mimics that."
     },
     {
-      "question": "How should you choose the probability threshold for flagging a learner as likely to churn?",
+      "question": "How is the decision threshold chosen in the worked example?",
       "options": [
-        "Always use 0.5, the default",
-        "From the business cost of each kind of mistake",
-        "From the SHAP value of the most important feature",
-        "Whatever threshold gives the highest training accuracy"
+        "By comparing the total cost of missed churners and emails on the validation month",
+        "By keeping the default 0.5, because predicted probabilities are calibrated",
+        "By picking the threshold that gives the highest accuracy on the test month",
+        "By flagging exactly as many learners as churned in the training months"
       ],
-      "answer": 1,
-      "explain": "The lesson says to choose the threshold from business cost, not to accept 0.5 by default."
+      "answer": 0,
+      "explain": "A missed churner costs 50 and an email costs 5. On validation, 0.10 cost 6,410 while 0.5 cost 10,520."
+    },
+    {
+      "question": "Why was logistic regression chosen over gradient boosting in this project?",
+      "options": [
+        "It scored slightly higher PR-AUC on the validation month",
+        "Gradient boosting cannot handle the `plan` category column",
+        "Logistic regression always beats boosting on tabular data",
+        "It scored higher on the test month, which decides the model"
+      ],
+      "answer": 0,
+      "explain": "The model is chosen on validation data, and logistic regression won there. The test month is used once, at the end, to report the result."
     }
   ],
   "deep-learning/neural-networks": [
     {
-      "question": "What happens if you stack linear layers with no non-linear activation between them?",
+      "question": "What happens if you stack linear layers with no activation function between them?",
       "options": [
-        "They collapse into a single linear map",
-        "Each layer learns a more complex function",
-        "Backpropagation can no longer compute gradients",
-        "The network overfits immediately"
+        "They collapse into a single linear layer, however many there are",
+        "Each layer doubles the number of patterns the network can learn",
+        "Training fails because gradients cannot pass through linear layers",
+        "The network becomes a classifier that can learn XOR on its own"
       ],
       "answer": 0,
-      "explain": "A composition of linear maps is still linear, so non-linear activations are what give depth its power."
+      "explain": "B @ (A @ x) equals (B @ A) @ x, so the stack is one linear map. The activation between layers is what gives depth its power."
     },
     {
-      "question": "What role does backpropagation play in training?",
+      "question": "What does gradient descent do with each parameter at every step?",
       "options": [
-        "It computes the gradients of the loss using the chain rule",
-        "It chooses the activation function for each layer",
-        "It updates the weights by itself without an optimizer",
-        "It measures the loss on validation data"
+        "Moves it a small step against its gradient, scaled by the learning rate",
+        "Sets it to the value that gave the lowest loss on any earlier step",
+        "Replaces it with a new random value whenever the loss goes up",
+        "Moves it towards the average of all other weights in its layer"
       ],
       "answer": 0,
-      "explain": "Backpropagation computes gradients with the chain rule; gradient descent then uses them to minimize the loss."
+      "explain": "The update is w = w - lr * grad. Backpropagation supplies the gradients using the chain rule."
+    },
+    {
+      "question": "Why do networks start hidden weights at small random values instead of zero?",
+      "options": [
+        "With identical starting weights, every neuron in a layer stays identical",
+        "Zero weights make the ReLU activation raise an error during training",
+        "Random weights let the network skip the forward pass on the first step",
+        "Zero weights use more memory than random weights in NumPy arrays"
+      ],
+      "answer": 0,
+      "explain": "Identical neurons get identical gradients, so they never become different. Random starts break that symmetry."
     }
   ],
   "deep-learning/pytorch-basics": [
     {
-      "question": "What goes wrong if you leave out `opt.zero_grad()` from the loop?",
+      "question": "Why does every training step start with `opt.zero_grad()`?",
       "options": [
-        "Gradients accumulate across batches",
-        "The forward pass is skipped",
-        "The loss is never computed",
-        "The weights are reset each epoch"
+        "Gradients add up across `backward()` calls unless they are cleared",
+        "It resets the weights to their starting values before each batch",
+        "It switches dropout and batch norm into training behaviour",
+        "It moves the model's parameters back from the GPU to the CPU"
       ],
       "answer": 0,
-      "explain": "PyTorch adds new gradients to the stored ones, so without clearing them they pile up across batches."
+      "explain": "PyTorch accumulates gradients in `.grad` by design. Without clearing them, each step uses the sum of all earlier gradients."
     },
     {
-      "question": "Which call actually updates the model's weights?",
+      "question": "What should a model's output be when you train it with `nn.CrossEntropyLoss`?",
       "options": [
-        "`loss.backward()`",
-        "`opt.step()`",
-        "`loss_fn(model(X), y)`",
-        "`opt.zero_grad()`"
+        "Raw scores (logits), because the loss applies log-softmax itself",
+        "Softmax probabilities, because the loss expects values that sum to 1",
+        "One-hot vectors, because the loss compares them with the targets",
+        "Class indices as integers, produced by calling `argmax` on the scores"
       ],
-      "answer": 1,
-      "explain": "`backward()` only computes gradients; `step()` uses them to update the weights."
+      "answer": 0,
+      "explain": "CrossEntropyLoss applies log-softmax internally and takes class indices as int64 targets. Adding your own softmax makes training worse."
+    },
+    {
+      "question": "What do `model.eval()` and `torch.no_grad()` each do during evaluation?",
+      "options": [
+        "`eval()` switches layers like dropout to inference mode; `no_grad()` stops recording the graph",
+        "`eval()` computes the test accuracy; `no_grad()` freezes the weights so they cannot change",
+        "`eval()` stops recording the graph; `no_grad()` switches dropout to inference mode",
+        "`eval()` loads the best checkpoint; `no_grad()` clears the stored gradients"
+      ],
+      "answer": 0,
+      "explain": "They do different jobs, so evaluation uses both. Remember to call `model.train()` before training again."
     }
   ],
   "deep-learning/cnns-rnns": [
@@ -1929,74 +1984,107 @@
   ],
   "deep-learning/training-tips": [
     {
-      "question": "What is transfer learning?",
+      "question": "What does the lesson's 'overfit one batch' check tell you?",
       "options": [
-        "Fine-tuning a pretrained model instead of training from scratch",
-        "Moving training from one GPU to several with DDP",
-        "Copying the validation set into the training set",
-        "Switching to mixed precision halfway through training"
+        "Whether the model and training loop can learn at all, before you spend compute",
+        "Whether the model will generalise well to the validation set",
+        "Which learning-rate schedule will give the best final accuracy",
+        "How many GPUs you need to train the full dataset in time"
       ],
       "answer": 0,
-      "explain": "Transfer learning starts from a model already trained on other data and fine-tunes it for your task."
+      "explain": "A correct model and loop can drive the loss on 32 examples close to zero. If they can't, look for a bug before scaling up."
     },
     {
-      "question": "After recording a baseline's validation score, why change only one thing at a time?",
+      "question": "How often should `OneCycleLR.step()` be called in the worked example?",
       "options": [
-        "So you know which change helped",
-        "Because PyTorch allows only one change per run",
-        "So the GPU memory does not run out",
-        "Because the baseline score resets after each change"
+        "Once per batch, because its schedule is defined over total training steps",
+        "Once per epoch, after the validation score has been computed",
+        "Once at the start of training, to set the peak learning rate",
+        "Only when the validation score stops improving for a whole epoch"
       ],
       "answer": 0,
-      "explain": "Changing several things at once hides which one caused the improvement or the regression."
+      "explain": "The schedule is built from `total_steps = max_epochs * len(loader)`. Stepping per epoch would leave the rate stuck in warmup."
+    },
+    {
+      "question": "Why does `float16` mixed precision need a `GradScaler` while `bfloat16` doesn't?",
+      "options": [
+        "float16 has a smaller range, so small gradients can round to zero without scaling",
+        "bfloat16 is only used on CPUs, where gradients are always computed in float64",
+        "float16 cannot represent negative numbers, so the scaler shifts every value",
+        "bfloat16 stores two copies of every weight, so it never loses precision"
+      ],
+      "answer": 0,
+      "explain": "bfloat16 has the same range as float32. float16's narrower range means tiny gradients underflow unless the loss is scaled up first."
     }
   ],
   "deep-learning/computer-vision-project": [
     {
-      "question": "Why does the example set `requires_grad = False` on every parameter before replacing `model.fc`?",
+      "question": "Why does a frozen pretrained backbone with a new head help when you have few labelled images?",
       "options": [
-        "To freeze the pretrained backbone so only the new head trains at first",
-        "To stop the model from running on the GPU",
-        "To delete the pretrained ImageNet weights",
-        "To make the forward pass skip the final layer"
+        "Its early layers already detect general features like edges and textures",
+        "It stores the training images, so it can look up the closest match",
+        "Freezing it makes every image the same size without any transforms",
+        "It removes the need for a validation set, because nothing is trained"
       ],
       "answer": 0,
-      "explain": "Freezing keeps the pretrained features fixed; the new 5-class head is the only part the optimizer updates."
+      "explain": "The backbone's features transfer between image tasks, so only a small head must be learned. In the example this lifted accuracy from about 80% to about 92%."
     },
     {
-      "question": "After training only the head, what is the next step the lesson recommends?",
+      "question": "In stage 2, why does `layer4` get a learning rate ten times lower than the head?",
       "options": [
-        "Unfreeze the last block and fine-tune with a lower learning rate",
-        "Unfreeze everything and raise the learning rate",
-        "Replace the backbone with a model trained from scratch",
-        "Remove data augmentation and retrain the head"
+        "So the pretrained features shift gently instead of being wiped out",
+        "Because frozen layers can only be trained with a lower learning rate",
+        "Because AdamW requires every parameter group to use a different rate",
+        "So the head finishes training before `layer4` starts to change at all"
       ],
       "answer": 0,
-      "explain": "Fine-tuning the last block gently, with a lower learning rate, adapts the features without wrecking them."
+      "explain": "The pretrained weights are already good. Large updates would destroy what they learned; a lower rate fine-tunes them."
+    },
+    {
+      "question": "Which trap remains after you set `requires_grad = False` on a backbone with BatchNorm layers?",
+      "options": [
+        "In train mode, BatchNorm still updates its running mean and variance",
+        "The frozen layers still receive weight updates from the optimiser",
+        "The new head can no longer receive gradients during training",
+        "The model can no longer be exported with `torch.export`"
+      ],
+      "answer": 0,
+      "explain": "requires_grad stops gradient updates, not running statistics. Put the frozen part in eval() mode, or measure the effect."
     }
   ],
   "deep-learning/generative-models": [
     {
-      "question": "How does a diffusion model generate data?",
+      "question": "What does the network in a diffusion model learn to predict during training?",
       "options": [
-        "It learns to reverse a gradual noising process",
-        "A generator competes against a discriminator",
-        "It reconstructs input from a compressed latent vector",
-        "It predicts the next pixel from the previous ones"
+        "The noise that was added to a real example at a random step",
+        "Whether an input is a real example or a generated fake",
+        "A latent vector that the decoder can rebuild the input from",
+        "The class label of each noisy example in the training set"
       ],
       "answer": 0,
-      "explain": "Diffusion models learn to undo noise step by step; the other options describe GANs, autoencoders and other approaches."
+      "explain": "Training noises a real example to a random step and fits the noise with mean squared error. Sampling then removes predicted noise step by step."
     },
     {
-      "question": "What trade-off does the lesson give for GANs?",
+      "question": "What is mode collapse in a GAN?",
       "options": [
-        "Sharp results but unstable training",
-        "Stable training but blurry results",
-        "Smooth latent space but no sampling",
-        "Fast training but only text output"
+        "The generator produces only a few kinds of output and ignores the rest of the data",
+        "The discriminator's loss reaches zero, so the generator learns faster",
+        "The latent space becomes smooth enough to sample from directly",
+        "The forward process adds so much noise that no signal remains"
       ],
       "answer": 0,
-      "explain": "GANs pit a generator against a discriminator, which gives sharp output but makes training unstable."
+      "explain": "The generator finds outputs that fool the discriminator and stops covering the full variety of the data."
+    },
+    {
+      "question": "Why can you sample from a VAE but not reliably from a plain autoencoder?",
+      "options": [
+        "Its KL term pulls the latent space towards a normal distribution with no gaps",
+        "Its decoder is a GAN generator, which is trained to produce sharp samples",
+        "It stores every training example, so sampling just returns one of them",
+        "It runs many denoising steps, which fill the gaps in the latent space"
+      ],
+      "answer": 0,
+      "explain": "A plain autoencoder's latent space has gaps that decode to nonsense. The VAE's KL term makes it smooth, so z ~ N(0, I) decodes sensibly."
     }
   ],
   "databases-sql/relational-model": [
