@@ -108,72 +108,72 @@
   ],
   "python/data-stack": [
     {
-      "question": "Which library does the lesson describe as Rust-powered, multi-threaded and lazy?",
+      "question": "Since pandas 3.0, what does df[df.event == \"x\"][\"minutes\"] = 0 do to df?",
       "options": [
-        "Polars",
-        "pandas",
-        "NumPy",
-        "Matplotlib"
+        "It raises a KeyError because the filtered frame has no index",
+        "It sets minutes to 0 in every row of df, matching or not",
+        "Nothing: chained assignment never updates df, and pandas warns about it",
+        "It sets minutes to 0 in every matching row of df, as intended"
       ],
-      "answer": 0,
-      "explain": "Polars is the Rust-powered DataFrame library."
+      "answer": 2,
+      "explain": "Copy-on-Write is always on in pandas 3, so the filtered frame acts as a copy. Use df.loc[mask, \"minutes\"] = 0."
     },
     {
-      "question": "What is the main performance advice for NumPy?",
+      "question": "What does Polars do when you call collect() on a lazy query?",
       "options": [
-        "Vectorize instead of looping",
-        "Convert arrays to lists first",
-        "Use one thread per element",
-        "Store arrays as CSV"
+        "It caches the result so the next collect() returns instantly",
+        "It optimises the whole plan, for example reading only the needed columns",
+        "It runs each step in the order written, exactly like pandas",
+        "It converts the query to SQL and sends it to a database"
       ],
-      "answer": 0,
-      "explain": "NumPy is fast when whole arrays are processed at once."
+      "answer": 1,
+      "explain": "Lazy mode records a plan. collect() applies optimisations such as projection and predicate pushdown, then runs it."
     },
     {
-      "question": "In the pandas example, what does `.unstack(fill_value=0)` produce?",
+      "question": "np.array([100, 120], dtype=np.int8) + 100 prints [-56 -36]. Why?",
       "options": [
-        "A table with one column per topic and 0 for missing counts",
-        "A list of events",
-        "A sorted CSV file",
-        "A single total"
+        "int8 holds -128 to 127, and array arithmetic wraps around silently",
+        "NumPy subtracts instead of adding when the result would overflow",
+        "Broadcasting turns 100 into -100 to match the array's dtype",
+        "The array was printed before the addition had finished"
       ],
       "answer": 0,
-      "explain": "It pivots the topic level into columns and fills gaps with 0."
+      "explain": "Fixed-width integers overflow without an error in array operations. Choose a dtype wide enough for the results."
     }
   ],
   "python/advanced-python": [
     {
-      "question": "What does a generator such as `read_chunks` do?",
+      "question": "Why does a decorator's wrapper use @functools.wraps(fn)?",
       "options": [
-        "Produces values lazily, one at a time",
-        "Reads the whole file into memory first",
-        "Runs in a separate process",
-        "Caches every chunk it returns"
+        "It makes the wrapped function run faster by caching its results",
+        "It lets the decorator accept arguments such as times=3",
+        "It turns a normal function into a coroutine automatically",
+        "It keeps the original function's name, docstring and signature on the wrapper"
       ],
-      "answer": 0,
-      "explain": "`yield` hands back one chunk at a time."
+      "answer": 3,
+      "explain": "Without it, send.__name__ would be \"wrapper\", which confuses logs, debuggers and tools that inspect signatures."
     },
     {
-      "question": "Why does the `timed` decorator use `functools.wraps`?",
+      "question": "You loop over a generator twice. What does the second loop see?",
       "options": [
-        "To keep the wrapped function's name and metadata",
-        "To make the function run faster",
-        "To run the function asynchronously",
-        "To retry the function on errors"
+        "A RuntimeError that says the generator was already used",
+        "Only the values the first loop did not reach",
+        "Nothing: the generator is exhausted after the first full pass",
+        "The same values again, because generators restart automatically"
       ],
-      "answer": 0,
-      "explain": "wraps copies `__name__` and other metadata to the wrapper."
+      "answer": 2,
+      "explain": "Generators are single-use and give no error when exhausted. Call the generator function again for a fresh pass."
     },
     {
-      "question": "For CPU-bound work, what does the lesson recommend instead of threads?",
+      "question": "One task inside an asyncio.TaskGroup raises ConnectionError. What happens?",
       "options": [
-        "multiprocessing or ProcessPoolExecutor",
-        "asyncio.gather",
-        "More threads",
-        "Generators"
+        "The event loop stops, and asyncio.run returns None",
+        "The group cancels the other tasks and raises an ExceptionGroup",
+        "The other tasks finish, and the error is silently logged",
+        "Only that task restarts, until it succeeds or times out"
       ],
-      "answer": 0,
-      "explain": "The GIL limits CPU-bound threads, so use separate processes."
+      "answer": 1,
+      "explain": "TaskGroup keeps structure: no task outlives the block. Handle the failure with except* ConnectionError."
     }
   ],
   "transformers/attention": [
@@ -5642,26 +5642,37 @@
   ],
   "java/full-stack-frontend-foundations": [
     {
-      "question": "The task list response is typed as `Task[]` in TypeScript. Why validate it at run time as well?",
+      "question": "A search box sends a request on every keystroke. Why can the results for \"a\" replace the results for \"ab\"?",
       "options": [
-        "TypeScript types are checked only in production builds",
-        "TypeScript types describe shapes at development time, but the server can still send something else",
-        "Runtime validation is needed for form input only, so the type is enough here",
-        "The type makes the request slower unless it is validated"
+        "JavaScript runs each response handler on a separate thread",
+        "Responses can arrive out of order, so an older, slower response may land last",
+        "fetch always resolves requests in the order they were started",
+        "The browser merges responses from the same URL into one result"
       ],
       "answer": 1,
-      "explain": "Types describe the expected shape while you develop. External data arrives at run time, where nothing checks it unless you do."
+      "explain": "Network responses can arrive in any order. Abort the old request and only let the newest one update the view."
     },
     {
-      "question": "A user searches twice quickly, and the response to the first search arrives after the second. What should the interface do?",
+      "question": "Why must the password visibility button inside a form have type=\"button\"?",
       "options": [
-        "Show whichever response arrives last",
-        "Merge both responses into one list",
-        "Ignore the older response so it does not overwrite newer state",
-        "Show an error, because the responses arrived out of order"
+        "A button inside a form defaults to type=\"submit\", so each click would submit the form",
+        "Screen readers ignore buttons that have no type attribute at all",
+        "Without it, the button cannot receive keyboard focus with the Tab key",
+        "Browsers block scripts from changing an input's type otherwise"
       ],
-      "answer": 2,
-      "explain": "Requests can finish out of order. An older response must not overwrite state from a newer one."
+      "answer": 0,
+      "explain": "The default type of a button in a form is submit. A toggle that isn't meant to submit needs type=\"button\"."
+    },
+    {
+      "question": "Your TypeScript code declares the API response as Task[]. What does that guarantee at run time?",
+      "options": [
+        "The browser rejects any response that doesn't match the declared type",
+        "fetch converts mismatched fields to the declared types automatically",
+        "The compiler adds checks that throw when a field has the wrong type",
+        "Nothing: the types are erased, so the data still needs runtime validation"
+      ],
+      "answer": 3,
+      "explain": "TypeScript types exist only while you write and compile code. External data must be checked when it arrives."
     }
   ],
   "java/collections-streams": [
@@ -5760,50 +5771,72 @@
   ],
   "java/full-stack-collections-lab": [
     {
-      "question": "Two threads run `if (!map.containsKey(id)) map.put(id, reservation)` on a `ConcurrentHashMap`. What can go wrong?",
+      "question": "Why is containsKey followed by put on a ConcurrentHashMap unsafe for reserving a book?",
       "options": [
-        "Nothing, because every `ConcurrentHashMap` call is thread-safe",
-        "Both can pass the check before either puts, so a reservation is lost; use an atomic method instead",
-        "The map throws `ConcurrentModificationException`",
-        "The second `put` blocks until the first thread finishes"
+        "containsKey takes a lock on the whole map and slows other threads",
+        "put silently ignores values written by other threads",
+        "Two threads can both see the key missing, and then both put and both win",
+        "ConcurrentHashMap throws an exception when two threads call put together"
       ],
-      "answer": 1,
-      "explain": "Individual operations are thread-safe, but a compound check-then-act workflow needs an atomic method or other coordination."
+      "answer": 2,
+      "explain": "Each call is thread-safe, but the sequence isn't atomic. Use one method such as putIfAbsent for check-and-update."
     },
     {
-      "question": "Why can `CopyOnWriteArrayList` be a poor fit for a write-heavy workload?",
+      "question": "Books are sorted newest first. Why add .thenComparing(Book::id) to the comparator?",
       "options": [
-        "It does not allow duplicate elements",
-        "It blocks every reader while a write is in progress",
-        "It cannot be iterated while other threads write",
-        "Every modification copies the underlying array"
+        "It stops duplicate books from appearing in the sorted result",
+        "It breaks ties between books of the same year, giving a stable, repeatable order",
+        "It makes the sort run faster by comparing shorter values first",
+        "It is required before a stream can be collected with groupingBy"
       ],
-      "answer": 3,
-      "explain": "Copying on every modification is cheap for mostly-read lists and expensive when writes are frequent."
+      "answer": 1,
+      "explain": "Without a unique tie-breaker, equal keys keep whatever order they arrived in, and pages can repeat or skip items."
+    },
+    {
+      "question": "A TreeSet<Book> uses a comparator that compares only the author. What happens to two books by the same author?",
+      "options": [
+        "The set treats them as duplicates and keeps only one",
+        "The set keeps both, ordered by their equals method",
+        "The set throws an exception when the second one is added",
+        "The set keeps both, but in an unpredictable order"
+      ],
+      "answer": 0,
+      "explain": "Sorted sets and maps use the comparator instead of equals. A comparator result of 0 means \"same element\"."
     }
   ],
   "java/full-stack-jdbc-transactions": [
     {
-      "question": "A transfer fails after debiting the first account and before crediting the second. What should the code do?",
+      "question": "A transfer runs with auto-commit off. The debit succeeds, then the credit fails. What should the code do?",
       "options": [
-        "Roll back the transaction, so neither balance changes",
-        "Commit the debit and retry the credit later",
-        "Leave auto-commit on so each update stands on its own",
-        "Return the connection to the pool and let it commit"
+        "Commit the debit, then retry the credit as a separate transaction",
+        "Turn auto-commit back on, which undoes both updates automatically",
+        "Close the statement, which discards any uncommitted changes",
+        "Roll back, so the debit is undone too, and rethrow the original failure"
       ],
-      "answer": 0,
-      "explain": "A transaction makes the change one unit: commit on success, roll back on failure, so both balances stay unchanged."
+      "answer": 3,
+      "explain": "Rollback undoes every statement in the transaction. Turning auto-commit back on would commit the half-finished work."
     },
     {
-      "question": "What does JDBC batching give you?",
+      "question": "Why does UPDATE account SET balance = balance - ? WHERE id = ? AND balance >= ? stay correct when transfers run concurrently?",
       "options": [
-        "All-or-nothing behaviour for the statements in the batch",
-        "Fewer round trips to the database, but not transaction design",
-        "Protection against SQL injection",
-        "Automatic retries when a statement fails"
+        "JDBC retries the update automatically until the balance is correct",
+        "The CHECK constraint makes the database run transfers sequentially",
+        "The database checks and changes the row in one step under a row lock",
+        "Prepared statements always run one at a time across all connections"
+      ],
+      "answer": 2,
+      "explain": "Reading in Java and writing back loses updates. A conditional update reads and writes atomically, and 0 updated rows means \"refused\"."
+    },
+    {
+      "question": "What does a PreparedStatement placeholder protect against when a user types asha' OR '1'='1?",
+      "options": [
+        "The statement is compiled again for every new user input",
+        "The value is sent separately from the SQL, so it can't change the query",
+        "The driver removes quote characters from every string parameter",
+        "The database rejects any value that contains SQL keywords"
       ],
       "answer": 1,
-      "explain": "Batching reduces repeated database interactions; it does not replace a transaction."
+      "explain": "Parameters are data, never SQL text. In the demo, the concatenated query matched 3 rows and the parameterised one matched 0."
     }
   ],
   "java/thread-lifecycle-memory-model": [
@@ -5913,26 +5946,37 @@
   ],
   "java/full-stack-hibernate-loading": [
     {
-      "question": "A paginated endpoint lists 20 books and reads each book's lazily loaded author. What will the SQL log show?",
+      "question": "A page lists 10 books and reads book.author.name for each, with a lazy @ManyToOne. Why can this send up to 11 queries?",
       "options": [
-        "One query, because lazy loading batches all authors",
-        "No author queries, because lazy relations are never loaded",
-        "Two queries, one for books and one for all authors",
-        "One query for the page plus one more for each book's author"
-      ],
-      "answer": 3,
-      "explain": "Traversing related entities in a list can cause repeated queries. Choose a fetch strategy for the endpoint so the count does not grow per book."
-    },
-    {
-      "question": "When should deleting an author cascade to related records?",
-      "options": [
-        "Only when those records' lifecycle is owned by the author",
-        "Always, so the database never has orphaned rows",
-        "Never, because cascading is a performance risk",
-        "Whenever the relationship is loaded eagerly"
+        "One query loads the page, then each author not yet loaded needs its own query",
+        "Lazy loading always reloads the whole page once for every row it reads",
+        "Hibernate sends one query per column that the endpoint reads",
+        "Each book's author is loaded twice: once as a proxy and once as data"
       ],
       "answer": 0,
-      "explain": "Cascading is a domain decision. Deleting a parent should not accidentally delete independently owned data."
+      "explain": "This is the N+1 problem. A fetch join, batch fetching or a DTO projection keeps the count constant."
+    },
+    {
+      "question": "In an Author and Book mapping, which side does Hibernate use to write the author_id column?",
+      "options": [
+        "Author.books, because it is marked with mappedBy",
+        "Whichever side was changed most recently in the transaction",
+        "Both sides, which Hibernate merges before it flushes",
+        "Book.author, the owning side with @ManyToOne and @JoinColumn"
+      ],
+      "answer": 3,
+      "explain": "The side that holds the foreign key owns the relationship. Changes only to the mappedBy side are not saved."
+    },
+    {
+      "question": "Why can't a query page parents correctly with a join fetch on a collection?",
+      "options": [
+        "Jakarta Persistence forbids setMaxResults on any query with a join",
+        "The database ignores LIMIT whenever a query contains a JOIN",
+        "The join multiplies rows, so Hibernate loads everything and pages in memory",
+        "Collections can only be loaded lazily, never with a join fetch"
+      ],
+      "answer": 2,
+      "explain": "Each parent appears once per child row, so LIMIT can't count parents. Page the IDs first, then fetch those parents."
     }
   ],
   "java/full-stack-spring-service": [
@@ -5961,26 +6005,37 @@
   ],
   "java/full-stack-api-integration": [
     {
-      "question": "The dashboard receives task updates over an authenticated WebSocket. What about access checks?",
+      "question": "A user double-clicks Create and the network retries the request. What prevents two tasks being created?",
       "options": [
-        "Each update still needs authorisation; an open connection is not permission",
-        "They are no longer needed once the connection is open",
-        "They are needed only when the connection reconnects",
-        "The browser enforces them for WebSocket messages"
+        "Using PUT instead of POST, which browsers never retry automatically",
+        "An Idempotency-Key reused on retries, which the server acts on only once",
+        "Returning 409 Conflict for every POST that arrives within one second",
+        "Disabling the button, which guarantees only one request reaches the server"
       ],
-      "answer": 0,
-      "explain": "Real-time updates need authorisation too. A WebSocket connection is not a substitute for access checks."
+      "answer": 1,
+      "explain": "The server stores the result per key and returns it for repeats. Disabling the button helps, but networks retry too."
     },
     {
-      "question": "The task list request succeeds and returns no tasks. How should the interface treat this?",
+      "question": "Why should a pipeline promote the same artifact to production instead of rebuilding it?",
       "options": [
-        "As a failure, showing an error message",
-        "By keeping the loading indicator visible",
-        "As an empty state, distinct from loading and failure",
-        "By retrying until at least one task arrives"
+        "A rebuild is a different artifact from the one that passed the tests",
+        "Production servers cannot run images that were built by a CI system",
+        "Rebuilding would reset the database migrations to the first version",
+        "Artifacts can only be signed once, during the first build"
       ],
-      "answer": 2,
-      "explain": "A frontend needs explicit loading, empty, success and failure states. An empty list is a successful result."
+      "answer": 0,
+      "explain": "Build once, test that build, and ship exactly that build. Rebuilds can pick up different dependencies or settings."
+    },
+    {
+      "question": "What makes rolling back to the previous release safe when the database schema changed?",
+      "options": [
+        "Restoring the database from last night's backup before each rollback",
+        "Running the new release's migrations again in reverse order",
+        "Deploying the old frontend while the new backend keeps running",
+        "Expand-and-contract migrations, so the old version still works with the schema"
+      ],
+      "answer": 3,
+      "explain": "Add new structures first and drop old ones in a later release. Then the previous artifact can run on the current schema."
     }
   ],
   "java/locks-conditions-deadlocks": [
@@ -6230,26 +6285,37 @@
   ],
   "nodejs/event-loop": [
     {
-      "question": "A request handler runs a two-second synchronous calculation. What happens to other requests?",
+      "question": "A handler runs a 200 ms synchronous loop. What happens to a 10 ms timer set just before it?",
       "options": [
-        "They run on other threads in the meantime",
-        "They wait, along with every timer and I/O callback, until it finishes",
-        "Node pauses the calculation to serve them",
-        "They are rejected with an error"
-      ],
-      "answer": 1,
-      "explain": "Node runs JavaScript on one thread. A long synchronous task delays every pending request, timer and I/O event."
-    },
-    {
-      "question": "Where should heavy CPU work go in a Node service?",
-      "options": [
-        "Inside an `async` function, which runs it on another thread",
-        "Inside a `setTimeout` with zero delay",
-        "Into worker threads or a separate service",
-        "Into a longer promise chain"
+        "It runs on a libuv thread at 10 ms, alongside the loop",
+        "It is dropped because its deadline passed while the thread was busy",
+        "It runs after the loop finishes, at least 200 ms later",
+        "It interrupts the loop after 10 ms and then lets it continue"
       ],
       "answer": 2,
-      "explain": "Async code still runs on the event loop thread. Worker threads or a separate service keep the loop free."
+      "explain": "JavaScript runs on one thread. A timer's delay is a minimum, and nothing else runs until the current callback returns."
+    },
+    {
+      "question": "Which work does libuv run on its thread pool rather than through the operating system's socket notifications?",
+      "options": [
+        "setTimeout and setImmediate callbacks",
+        "File system calls, dns.lookup, and async crypto.pbkdf2 or zlib work",
+        "Incoming HTTP requests and outgoing TCP connections",
+        "Promise callbacks and process.nextTick callbacks"
+      ],
+      "answer": 1,
+      "explain": "Sockets use the OS notification system. Work without a non-blocking OS interface uses the pool, which has 4 threads by default."
+    },
+    {
+      "question": "Inside an I/O callback you call setTimeout(fn, 0) and setImmediate(fn). Which runs first?",
+      "options": [
+        "setImmediate, because the check phase comes straight after the poll phase",
+        "setTimeout, because timers always run before every other phase",
+        "Either one, because the order is random in every situation",
+        "Both run together, because zero-delay callbacks share one phase"
+      ],
+      "answer": 0,
+      "explain": "After poll, the loop runs the check phase (setImmediate) before it wraps round to timers. In the main module the order isn't fixed."
     }
   ],
   "nodejs/async-await": [
@@ -6324,74 +6390,107 @@
   ],
   "nodejs/npm-production": [
     {
-      "question": "Why run `npm ci` in CI rather than a plain install?",
+      "question": "Why should CI run npm ci instead of npm install?",
       "options": [
-        "It upgrades every dependency to its latest version",
-        "It installs exactly the versions pinned in the lockfile",
-        "It runs `npm audit` and fixes what it finds",
-        "It skips installing dependencies that are already cached"
+        "It upgrades every dependency to the newest version allowed by the ranges",
+        "It skips dev dependencies unless a flag asks for them",
+        "It runs npm audit and stops the build on any vulnerability",
+        "It installs exactly what the lockfile says and fails if package.json disagrees"
       ],
-      "answer": 1,
-      "explain": "Pinning with a lockfile and `npm ci` gives every build the same dependency versions."
+      "answer": 3,
+      "explain": "npm ci gives reproducible installs from package-lock.json. npm install may change the lockfile."
     },
     {
-      "question": "Why should a Node service handle `SIGTERM`?",
+      "question": "After SIGTERM, server.close() never calls back although the last request finished. What is the likely cause?",
       "options": [
-        "To restart itself automatically after a crash",
-        "To ignore the platform's request to stop",
-        "To shut down gracefully when the platform stops it",
-        "To reload environment variables without restarting"
+        "The SIGTERM handler must call process.exit() before close() can finish",
+        "The server's requestTimeout must be set to zero first",
+        "A client keeps its connection alive, and close() waits for it to end",
+        "server.close() only works when it is called inside a request handler"
       ],
       "answer": 2,
-      "explain": "Platforms send `SIGTERM` before stopping a process; handling it allows a graceful shutdown."
+      "explain": "Kept-alive connections stay open. Send Connection: close on responses during shutdown, and force an exit after a timeout."
+    },
+    {
+      "question": "What is the difference between the liveness and readiness endpoints?",
+      "options": [
+        "Liveness is for the load balancer; readiness is for the logging system",
+        "Liveness says the process works; readiness says it should receive traffic now",
+        "Liveness is checked only at start-up; readiness is checked only at shutdown",
+        "Liveness reports the version; readiness reports the database schema"
+      ],
+      "answer": 1,
+      "explain": "Fail readiness during shutdown so traffic moves away, while liveness still reports that the process is healthy."
     }
   ],
   "nodejs/streams-performance": [
     {
-      "question": "Why gzip a large log with `pipeline` and streams instead of reading the whole file first?",
+      "question": "Why use pipeline() from node:stream/promises instead of chaining .pipe() calls?",
       "options": [
-        "Data is processed piece by piece, so memory use stays constant",
-        "Streams compress better than reading the file at once",
-        "`pipeline` runs the compression on a worker thread",
-        "Reading a whole file is not allowed in Node"
+        "It forwards errors, destroys every stream on failure, and returns a promise",
+        "It copies all the data into memory first, so later stages run faster",
+        "It runs every stage on its own worker thread automatically",
+        "It turns off backpressure, so fast producers are never slowed down"
       ],
       "answer": 0,
-      "explain": "Streams process data in chunks with constant memory, however large the file is."
+      "explain": ".pipe() does not forward errors, so a failed read can leave other streams open. pipeline() cleans up and rejects."
     },
     {
-      "question": "How do you make a Node HTTP service use every CPU core?",
+      "question": "In the demo, a 10 ms interval ticked 0 times while pbkdf2Sync ran on the main thread. Why?",
       "options": [
-        "Use more `async` functions",
-        "Raise the event loop's thread count",
-        "Send every response as a stream",
-        "Run several processes, such as Kubernetes replicas or the cluster module"
+        "pbkdf2Sync pauses all timers on purpose until it has finished",
+        "Intervals shorter than 50 ms are ignored while crypto work runs",
+        "The interval was cleared before the hash started running",
+        "The synchronous hash kept the only JavaScript thread busy the whole time"
       ],
       "answer": 3,
-      "explain": "One Node process runs JavaScript on one thread, so you scale across cores with multiple processes."
+      "explain": "Async code doesn't help with computation. Moving the hash to a worker thread let the main loop keep ticking."
+    },
+    {
+      "question": "A service must hash thousands of passwords. How should it use worker threads?",
+      "options": [
+        "Run every hash in an async function, which moves it to a worker",
+        "Raise UV_THREADPOOL_SIZE, which turns sync calls into worker jobs",
+        "Keep a fixed pool of workers, sized to the CPU cores, and queue jobs to it",
+        "Start a new Worker for every request, so each hash has its own thread"
+      ],
+      "answer": 2,
+      "explain": "Starting a worker costs time and memory. A fixed pool, for example with piscina, reuses workers."
     }
   ],
   "nodejs/testing-security": [
     {
-      "question": "How should user input reach a SQL query?",
+      "question": "How does t.mock.timers let a test check a one-minute rate-limit window instantly?",
       "options": [
-        "Concatenated into the SQL after trimming it",
-        "As parameters of a parameterised query",
-        "Escaped with `encodeURIComponent` first",
-        "Passed through `eval` to check it is a string"
+        "It skips any code that reads the current time during the test",
+        "It fakes Date and timers, so tick(60000) moves the clock without waiting",
+        "It runs the test in a separate process where time passes faster",
+        "It replaces setTimeout with setImmediate for the whole test file"
       ],
       "answer": 1,
-      "explain": "The checklist says to use parameterised queries and never concatenate SQL."
+      "explain": "Mock timers control the clock. Mocks created through t are reset when the test ends."
     },
     {
-      "question": "How should a Node service store user passwords?",
+      "question": "Why must a path check use startsWith(LESSONS_DIR + sep) rather than startsWith(LESSONS_DIR)?",
       "options": [
-        "Encrypted with a key kept in the repository",
-        "Encoded as base64",
-        "Hashed with bcrypt or argon2",
-        "In plain text, behind a rate-limited endpoint"
+        "Without the separator, a sibling folder such as lessons-private would pass",
+        "path.resolve removes the separator, so the shorter check always fails",
+        "The separator makes the check ignore upper and lower case on Windows",
+        "Without the separator, files directly inside the folder are rejected"
       ],
-      "answer": 2,
-      "explain": "Passwords should be hashed with a password-hashing algorithm such as bcrypt or argon2."
+      "answer": 0,
+      "explain": "/srv/lessons-private starts with /srv/lessons. Adding the separator makes the check match only real children."
+    },
+    {
+      "question": "Which way of storing passwords does the lesson recommend?",
+      "options": [
+        "SHA-256 with a single application-wide salt kept in the source code",
+        "AES encryption with a key stored in an environment variable",
+        "Plain text in a database column that only administrators can read",
+        "A slow, salted, memory-hard hash such as argon2id, compared in constant time"
+      ],
+      "answer": 3,
+      "explain": "Fast hashes are easy to brute-force. argon2id with a random salt per password, plus timingSafeEqual, resists that."
     }
   ],
   "golang/basics": [
@@ -6536,50 +6635,72 @@
   ],
   "golang/generics-testing": [
     {
-      "question": "Using the generic `Map[T, U any]`, what does `Map([]int{1, 2}, strconv.Itoa)` return?",
+      "question": "Why does the Number constraint use ~int rather than int?",
       "options": [
-        "`[]int{1, 2}`",
-        "`[]any{\"1\", \"2\"}`",
-        "A compile error, because `T` and `U` differ",
-        "`[]string{\"1\", \"2\"}`"
-      ],
-      "answer": 3,
-      "explain": "`T` is inferred as `int` and `U` as `string` from the function, so the result is a `[]string`."
-    },
-    {
-      "question": "What is the idea behind the table-driven `TestSlug`?",
-      "options": [
-        "Cases are listed as data, and one loop runs the same check on each",
-        "Each case gets its own hand-written test function",
-        "The test reads its cases from a database table",
-        "The benchmark and the test share one function"
+        "~int also allows named types whose underlying type is int, such as Minutes",
+        "~int allows every integer size, from int8 up to int64",
+        "~int lets the function accept nil as well as numbers",
+        "~int makes the compiler infer the type argument automatically"
       ],
       "answer": 0,
-      "explain": "The `cases` slice holds inputs and expected outputs; adding a case means adding a row, not a new test."
+      "explain": "The tilde matches the underlying type. Without it, only int itself satisfies the constraint."
+    },
+    {
+      "question": "What does a plain go test run do with FuzzSlug?",
+      "options": [
+        "It generates random inputs until the -fuzztime limit is reached",
+        "It skips the fuzz test unless -fuzz is passed on the command line",
+        "It runs the inputs saved by the last fuzzing session only",
+        "It runs only the seed inputs from f.Add, as ordinary subtests"
+      ],
+      "answer": 3,
+      "explain": "Seeds run as normal tests. go test -fuzz=FuzzSlug generates new inputs and saves failures under testdata/fuzz."
+    },
+    {
+      "question": "What does writing a benchmark as for b.Loop() { ... } give you since Go 1.24?",
+      "options": [
+        "Memory allocations are reported without needing -benchmem",
+        "The benchmark runs in parallel on every CPU core automatically",
+        "Setup before the loop isn't timed, and calls inside it aren't optimised away",
+        "The benchmark runs once only, so its result is exactly repeatable"
+      ],
+      "answer": 2,
+      "explain": "b.Loop replaces the b.N loop. It controls timing itself and keeps the compiler from removing the measured calls."
     }
   ],
   "golang/production-go": [
     {
-      "question": "After `ctx.Done()` fires on `SIGTERM`, what does `srv.Shutdown(shutdownCtx)` do?",
+      "question": "What does srv.Shutdown(ctx) do with a request that is already being handled?",
       "options": [
-        "Closes every connection at once and exits",
-        "Lets in-flight requests finish, giving up after 10 seconds",
-        "Restarts the server with a fresh context",
-        "Waits forever until every client disconnects"
+        "It ignores the request and lets main exit straight away",
+        "It waits for the request to finish, up to the context's deadline",
+        "It cancels the request at once and returns 503 to the client",
+        "It moves the request to a new listener on another port"
       ],
       "answer": 1,
-      "explain": "Graceful shutdown drains in-flight requests, bounded by the 10-second timeout on `shutdownCtx`."
+      "explain": "Shutdown closes the listeners, then waits for in-flight requests and idle connections. Its context limits the wait."
     },
     {
-      "question": "What does `slog.Info(\"lesson completed\", \"user\", userID, \"lesson\", lessonID)` produce?",
+      "question": "Why must main wait for Shutdown to return, not just for ListenAndServe to return?",
       "options": [
-        "A plain string with all the arguments joined together",
-        "A metric counter called lesson completed",
-        "A structured log record with `user` and `lesson` as key-value fields",
-        "A pprof profile labelled with the user ID"
+        "ListenAndServe returns ErrServerClosed as soon as Shutdown starts",
+        "ListenAndServe never returns once Shutdown has been called",
+        "Shutdown restarts the server unless main is still waiting for it",
+        "ListenAndServe returns only after every log line has been written"
       ],
-      "answer": 2,
-      "explain": "`log/slog` is structured logging: the extra arguments are key-value pairs attached to the message."
+      "answer": 0,
+      "explain": "If main exits when ListenAndServe returns, in-flight requests are cut off before Shutdown has drained them."
+    },
+    {
+      "question": "Where should the net/http/pprof handlers be served?",
+      "options": [
+        "On the public port, so the load balancer can collect profiles",
+        "Only inside go test, because they don't work in production binaries",
+        "On every port the service opens, so any profile can be fetched",
+        "On a separate listener bound to localhost, never on the public port"
+      ],
+      "answer": 3,
+      "explain": "pprof exposes internals and can be expensive to run. Keep it on an internal-only listener such as localhost:6060."
     }
   ],
   "spring-boot/getting-started": [
