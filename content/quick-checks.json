@@ -833,5 +833,372 @@
       "answer": 0,
       "explain": "Automate retraining but keep the champion unless the new one wins."
     }
+  ],
+  "java-interviews/how-java-interviews-work": [
+    {
+      "question": "Which answer to \"HashMap or ConcurrentHashMap?\" best matches the four-move structure?",
+      "options": [
+        "Defines both, explains bin-level locking and atomic merge, notes no null keys, and gives a real lost-update bug",
+        "\"ConcurrentHashMap is thread-safe and HashMap is not.\"",
+        "Lists every method of both classes",
+        "Says it depends, and waits for the interviewer to narrow the question"
+      ],
+      "answer": 0,
+      "explain": "A strong answer defines, shows the mechanism, gives the trade-off or trap, and connects it to experience."
+    },
+    {
+      "question": "Which of these Java releases is not a long-term support (LTS) release?",
+      "options": [
+        "Java 17",
+        "Java 21",
+        "Java 19",
+        "Java 25"
+      ],
+      "answer": 2,
+      "explain": "The LTS releases are 8, 11, 17, 21 and 25. Java 19 was a six-month feature release."
+    }
+  ],
+  "java-interviews/core-language-questions": [
+    {
+      "question": "With default JVM settings, what does `Integer a = 128, b = 128; a == b` evaluate to?",
+      "options": [
+        "true",
+        "false",
+        "It doesn't compile",
+        "It throws NullPointerException"
+      ],
+      "answer": 1,
+      "explain": "Integer.valueOf caches -128 to 127. 128 boxes to two different objects, and == compares references."
+    },
+    {
+      "question": "A method receives a List parameter and assigns `list = new ArrayList<>()`. What does the caller see?",
+      "options": [
+        "Its variable still points to the original list",
+        "Its variable now points to the new, empty list",
+        "The original list is cleared",
+        "A compile error, because parameters are final"
+      ],
+      "answer": 0,
+      "explain": "Java passes a copy of the reference. Reassigning the parameter changes only the method's copy."
+    },
+    {
+      "question": "A class overrides equals but not hashCode. What usually happens when you look up an equal key in a HashMap?",
+      "options": [
+        "It is found, because HashMap only uses equals",
+        "It is usually not found, because equal keys land in different buckets",
+        "The map throws IllegalStateException",
+        "It doesn't compile"
+      ],
+      "answer": 1,
+      "explain": "HashMap picks the bucket from hashCode first. Object's hashCode differs for different objects, so equals is never tried."
+    }
+  ],
+  "java-interviews/oop-design-questions": [
+    {
+      "question": "A record has a `List<String> items` component. How do you make instances truly immutable?",
+      "options": [
+        "Nothing: records are always deeply immutable",
+        "Copy the list with List.copyOf in the compact constructor",
+        "Make the record final",
+        "Mark the component volatile"
+      ],
+      "answer": 1,
+      "explain": "Records are shallowly immutable. Without a copy, the caller can still change the list it passed in."
+    },
+    {
+      "question": "An overriding method in a subclass may...",
+      "options": [
+        "Reduce visibility from public to protected",
+        "Throw a broader checked exception",
+        "Return a subtype of the original return type",
+        "Change the parameter types"
+      ],
+      "answer": 2,
+      "explain": "Covariant returns are allowed. Narrowing access or broadening checked exceptions is not, and different parameters make an overload."
+    }
+  ],
+  "java-interviews/exceptions-questions": [
+    {
+      "question": "Two resources a then b are declared in try-with-resources. The body throws, and both close() calls throw. What propagates?",
+      "options": [
+        "b's close exception, with the others lost",
+        "a's close exception",
+        "The body's exception, with both close exceptions attached as suppressed",
+        "All three, as a combined exception"
+      ],
+      "answer": 2,
+      "explain": "The primary exception wins. Resources close in reverse order (b, then a), and their failures are added as suppressed."
+    },
+    {
+      "question": "You catch InterruptedException and can't rethrow it. What should you do?",
+      "options": [
+        "Ignore it, since the thread is still running",
+        "Call Thread.currentThread().interrupt() to restore the flag",
+        "Call System.exit",
+        "Wrap it in an Error"
+      ],
+      "answer": 1,
+      "explain": "Catching it clears the interrupt flag. Restoring it lets code higher up see that the thread was asked to stop."
+    }
+  ],
+  "java-interviews/collections-internals": [
+    {
+      "question": "With the default load factor, when does a HashMap with 16 buckets resize?",
+      "options": [
+        "When it holds more than 12 entries",
+        "When it holds 16 entries",
+        "When any bucket has 8 entries",
+        "Never: it grows one bucket at a time"
+      ],
+      "answer": 0,
+      "explain": "The threshold is capacity × 0.75 = 12. Exceeding it doubles the table."
+    },
+    {
+      "question": "Why can a HashSet and a TreeSet built from `1.0` and `1.00` (as BigDecimal) have different sizes?",
+      "options": [
+        "TreeSet removes duplicates and HashSet doesn't",
+        "HashSet uses equals, which compares scale; TreeSet uses compareTo, which doesn't",
+        "BigDecimal's hashCode is random",
+        "TreeSet can only hold one number"
+      ],
+      "answer": 1,
+      "explain": "Sorted collections decide equality with compareTo. When compareTo and equals disagree, the two sets disagree."
+    },
+    {
+      "question": "What should you use as a stack in new Java code?",
+      "options": [
+        "java.util.Stack",
+        "LinkedList",
+        "ArrayDeque",
+        "Vector"
+      ],
+      "answer": 2,
+      "explain": "ArrayDeque is faster and not synchronized. Stack is a legacy class built on Vector."
+    }
+  ],
+  "java-interviews/generics-questions": [
+    {
+      "question": "Which parameter type lets a method add Integer values to a List<Integer>, a List<Number> or a List<Object>?",
+      "options": [
+        "List<Integer>",
+        "List<? extends Integer>",
+        "List<? super Integer>",
+        "List<Object>"
+      ],
+      "answer": 2,
+      "explain": "A consumer uses super: any list whose element type is Integer or a supertype can accept an Integer."
+    },
+    {
+      "question": "Why does `new T()` not compile inside a generic class?",
+      "options": [
+        "T might be abstract or an interface, and its type is erased at run time",
+        "Generic classes can't have constructors",
+        "Only static methods can create objects",
+        "T must be a primitive"
+      ],
+      "answer": 0,
+      "explain": "Erasure removes T at run time, so the JVM wouldn't know which class to create. Pass a Supplier<T> or Class<T>."
+    }
+  ],
+  "java-interviews/streams-lambdas-questions": [
+    {
+      "question": "A stream has `map(...).peek(...)` but no terminal operation. How many times does peek run?",
+      "options": [
+        "Once per element",
+        "Zero",
+        "Once",
+        "Twice per element"
+      ],
+      "answer": 1,
+      "explain": "Intermediate operations are lazy. Nothing runs until a terminal operation starts the pipeline."
+    },
+    {
+      "question": "What happens with Collectors.toMap(Order::customer, Order::amount) when two orders share a customer?",
+      "options": [
+        "The later value wins",
+        "The values are added together",
+        "It throws IllegalStateException",
+        "The duplicate is skipped"
+      ],
+      "answer": 2,
+      "explain": "Without a merge function, toMap throws on a duplicate key. Pass one, such as Integer::sum."
+    },
+    {
+      "question": "When is `orElseGet(supplier)` better than `orElse(value)`?",
+      "options": [
+        "When computing the default is expensive, because orElse always evaluates its argument",
+        "Never: they behave the same",
+        "When the Optional is usually empty, because orElseGet is faster then",
+        "When the default can be null"
+      ],
+      "answer": 0,
+      "explain": "orElse's argument is evaluated before the call even when a value is present. orElseGet calls the supplier only if empty."
+    }
+  ],
+  "java-interviews/java-coding-round": [
+    {
+      "question": "Why is `(a, b) -> a - b` a risky comparator for int values?",
+      "options": [
+        "It's slower than Integer.compare",
+        "The subtraction can overflow and return the wrong sign",
+        "It sorts in descending order",
+        "Lambdas can't be comparators"
+      ],
+      "answer": 1,
+      "explain": "Integer.MIN_VALUE - 1 overflows to a large positive number. Integer.compare never overflows."
+    },
+    {
+      "question": "To keep the k largest of n items, which approach costs O(n log k)?",
+      "options": [
+        "Sort everything, then take k",
+        "A min-heap of size k that evicts its smallest when it grows past k",
+        "A max-heap of all n items",
+        "A HashSet"
+      ],
+      "answer": 1,
+      "explain": "Each of n inserts and evictions costs O(log k) on a heap that never holds more than k + 1 items."
+    }
+  ],
+  "java-interviews/concurrency-questions": [
+    {
+      "question": "Eight threads each run `count++` 1,000 times on a `volatile int count`. What is the final value?",
+      "options": [
+        "Always 8,000",
+        "Usually less than 8,000, because ++ is not atomic",
+        "Always 1,000",
+        "It doesn't compile"
+      ],
+      "answer": 1,
+      "explain": "volatile gives visibility and ordering, not atomicity. Read, add and write can interleave and lose updates."
+    },
+    {
+      "question": "Which change reliably prevents a deadlock between two transfers that each lock two accounts?",
+      "options": [
+        "Make the lock fields volatile",
+        "Always lock the account with the lower id first",
+        "Call Thread.yield() between the two locks",
+        "Use more threads"
+      ],
+      "answer": 1,
+      "explain": "A global lock order removes the circular wait, one of the four conditions every deadlock needs."
+    },
+    {
+      "question": "When do virtual threads improve throughput?",
+      "options": [
+        "For many tasks that spend most of their time blocked on I/O",
+        "For CPU-bound number crunching",
+        "Only when pooled in a fixed-size pool",
+        "Only inside synchronized blocks"
+      ],
+      "answer": 0,
+      "explain": "Virtual threads make waiting cheap. They don't add CPU, and they shouldn't be pooled."
+    }
+  ],
+  "java-interviews/jvm-memory-gc-questions": [
+    {
+      "question": "A service in a container is killed with exit code 137, but its GC logs show plenty of free heap. What's most likely?",
+      "options": [
+        "A heap leak",
+        "Total process memory (heap plus native: threads, metaspace, direct buffers) exceeded the container limit",
+        "A StackOverflowError",
+        "The JIT crashed"
+      ],
+      "answer": 1,
+      "explain": "Exit code 137 means the OS killed the process for memory. The heap is only part of a JVM's memory."
+    },
+    {
+      "question": "Reading a `static final String NAME = \"learn\"` from another class...",
+      "options": [
+        "Initialises the class that declares it",
+        "Doesn't initialise that class, because the constant is copied into the caller at compile time",
+        "Loads the class but never links it",
+        "Throws if the class isn't initialised yet"
+      ],
+      "answer": 1,
+      "explain": "Compile-time constants are inlined. Reading a non-constant static field does trigger initialisation."
+    },
+    {
+      "question": "Can a Java program leak memory even though it has a garbage collector?",
+      "options": [
+        "No, the GC frees everything unused",
+        "Yes, when objects that are no longer needed are still reachable, for example from a static map",
+        "Only through native code",
+        "Only with reference cycles"
+      ],
+      "answer": 1,
+      "explain": "The GC frees unreachable objects. Unneeded but reachable objects stay. Cycles of unreachable objects are collected."
+    }
+  ],
+  "java-interviews/spring-boot-questions": [
+    {
+      "question": "Inside a @Transactional method, `this.audit()` calls a method annotated @Transactional(propagation = REQUIRES_NEW). What happens?",
+      "options": [
+        "audit runs in a new transaction",
+        "audit runs in the caller's transaction, because the call doesn't go through the proxy",
+        "Spring throws an exception at start-up",
+        "audit runs with no transaction at all"
+      ],
+      "answer": 1,
+      "explain": "Transactions are applied by the proxy. A call on `this` reaches the target directly, so REQUIRES_NEW is ignored."
+    },
+    {
+      "question": "By default, which exception thrown from a @Transactional method does NOT cause a rollback?",
+      "options": [
+        "IllegalStateException",
+        "A checked IOException",
+        "NullPointerException",
+        "OutOfMemoryError"
+      ],
+      "answer": 1,
+      "explain": "Spring rolls back on unchecked exceptions and Errors by default. Use rollbackFor for checked exceptions."
+    },
+    {
+      "question": "Listing 50 orders and showing each order's customer runs 51 SQL queries. What's the usual fix?",
+      "options": [
+        "Add an index on the customer table",
+        "Fetch the customers in the same query with join fetch or an @EntityGraph",
+        "Increase the connection pool size",
+        "Turn on the second-level cache"
+      ],
+      "answer": 1,
+      "explain": "This is the N+1 problem: one query for the list, then one per lazy relation. Fetch what the use case needs up front."
+    }
+  ],
+  "java-interviews/production-scenarios": [
+    {
+      "question": "Requests are slow, CPU is low, and a thread dump shows most request threads WAITING in getConnection. What is the likely cause?",
+      "options": [
+        "A CPU-bound loop",
+        "The database connection pool is exhausted, by slow queries or leaked connections",
+        "The JIT hasn't warmed up",
+        "Too much free heap"
+      ],
+      "answer": 1,
+      "explain": "Low CPU and high latency mean threads are waiting. The dump shows they wait for a pooled connection."
+    },
+    {
+      "question": "What should you do before restarting a misbehaving instance?",
+      "options": [
+        "Nothing: restart as fast as possible",
+        "Capture evidence, such as a thread dump, heap dump or JFR recording, if it can be done quickly",
+        "Delete its logs",
+        "Increase its heap to the maximum"
+      ],
+      "answer": 1,
+      "explain": "A restart destroys the evidence. Capture it first when you can, then mitigate."
+    }
+  ],
+  "java-interviews/mock-interview-plan": [
+    {
+      "question": "In the scoring rubric, what earns a 3?",
+      "options": [
+        "A correct one-line definition",
+        "A correct answer with the mechanism, a trade-off or trap, and when you'd use it",
+        "Any answer given within the time",
+        "Naming the right class"
+      ],
+      "answer": 1,
+      "explain": "A 1 is a correct definition, a 2 adds an example or mechanism, and a 3 adds the trade-off and when to use it."
+    }
   ]
 }

@@ -1623,6 +1623,106 @@
         ]
       },
       {
+        "id": 35,
+        "slug": "java-interviews",
+        "name": "Java Interviews",
+        "summary": "Answer core Java, collections, concurrency, JVM and Spring questions with the mechanism, an example and the trade-off.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 203,
+            "slug": "how-java-interviews-work",
+            "title": "How Java interviews work and how to answer",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 204,
+            "slug": "core-language-questions",
+            "title": "Equality, strings and pass-by-value",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 205,
+            "slug": "oop-design-questions",
+            "title": "OOP questions: interfaces, inheritance and immutability",
+            "step": 3,
+            "stage": "STARTER"
+          },
+          {
+            "id": 206,
+            "slug": "exceptions-questions",
+            "title": "Exceptions and try-with-resources",
+            "step": 4,
+            "stage": "STARTER"
+          },
+          {
+            "id": 207,
+            "slug": "collections-internals",
+            "title": "Collections internals: how HashMap works",
+            "step": 5,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 208,
+            "slug": "generics-questions",
+            "title": "Generics: erasure, wildcards and PECS",
+            "step": 6,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 209,
+            "slug": "streams-lambdas-questions",
+            "title": "Lambdas, streams and Optional",
+            "step": 7,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 210,
+            "slug": "java-coding-round",
+            "title": "Coding rounds in idiomatic Java",
+            "step": 8,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 211,
+            "slug": "concurrency-questions",
+            "title": "Concurrency: volatile, locks, executors and virtual threads",
+            "step": 9,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 212,
+            "slug": "jvm-memory-gc-questions",
+            "title": "JVM: memory areas, class loading and garbage collection",
+            "step": 10,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 213,
+            "slug": "spring-boot-questions",
+            "title": "Spring and Spring Boot: proxies, transactions and JPA",
+            "step": 11,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 214,
+            "slug": "production-scenarios",
+            "title": "Senior scenarios: debugging Java in production",
+            "step": 12,
+            "stage": "DEEP_DIVE"
+          },
+          {
+            "id": 215,
+            "slug": "mock-interview-plan",
+            "title": "A Java mock interview and a two-week plan",
+            "step": 13,
+            "stage": "DEEP_DIVE"
+          }
+        ]
+      },
+      {
         "id": 31,
         "slug": "system-design-interviews",
         "name": "System Design Interviews",

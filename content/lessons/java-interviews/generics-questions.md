@@ -1,0 +1,127 @@
+**Baseline:** Java 21. **Prerequisites:** using `List<String>` and similar types.
+
+Generics questions separate developers who use the collections API from those who can design one. The key ideas
+are type erasure, invariance and wildcards.
+
+## Type erasure
+
+Generics are checked by the compiler and then **erased**: at run time a `List<String>` and a `List<Integer>` are
+both just `List`. The compiler inserts casts where needed. Consequences you should be able to list:
+
+- You can't write `new T()`, `new T[10]` or `x instanceof List<String>`. Pass a `Class<T>` or a `Supplier<T>`
+  when you need to create instances.
+- You can't use primitives as type arguments: `List<int>` is not allowed, so values are boxed to `Integer`.
+- Two methods that differ only in type arguments, such as `f(List<String>)` and `f(List<Integer>)`, clash after
+  erasure and don't compile.
+- A static field is shared by every parameterisation, so it can't use the class's type parameter.
+
+Erasure was chosen so that generic code could run alongside pre-Java 5 code (**migration compatibility**).
+
+## Invariance, and why arrays are different
+
+`Integer` is a subtype of `Number`, but `List<Integer>` is **not** a subtype of `List<Number>`. If it were, you
+could add a `Double` to a list of integers through the `List<Number>` view. Generics are invariant so that this
+error is caught at compile time.
+
+Arrays are **covariant**: `Integer[]` is a subtype of `Number[]`. The check moves to run time, so storing the
+wrong type throws `ArrayStoreException`. That's one reason to prefer lists to arrays in APIs.
+
+## Wildcards and PECS
+
+- `? extends T`: some unknown subtype of `T`. You can **read** `T` values from it, but you can't add anything
+  except `null`. Use it for a **producer** of values.
+- `? super T`: some unknown supertype of `T`. You can **add** `T` values, but you can only read them as `Object`.
+  Use it for a **consumer** of values.
+
+**PECS: Producer `extends`, Consumer `super`.** `Collections.copy` shows it:
+
+```java
+public static <T> void copy(List<? super T> dest, List<? extends T> src)
+```
+
+The source produces `T` values and the destination consumes them. This signature lets you copy a
+`List<Integer>` into a `List<Number>`.
+
+## Bounded type parameters
+
+`<T extends Comparable<? super T>>` means "a `T` that can be compared to itself or to one of its supertypes". The
+`? super T` part lets the method accept a type whose `compareTo` is inherited from a parent class.
+
+## Raw types and heap pollution
+
+A raw `List` (no type argument) turns off the checks, and the compiler only warns. A wrong element then fails
+later, far from the cause, with a `ClassCastException`. Never use raw types in new code, and don't suppress
+unchecked warnings without a comment explaining why the cast is safe.
+
+## Worked example
+
+Save as `GenericsDemo.java`.
+
+```java
+import java.util.*;
+
+public class GenericsDemo {
+    static double sum(Collection<? extends Number> numbers) {    // producer
+        double total = 0;
+        for (Number n : numbers) total += n.doubleValue();
+        return total;
+    }
+
+    static void addDefaults(List<? super Integer> target) {     // consumer
+        target.add(0);
+        target.add(1);
+    }
+
+    static <T extends Comparable<? super T>> T max(List<? extends T> items) {
+        T best = items.get(0);              // assumes a non-empty list
+        for (T item : items) {
+            if (item.compareTo(best) > 0) best = item;
+        }
+        return best;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(sum(List.of(1, 2, 3)) + " " + sum(List.of(1.5, 2.5)));
+
+        List<Number> numbers = new ArrayList<>();
+        List<Object> objects = new ArrayList<>();
+        addDefaults(numbers);
+        addDefaults(objects);
+        System.out.println(numbers + " " + objects);
+
+        System.out.println(max(List.of("pear", "apple", "plum")));
+
+        Object[] array = new String[1];
+        try {
+            array[0] = 42;
+        } catch (ArrayStoreException e) {
+            System.out.println("ArrayStoreException");
+        }
+
+        System.out.println(new ArrayList<String>().getClass() == new ArrayList<Integer>().getClass());
+    }
+}
+```
+
+Run `java GenericsDemo.java`. Expected output:
+
+```text
+6.0 4.0
+[0, 1] [0, 1]
+plum
+ArrayStoreException
+true
+```
+
+The last line is erasure: both lists have the same run-time class.
+
+## Practise it
+
+**Practice:** Write `static <T> void moveAll(... from, ... to)`, which moves every element from one collection to
+another. Choose the wildcards so that moving a `List<Integer>` into a `List<Number>` compiles, and explain each
+choice using PECS.
+
+## References
+- [Generics tutorial: wildcards and erasure](https://docs.oracle.com/javase/tutorial/java/generics/index.html)
+- [Java Language Specification: type erasure](https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.6)
+- [`Collections.copy`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collections.html#copy(java.util.List,java.util.List))

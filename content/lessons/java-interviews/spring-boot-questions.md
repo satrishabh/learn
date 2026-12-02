@@ -1,0 +1,155 @@
+**Baseline:** Spring Boot 3 (Spring Framework 6, Java 17+, `jakarta.*` packages). Spring Boot 4 keeps the same
+ideas. **Prerequisites:** the Spring Boot topic, or one service you have built with it.
+
+Most Java backend roles use Spring. Interviewers want to know whether you understand what Spring does for you at
+run time, especially proxies, transactions and JPA, because that's where the production bugs are.
+
+## Inversion of control and dependency injection
+
+The **container** (the `ApplicationContext`) creates your objects (**beans**), wires their dependencies, and
+manages their life cycle. Your classes declare what they need instead of creating it.
+
+- **Prefer constructor injection.** Dependencies can be `final`, the object can't exist half-built, and tests can
+  call the constructor directly. Field injection (`@Autowired` on a field) hides dependencies and needs
+  reflection in tests.
+- Beans are matched **by type**. With several candidates, use `@Qualifier`, or mark one `@Primary`.
+- Spring Boot 2.6 and later refuse **circular dependencies** by default. Treat one as a design smell: extract the
+  shared logic into a third bean.
+
+## Declaring beans
+
+- `@Component`, `@Service`, `@Repository` and `@Controller` mark classes found by component scanning.
+  `@Repository` also translates persistence exceptions into Spring's `DataAccessException` hierarchy.
+- A `@Bean` method in a `@Configuration` class creates a bean you can't annotate, such as a third-party client.
+- **Scopes:** `singleton` (the default, one per container), `prototype` (a new one per lookup), and `request` or
+  `session` in web apps. A singleton is shared by every request thread, so it must be **stateless** or
+  thread-safe. A prototype injected into a singleton is created only once; use `ObjectProvider` to get a fresh one.
+
+## How Spring Boot auto-configuration works
+
+`@SpringBootApplication` combines `@SpringBootConfiguration`, `@EnableAutoConfiguration` and `@ComponentScan`.
+Auto-configuration classes are listed in `META-INF/spring/...AutoConfiguration.imports` files on the class path.
+Each is guarded by conditions such as `@ConditionalOnClass` (is the library present?) and
+`@ConditionalOnMissingBean` (has the app defined its own?). That's why adding a starter "just works", and why
+defining your own bean of the same type switches the default off. Run with `--debug`, or use the Actuator
+`conditions` endpoint, to see which conditions matched.
+
+**Configuration precedence**, highest first: command-line arguments, then environment variables, then
+profile-specific files (`application-prod.yml`), then `application.yml`. Bind related settings to a
+`@ConfigurationProperties` record rather than scattering `@Value`.
+
+## Proxies, AOP and `@Transactional`
+
+`@Transactional`, `@Cacheable`, `@Async` and `@PreAuthorize` work through **proxies**. Spring injects a proxy
+that wraps your bean. The proxy starts the transaction, calls your method, then commits or rolls back. Interfaces
+get a JDK dynamic proxy, and classes get a CGLIB subclass.
+
+The interview favourites follow from this:
+- **Self-invocation bypasses the proxy.** If `placeOrder()` calls `this.saveAudit()` in the same class,
+  `saveAudit`'s `@Transactional(propagation = REQUIRES_NEW)` is ignored, because the call never passes through
+  the proxy. Move the method to another bean.
+- **Visibility.** `private` methods are never proxied. Spring 6 proxies `protected` and package-private methods
+  on class-based proxies, but `public` is the safe choice.
+- **Rollback rules.** By default a transaction rolls back on unchecked exceptions and `Error`s, **not** on checked
+  exceptions. Use `rollbackFor = Exception.class` if a checked exception should roll back.
+- **Swallowed exceptions.** Catching the exception inside the transactional method means the proxy sees success
+  and commits.
+- **Propagation.** `REQUIRED` (the default) joins an existing transaction. `REQUIRES_NEW` suspends it and starts a
+  new one, for example for an audit row that must survive a rollback.
+
+## JPA and Hibernate questions
+
+- **N+1 queries:** loading 100 orders, then touching `order.getCustomer()` on each, runs 1 + 100 queries. Fix with
+  a `join fetch` query, an `@EntityGraph`, or batch fetching. Find it by enabling SQL logging or counting queries
+  in a test.
+- **Fetch defaults:** `@ManyToOne` and `@OneToOne` are eager; `@OneToMany` and `@ManyToMany` are lazy. Making
+  everything lazy and fetching on purpose is a common team rule.
+- **`LazyInitializationException`:** a lazy relation was touched after the persistence context closed. Fetch what
+  the use case needs inside the transaction, or map to a DTO there.
+- **Open session in view** is on by default in Spring Boot, with a start-up warning. It hides lazy-loading
+  problems by keeping a connection during view rendering. Many teams set `spring.jpa.open-in-view=false`.
+- **Dirty checking:** a managed entity changed inside a transaction is saved at commit, with no `save()` call.
+
+## Web layer and testing
+
+- `@RestControllerAdvice` with `@ExceptionHandler` maps exceptions to responses. Spring 6 supports the RFC 9457
+  `ProblemDetail` error format.
+- Validate request bodies with `@Valid` and Bean Validation annotations, and return 400 with field errors.
+- **Test slices** start only part of the context: `@WebMvcTest` for controllers, `@DataJpaTest` for
+  repositories. `@SpringBootTest` starts everything; use it for a few integration tests, ideally against a real
+  database in Testcontainers. Replace beans with `@MockitoBean` (`@MockBean` is deprecated since Boot 3.4).
+
+## Worked example: why self-invocation skips the proxy
+
+This plain-Java program builds a proxy the way Spring does for an interface, and shows exactly which calls get
+the "transaction".
+
+Save as `ProxyDemo.java`.
+
+```java
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.Proxy;
+
+public class ProxyDemo {
+    interface OrderService {
+        void placeOrder();
+        void saveAudit();
+    }
+
+    static class DefaultOrderService implements OrderService {
+        public void placeOrder() {
+            System.out.println("placeOrder runs");
+            saveAudit();                    // this.saveAudit(): a direct call, not through the proxy
+        }
+
+        public void saveAudit() {
+            System.out.println("saveAudit runs");
+        }
+    }
+
+    public static void main(String[] args) {
+        OrderService target = new DefaultOrderService();
+        InvocationHandler transactional = (proxy, method, methodArgs) -> {
+            System.out.println("begin transaction for " + method.getName());
+            try {
+                return method.invoke(target, methodArgs);
+            } finally {
+                System.out.println("end transaction for " + method.getName());
+            }
+        };
+        OrderService service = (OrderService) Proxy.newProxyInstance(
+                OrderService.class.getClassLoader(), new Class<?>[] {OrderService.class}, transactional);
+
+        service.placeOrder();
+        System.out.println("---");
+        service.saveAudit();
+    }
+}
+```
+
+Run `java ProxyDemo.java`. Expected output:
+
+```text
+begin transaction for placeOrder
+placeOrder runs
+saveAudit runs
+end transaction for placeOrder
+---
+begin transaction for saveAudit
+saveAudit runs
+end transaction for saveAudit
+```
+
+When `placeOrder` calls `saveAudit`, no transaction starts for it, because the call goes straight to the target
+object. Only callers outside the bean go through the proxy.
+
+## Practise it
+
+**Practice:** A colleague's `@Transactional` method catches an `IOException` from a file upload, logs it, and
+returns. The database rows it wrote earlier are still there. Explain why, and give two fixes.
+
+## References
+- [Spring Framework: declarative transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative.html)
+- [Spring Framework: proxying mechanisms](https://docs.spring.io/spring-framework/reference/core/aop/proxying.html)
+- [Spring Boot: creating your own auto-configuration](https://docs.spring.io/spring-boot/reference/features/developing-auto-configuration.html)
+- [Spring Boot: externalized configuration order](https://docs.spring.io/spring-boot/reference/features/external-config.html)

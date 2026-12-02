@@ -1278,5 +1278,198 @@
       "If Git is unavailable, pause sync, mitigate, then record the change in Git.",
       "Add canary or blue-green rollouts and automated analysis."
     ]
+  },
+  {
+    "id": "java-hashmap-lost-key",
+    "category": "Coding",
+    "title": "Find the key a HashMap lost",
+    "difficulty": "Foundation",
+    "minutes": 10,
+    "topic": "java-interviews",
+    "prompt": "A session store keeps HashMap<SessionKey, Session>. SessionKey has fields userId and device, overrides equals, and has a setter for device. After users switch devices, sessions can no longer be found, but the map's size keeps growing. Explain exactly why, then fix the design.",
+    "constraints": [
+      "SessionKey is used as a key in several maps.",
+      "A user's device can change during a session.",
+      "Explain the lookup step by step: hash, bucket, then equals."
+    ],
+    "hints": [
+      "Does SessionKey override hashCode? What happens if it doesn't?",
+      "If it does, what happens to an entry when a field used in hashCode changes after insertion?"
+    ],
+    "criteria": [
+      "I explained the equals and hashCode contract.",
+      "I explained why a missing hashCode puts equal keys in different buckets.",
+      "I explained why changing a key's fields after insertion strands the entry.",
+      "I made the key immutable, for example as a record, and moved the device change to the value.",
+      "I described a test that would have caught it."
+    ],
+    "outline": [
+      "HashMap finds the bucket with hashCode, then compares candidates with equals.",
+      "Without hashCode, Object's identity hash is used, so equal keys rarely meet.",
+      "With hashCode, a later setDevice moves the key's hash but not the entry: get misses, the old entry leaks.",
+      "Fix: record SessionKey(String userId, String device), or key by userId only and keep device in Session.",
+      "Test: put, change the device the new way, get, and assert the size stays the same."
+    ]
+  },
+  {
+    "id": "java-immutable-money",
+    "category": "Coding",
+    "title": "Design an immutable Money type",
+    "difficulty": "Foundation",
+    "minutes": 15,
+    "topic": "java-interviews",
+    "prompt": "Design a Money type for a payments service, with an amount and a currency, that is safe to share between threads and to use as a map key. Show how to add two amounts, and explain each design decision.",
+    "constraints": [
+      "Amounts must not lose precision.",
+      "Adding different currencies must fail clearly.",
+      "1.0 INR and 1.00 INR must be equal and have the same hash code."
+    ],
+    "hints": [
+      "Is double a good type for money? What about BigDecimal, and what does BigDecimal.equals compare?",
+      "A record gives you final fields, equals and hashCode. What do you still need to check or normalise in its constructor?"
+    ],
+    "criteria": [
+      "I avoided double and explained why.",
+      "I made the type immutable: final fields, no setters, operations return new objects.",
+      "I normalised the scale, or otherwise made equal amounts compare equal.",
+      "I validated inputs in the constructor and rejected mismatched currencies.",
+      "I explained why immutability makes it thread-safe and safe as a key."
+    ],
+    "outline": [
+      "record Money(BigDecimal amount, Currency currency) with a compact constructor.",
+      "In the constructor: require non-null values, then amount = amount.setScale(currency.getDefaultFractionDigits(), RoundingMode.UNNECESSARY).",
+      "plus(Money other): check the currency, return new Money(amount.add(other.amount), currency).",
+      "Scale normalisation makes 1.0 and 1.00 equal under the record's equals.",
+      "Immutable objects need no locks and keep a stable hash code."
+    ]
+  },
+  {
+    "id": "java-stream-report",
+    "category": "Coding",
+    "title": "Build an order report with streams",
+    "difficulty": "Intermediate",
+    "minutes": 15,
+    "topic": "java-interviews",
+    "prompt": "Given List<Order> where Order is record Order(String customer, String status, BigDecimal amount, LocalDate date), produce each customer's total of PAID orders in November 2026, sorted by total, highest first, ties by customer name. Write it with streams, then explain how it runs.",
+    "constraints": [
+      "Customers with no paid orders in the month are left out.",
+      "The input may be large; read it only once.",
+      "Return an unmodifiable List<String> like \"meera: 200.00\"."
+    ],
+    "hints": [
+      "Filter first, then groupingBy with a downstream collector that sums BigDecimal.",
+      "Collectors.reducing(BigDecimal.ZERO, Order::amount, BigDecimal::add) sums BigDecimal values."
+    ],
+    "criteria": [
+      "I filtered by status and date before grouping.",
+      "I summed BigDecimal without converting to double.",
+      "I sorted by total descending, then by name, using Comparator methods.",
+      "I explained which operations are lazy and which one starts the pipeline.",
+      "I said when a plain loop or a parallel stream would be the better choice."
+    ],
+    "outline": [
+      "orders.stream().filter(o -> o.status().equals(\"PAID\")).filter(o -> YearMonth.from(o.date()).equals(YearMonth.of(2026, 11))).",
+      "collect(groupingBy(Order::customer, reducing(BigDecimal.ZERO, Order::amount, BigDecimal::add))).",
+      "Stream the map entries, sorted by comparing(Map.Entry::getValue).reversed(), thenComparing(Map.Entry::getKey).",
+      "map(e -> e.getKey() + \": \" + e.getValue()).toList() returns an unmodifiable list.",
+      "Nothing runs until collect; the second pipeline runs when toList is called."
+    ]
+  },
+  {
+    "id": "java-producer-consumer",
+    "category": "Coding",
+    "title": "Build a bounded producer-consumer",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "java-interviews",
+    "prompt": "An importer reads millions of records from a file and sends each to a slow HTTP API. Reading is fast and sending is slow, so the first version ran out of memory. Design a producer-consumer with a fixed number of senders that never holds more than 1,000 records in memory, and shuts down cleanly.",
+    "constraints": [
+      "One reader thread, four sender threads.",
+      "At most 1,000 records waiting at any time.",
+      "Every record is sent exactly once, and the program ends when all are sent.",
+      "One failed send must not stop the import."
+    ],
+    "hints": [
+      "Which BlockingQueue method blocks the producer when the queue is full?",
+      "How do the consumers learn that there is no more input? Think about a poison pill per consumer."
+    ],
+    "criteria": [
+      "I used a bounded BlockingQueue and put(), so back-pressure slows the reader.",
+      "I explained why the first version ran out of memory.",
+      "I ended the consumers with one poison pill each, or an equivalent, and waited for them.",
+      "I handled InterruptedException correctly and kept a failed send from killing its consumer.",
+      "I described how I would test it, including the memory bound."
+    ],
+    "outline": [
+      "BlockingQueue<Record> queue = new ArrayBlockingQueue<>(1000).",
+      "Reader: queue.put(record) for each line, then put one POISON per consumer.",
+      "Senders: loop take(); stop on POISON; try/catch around each send and record failures.",
+      "Run the senders in an ExecutorService and close it, or join them, to wait for completion.",
+      "On InterruptedException: restore the interrupt flag and stop."
+    ]
+  },
+  {
+    "id": "java-transaction-rollback",
+    "category": "Coding",
+    "title": "Explain the transaction that didn't roll back",
+    "difficulty": "Advanced",
+    "minutes": 15,
+    "topic": "java-interviews",
+    "prompt": "In a Spring Boot service, OrderService.placeOrder() saves an order, then calls this.reserveStock(), which is annotated @Transactional(propagation = REQUIRES_NEW), then calls a payment client that throws a checked PaymentDeclinedException. placeOrder is annotated @Transactional. The order row is still in the database afterwards, and the stock reservation was not in its own transaction. Explain both problems and fix them.",
+    "constraints": [
+      "The order must not be saved when payment is declined.",
+      "The stock reservation must be its own transaction.",
+      "Keep PaymentDeclinedException a checked exception."
+    ],
+    "hints": [
+      "Which exceptions roll a Spring transaction back by default?",
+      "How does Spring apply @Transactional, and does this.reserveStock() pass through that mechanism?"
+    ],
+    "criteria": [
+      "I explained that checked exceptions don't roll back by default, and used rollbackFor.",
+      "I explained proxy-based transactions and why self-invocation skips REQUIRES_NEW.",
+      "I moved reserveStock to another bean, or used another way through the proxy.",
+      "I questioned whether REQUIRES_NEW is right if the order is later rolled back.",
+      "I described an integration test that proves the rollback."
+    ],
+    "outline": [
+      "Spring rolls back on RuntimeException and Error by default; add rollbackFor = PaymentDeclinedException.class.",
+      "@Transactional works through a proxy; this.reserveStock() calls the target directly, so REQUIRES_NEW never applies.",
+      "Move reserveStock into a StockService bean and call it through the injected reference.",
+      "With REQUIRES_NEW, the reservation commits even if the order rolls back: release it on failure, or keep it in the same transaction.",
+      "Test with @SpringBootTest against a real database: a declined payment leaves no order row."
+    ]
+  },
+  {
+    "id": "java-memory-leak",
+    "category": "Coding",
+    "title": "Find a memory leak in a Java service",
+    "difficulty": "Advanced",
+    "minutes": 20,
+    "topic": "java-interviews",
+    "prompt": "A Java service's heap usage after each full GC rises by about 200 MB a day, and it is restarted every few days with OutOfMemoryError: Java heap space. Walk through how you would find and fix the cause, and what you would do today to protect users.",
+    "constraints": [
+      "It runs in Kubernetes with a 2 GB memory limit and -XX:MaxRAMPercentage=75.",
+      "You can't attach a debugger in production.",
+      "Restarts cause user-visible errors."
+    ],
+    "hints": [
+      "Which evidence separates a leak from a heap that is simply too small?",
+      "Which JDK command takes a heap dump, and what do you look for first in it?"
+    ],
+    "criteria": [
+      "I mitigated first: more replicas, scheduled restarts, or a larger heap as a stopgap, and said they're stopgaps.",
+      "I confirmed a leak using old-generation usage after full GC in the GC logs.",
+      "I captured heap dumps with jcmd or HeapDumpOnOutOfMemoryError, and compared two of them.",
+      "I used the dominator tree, retained size and the path to GC roots to find the holder.",
+      "I named likely causes and a fix plus a guard, such as a bounded cache and an alert on heap after GC."
+    ],
+    "outline": [
+      "Mitigate: add replicas and stagger restarts so no user sees the crash; say this buys time and fixes nothing.",
+      "Evidence: GC logs show old-generation usage after each full GC climbing, so this is a leak, not a small heap.",
+      "Capture two heap dumps hours apart (jcmd <pid> GC.heap_dump), or set -XX:+HeapDumpOnOutOfMemoryError.",
+      "In MAT: the dominator tree and retained size show the holder; the path to GC roots shows why it is reachable.",
+      "Typical cause: an unbounded static cache. Fix with a bounded cache (size and expiry), and alert on heap after GC."
+    ]
   }
 ]

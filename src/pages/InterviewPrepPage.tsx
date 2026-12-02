@@ -20,6 +20,12 @@ const details: Record<
     question: "pair-sum",
     outcome: "Clarify, solve, test, and explain complexity.",
   },
+  "java-interviews": {
+    icon: "code",
+    area: "LANGUAGE DEPTH",
+    question: "java-hashmap-lost-key",
+    outcome: "Explain core Java, concurrency, the JVM and Spring with precise examples.",
+  },
   "system-design-interviews": {
     icon: "layers",
     area: "SYSTEMS THINKING",
@@ -168,7 +174,7 @@ export default function InterviewPrepPage() {
       </section>
       <section id="tracks">
         <SectionHeading
-          kicker="FIVE WAYS TO GET SHARPER"
+          kicker="SIX WAYS TO GET SHARPER"
           title="Choose the conversation you’re preparing for."
           description="Study the foundations in each track, then try a related exercise in the practice room."
         />
