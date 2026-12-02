@@ -1634,5 +1634,269 @@
       "Fix: bound the cache (size limit and expiry), use once or remove the listener in finally, clearInterval on socket close.",
       "Verify with a load test and a flat heapUsed graph; mention MaxListenersExceededWarning as an early signal."
     ]
+  },
+  {
+    "id": "task-order-dependencies",
+    "category": "Coding",
+    "title": "Order tasks with dependencies",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "coding-interviews",
+    "prompt": "You receive a list of tasks and a list of (before, after) pairs meaning one task must finish before another starts. Return any order that runs every task after all of its prerequisites, or report that no order exists. Explain how you detect the impossible case.",
+    "constraints": [
+      "Some tasks have no dependencies; some pairs may repeat.",
+      "There can be up to 100,000 tasks, so deep recursion is risky.",
+      "State what you return when the dependencies form a cycle."
+    ],
+    "hints": [
+      "Which tasks can start right away?",
+      "Count each task's unmet prerequisites. What happens to those counts when a task finishes?"
+    ],
+    "criteria": [
+      "I modelled the input as a directed graph and stated the edge direction.",
+      "I explained how a cycle shows up in my algorithm.",
+      "I avoided recursion that could exceed the stack limit, or said how I would.",
+      "I tested no dependencies, a chain, a diamond and a two-task cycle.",
+      "I stated O(V + E) time and space."
+    ],
+    "outline": [
+      "Build an adjacency list from each task to the tasks it unlocks, plus an in-degree count.",
+      "Queue every task whose count is zero.",
+      "Pop a task, append it to the order, and lower the count of each task it unlocks; queue any that reach zero.",
+      "If the order is shorter than the task list, report a cycle.",
+      "Discuss duplicate pairs, disconnected tasks and the complexity."
+    ]
+  },
+  {
+    "id": "k-closest-points",
+    "category": "Coding",
+    "title": "Find the k closest points",
+    "difficulty": "Intermediate",
+    "minutes": 15,
+    "topic": "coding-interviews",
+    "prompt": "Given a list of points on a plane and an integer k, return the k points closest to the origin. Start with a sorting solution, then improve it for the case where k is much smaller than the number of points.",
+    "constraints": [
+      "Coordinates are integers and can be negative.",
+      "Any order of the k results is acceptable; ties can be broken either way.",
+      "k is between 1 and the number of points."
+    ],
+    "hints": [
+      "Do you need the real distance, or is something cheaper enough to compare?",
+      "Keep only the best k seen so far. Which of them should be easiest to remove?"
+    ],
+    "criteria": [
+      "I compared squared distances instead of taking square roots.",
+      "I kept a heap of at most k items with the farthest one on top.",
+      "I handled ties without comparing incomparable values.",
+      "I tested k equal to 1, k equal to n, and duplicate points.",
+      "I compared O(n log n) sorting with O(n log k) for the heap."
+    ],
+    "outline": [
+      "Describe sorting all points by squared distance and taking k.",
+      "Switch to a max-heap of size k, using negated distances with a min-heap if needed.",
+      "For each point, push it and pop the farthest when the heap grows past k.",
+      "Return the points left in the heap.",
+      "Explain the time and space cost of each approach and when sorting is fine."
+    ]
+  },
+  {
+    "id": "longest-common-subsequence",
+    "category": "Coding",
+    "title": "Longest common subsequence",
+    "difficulty": "Advanced",
+    "minutes": 25,
+    "topic": "coding-interviews",
+    "prompt": "Given two strings, return the length of their longest common subsequence: characters that appear in both strings in the same order, not necessarily next to each other. Write the recursion first, then turn it into a table.",
+    "constraints": [
+      "Either string can be empty.",
+      "Each string has up to 1,000 characters.",
+      "Explain how you would return the subsequence itself, not only its length."
+    ],
+    "hints": [
+      "Compare the last characters of the two prefixes. What happens when they match, and when they don't?",
+      "Define the state with two prefix lengths."
+    ],
+    "criteria": [
+      "I defined the state in one sentence and gave the base cases.",
+      "I wrote the recurrence for matching and non-matching characters.",
+      "I filled the table in an order where every input was ready.",
+      "I tested an empty string, identical strings and strings with nothing in common.",
+      "I stated O(m × n) time and how to reduce space to two rows."
+    ],
+    "outline": [
+      "Let L[i][j] be the answer for the first i characters of one string and the first j of the other.",
+      "L[i][0] and L[0][j] are 0.",
+      "If the characters match, L[i][j] = L[i-1][j-1] + 1; otherwise take the larger of L[i-1][j] and L[i][j-1].",
+      "Walk back from L[m][n] to rebuild the subsequence.",
+      "Trace \"abcde\" and \"ace\" (answer 3) and discuss complexity."
+    ]
+  },
+  {
+    "id": "python-shared-default-argument",
+    "category": "Coding",
+    "title": "Find why emails reach the wrong people",
+    "difficulty": "Foundation",
+    "minutes": 10,
+    "topic": "python-interviews",
+    "prompt": "A notification service has def build_batch(user, recipients=[]): recipients.append(user.email); return recipients. Each request calls build_batch(user) and sends one email to every address in the returned list. After a deploy, users start receiving other users' emails, and the lists keep growing until the process restarts. Explain exactly why, fix it, and find the same bug in a class that declares pending = [] in its class body.",
+    "constraints": [
+      "Callers sometimes pass their own recipients list and expect it to be extended.",
+      "Explain when the default value is created, not just what the symptom is.",
+      "The fix must not change the function's signature for callers."
+    ],
+    "hints": [
+      "When does Python evaluate a default argument value: at each call, or once?",
+      "How many list objects exist across all the calls that don't pass recipients?",
+      "Is a list in a class body created once per instance, or once per class?"
+    ],
+    "criteria": [
+      "I explained that defaults are evaluated once, when the def statement runs.",
+      "I showed that every call without the argument shares one list object, so it grows across requests.",
+      "I fixed it with a None default and a new list inside the function.",
+      "I found the class attribute bug and moved the list into __init__.",
+      "I described a test that calls the function twice and checks the second result has one address."
+    ],
+    "outline": [
+      "def runs once at import time, and the default [] is built then and stored on the function (build_batch.__defaults__).",
+      "Every call that omits recipients appends to that same list, so addresses accumulate across requests until a restart.",
+      "Fix: def build_batch(user, recipients=None): if recipients is None: recipients = [] and then append.",
+      "A class-body pending = [] is one list shared by all instances; create self.pending = [] in __init__ instead.",
+      "Test: assert build_batch(a) == [a.email], then assert build_batch(b) == [b.email]."
+    ]
+  },
+  {
+    "id": "python-retry-decorator",
+    "category": "Coding",
+    "title": "Write a retry decorator",
+    "difficulty": "Intermediate",
+    "minutes": 15,
+    "topic": "python-interviews",
+    "prompt": "Write a decorator factory retry(times=3, exceptions=(ConnectionError,), delay=0.1) that re-runs the decorated function when it raises one of the given exceptions, waiting delay seconds between attempts, and re-raises the last error when the attempts run out. Use it as @retry(times=5) on def fetch_user(user_id).",
+    "constraints": [
+      "Any other exception must propagate immediately, without a retry.",
+      "The decorated function must keep its __name__ and docstring.",
+      "It must work for functions with any positional and keyword arguments."
+    ],
+    "hints": [
+      "A decorator with arguments is a function that returns a decorator, which returns a wrapper.",
+      "functools.wraps copies the metadata from the original function onto the wrapper.",
+      "Why should exceptions be a tuple and not a list default?"
+    ],
+    "criteria": [
+      "I wrote three levels: the factory, the decorator and the wrapper.",
+      "The wrapper accepts *args and **kwargs and returns the function's result.",
+      "I caught only the configured exceptions and re-raised the last one with a bare raise.",
+      "I used functools.wraps and explained what it preserves.",
+      "I tested success on the third attempt, failure after all attempts, and an unrelated exception."
+    ],
+    "outline": [
+      "def retry(times=3, exceptions=(ConnectionError,), delay=0.1): def decorator(func): ... return decorator.",
+      "Inside decorator: @functools.wraps(func) def wrapper(*args, **kwargs): loop over range(times).",
+      "In the loop: try: return func(*args, **kwargs) except exceptions: if this is the last attempt, raise; otherwise time.sleep(delay).",
+      "Exceptions not in the tuple are not caught, so they propagate on the first attempt.",
+      "Use a tuple default because defaults are shared between calls; a tuple can't be mutated by accident.",
+      "Test with a fake function that fails twice with ConnectionError and then returns a value, and count its calls."
+    ]
+  },
+  {
+    "id": "python-streaming-log-pipeline",
+    "category": "Coding",
+    "title": "Build a streaming log pipeline with generators",
+    "difficulty": "Intermediate",
+    "minutes": 15,
+    "topic": "python-interviews",
+    "prompt": "A 20 GB application log has one entry per line, in the form '2026-11-30T10:15:02 ERROR payment Card declined'. Write a generator pipeline that returns the first 5 ERROR entries for a given service as (timestamp, message) tuples, without reading the whole file into memory. Then explain what happens to the open file if the caller stops early.",
+    "constraints": [
+      "Memory use must not grow with the file size.",
+      "Skip malformed lines instead of crashing, and count how many were skipped.",
+      "Stop reading as soon as 5 matching entries are found."
+    ],
+    "hints": [
+      "Iterating over a file object yields one line at a time.",
+      "Each stage can be a generator function that takes an iterable and yields results.",
+      "itertools.islice takes the first n items of an iterator lazily."
+    ],
+    "criteria": [
+      "Each stage is a generator, so only one line is in memory at a time.",
+      "The file is opened with a with statement and an explicit encoding.",
+      "I used islice, or an equivalent, to stop after 5 matches.",
+      "I handled malformed lines without stopping the pipeline.",
+      "I explained that closing the generator early runs the with block's exit and closes the file."
+    ],
+    "outline": [
+      "def read_lines(path): with open(path, encoding=\"utf-8\") as f: for line in f: yield line.rstrip(\"\\n\").",
+      "def parse(lines): split each line with line.split(\" \", 3); yield (timestamp, level, service, message) when there are 4 parts, else count it as skipped.",
+      "def errors_for(records, service): yield (ts, msg) for records whose level is ERROR and service matches.",
+      "first_five = list(itertools.islice(errors_for(parse(read_lines(path)), \"payment\"), 5)).",
+      "islice stops pulling after 5 items; when the pipeline is closed or garbage-collected, GeneratorExit runs the with block and closes the file. Close it explicitly, or wrap the pipeline in contextlib.closing, to make the timing certain."
+    ]
+  },
+  {
+    "id": "python-merge-sorted-logs",
+    "category": "Coding",
+    "title": "Merge sorted log files with a heap",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "python-interviews",
+    "prompt": "You have k log files, one per server. Each file is already sorted by timestamp, and each is too large to load into memory. Write merge_logs(iterators) that yields all entries from all files in timestamp order. Each iterator yields (timestamp, server, message) tuples. State the time and space complexity.",
+    "constraints": [
+      "Memory must be O(k), not O(total entries).",
+      "Two entries can share a timestamp; output must still be deterministic.",
+      "Some files may be empty."
+    ],
+    "hints": [
+      "You only ever need the smallest current entry from each file.",
+      "heapq keeps the smallest item at index 0 and pops it in O(log k).",
+      "What happens when two heap items compare equal on every field you put first?"
+    ],
+    "criteria": [
+      "I kept one entry per file in a min-heap, not all entries.",
+      "I added a tie-breaker, such as the file's index, so equal timestamps never compare messages or iterators.",
+      "I skipped empty files and removed exhausted ones.",
+      "I stated O(n log k) time for n total entries and O(k) extra space.",
+      "I mentioned heapq.merge as the standard-library equivalent and said when I'd use it."
+    ],
+    "outline": [
+      "Seed: for i, it in enumerate(iterators): first = next(it, None); if first is not None: push (first[0], i, first, it).",
+      "Loop while the heap is not empty: ts, i, entry, it = heapq.heappop(heap); yield entry.",
+      "Then nxt = next(it, None); if nxt is not None: heapq.heappush(heap, (nxt[0], i, nxt, it)).",
+      "The index i is unique per file, so tuples never fall through to comparing iterators, which would raise TypeError.",
+      "Complexity: each entry is pushed and popped once, O(log k) each, so O(n log k) time and O(k) space.",
+      "heapq.merge(*iterators, key=lambda e: e[0]) does the same lazily; writing it by hand shows you understand it."
+    ]
+  },
+  {
+    "id": "python-bounded-concurrent-downloads",
+    "category": "Coding",
+    "title": "Download 10,000 URLs with bounded concurrency",
+    "difficulty": "Advanced",
+    "minutes": 20,
+    "topic": "python-interviews",
+    "prompt": "A job must fetch 10,000 URLs from a partner API that allows at most 20 requests at a time, and each request must time out after 5 seconds. Design it with asyncio. Then explain how the design changes with threads, and what you would do if each response also needs 200 ms of CPU-heavy parsing in pure Python.",
+    "constraints": [
+      "Never more than 20 requests in flight.",
+      "One failed or timed-out URL must not cancel the others; collect failures.",
+      "Results must be returned in the same order as the input URLs."
+    ],
+    "hints": [
+      "asyncio.Semaphore(20) limits how many tasks are inside a block at once.",
+      "asyncio.timeout(5) cancels a single request that takes too long.",
+      "What does one blocking call inside a coroutine do to every other task on the loop?"
+    ],
+    "criteria": [
+      "I limited concurrency with a semaphore or a fixed pool of 20 workers.",
+      "I applied a per-request timeout and caught errors per URL.",
+      "I kept input order, for example with gather, which returns results in argument order.",
+      "I explained that blocking calls freeze the event loop and named asyncio.to_thread or an async HTTP client.",
+      "For CPU-heavy parsing, I moved the parsing to a ProcessPoolExecutor and explained the GIL and pickling costs."
+    ],
+    "outline": [
+      "sem = asyncio.Semaphore(20); async def fetch_one(url): async with sem: async with asyncio.timeout(5): return await client.get(url).",
+      "Wrap each call: try the fetch and return (url, response); on TimeoutError or a client error, return (url, error).",
+      "results = await asyncio.gather(*(fetch_one(u) for u in urls)) keeps input order; errors are values, so one failure doesn't stop the rest.",
+      "Creating 10,000 coroutines is cheap; only 20 hold the semaphore at once. A queue with 20 worker tasks is an alternative.",
+      "With threads: ThreadPoolExecutor(max_workers=20) and a blocking client with a timeout; pool.map keeps order.",
+      "CPU-bound parsing holds the GIL on the default build, so send it to loop.run_in_executor with a ProcessPoolExecutor, passing raw bytes and getting compact results back to limit pickling cost."
+    ]
   }
 ]

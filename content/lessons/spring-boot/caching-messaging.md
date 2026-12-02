@@ -3,12 +3,18 @@
 **Caching** with Redis:
 
 ```java
-@EnableCaching
-@Cacheable(cacheNames = "topics", key = "#slug")
-public TopicView getTopic(String slug) { ... }
+@Configuration
+@EnableCaching                    // on a configuration class, once per application
+class CacheConfig {}
 
-@CacheEvict(cacheNames = "topics", key = "#r.topicSlug()")
-public LessonSummary upsertLesson(LessonRequest r) { ... }
+@Service
+class TopicService {
+    @Cacheable(cacheNames = "topics", key = "#slug")
+    public TopicView getTopic(String slug) { ... }
+
+    @CacheEvict(cacheNames = "topics", key = "#r.topicSlug()")
+    public LessonSummary upsertLesson(LessonRequest r) { ... }
+}
 ```
 
 ## Messaging with Kafka

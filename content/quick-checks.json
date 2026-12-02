@@ -3083,5 +3083,3913 @@
       "answer": 0,
       "explain": "Disagree in private, commit in public, and record the concern so the outcome can be reviewed."
     }
+  ],
+  "coding-interviews/clarify-before-coding": [
+    {
+      "question": "What should you do before reaching for an algorithm?",
+      "options": [
+        "Write the most efficient solution you know straight away",
+        "Restate the task and agree on its inputs, outputs, constraints and edge cases",
+        "Ask the interviewer which data structure to use",
+        "Start coding and fix misunderstandings later"
+      ],
+      "answer": 1,
+      "explain": "A small clarification can change the right solution, so turn the request into a precise contract first."
+    },
+    {
+      "question": "Once the contract is clear, what is the recommended next step?",
+      "options": [
+        "Describe a simple approach before optimising it",
+        "Jump to the fastest known algorithm",
+        "Write tests for every possible input",
+        "Ask for the expected output of each test"
+      ],
+      "answer": 0,
+      "explain": "A simple, correct approach gives you something to reason about before you optimise."
+    }
+  ],
+  "coding-interviews/brute-force-to-better": [
+    {
+      "question": "Your baseline repeatedly checks whether a value has been seen. Which structure does that repeated work suggest?",
+      "options": [
+        "A stack",
+        "A set",
+        "A sorted array",
+        "A queue"
+      ],
+      "answer": 1,
+      "explain": "Repeated membership checks suggest a set, which answers them in constant average time."
+    },
+    {
+      "question": "Repeated sums over ranges of an array suggest which technique?",
+      "options": [
+        "Prefix sums",
+        "Recursion",
+        "A heap",
+        "Two stacks"
+      ],
+      "answer": 0,
+      "explain": "Precomputed prefix sums turn each range sum into one subtraction."
+    },
+    {
+      "question": "Your straightforward solution already meets the stated limits. What should you do?",
+      "options": [
+        "Optimise it anyway to impress the interviewer",
+        "Say so and focus on correctness",
+        "Rewrite it with dynamic programming",
+        "Ask for larger limits"
+      ],
+      "answer": 1,
+      "explain": "If the baseline meets the limits, say so and spend the time on correctness."
+    }
+  ],
+  "coding-interviews/recognize-common-patterns": [
+    {
+      "question": "Which pattern finds the shortest number of edges in an unweighted graph?",
+      "options": [
+        "Depth-first search",
+        "Breadth-first search",
+        "A stack",
+        "Dynamic programming"
+      ],
+      "answer": 1,
+      "explain": "Breadth-first search reaches nodes in order of their distance in edges."
+    },
+    {
+      "question": "Which pattern fits a contiguous range that expands and shrinks while keeping a rule?",
+      "options": [
+        "Sliding window",
+        "Hash map",
+        "Heap",
+        "Binary search"
+      ],
+      "answer": 0,
+      "explain": "A sliding window keeps a contiguous range that grows and shrinks."
+    },
+    {
+      "question": "You can't explain the invariant behind the pattern you chose. What does the lesson advise?",
+      "options": [
+        "Code it anyway and test it",
+        "Reconsider the pattern",
+        "Switch languages",
+        "Use dynamic programming instead"
+      ],
+      "answer": 1,
+      "explain": "If you cannot explain why each update preserves the invariant, the pattern may not fit."
+    }
+  ],
+  "coding-interviews/test-and-explain": [
+    {
+      "question": "Which inputs should you trace after coding?",
+      "options": [
+        "Only the example from the prompt",
+        "A normal input, a boundary case and a case that exercises the tricky branch",
+        "Only the largest possible input",
+        "Random inputs chosen by the interviewer"
+      ],
+      "answer": 1,
+      "explain": "Together these cover the main path, the edges and the branch most likely to hide a bug."
+    },
+    {
+      "question": "You find a bug while tracing. What should you do?",
+      "options": [
+        "Quietly change the code and move on",
+        "Describe the failing case, fix it and rerun the trace",
+        "Start again from scratch",
+        "Leave it and mention it at the end"
+      ],
+      "answer": 1,
+      "explain": "Calm, visible debugging is better than silently changing code."
+    }
+  ],
+  "coding-interviews/two-pointers-and-sliding-window": [
+    {
+      "question": "In a sorted array, `a[lo] + a[hi]` is less than the target. Which move is safe, and why?",
+      "options": [
+        "Move hi left, because a[hi] is too large",
+        "Move lo right, because even a[lo]'s largest remaining partner, a[hi], is too small",
+        "Move both pointers",
+        "Restart from the middle"
+      ],
+      "answer": 1,
+      "explain": "No pair using a[lo] can reach the target, so lo can be ruled out."
+    },
+    {
+      "question": "A sliding window has a `while` loop inside a `for` loop. Why is it still O(n)?",
+      "options": [
+        "The while loop runs at most once per step",
+        "Each of right and left moves at most n times in total",
+        "Python optimises nested loops",
+        "It is actually O(n²)"
+      ],
+      "answer": 1,
+      "explain": "Each index enters the window once and leaves it at most once, so the total work is bounded by n."
+    },
+    {
+      "question": "Why can the shortest-subarray window give a wrong answer when the array has negative numbers?",
+      "options": [
+        "Negative numbers can't be summed",
+        "Shrinking the window can raise its sum, so the rule is no longer monotonic",
+        "The window length becomes negative",
+        "Sorting is needed first"
+      ],
+      "answer": 1,
+      "explain": "For [3, -2, 5] and target 5, the window stops shrinking early and misses [5]. Use prefix sums with a hash map instead."
+    }
+  ],
+  "coding-interviews/graph-and-tree-traversal": [
+    {
+      "question": "In BFS, when should you mark a node as visited?",
+      "options": [
+        "When you add it to the queue",
+        "When you take it out of the queue",
+        "After all its neighbours are processed",
+        "Only when it is the goal"
+      ],
+      "answer": 0,
+      "explain": "Marking on enqueue stops the same node being queued many times by different neighbours."
+    },
+    {
+      "question": "Why is plain BFS wrong for shortest paths when edges have different weights?",
+      "options": [
+        "BFS can't handle cycles",
+        "A path with fewer edges may cost more; use Dijkstra's algorithm with a heap",
+        "BFS needs recursion",
+        "BFS only works on trees"
+      ],
+      "answer": 1,
+      "explain": "BFS minimises the number of edges, not the total weight."
+    },
+    {
+      "question": "In Kahn's algorithm, how do you know the dependencies contain a cycle?",
+      "options": [
+        "The queue never empties",
+        "Fewer tasks end up in the order than exist",
+        "A task's in-degree becomes negative",
+        "The recursion limit is reached"
+      ],
+      "answer": 1,
+      "explain": "Tasks on a cycle never reach zero unmet prerequisites, so they are never added to the order."
+    }
+  ],
+  "coding-interviews/heaps-intervals-binary-search": [
+    {
+      "question": "What does keeping a min-heap of at most k items cost when finding the k largest of n items?",
+      "options": [
+        "O(n log n) time, O(n) space",
+        "O(n log k) time, O(k) space",
+        "O(k log n) time, O(1) space",
+        "O(n²) time"
+      ],
+      "answer": 1,
+      "explain": "Each of n pushes and pops works on a heap of about k items."
+    },
+    {
+      "question": "In the `while lo < hi` binary search, what goes wrong if you write `lo = mid` instead of `lo = mid + 1`?",
+      "options": [
+        "Nothing; both are correct",
+        "It can loop forever when hi = lo + 1",
+        "It returns the last match instead of the first",
+        "It overflows in Python"
+      ],
+      "answer": 1,
+      "explain": "With hi = lo + 1, mid equals lo, so lo = mid never changes the range."
+    },
+    {
+      "question": "What must be true before you can binary search on the answer, such as a ship's capacity?",
+      "options": [
+        "The input array must be sorted",
+        "The feasibility check must be monotonic: if a value works, every larger value works too",
+        "The answer must be a power of two",
+        "The check must run in O(1)"
+      ],
+      "answer": 1,
+      "explain": "A monotonic check flips from false to true once, so there is a single boundary to find."
+    }
+  ],
+  "coding-interviews/dynamic-programming": [
+    {
+      "question": "How do you estimate the time complexity of a dynamic programming solution?",
+      "options": [
+        "Number of states × work per state",
+        "Always O(n²)",
+        "Number of base cases × recursion depth",
+        "The same as the plain recursion"
+      ],
+      "answer": 0,
+      "explain": "Coin change has amount + 1 states and tries every coin at each: O(amount × coins)."
+    },
+    {
+      "question": "With coins [1, 3, 4] and amount 6, why is greedy wrong?",
+      "options": [
+        "Greedy can't make 6",
+        "Greedy uses 4 + 1 + 1 (three coins), but 3 + 3 uses two",
+        "Greedy uses more than six coins",
+        "Greedy is right here"
+      ],
+      "answer": 1,
+      "explain": "Taking the largest coin first is not always optimal, which is why the table is needed."
+    },
+    {
+      "question": "When counting ways to make an amount, what does putting the coin loop outside the amount loop count?",
+      "options": [
+        "Each mix of coins once, so 1 + 2 and 2 + 1 count as one way",
+        "Every ordering separately",
+        "Only the fewest coins",
+        "Nothing; the order of loops never matters"
+      ],
+      "answer": 0,
+      "explain": "Coin outside counts combinations; amount outside counts orderings. For [1, 2] and 3, that is 2 against 3."
+    }
+  ],
+  "terraform/what-is-terraform": [
+    {
+      "question": "What does Terraform do with your `.tf` files when you run it?",
+      "options": [
+        "Compares them with the real infrastructure and plans changes to make the two match",
+        "Runs them top to bottom as a script, recreating every resource each time",
+        "Copies the settings you clicked in the console into the files",
+        "Uploads them to the cloud provider, which then applies them on its own"
+      ],
+      "answer": 0,
+      "explain": "Terraform reads the desired state in HCL, compares it with the real world and makes a plan to reconcile the two."
+    },
+    {
+      "question": "Which part of Terraform records what Terraform manages?",
+      "options": [
+        "The provider",
+        "The state",
+        "The plan",
+        "The resource block"
+      ],
+      "answer": 1,
+      "explain": "State is Terraform's record of the things it manages. Providers talk to APIs, resources describe what to create, and plan previews changes."
+    }
+  ],
+  "terraform/first-configuration": [
+    {
+      "question": "You have just written a new `main.tf` that uses the AWS provider. Which command must you run before the others?",
+      "options": [
+        "`terraform plan`",
+        "`terraform apply`",
+        "`terraform init`",
+        "`terraform destroy`"
+      ],
+      "answer": 2,
+      "explain": "`terraform init` downloads the providers the configuration needs. Plan and apply cannot work until it has run."
+    },
+    {
+      "question": "What is the difference between `terraform plan` and `terraform apply`?",
+      "options": [
+        "`plan` downloads the providers; `apply` creates the resources",
+        "`plan` previews the changes; `apply` makes them",
+        "`plan` creates the resources; `apply` writes them to state",
+        "They do the same thing, but `apply` also deletes old resources"
+      ],
+      "answer": 1,
+      "explain": "`plan` shows what would change without touching anything, and `apply` carries out those changes."
+    }
+  ],
+  "terraform/variables-outputs": [
+    {
+      "question": "Which environment variable sets the Terraform variable `env` to `prod`?",
+      "options": [
+        "`ENV=prod`",
+        "`TF_ENV=prod`",
+        "`TERRAFORM_ENV=prod`",
+        "`TF_VAR_env=prod`"
+      ],
+      "answer": 3,
+      "explain": "Terraform reads variables from environment variables named `TF_VAR_<name>`, alongside `-var` and `terraform.tfvars`."
+    },
+    {
+      "question": "With `env` left at its default, what does the `for_each = toset([\"web\", \"api\"])` example create?",
+      "options": [
+        "Two buckets, `app-dev-web-logs` and `app-dev-api-logs`",
+        "One bucket, `app-dev-logs`, tagged with web and api",
+        "Two buckets with the same name, so the apply fails",
+        "One bucket per environment: dev, staging and prod"
+      ],
+      "answer": 0,
+      "explain": "`for_each` creates one resource per set element, and `each.key` puts that element into the name, which starts with `local.name` (`app-dev`)."
+    }
+  ],
+  "terraform/state-and-backends": [
+    {
+      "question": "Why store state in a remote backend with locking when a team shares infrastructure?",
+      "options": [
+        "So Terraform can skip the plan step for small changes",
+        "So everyone uses the same state and two applies cannot run at once",
+        "Because local state cannot store outputs",
+        "So provider plugins download faster in CI"
+      ],
+      "answer": 1,
+      "explain": "Local state breaks once several people share infrastructure. A remote backend gives one shared copy, and the lock stops concurrent applies from corrupting it."
+    },
+    {
+      "question": "Why should you never commit a state file to Git?",
+      "options": [
+        "Terraform refuses to run if it finds state in a Git repository",
+        "Git cannot store JSON files",
+        "State files can contain secrets",
+        "State files change on every plan, which breaks Git"
+      ],
+      "answer": 2,
+      "explain": "State holds the real attributes of your resources, which can include passwords and keys, so it must not sit in version control."
+    }
+  ],
+  "terraform/modules-and-workflows": [
+    {
+      "question": "What is a Terraform module?",
+      "options": [
+        "A plugin that talks to one cloud's API",
+        "A saved plan file that you apply later",
+        "A folder of `.tf` files that you call with inputs",
+        "A remote backend that stores state"
+      ],
+      "answer": 2,
+      "explain": "A module is a reusable folder of configuration. You call it with a `module` block and pass inputs such as `name` and `cidr`."
+    },
+    {
+      "question": "In the production workflow, where does `terraform apply` run?",
+      "options": [
+        "Only from the main branch, after the plan was reviewed on a pull request",
+        "On any developer laptop once `terraform fmt` passes",
+        "On every pull request branch, so reviewers see the real changes",
+        "From a nightly job, whatever branch is checked out"
+      ],
+      "answer": 0,
+      "explain": "Pull requests get `fmt`, `validate` and a posted `plan` for review. Applying only from main keeps one reviewed source of changes."
+    }
+  ],
+  "terraform/advanced-hcl": [
+    {
+      "question": "What does a `validation` block inside a variable do?",
+      "options": [
+        "Replaces a bad value with the default without telling anyone",
+        "Rejects a bad value early with a clear error message",
+        "Checks resources after they are created and deletes wrong ones",
+        "Prints a warning but continues with the given value"
+      ],
+      "answer": 1,
+      "explain": "If the `condition` is false, Terraform stops with your `error_message`, so a value like `env = \"prdo\"` fails fast instead of building the wrong thing."
+    },
+    {
+      "question": "A security group needs one nested `ingress` block for each port in `var.ports`. Which feature generates them?",
+      "options": [
+        "`count` placed on the `ingress` block",
+        "A `lifecycle` block with `ignore_changes`",
+        "`coalesce(var.ports)` in the `ingress` block",
+        "A `dynamic \"ingress\"` block with `for_each`"
+      ],
+      "answer": 3,
+      "explain": "Dynamic blocks repeat nested blocks. `for_each` loops over the list and `ingress.value` is the current port."
+    },
+    {
+      "question": "Which lifecycle setting stops Terraform from deleting a critical resource?",
+      "options": [
+        "`prevent_destroy = true`",
+        "`create_before_destroy = true`",
+        "`ignore_changes = [tags]`",
+        "`replace_triggered_by = []`"
+      ],
+      "answer": 0,
+      "explain": "`prevent_destroy` makes any plan that would destroy the resource fail. `create_before_destroy` changes the order of a replacement, and `ignore_changes` skips drift on listed attributes."
+    }
+  ],
+  "terraform/testing-and-policy": [
+    {
+      "question": "Where do Terraform's native tests live, and how do you run them?",
+      "options": [
+        "In `*.tf` files, run with `terraform validate`",
+        "In `*.tftest.hcl` files, run with `terraform test`",
+        "In `plan.json`, run with `conftest test`",
+        "In `*.rego` files, run with `terraform plan`"
+      ],
+      "answer": 1,
+      "explain": "Since Terraform 1.6, `run` blocks with `assert` conditions go in `*.tftest.hcl` files and `terraform test` runs them."
+    },
+    {
+      "question": "How does OPA / Conftest check a Terraform change in CI?",
+      "options": [
+        "It reads the `.tf` files and reformats them",
+        "It applies the change in a sandbox and inspects the cloud",
+        "It tests Rego policies against the plan exported as JSON",
+        "It runs automatically inside HCP Terraform with no setup"
+      ],
+      "answer": 2,
+      "explain": "You save the plan, convert it with `terraform show -json`, and `conftest test` evaluates your Rego policies against that JSON. Sentinel is the one built into HCP Terraform."
+    },
+    {
+      "question": "A nightly `terraform plan -detailed-exitcode` on unchanged code returns exit code 2. What does that tell you?",
+      "options": [
+        "Something changed outside Terraform",
+        "The configuration has a syntax error",
+        "Everything matches and there is nothing to do",
+        "Another run holds the state lock"
+      ],
+      "answer": 0,
+      "explain": "Exit code 2 means the plan found differences. With the code unchanged, the real infrastructure has drifted."
+    }
+  ],
+  "terraform/project-multi-env": [
+    {
+      "question": "Why does each environment (dev, staging, prod) get its own state file?",
+      "options": [
+        "Because a module can be called only once per state file",
+        "So CI can skip the plan step for dev",
+        "Because each provider can be configured only once per state",
+        "So a bad apply in dev cannot touch prod"
+      ],
+      "answer": 3,
+      "explain": "Separate state gives each environment its own blast radius, so a mistake in one cannot change resources in another."
+    },
+    {
+      "question": "How does the prod `database` module get the IDs of the private subnets?",
+      "options": [
+        "From a list hard-coded inside the database module",
+        "From `module.network.private_subnet_ids`, an output of the network module",
+        "By reading the dev environment's state file",
+        "From a `TF_VAR_subnet_ids` variable set in CI"
+      ],
+      "answer": 1,
+      "explain": "The network module exposes the subnet IDs as an output, and the environment passes that output into the database module as an input."
+    },
+    {
+      "question": "How should the CI pipeline authenticate to the cloud to run `apply`?",
+      "options": [
+        "With an access key stored as a CI secret",
+        "With the personal token of whoever merged the pull request",
+        "With OIDC, so it gets short-lived credentials",
+        "With keys kept in an encrypted `terraform.tfvars`"
+      ],
+      "answer": 2,
+      "explain": "OIDC lets CI exchange its identity for short-lived cloud credentials, so no long-lived keys are stored anywhere."
+    }
+  ],
+  "virtual-machines/hypervisors": [
+    {
+      "question": "What is the difference between a type 1 and a type 2 hypervisor?",
+      "options": [
+        "Type 1 runs directly on the hardware; type 2 runs as an application on a desktop OS",
+        "Type 1 runs containers; type 2 runs full virtual machines",
+        "Type 1 is for laptops and testing; type 2 is for clouds and data centres",
+        "Type 1 emulates every device in software; type 2 uses virtio drivers"
+      ],
+      "answer": 0,
+      "explain": "Type 1 (bare metal) hypervisors such as ESXi or KVM sit on the hardware and power clouds. Type 2, such as VirtualBox, runs on a normal OS."
+    },
+    {
+      "question": "A guest kernel hits a bug and crashes. Why do the other VMs on the same host keep running?",
+      "options": [
+        "The hypervisor restarts every VM on the host automatically",
+        "All VMs share the host kernel, which isolates the fault",
+        "Each VM boots its own kernel, so the fault stays inside that guest",
+        "Each VM always has its own dedicated physical core"
+      ],
+      "answer": 2,
+      "explain": "Every VM runs its own kernel on virtual hardware, which is what gives VMs strong isolation, at the cost of boot time and memory."
+    },
+    {
+      "question": "With Intel VT-x or AMD-V, what happens when guest code tries a privileged operation such as changing page tables?",
+      "options": [
+        "The guest kernel reboots to apply it",
+        "The CPU traps to the hypervisor, which handles it and resumes the guest",
+        "It runs directly on the host with no checks",
+        "A virtio driver emulates it inside the guest"
+      ],
+      "answer": 1,
+      "explain": "Ordinary guest code runs directly on the CPU. Privileged operations trap to the hypervisor, which handles them and then lets the guest continue."
+    }
+  ],
+  "virtual-machines/launch-a-vm": [
+    {
+      "question": "You stop a VM instead of deleting it. What do you still pay for?",
+      "options": [
+        "Nothing at all until you start it again",
+        "Compute time at the full running rate",
+        "Compute time at a reduced idle rate",
+        "Its disk, until you delete it"
+      ],
+      "answer": 3,
+      "explain": "A stopped VM is not billed for compute, but its disk still exists and is billed until the VM is deleted."
+    },
+    {
+      "question": "What is the safest way to give yourself SSH access to a cloud VM?",
+      "options": [
+        "Open port 22 to `0.0.0.0/0` and use a strong password",
+        "Avoid public SSH and connect through IAP, Session Manager or Bastion",
+        "Keep the `default` network's SSH rule as it is",
+        "Move SSH to port 2222 so bots do not find it"
+      ],
+      "answer": 1,
+      "explain": "Bots find an open port 22 within minutes. Services such as Google IAP TCP forwarding, AWS Session Manager and Azure Bastion reach the VM with no public SSH at all."
+    },
+    {
+      "question": "What does the `ssh-from-me` firewall rule with `--target-tags=web` and `--source-ranges=<your-public-ip>/32` do?",
+      "options": [
+        "Allows SSH from any address to every VM on the network",
+        "Lets VMs tagged `web` open SSH connections out to your address",
+        "Allows SSH only from your address, and only to VMs tagged `web`",
+        "Tags your IP address as `web` so VMs trust it"
+      ],
+      "answer": 2,
+      "explain": "The source range limits who can connect to your single address, and the target tag limits which VMs the rule applies to."
+    }
+  ],
+  "virtual-machines/images-and-provisioning": [
+    {
+      "question": "When does cloud-init configure a VM?",
+      "options": [
+        "On first boot, using user data from the metadata service",
+        "Every time someone logs in over SSH",
+        "While the image is built, before any VM exists",
+        "When Ansible connects to the VM"
+      ],
+      "answer": 0,
+      "explain": "cloud-init runs on first boot. It reads the user data from the cloud's metadata service and installs packages, writes files and runs commands."
+    },
+    {
+      "question": "Your VMs take four minutes to become healthy because cloud-init installs Java on every boot. What is the best fix?",
+      "options": [
+        "Install Java with Ansible after each VM boots",
+        "Raise the health check timeout to ten minutes",
+        "Add Java to the `runcmd` list instead of `packages`",
+        "Bake Java into an image with Packer and keep cloud-init for per-instance settings"
+      ],
+      "answer": 3,
+      "explain": "A baked golden image boots ready to serve and does not depend on a package mirror at boot. cloud-init then only handles per-instance settings."
+    },
+    {
+      "question": "You manage long-lived servers and want to change their configuration without rebuilding them. Which tool fits?",
+      "options": [
+        "Packer",
+        "cloud-init",
+        "Ansible",
+        "Multipass"
+      ],
+      "answer": 2,
+      "explain": "Ansible connects over SSH to servers that already exist and needs no agent, so it suits long-lived fleets. Packer builds images and cloud-init only runs on first boot."
+    }
+  ],
+  "virtual-machines/scaling-vms": [
+    {
+      "question": "Why must each VM in an autoscaling group be stateless?",
+      "options": [
+        "Scaling in deletes VMs, so anything stored only on one VM is lost",
+        "Stateful VMs cannot pass the group's health check",
+        "Instance templates cannot include a disk",
+        "Load balancers only send traffic to stateless VMs"
+      ],
+      "answer": 0,
+      "explain": "When load falls the group removes VMs. Sessions, carts and data must live elsewhere so nothing is lost when a VM goes."
+    },
+    {
+      "question": "Why is a CPU target of about 60% usually better than 90%?",
+      "options": [
+        "Clouds charge extra for VMs running above 60% CPU",
+        "New VMs take minutes to start, so a lower target leaves headroom while they arrive",
+        "Autoscalers cannot read CPU values above 80%",
+        "A high target makes the group scale in too quickly"
+      ],
+      "answer": 1,
+      "explain": "A new VM must boot, run its startup steps and warm up. At 90% users feel the overload long before the extra VMs are ready."
+    },
+    {
+      "question": "Which workload is still a good reason to choose VMs over containers?",
+      "options": [
+        "A stateless web API that ships several times a day",
+        "A service that needs the fastest possible start-up",
+        "Software that needs a custom kernel module",
+        "A small batch job that runs every few minutes"
+      ],
+      "answer": 2,
+      "explain": "Containers share the host kernel, so a custom kernel or kernel modules need VMs. Other reasons include per-host licensing, special GPU drivers and hard tenant isolation."
+    }
+  ],
+  "docker/containers-vs-vms": [
+    {
+      "question": "What is a Linux container, really?",
+      "options": [
+        "A small VM with its own guest kernel",
+        "A compressed copy of the host's disk",
+        "A process that runs inside the hypervisor",
+        "An ordinary process isolated by the host kernel"
+      ],
+      "answer": 3,
+      "explain": "A container is a normal Linux process. The kernel isolates it with namespaces and limits it with cgroups, so there is no guest kernel to boot."
+    },
+    {
+      "question": "How do namespaces and cgroups differ?",
+      "options": [
+        "Namespaces change what a process can see; cgroups limit what it can use",
+        "Namespaces limit CPU and memory; cgroups give the process its own process list",
+        "Namespaces encrypt the filesystem; cgroups group containers into pods",
+        "Namespaces are used on Windows; cgroups are used on Linux"
+      ],
+      "answer": 0,
+      "explain": "PID, network and mount namespaces control what the process sees. Cgroups cap CPU time, memory and the number of processes."
+    },
+    {
+      "question": "Why is a container a weaker isolation boundary than a VM?",
+      "options": [
+        "Containers have no filesystem isolation of any kind",
+        "All containers on a host share one kernel, so a kernel flaw can let one escape",
+        "Each container boots its own kernel, which is less well tested",
+        "Containers cannot have memory limits"
+      ],
+      "answer": 1,
+      "explain": "A kernel vulnerability can let a process escape to the host. That is why untrusted code often runs in gVisor, Kata Containers or Firecracker microVMs."
+    }
+  ],
+  "docker/dockerfile": [
+    {
+      "question": "Why does the Dockerfile copy `package*.json` and run `npm ci` before `COPY . .`?",
+      "options": [
+        "`npm ci` only works when no source files are present",
+        "It makes the final image smaller",
+        "Source changes often, so the dependency layer stays cached on most rebuilds",
+        "It stops `node_modules` from being copied into the image"
+      ],
+      "answer": 2,
+      "explain": "Once a layer changes, every later layer is rebuilt. Putting the rarely changing dependency install first means a source change skips `npm ci`."
+    },
+    {
+      "question": "Why use the exec form `CMD [\"node\", \"server.js\"]` rather than the shell form?",
+      "options": [
+        "The app runs as PID 1 and receives `SIGTERM` when the container stops",
+        "It runs the command at build time and caches the result",
+        "It lets the command expand shell variables such as `$PORT`",
+        "It makes the image start without a base image"
+      ],
+      "answer": 0,
+      "explain": "The shell form wraps the command in `/bin/sh`, which may not pass `SIGTERM` on. The exec form lets the app shut down cleanly on `docker stop`."
+    },
+    {
+      "question": "What does `EXPOSE 3000` do?",
+      "options": [
+        "Publishes port 3000 on the host",
+        "Opens port 3000 in the host firewall",
+        "Makes the app listen on port 3000",
+        "Only documents the port; `-p` publishes it"
+      ],
+      "answer": 3,
+      "explain": "`EXPOSE` is documentation. The port is reachable from the host only when you publish it with `-p` on `docker run`."
+    }
+  ],
+  "docker/multi-stage-builds": [
+    {
+      "question": "In the example, what does `COPY --from=build /app /app` do?",
+      "options": [
+        "Copies `/app` from the build context on your machine",
+        "Copies the compiled binary from the earlier `build` stage into the final image",
+        "Copies the whole Go toolchain into the distroless image",
+        "Downloads `/app` from a registry called `build`"
+      ],
+      "answer": 1,
+      "explain": "Each `FROM` starts a stage. `--from=build` takes a file from the named stage, so only the binary reaches the final image, not the compiler or source."
+    },
+    {
+      "question": "Why is a small final image worth the extra stage?",
+      "options": [
+        "Faster pulls and a smaller attack surface",
+        "The container gets more memory at run time",
+        "You no longer need to push to a registry",
+        "Every rebuild is served from the cache"
+      ],
+      "answer": 0,
+      "explain": "Shipping only the output means less to download and fewer packages that could contain vulnerabilities."
+    }
+  ],
+  "docker/compose": [
+    {
+      "question": "How does the `admin` service reach the database in the example?",
+      "options": [
+        "Through `localhost`, because all services share one container",
+        "Through the host's IP and a published port 5432",
+        "By the service name `db` on the network Compose creates",
+        "Only after you link them with `docker network connect`"
+      ],
+      "answer": 2,
+      "explain": "Compose creates a network for the project, and each service reaches the others by its service name."
+    },
+    {
+      "question": "Without the `healthcheck` and `condition: service_healthy`, what does `depends_on` still guarantee?",
+      "options": [
+        "That Postgres accepts connections before `admin` starts",
+        "Only that the `db` container is started before `admin`",
+        "That `admin` restarts until the database answers",
+        "Nothing, because Compose v2 ignores `depends_on`"
+      ],
+      "answer": 1,
+      "explain": "Start order is not readiness. Postgres needs a few seconds after its container starts, so only a health check condition makes the dependent service wait."
+    },
+    {
+      "question": "What is the difference between `docker compose down` and `docker compose down -v`?",
+      "options": [
+        "`down` keeps named volumes such as `pgdata`; `-v` deletes them too",
+        "`down` deletes named volumes; `-v` keeps them",
+        "`down` stops containers but keeps them; `-v` removes them",
+        "`-v` only adds verbose output"
+      ],
+      "answer": 0,
+      "explain": "`down` removes the containers and network but keeps named volumes, so data survives. Adding `-v` deletes the volumes as well."
+    }
+  ],
+  "docker/networking-volumes": [
+    {
+      "question": "Two containers run on the same user-defined network, `appnet`. How does one reach the other?",
+      "options": [
+        "Only by its IP address",
+        "Only through a port published with `-p`",
+        "Only through the `host` network driver",
+        "By its container name, such as `db`"
+      ],
+      "answer": 3,
+      "explain": "Containers on the same user-defined network resolve each other by name, which is why `psql -h db` works."
+    },
+    {
+      "question": "Which kind of storage is managed by Docker and keeps data after the container is deleted?",
+      "options": [
+        "A named volume",
+        "The container's own filesystem",
+        "A tmpfs mount",
+        "The image's layers"
+      ],
+      "answer": 0,
+      "explain": "The container filesystem disappears with the container and tmpfs lives in memory. A named volume such as `pgdata` survives and can be mounted into a new container."
+    }
+  ],
+  "docker/security-best-practices": [
+    {
+      "question": "A build step needs an npm token. How do you use it without baking it into a layer?",
+      "options": [
+        "Set it with `ENV` and unset it in a later step",
+        "Copy `.npmrc` in, then delete it in the next `RUN`",
+        "Use a BuildKit secret: `RUN --mount=type=secret,id=npm npm ci`",
+        "Put it in the image label so it stays out of the filesystem"
+      ],
+      "answer": 2,
+      "explain": "A BuildKit secret is mounted only while that `RUN` step executes and is never written to a layer. Deleting a file in a later step leaves it in the earlier layer."
+    },
+    {
+      "question": "Why tag images with the git SHA rather than reusing `latest`?",
+      "options": [
+        "Registries reject images tagged `latest`",
+        "An immutable tag always points to the same build, so you know exactly what runs",
+        "SHA tags make the image smaller",
+        "`latest` images cannot be scanned by `trivy`"
+      ],
+      "answer": 1,
+      "explain": "`latest` is reused for every build, so it does not tell you which code is running. A tag per commit never changes."
+    },
+    {
+      "question": "What does adding `USER app` to the Dockerfile achieve?",
+      "options": [
+        "The container's process runs as an unprivileged user instead of root",
+        "Only the user `app` on the host can start the container",
+        "The image can be pulled only by the user `app`",
+        "Docker drops every Linux capability"
+      ],
+      "answer": 0,
+      "explain": "`USER` switches away from root for the rest of the build and for the running container, limiting what a compromised process can do."
+    }
+  ],
+  "kubernetes/architecture": [
+    {
+      "question": "Which component is the only one that reads and writes etcd?",
+      "options": [
+        "kube-scheduler",
+        "kubelet",
+        "kube-apiserver",
+        "kube-controller-manager"
+      ],
+      "answer": 2,
+      "explain": "The API server is the front door. `kubectl`, controllers and nodes all talk to it, and only it talks to etcd."
+    },
+    {
+      "question": "A node dies. How does Kubernetes get back to three replicas?",
+      "options": [
+        "The kubelet on the dead node restarts the pods",
+        "Controllers see actual differs from desired state and create replacement pods",
+        "etcd copies the running pods to another node",
+        "kube-proxy moves the pods along with their traffic"
+      ],
+      "answer": 1,
+      "explain": "Controllers loop: compare desired with actual state and act on the difference. Replacement pods are created and scheduled elsewhere."
+    },
+    {
+      "question": "What does kube-scheduler do?",
+      "options": [
+        "Starts containers on its node through the container runtime",
+        "Programs packet rules so Service addresses reach pods",
+        "Gives every pod its own IP address",
+        "Picks a node for each new pod, based on requests, affinity and taints"
+      ],
+      "answer": 3,
+      "explain": "The scheduler only decides placement. The kubelet starts containers, kube-proxy handles Service rules, and the CNI plugin assigns pod IPs."
+    }
+  ],
+  "kubernetes/pods-deployments": [
+    {
+      "question": "You run `kubectl delete pod -l app=web` against the `web` Deployment. What happens?",
+      "options": [
+        "The Deployment is deleted along with its pods",
+        "The pods stay deleted until you run `kubectl apply` again",
+        "New pods are created to bring it back to 3 replicas",
+        "The Deployment's `replicas` changes to 0"
+      ],
+      "answer": 2,
+      "explain": "The Deployment declares 3 replicas. When pods disappear, Kubernetes creates new ones to match that desired state."
+    },
+    {
+      "question": "How does the Deployment know which pods belong to it?",
+      "options": [
+        "Its `selector` matches the `app: web` label in the pod template",
+        "By the container name `web`",
+        "By the image `nginx:1.27`",
+        "By the container port 80"
+      ],
+      "answer": 0,
+      "explain": "`selector.matchLabels` must match the labels in `template.metadata`. Pods with that label are the ones the Deployment counts and manages."
+    }
+  ],
+  "kubernetes/services-ingress": [
+    {
+      "question": "Why do clients call a Service instead of pod IP addresses?",
+      "options": [
+        "Pod IPs are reachable only from the node they run on",
+        "Pods are replaced and get new IPs; a Service gives a stable address and DNS name",
+        "A Service makes the pods run faster",
+        "Pods have no IP addresses until a Service is created"
+      ],
+      "answer": 1,
+      "explain": "Pods come and go during rollouts, crashes and drains. The Service selects pods by label and keeps one stable virtual IP and name."
+    },
+    {
+      "question": "A pod behind a Service starts failing its readiness probe. What happens?",
+      "options": [
+        "The Service restarts the pod",
+        "The Service keeps sending it traffic and logs the errors",
+        "The Service is deleted until the pod recovers",
+        "The pod is removed from the EndpointSlice and gets no traffic"
+      ],
+      "answer": 3,
+      "explain": "The EndpointSlice lists only ready pods, so a pod failing readiness stops receiving connections."
+    },
+    {
+      "question": "You apply an Ingress, but `ADDRESS` stays empty and no traffic is routed. Why?",
+      "options": [
+        "No ingress controller is installed to act on it",
+        "Ingress only works with NodePort Services",
+        "The Service must be headless",
+        "Each host needs its own LoadBalancer Service first"
+      ],
+      "answer": 0,
+      "explain": "An Ingress is only a set of rules. An ingress controller in the cluster must read it and configure a proxy."
+    }
+  ],
+  "kubernetes/config-secrets": [
+    {
+      "question": "Is the value in a Kubernetes Secret encrypted?",
+      "options": [
+        "Yes, with a key held by the kubelet",
+        "Yes, as soon as RBAC is enabled",
+        "No. It is base64-encoded, so anyone who can read the object can decode it",
+        "No, but it cannot be read back once created"
+      ],
+      "answer": 2,
+      "explain": "Base64 is an encoding, not encryption. Protect Secrets with RBAC, etcd encryption at rest, and by never committing them."
+    },
+    {
+      "question": "A container's readiness probe fails but its liveness probe passes. What happens?",
+      "options": [
+        "The kubelet restarts the container",
+        "The pod leaves its Service's endpoints but is not restarted",
+        "The pod is deleted and rescheduled on another node",
+        "Nothing happens until the startup probe also fails"
+      ],
+      "answer": 1,
+      "explain": "Readiness decides whether a pod gets traffic. Only a failing liveness probe makes the kubelet restart the container."
+    },
+    {
+      "question": "Why should a liveness probe not check the database?",
+      "options": [
+        "Liveness probes cannot make network calls",
+        "Database checks are too slow for the 10-second period",
+        "A database outage would restart every pod even though none is stuck",
+        "The database would count the probe as a login attempt"
+      ],
+      "answer": 2,
+      "explain": "Liveness failures cause restarts, which do not fix a database outage. Put dependency checks in readiness instead."
+    }
+  ],
+  "kubernetes/scaling-helm": [
+    {
+      "question": "Three pods run at 210% of their CPU request and the HPA target is 70%. How many replicas does the HPA ask for?",
+      "options": [
+        "3",
+        "6",
+        "7",
+        "9"
+      ],
+      "answer": 3,
+      "explain": "desired = ceil(current replicas × current metric / target) = ceil(3 × 210 / 70) = 9."
+    },
+    {
+      "question": "Why does a CPU-based HPA need CPU requests on the pods?",
+      "options": [
+        "Utilization is measured as a percentage of each pod's CPU request",
+        "Without requests metrics-server cannot start",
+        "Requests tell the HPA the maximum number of replicas",
+        "Pods without requests are never scheduled"
+      ],
+      "answer": 0,
+      "explain": "The HPA compares usage with the request. With no request there is no percentage to compare with the target."
+    },
+    {
+      "question": "Your HPA wants 20 pods, but 12 of them stay `Pending`. What is missing?",
+      "options": [
+        "metrics-server",
+        "A node autoscaler, such as Cluster Autoscaler or Karpenter",
+        "A higher `maxReplicas` on the HPA",
+        "A shorter scale-down stabilization window"
+      ],
+      "answer": 1,
+      "explain": "The HPA only changes the replica count. When no node has room, pods wait until a node autoscaler adds nodes."
+    }
+  ],
+  "kubernetes/storage": [
+    {
+      "question": "How do a PersistentVolumeClaim and a PersistentVolume differ?",
+      "options": [
+        "A PVC is the actual disk; a PV is a request for one",
+        "A PVC is a type of disk, such as gp3; a PV is a backup snapshot",
+        "A PVC is a request for storage; a PV is the actual disk that fulfils it",
+        "They are two names for the same StorageClass"
+      ],
+      "answer": 2,
+      "explain": "The PVC says what you need, such as 10Gi ReadWriteOnce. The CSI driver creates the PV, the real disk, from the StorageClass."
+    },
+    {
+      "question": "What does a StatefulSet give each replica?",
+      "options": [
+        "A stable name such as `postgres-0` and its own PVC",
+        "A random name and one volume shared by all replicas",
+        "A public IP address that never changes",
+        "Automatic daily backups of its data"
+      ],
+      "answer": 0,
+      "explain": "StatefulSets keep stable names and use `volumeClaimTemplates` to give each replica its own claim."
+    }
+  ],
+  "kubernetes/rbac-security": [
+    {
+      "question": "With the `pod-reader` Role and the `dev-read` RoleBinding applied, what can members of the `developers` group do?",
+      "options": [
+        "Delete pods in every namespace",
+        "Read pods in every namespace",
+        "Edit any resource in `sarvaikam`",
+        "Get, list and watch pods and pod logs in `sarvaikam` only"
+      ],
+      "answer": 3,
+      "explain": "A Role and RoleBinding are namespaced, and the rules grant only `get`, `list` and `watch` on `pods` and `pods/log`."
+    },
+    {
+      "question": "What changes once the `db-only-from-backends` NetworkPolicy is applied?",
+      "options": [
+        "Only pods with the three listed `app` labels can reach the postgres pods, on port 5432",
+        "Every pod can still reach postgres, but only on port 5432",
+        "The postgres pods can no longer make outbound connections",
+        "The three backend services can talk only to postgres"
+      ],
+      "answer": 0,
+      "explain": "By default every pod can talk to every pod. The policy selects the postgres pods and allows ingress only from the listed backends on 5432."
+    },
+    {
+      "question": "How do you check whether the user `jane` is allowed to delete pods?",
+      "options": [
+        "`kubectl get role pod-reader --as jane`",
+        "`kubectl auth can-i delete pods --as jane`",
+        "`kubectl describe rolebinding dev-read`",
+        "`kubectl delete pods --dry-run=client`"
+      ],
+      "answer": 1,
+      "explain": "`kubectl auth can-i` asks the API server whether that identity may perform the action, taking every binding into account."
+    }
+  ],
+  "kubernetes/troubleshooting": [
+    {
+      "question": "A pod is in `CrashLoopBackOff`. What should you read first?",
+      "options": [
+        "`kubectl get nodes`",
+        "The image's Dockerfile",
+        "`kubectl logs <pod> --previous`",
+        "The Service's endpoints"
+      ],
+      "answer": 2,
+      "explain": "The app is exiting on start. `--previous` shows the logs of the container that crashed, which usually name the bad config or unreachable dependency."
+    },
+    {
+      "question": "A pod stays `Pending`. What is the usual cause?",
+      "options": [
+        "The image name or tag is wrong",
+        "No node has enough CPU or memory, or its PVC is unbound",
+        "The app exits as soon as it starts",
+        "Its memory limit is too low"
+      ],
+      "answer": 1,
+      "explain": "`Pending` means the pod has not been placed on a node. Check `kubectl describe pod` for scheduling or volume events."
+    },
+    {
+      "question": "Pods are `Running`, but calls through the Service return 503. What should you suspect?",
+      "options": [
+        "The image cannot be pulled from the registry",
+        "The node has run out of disk",
+        "The container's memory limit is too low",
+        "A failing readiness probe or a Service selector that does not match the pod labels"
+      ],
+      "answer": 3,
+      "explain": "Either way the Service has no ready endpoints. `kubectl get endpoints` and a look at the labels show which."
+    }
+  ],
+  "aws/accounts-iam": [
+    {
+      "question": "One policy on a role allows `s3:GetObject` on a bucket, and another policy on the same role denies `s3:*` on it. Can the role read objects?",
+      "options": [
+        "Yes, because the more specific action wins",
+        "No, because an explicit `Deny` wins over every `Allow`",
+        "Yes, because the policy attached first wins",
+        "Only if the request comes from the same region"
+      ],
+      "answer": 1,
+      "explain": "In IAM evaluation an explicit `Deny` always overrides any `Allow`."
+    },
+    {
+      "question": "No policy attached to a principal mentions `ec2:TerminateInstances`. Can it terminate instances?",
+      "options": [
+        "Yes, actions not mentioned are allowed",
+        "Yes, if it can describe instances",
+        "No, everything is denied unless explicitly allowed",
+        "Only through the console, not the CLI"
+      ],
+      "answer": 2,
+      "explain": "Everything is denied by default. A request succeeds only with an explicit `Allow` and no explicit `Deny`."
+    },
+    {
+      "question": "Why should an EC2 instance use a role rather than access keys in `~/.aws/credentials`?",
+      "options": [
+        "The role gives temporary credentials that expire, so there is no long-lived key to leak",
+        "Access keys cannot call S3 from inside EC2",
+        "Roles are free while access keys are billed per request",
+        "Roles skip IAM policy evaluation, so calls are faster"
+      ],
+      "answer": 0,
+      "explain": "A role is assumed and STS returns credentials that expire. Leaked long-lived access keys are abused quickly."
+    }
+  ],
+  "aws/vpc-networking": [
+    {
+      "question": "What makes an AWS subnet public?",
+      "options": [
+        "A setting chosen when the subnet is created",
+        "A NAT Gateway placed inside the subnet",
+        "A security group that allows inbound traffic from `0.0.0.0/0`",
+        "Its route table sends `0.0.0.0/0` to an Internet Gateway"
+      ],
+      "answer": 3,
+      "explain": "Public is decided by the route table. Instances there also need public IPs. A private subnet routes outbound traffic to a NAT Gateway instead."
+    },
+    {
+      "question": "A network ACL allows inbound TCP 443, yet HTTPS clients time out. What is the likely cause?",
+      "options": [
+        "NACLs are stateless, so return traffic on ephemeral ports needs its own rule",
+        "NACLs only apply to UDP traffic",
+        "The security group's allow rules override the NACL",
+        "A NACL rule numbered below 100 is ignored"
+      ],
+      "answer": 0,
+      "explain": "Unlike security groups, NACLs do not track connections, so replies to clients on ports 1024-65535 must be allowed explicitly."
+    },
+    {
+      "question": "Why is \"allow 5432 from the app security group\" better than \"allow 5432 from `10.0.0.0/16`\"?",
+      "options": [
+        "Security group rules are evaluated faster than CIDR rules",
+        "It allows only instances in the app group, not everything in the VPC",
+        "CIDR rules do not work for database ports",
+        "It also opens port 5432 to the internet for backups"
+      ],
+      "answer": 1,
+      "explain": "Naming the app group as the source lets in exactly the app's instances, whatever their IPs, instead of every address in the VPC."
+    }
+  ],
+  "aws/compute-storage": [
+    {
+      "question": "A nightly job takes 40 minutes. Why is Lambda a poor fit?",
+      "options": [
+        "Lambda cannot be triggered on a schedule",
+        "Lambda is billed per hour, so it would cost too much",
+        "One Lambda invocation can run for at most 15 minutes",
+        "Lambda cannot read from S3"
+      ],
+      "answer": 2,
+      "explain": "Lambda has a 15-minute limit per invocation. A long job fits better on ECS Fargate or EC2."
+    },
+    {
+      "question": "Four web servers in different AZs need shared uploads at a normal POSIX file path. Which storage fits?",
+      "options": [
+        "EFS",
+        "EBS",
+        "S3",
+        "An EBS snapshot"
+      ],
+      "answer": 0,
+      "explain": "EFS is a shared NFS file system that many instances in several AZs can mount at once. EBS attaches to one instance in one AZ, and S3 is object storage, not a file system."
+    },
+    {
+      "question": "You stop an EC2 instance for a week. What do you still pay for?",
+      "options": [
+        "Nothing, because stopped instances are free",
+        "The instance's compute time, at half price",
+        "Its EBS volumes",
+        "Only the S3 buckets in the same region"
+      ],
+      "answer": 2,
+      "explain": "Linux instances are billed per second only while running, but EBS volumes survive a stop and are still billed."
+    }
+  ],
+  "aws/databases-and-ops": [
+    {
+      "question": "Someone runs a bad `DELETE` on a Multi-AZ RDS database. What gets the data back?",
+      "options": [
+        "Failing over to the Multi-AZ standby",
+        "Restoring from automated backups to a point before the `DELETE`",
+        "Rebooting the primary instance",
+        "Reading the rows from CloudTrail"
+      ],
+      "answer": 1,
+      "explain": "The standby copies every change, including the `DELETE`. Multi-AZ protects against an AZ failure; point-in-time restore from backups protects against bad writes."
+    },
+    {
+      "question": "A production instance was stopped last night. Which service tells you who did it?",
+      "options": [
+        "CloudWatch metrics",
+        "Cost Explorer",
+        "AWS Budgets",
+        "CloudTrail"
+      ],
+      "answer": 3,
+      "explain": "CloudTrail records API calls: who did what, from where and when. Event history keeps 90 days of management events."
+    },
+    {
+      "question": "You want EC2 memory usage in CloudWatch. What do you need?",
+      "options": [
+        "The CloudWatch agent on the instance",
+        "Nothing, EC2 sends it every five minutes",
+        "A CloudTrail trail that writes to S3",
+        "An SNS topic attached to an alarm"
+      ],
+      "answer": 0,
+      "explain": "EC2 sends CPU and network metrics by default. Memory and disk usage are only visible from inside the OS, so they need the agent."
+    }
+  ],
+  "aws/serverless": [
+    {
+      "question": "Which services decouple producers from consumers in an event-driven design?",
+      "options": [
+        "Step Functions",
+        "SQS and EventBridge",
+        "API Gateway",
+        "Provisioned concurrency"
+      ],
+      "answer": 1,
+      "explain": "Queues and event buses let producers send events without waiting for consumers. Step Functions orchestrates steps, and API Gateway handles HTTP."
+    },
+    {
+      "question": "A Java Lambda is slow on its first requests after being idle. What helps?",
+      "options": [
+        "Raising its timeout to 15 minutes",
+        "Putting Step Functions in front of it",
+        "Provisioned concurrency or SnapStart",
+        "Raising the per-account concurrency limit"
+      ],
+      "answer": 2,
+      "explain": "The delay is a cold start. Provisioned concurrency keeps instances warm, and SnapStart speeds up Java start-up."
+    }
+  ],
+  "aws/well-architected": [
+    {
+      "question": "Which Well-Architected pillar covers multi-AZ, backups, health checks and tested restores?",
+      "options": [
+        "Performance efficiency",
+        "Operational excellence",
+        "Sustainability",
+        "Reliability"
+      ],
+      "answer": 3,
+      "explain": "Reliability is about keeping the workload running and recovering from failure."
+    },
+    {
+      "question": "Why tag every resource with `project`, `env` and `owner` and enable cost allocation tags?",
+      "options": [
+        "So spending can be broken down and traced to whoever owns it",
+        "Because untagged resources are billed at a higher rate",
+        "So AWS can apply Savings Plans automatically",
+        "Because Budgets cannot be created without tags"
+      ],
+      "answer": 0,
+      "explain": "Cost allocation tags let billing tools split spend by project, environment and owner, which makes surprises easy to trace."
+    }
+  ],
+  "azure/hierarchy-identity": [
+    {
+      "question": "A managed identity has Reader on a resource group. What changes if you assign Reader at the subscription instead?",
+      "options": [
+        "Nothing, because roles apply only to the scope named",
+        "It can read every resource group and resource in the subscription",
+        "It can read the subscription's billing data but no resources",
+        "It loses access to the original resource group"
+      ],
+      "answer": 1,
+      "explain": "A role assignment applies to its scope and everything below it, so a subscription assignment reaches every group in it."
+    },
+    {
+      "question": "What can an Owner do that a Contributor cannot?",
+      "options": [
+        "Grant access by creating role assignments",
+        "Create and delete resources",
+        "Create resource groups",
+        "View resources"
+      ],
+      "answer": 0,
+      "explain": "Contributor manages resources but cannot grant access. Owner can do everything, including role assignments."
+    },
+    {
+      "question": "How does a system-assigned managed identity differ from a user-assigned one?",
+      "options": [
+        "System-assigned needs a stored secret; user-assigned does not",
+        "System-assigned works across tenants; user-assigned does not",
+        "System-assigned is deleted with its resource; user-assigned is standalone and can be shared",
+        "System-assigned can hold roles; user-assigned can only sign in to the portal"
+      ],
+      "answer": 2,
+      "explain": "A system-assigned identity lives and dies with its resource. A user-assigned identity is its own resource that several apps can use."
+    }
+  ],
+  "azure/networking": [
+    {
+      "question": "An NSG has an allow rule for 443 at priority 200. You add a rule denying 443 from one IP at priority 100. What happens to traffic from that IP?",
+      "options": [
+        "It is allowed, because allow rules beat deny rules",
+        "It is allowed, because the higher number wins",
+        "Both rules are skipped and the default rules decide",
+        "It is denied, because lower numbers are checked first and the first match wins"
+      ],
+      "answer": 3,
+      "explain": "NSG rules are checked from the lowest priority number up, and evaluation stops at the first match."
+    },
+    {
+      "question": "A storage account has a private endpoint, but a VM still resolves its name to a public IP. What is missing?",
+      "options": [
+        "A private DNS zone such as `privatelink.blob.core.windows.net`",
+        "A NAT gateway on the VM's subnet",
+        "An NSG rule allowing outbound 443",
+        "A second private endpoint in another region"
+      ],
+      "answer": 0,
+      "explain": "The private endpoint gives the resource a private IP, but the private DNS zone is what makes the usual name resolve to it."
+    },
+    {
+      "question": "Which service is a global HTTP entry point for a web app?",
+      "options": [
+        "Load Balancer",
+        "Application Gateway",
+        "Front Door",
+        "NAT gateway"
+      ],
+      "answer": 2,
+      "explain": "Front Door is global. Load Balancer handles TCP and UDP in one region, and Application Gateway handles HTTP in one region."
+    }
+  ],
+  "azure/compute-containers": [
+    {
+      "question": "How should an app or AKS cluster pull images from Azure Container Registry?",
+      "options": [
+        "With the registry's admin user and password",
+        "With a managed identity that has the `AcrPull` role",
+        "With a public registry so no credentials are needed",
+        "With a personal access token stored in app settings"
+      ],
+      "answer": 1,
+      "explain": "A managed identity with `AcrPull` means there is no password to store or leak, which is why the lesson says not to enable the admin user."
+    },
+    {
+      "question": "Container Apps is the default for a new web service. When should you move to AKS?",
+      "options": [
+        "When you need Kubernetes features, operators or custom networking",
+        "When traffic is spiky and you want to scale to zero",
+        "When you want to split traffic between revisions",
+        "When the service runs from a container image"
+      ],
+      "answer": 0,
+      "explain": "Container Apps already scales to zero, runs containers and splits traffic between revisions. AKS is for when you need the full Kubernetes API."
+    },
+    {
+      "question": "What does Container Apps keep for each deployment of an app?",
+      "options": [
+        "A full copy of the environment's Log Analytics workspace",
+        "A new AKS node pool that you must upgrade",
+        "A VM Scale Set that you patch yourself",
+        "A revision, and you can split traffic between revisions"
+      ],
+      "answer": 3,
+      "explain": "Each deployment becomes a revision, so you can send part of the traffic to a new version and move back if it misbehaves."
+    }
+  ],
+  "azure/data-and-monitoring": [
+    {
+      "question": "Your PostgreSQL slow-query logs never appear in Log Analytics. What did you forget?",
+      "options": [
+        "To enable Application Insights in the app",
+        "A diagnostic setting that sends the resource logs to the workspace",
+        "To turn on zone-redundant high availability",
+        "An action group for the alerts"
+      ],
+      "answer": 1,
+      "explain": "Resource logs are not stored until a diagnostic setting sends them to a Log Analytics workspace."
+    },
+    {
+      "question": "You own the subscription but get `AuthorizationPermissionMismatch` when uploading a blob with `--auth-mode login`. Why?",
+      "options": [
+        "Owner manages resources, but reading or writing blob data needs a data role",
+        "The storage account name is not globally unique",
+        "Blob uploads only work with the account key",
+        "Owners must use the portal for blob uploads"
+      ],
+      "answer": 0,
+      "explain": "Control-plane roles do not grant access to data. Assign a role such as Storage Blob Data Contributor, and allow a few minutes for it to apply."
+    },
+    {
+      "question": "You need to know who deleted a resource last week. Where do you look?",
+      "options": [
+        "Application Insights",
+        "Platform metrics",
+        "The activity log",
+        "Cosmos DB request units"
+      ],
+      "answer": 2,
+      "explain": "The activity log records control-plane operations, such as creating or deleting a resource, and keeps them for 90 days."
+    }
+  ],
+  "azure/serverless-integration": [
+    {
+      "question": "You need reliable queues with ordering and dead-lettering. Which service fits?",
+      "options": [
+        "Event Grid",
+        "Event Hubs",
+        "Logic Apps",
+        "Service Bus"
+      ],
+      "answer": 3,
+      "explain": "Service Bus provides queues and topics with ordering and dead-lettering. Event Grid routes lightweight events, and Event Hubs is for high-throughput streams."
+    },
+    {
+      "question": "How should a Function get a database password?",
+      "options": [
+        "From Key Vault, using a managed identity so the code handles no credentials",
+        "From an app setting containing the plain password",
+        "From a constant in `function_app.py`",
+        "From a query string parameter on each request"
+      ],
+      "answer": 0,
+      "explain": "Key Vault holds the secret and the managed identity authenticates to it, so no credential ever appears in code or config."
+    }
+  ],
+  "azure/governance": [
+    {
+      "question": "You want to enforce allowed regions and required tags across a subscription. Which service does that?",
+      "options": [
+        "Defender for Cloud",
+        "Azure Policy",
+        "Cost Management + Budgets",
+        "Reserved Instances"
+      ],
+      "answer": 1,
+      "explain": "Azure Policy enforces rules such as allowed regions or required tags, and can auto-remediate. Defender for Cloud scores security posture."
+    },
+    {
+      "question": "A production VM runs at the same size all year. Which saving fits it?",
+      "options": [
+        "Auto-shutdown every evening",
+        "A budget alert at 80% of spend",
+        "Reserved Instances or a Savings Plan",
+        "A landing zone"
+      ],
+      "answer": 2,
+      "explain": "Reservations and Savings Plans discount steady, predictable use. Auto-shutdown is for dev VMs that can be off."
+    }
+  ],
+  "gcp/projects-iam": [
+    {
+      "question": "You grant a role on a folder instead of a project. What does it reach?",
+      "options": [
+        "Only the folder itself",
+        "Only projects created after the grant",
+        "Every project and resource below that folder",
+        "Every project in the organization"
+      ],
+      "answer": 2,
+      "explain": "Allow policies are inherited down the hierarchy, so a folder binding applies to everything beneath it."
+    },
+    {
+      "question": "A project inherits a role from its folder that should not apply there. Can the project's allow policy remove it?",
+      "options": [
+        "Yes, by binding the same role with no members",
+        "No; an allow policy cannot take it away, so you need a deny policy",
+        "Yes, project policies always override folder policies",
+        "No; inherited roles can only be removed by deleting the project"
+      ],
+      "answer": 1,
+      "explain": "A child cannot take away a role granted higher up. Separate deny policies exist for that."
+    },
+    {
+      "question": "Why avoid downloaded service account key files?",
+      "options": [
+        "They are long-lived secrets; attached service accounts get credentials automatically",
+        "They expire after one hour and break deployments",
+        "They work only on your laptop, not on VMs",
+        "They give the service account the basic Owner role"
+      ],
+      "answer": 0,
+      "explain": "Key files can leak and do not expire on their own. A service account attached to a VM or Cloud Run gets credentials through Application Default Credentials."
+    }
+  ],
+  "gcp/vpc": [
+    {
+      "question": "You add a subnet in `europe-west1` to a VPC that already has one in `us-central1`. What routing must you set up for VMs in both to talk?",
+      "options": [
+        "A VPN between the two regions",
+        "VPC peering between the two subnets",
+        "A Cloud Router in each region",
+        "None; the VPC is global and they talk over internal IPs"
+      ],
+      "answer": 3,
+      "explain": "A Google Cloud VPC network is global and its regional subnets can reach each other over internal IPs."
+    },
+    {
+      "question": "A VM with no external IP cannot run `apt-get update`. Which service fixes that?",
+      "options": [
+        "Private Google Access",
+        "Cloud NAT",
+        "Private Service Access",
+        "A firewall rule allowing all egress"
+      ],
+      "answer": 1,
+      "explain": "Cloud NAT gives VMs without external IPs outbound internet access. Private Google Access only reaches Google APIs, and egress is already allowed by the implied rule."
+    },
+    {
+      "question": "Why prefer service-account targets over network tags for sensitive firewall rules?",
+      "options": [
+        "Anyone who can edit a VM can change its tags",
+        "Tags only work in auto-mode networks",
+        "Service-account rules have a higher priority",
+        "Tags cannot be used on ingress rules"
+      ],
+      "answer": 0,
+      "explain": "Editing a VM's tags could put it inside a rule it should not match. Changing a VM's service account is a more controlled action."
+    }
+  ],
+  "gcp/compute": [
+    {
+      "question": "Your container listens on port 3000 and Cloud Run's deploy fails its health check. What is one fix?",
+      "options": [
+        "Add `--allow-unauthenticated` to the deploy",
+        "Set the minimum instances to 1",
+        "Make the app listen on the port in the `PORT` environment variable",
+        "Deploy it as a Cloud Run job instead"
+      ],
+      "answer": 2,
+      "explain": "Cloud Run sends traffic to the port in `PORT`, which defaults to 8080. The app must listen there, or the service's port must be set to match."
+    },
+    {
+      "question": "A Cloud Run service with the default minimum of zero instances has been idle. What happens?",
+      "options": [
+        "It scales to zero and costs nothing, but the next request waits for a cold start",
+        "It keeps one instance warm at a reduced price",
+        "It is deleted after ten idle minutes",
+        "It keeps running and is billed at the full rate"
+      ],
+      "answer": 0,
+      "explain": "Scaling to zero saves money. Setting a minimum instance count trades cost for lower latency."
+    },
+    {
+      "question": "A platform team runs twenty cooperating services packaged as Helm charts. Which option fits best?",
+      "options": [
+        "Cloud Run, one service each",
+        "Cloud Run jobs",
+        "Spot VMs in a managed instance group",
+        "GKE"
+      ],
+      "answer": 3,
+      "explain": "Helm charts, operators and many cooperating services need the Kubernetes API, which GKE provides. A single stateless service is simpler on Cloud Run."
+    }
+  ],
+  "gcp/data-ai": [
+    {
+      "question": "A relational ledger must accept strongly consistent writes on three continents. Which database fits?",
+      "options": [
+        "Cloud SQL with high availability",
+        "Spanner",
+        "Firestore",
+        "Memorystore"
+      ],
+      "answer": 1,
+      "explain": "Spanner is relational, scales horizontally with strong consistency, and can span regions. Cloud SQL high availability stays within one region."
+    },
+    {
+      "question": "Which Cloud Storage class fits audit exports kept for years and almost never read?",
+      "options": [
+        "Standard",
+        "Nearline",
+        "Archive",
+        "Coldline"
+      ],
+      "answer": 2,
+      "explain": "Archive is the coldest class: cheapest to store, dearest to read, with a 365-day minimum storage duration that suits yearly exports."
+    },
+    {
+      "question": "How are requests to Gemini models on Vertex AI authorised?",
+      "options": [
+        "With IAM, for example the `roles/aiplatform.user` role",
+        "With a shared API key in the URL",
+        "With a database password from Cloud SQL",
+        "They need no authorisation inside a project"
+      ],
+      "answer": 0,
+      "explain": "Vertex AI uses IAM. The example sends an access token from `gcloud auth print-access-token` for an identity with the right role."
+    }
+  ],
+  "gcp/bigquery": [
+    {
+      "question": "Why should you avoid `SELECT *` in BigQuery?",
+      "options": [
+        "BigQuery rejects queries that use `*`",
+        "It stops the query from using partitions",
+        "It disables the query cache",
+        "BigQuery is columnar, so you pay for every column you read"
+      ],
+      "answer": 3,
+      "explain": "Charges are based on data scanned, and each extra column adds bytes. Select only the columns you need."
+    },
+    {
+      "question": "Most queries on a huge events table filter on a date range. What cuts the data each query scans?",
+      "options": [
+        "Partitioning the table by date",
+        "Adding `LIMIT 10` to every query",
+        "Running the queries with more reserved slots",
+        "Exporting the table to CSV first"
+      ],
+      "answer": 0,
+      "explain": "With date partitions, a date filter reads only the matching partitions instead of the whole table."
+    }
+  ],
+  "gcp/security-ops": [
+    {
+      "question": "GitHub Actions must deploy to Google Cloud without stored keys. What do you use?",
+      "options": [
+        "A service account key saved as a GitHub secret",
+        "VPC Service Controls",
+        "Workload Identity Federation",
+        "Cloud KMS"
+      ],
+      "answer": 2,
+      "explain": "Workload Identity Federation lets external identities such as GitHub Actions or AWS authenticate without keys."
+    },
+    {
+      "question": "You want to stop anyone in the organization from creating service-account keys. What enforces that?",
+      "options": [
+        "Secret Manager",
+        "An organization policy",
+        "VPC Service Controls",
+        "A budget with Pub/Sub notifications"
+      ],
+      "answer": 1,
+      "explain": "Organization policies restrict what can be done across the organization, such as external IPs or service-account key creation."
+    }
+  ],
+  "ci-cd/concepts": [
+    {
+      "question": "How does continuous delivery differ from continuous deployment?",
+      "options": [
+        "Delivery keeps every green build deployable with a button; deployment ships every green build automatically",
+        "Delivery runs tests on every push; deployment skips tests to ship faster",
+        "Delivery ships to production automatically; deployment waits for a button click",
+        "Delivery is for libraries; deployment is for web services"
+      ],
+      "answer": 0,
+      "explain": "In continuous delivery a human chooses when to release. In continuous deployment every green build goes to production automatically."
+    },
+    {
+      "question": "Which of these is one of the four DORA metrics?",
+      "options": [
+        "Lines of code written per day",
+        "Number of unit tests",
+        "Test coverage percentage",
+        "Change failure rate"
+      ],
+      "answer": 3,
+      "explain": "The DORA metrics are deployment frequency, lead time for changes, change failure rate and time to restore."
+    }
+  ],
+  "ci-cd/first-workflow": [
+    {
+      "question": "In the example workflow, how do the `test` and `go` jobs run?",
+      "options": [
+        "`go` waits for `test` because it is listed second",
+        "In parallel, because neither uses `needs`",
+        "On the same runner, one step at a time",
+        "Only `test` runs on pull requests"
+      ],
+      "answer": 1,
+      "explain": "Jobs run in parallel unless one is linked to another with `needs`."
+    },
+    {
+      "question": "What does `matrix.service` do in the `test` job?",
+      "options": [
+        "Runs the job once for each listed service, putting its name into the paths",
+        "Picks a random service to test on each push",
+        "Installs every service's dependencies in one step",
+        "Limits the job to pushes that change that service"
+      ],
+      "answer": 0,
+      "explain": "A matrix runs a copy of the job for each value. `${{ matrix.service }}` puts the current value into `working-directory` and the cache path."
+    }
+  ],
+  "ci-cd/build-push-images": [
+    {
+      "question": "What does `permissions: { id-token: write }` let the job do?",
+      "options": [
+        "Push commits back to the repository",
+        "Read secrets from other repositories",
+        "Exchange a short-lived GitHub OIDC token for cloud credentials",
+        "Write the image tag into the Git history"
+      ],
+      "answer": 2,
+      "explain": "It allows the job to request an OIDC token, which the cloud trades for temporary credentials, so no access keys are stored as secrets."
+    },
+    {
+      "question": "What does the Trivy step with `exit-code: '1'` and `severity: CRITICAL,HIGH` do?",
+      "options": [
+        "Only prints a report and always lets the job pass",
+        "Fails the job if the image has critical or high vulnerabilities",
+        "Deletes the image from ECR when it finds any issue",
+        "Fixes vulnerable packages and rebuilds the image"
+      ],
+      "answer": 1,
+      "explain": "Trivy exits with code 1 when it finds vulnerabilities at the listed severities, which fails the step and the job."
+    }
+  ],
+  "ci-cd/deploy-strategies": [
+    {
+      "question": "What is the main trade-off of blue/green deployment?",
+      "options": [
+        "Instant rollback, but you need double the capacity",
+        "No extra capacity, but mixed versions run for a while",
+        "It catches issues early, but needs per-user flags",
+        "It is the Kubernetes default, but cannot roll back"
+      ],
+      "answer": 0,
+      "explain": "Both versions run side by side, so switching traffic back is instant, at the cost of running two full environments."
+    },
+    {
+      "question": "Which strategy sends a small share of traffic, such as 5%, to the new version first?",
+      "options": [
+        "Rolling",
+        "Blue/green",
+        "Feature flags",
+        "Canary"
+      ],
+      "answer": 3,
+      "explain": "A canary moves traffic in steps such as 5%, 25%, 100%, and needs metrics to decide whether to continue."
+    },
+    {
+      "question": "What do feature flags let you do?",
+      "options": [
+        "Replace pods gradually without downtime",
+        "Deploy code dark and enable it per user later",
+        "Run two full environments and switch between them",
+        "Skip smoke tests after a deploy"
+      ],
+      "answer": 1,
+      "explain": "Flags decouple deploy from release: the code is in production but switched off until you enable it."
+    }
+  ],
+  "helm-gitops/helm-basics": [
+    {
+      "question": "What does `helm rollback cache 1` do?",
+      "options": [
+        "Deletes the `cache` release and its history",
+        "Rolls back the last commit in the chart's Git repository",
+        "Returns the `cache` release to its revision 1",
+        "Downgrades Helm itself to version 1"
+      ],
+      "answer": 2,
+      "explain": "Helm keeps a release history, so you can return a release to an earlier revision."
+    },
+    {
+      "question": "Where does `{{ .Values.replicas }}` in a chart template get its default value?",
+      "options": [
+        "`values.yaml`",
+        "`Chart.yaml`",
+        "The cluster's current Deployment",
+        "`helm lint`"
+      ],
+      "answer": 0,
+      "explain": "`values.yaml` holds the defaults, which you can override with `--set` or your own values file."
+    }
+  ],
+  "helm-gitops/helm-vs-kustomize": [
+    {
+      "question": "You want to package an app so other teams can install and configure it. Which tool suits that best?",
+      "options": [
+        "Kustomize",
+        "A plain `kubectl apply -f`",
+        "A Kustomize overlay per team",
+        "Helm"
+      ],
+      "answer": 3,
+      "explain": "Helm adds templating, packaging and release history, which is what you want when distributing an app to others."
+    },
+    {
+      "question": "What does the `overlays/prod/kustomization.yaml` in the example do?",
+      "options": [
+        "Copies the base manifests into a new folder for prod",
+        "Uses the base manifests and changes the replicas and the image name and tag",
+        "Templates the manifests with Go templates and a values file",
+        "Installs a Helm chart into the prod cluster"
+      ],
+      "answer": 1,
+      "explain": "An overlay points at the base in `resources` and patches it, here setting 3 replicas and the ECR image with a fixed tag, with no templates."
+    }
+  ],
+  "helm-gitops/argocd": [
+    {
+      "question": "With `selfHeal: true`, someone uses `kubectl edit` to change a Deployment that Argo CD manages. What happens?",
+      "options": [
+        "Argo CD commits the change back to Git",
+        "The change stays until the next commit to the repository",
+        "Argo CD changes it back to match Git",
+        "Argo CD deletes the Application"
+      ],
+      "answer": 2,
+      "explain": "Git is the single source of truth, and the in-cluster agent continuously corrects drift so the cluster matches Git."
+    },
+    {
+      "question": "Why does CI not need cluster credentials with GitOps?",
+      "options": [
+        "CI only changes Git; the agent in the cluster pulls and applies the changes",
+        "Argo CD shares its admin password with CI",
+        "The cluster's API is public, so no credentials are needed",
+        "CI deploys through `helm install` instead"
+      ],
+      "answer": 0,
+      "explain": "The agent runs inside the cluster and makes it match Git, so CI never talks to the cluster directly."
+    }
+  ],
+  "helm-gitops/progressive-delivery": [
+    {
+      "question": "During a canary Rollout, the analysis finds the error rate rising. What happens?",
+      "options": [
+        "The Rollout pauses forever and waits for a human",
+        "The Rollout jumps to 100% to finish quickly",
+        "The analysis template is deleted",
+        "The Rollout aborts and traffic returns to the stable version"
+      ],
+      "answer": 3,
+      "explain": "Argo Rollouts queries Prometheus in the analysis step, and a failure aborts the rollout and shifts traffic back automatically."
+    },
+    {
+      "question": "What do the steps `setWeight: 10` followed by `pause: { duration: 5m }` do?",
+      "options": [
+        "Start 10 new pods and wait five minutes for them to boot",
+        "Send 10% of traffic to the new version and wait five minutes",
+        "Retry the deploy 10 times, five minutes apart",
+        "Keep 10% of the old pods for five minutes, then delete them all"
+      ],
+      "answer": 1,
+      "explain": "`setWeight` sets the share of traffic going to the new version, and `pause` holds there before the next step."
+    }
+  ],
+  "observability/three-pillars": [
+    {
+      "question": "Which signal shows one request's path across several services?",
+      "options": [
+        "A trace",
+        "A metric",
+        "A log line",
+        "A dashboard"
+      ],
+      "answer": 0,
+      "explain": "A trace follows one request through the services it touches, made up of spans."
+    },
+    {
+      "question": "How do you connect a log line with the trace of the request that produced it?",
+      "options": [
+        "Log in plain text instead of JSON",
+        "Include the trace ID in every log line",
+        "Store logs and traces in the same database",
+        "Use the same timestamp format everywhere"
+      ],
+      "answer": 1,
+      "explain": "A trace ID in every log line lets you jump from a trace to its logs, and back."
+    },
+    {
+      "question": "Which set of signals is meant for resources such as CPUs and disks?",
+      "options": [
+        "RED: Rate, Errors, Duration",
+        "SLI, SLO and error budget",
+        "USE: Utilization, Saturation, Errors",
+        "Metrics, logs and traces"
+      ],
+      "answer": 2,
+      "explain": "USE is for resources, RED is for services, and the golden signals are latency, traffic, errors and saturation."
+    }
+  ],
+  "observability/prometheus-grafana": [
+    {
+      "question": "How does Prometheus get metrics from your services?",
+      "options": [
+        "Services email it a daily report",
+        "It reads them from the services' log files",
+        "Grafana sends them to Prometheus",
+        "It scrapes their `/metrics` endpoints"
+      ],
+      "answer": 3,
+      "explain": "Prometheus pulls metrics by scraping each target's `/metrics` endpoint, which libraries such as Micrometer or `prom-client` expose."
+    },
+    {
+      "question": "What does `sum by (service) (rate(http_requests_total[5m]))` show?",
+      "options": [
+        "Requests per second for each service, over the last five minutes",
+        "Total requests since each service started",
+        "The 95th percentile latency for each service",
+        "The share of requests that returned 5xx"
+      ],
+      "answer": 0,
+      "explain": "`rate` turns the counter into a per-second rate over 5 minutes, and `sum by (service)` adds it up per service."
+    }
+  ],
+  "observability/opentelemetry": [
+    {
+      "question": "What does the OpenTelemetry Collector do?",
+      "options": [
+        "Instruments Java apps without code changes",
+        "Draws dashboards from traces",
+        "Receives telemetry and exports it to backends such as Tempo, Prometheus or Loki",
+        "Stores traces forever in its own database"
+      ],
+      "answer": 2,
+      "explain": "Apps send to the Collector, which forwards to the backends of your choice, so you can change backend without changing the apps."
+    },
+    {
+      "question": "How does trace context pass from one service to the next over HTTP?",
+      "options": [
+        "In the `traceparent` HTTP header",
+        "In a shared database row",
+        "In the `OTEL_SERVICE_NAME` variable",
+        "In the request body as JSON"
+      ],
+      "answer": 0,
+      "explain": "OpenTelemetry propagates trace context automatically through HTTP headers such as `traceparent`."
+    }
+  ],
+  "observability/slos-alerting": [
+    {
+      "question": "How does an SLI differ from an SLO?",
+      "options": [
+        "An SLI is the target; an SLO is the measurement",
+        "An SLI is the measured indicator; an SLO is the target for it",
+        "An SLI is a contract with customers; an SLO is an alert rule",
+        "An SLI covers latency only; an SLO covers errors only"
+      ],
+      "answer": 1,
+      "explain": "The SLI is what you measure, such as the share of requests under 300 ms. The SLO is the goal, such as 99.9% over 30 days."
+    },
+    {
+      "question": "An SLO is 99.9% over 30 days. Roughly how much failure does the error budget allow?",
+      "options": [
+        "About 43 seconds",
+        "About 4.3 minutes",
+        "About 7 hours",
+        "About 43 minutes"
+      ],
+      "answer": 3,
+      "explain": "0.1% of 30 days (43,200 minutes) is about 43 minutes."
+    },
+    {
+      "question": "What should alerts fire on?",
+      "options": [
+        "Symptoms users feel and fast error-budget burn",
+        "Every CPU spike above 80%",
+        "Every error written to the logs",
+        "Any pod restart in any namespace"
+      ],
+      "answer": 0,
+      "explain": "Paging on what users feel, such as a high error rate for 10 minutes, avoids noise from causes that do not hurt anyone."
+    }
+  ],
+  "java/setup-basics": [
+    {
+      "question": "Why can the same `Hello.class` file run on Linux, macOS and Windows?",
+      "options": [
+        "`javac` produces a separate native binary for each operating system",
+        "It holds bytecode, which each platform's JVM loads and runs",
+        "The `java` launcher recompiles the `.java` source on every run",
+        "Java 21 is a long-term support release, so it runs everywhere"
+      ],
+      "answer": 1,
+      "explain": "The compiler turns source into bytecode, not machine code. The JVM on each platform loads that bytecode and compiles hot code to machine code as it runs."
+    },
+    {
+      "question": "You change `int total = 0;` to `String total = 0;`. When does the error appear?",
+      "options": [
+        "At run time, when the loop first adds a score",
+        "Only if no command-line argument is passed",
+        "At compile time, before the program starts",
+        "Never, because `var` inference converts the value"
+      ],
+      "answer": 2,
+      "explain": "Java is statically typed: the compiler checks every variable's type before the program runs, so the mismatch fails at compile time."
+    },
+    {
+      "question": "Without the `(double)` cast, the example prints an average of `82.0` instead of `82.7`. Why?",
+      "options": [
+        "`printf` with `%.1f` always rounds down to a whole number",
+        "`int` arrays cannot hold the fractional part of a score",
+        "`scores.length` is a `long`, which truncates the result",
+        "`total / scores.length` is integer division, so the fraction is lost before conversion"
+      ],
+      "answer": 3,
+      "explain": "Dividing an `int` by an `int` gives an `int`. The cast makes it a floating-point division so the fraction is kept."
+    }
+  ],
+  "java/build-tools": [
+    {
+      "question": "You run `mvn package` and one unit test fails. What happens?",
+      "options": [
+        "The build stops at the `test` phase and no JAR is written",
+        "The JAR is written and the failure is logged as a warning",
+        "Maven skips the tests, because `package` runs before `test`",
+        "Only the failing test class is left out of the JAR"
+      ],
+      "answer": 0,
+      "explain": "Asking for a phase runs every phase before it. `test` comes before `package`, and a failing test stops the build."
+    },
+    {
+      "question": "What does `<scope>test</scope>` on the JUnit dependency mean?",
+      "options": [
+        "JUnit is downloaded only when a test fails",
+        "JUnit can also be used by code in `src/main/java`",
+        "JUnit is on the test classpath only and does not ship with the application",
+        "Maven runs the tests before it compiles the main code"
+      ],
+      "answer": 2,
+      "explain": "A test-scoped dependency is available to tests but is not part of the packaged application."
+    },
+    {
+      "question": "Why commit the Maven or Gradle wrapper (`mvnw` or `gradlew`) to version control?",
+      "options": [
+        "So the project can be built without a JDK installed",
+        "So everyone, including CI, runs the same build tool version",
+        "So downloaded dependencies are stored in the repository",
+        "So tests run in parallel across machines"
+      ],
+      "answer": 1,
+      "explain": "The wrapper pins the build tool version, so every developer and the CI server build the same way."
+    }
+  ],
+  "java/full-stack-core-java": [
+    {
+      "question": "A class stores a caller's `List` in a `private final` field. Why is the class not necessarily immutable?",
+      "options": [
+        "A `final` field can still be reassigned from inside a setter",
+        "`final` applies only to primitive fields, not to lists",
+        "The JVM copies the list each time the field is read",
+        "The caller can still change the list through its own reference"
+      ],
+      "answer": 3,
+      "explain": "`final` stops the reference being reassigned, not the referenced object changing. Immutable classes must protect mutable values passed in or returned, for example by copying them."
+    },
+    {
+      "question": "Your contact validator accepts `asha@example.com` because it matches a simple email pattern. What does that prove?",
+      "options": [
+        "Only that the input has a valid format",
+        "That the mailbox exists and can receive mail",
+        "That the domain has been checked and is reachable",
+        "That the address belongs to the person who typed it"
+      ],
+      "answer": 0,
+      "explain": "A pattern is an input-format check. It cannot show that a mailbox exists."
+    }
+  ],
+  "java/full-stack-frontend-foundations": [
+    {
+      "question": "The task list response is typed as `Task[]` in TypeScript. Why validate it at run time as well?",
+      "options": [
+        "TypeScript types are checked only in production builds",
+        "TypeScript types describe shapes at development time, but the server can still send something else",
+        "Runtime validation is needed for form input only, so the type is enough here",
+        "The type makes the request slower unless it is validated"
+      ],
+      "answer": 1,
+      "explain": "Types describe the expected shape while you develop. External data arrives at run time, where nothing checks it unless you do."
+    },
+    {
+      "question": "A user searches twice quickly, and the response to the first search arrives after the second. What should the interface do?",
+      "options": [
+        "Show whichever response arrives last",
+        "Merge both responses into one list",
+        "Ignore the older response so it does not overwrite newer state",
+        "Show an error, because the responses arrived out of order"
+      ],
+      "answer": 2,
+      "explain": "Requests can finish out of order. An older response must not overwrite state from a newer one."
+    }
+  ],
+  "java/collections-streams": [
+    {
+      "question": "`words` was created with `List.of(...)`. What does `words.add(\"rust\")` do?",
+      "options": [
+        "Adds `rust` to the end of the list",
+        "Throws `UnsupportedOperationException`, because the list is unmodifiable",
+        "Returns `false` and leaves the list unchanged",
+        "Fails to compile, because `List.of` returns an array"
+      ],
+      "answer": 1,
+      "explain": "`List.of`, `Set.of` and `Map.of` create unmodifiable collections, and calling `add` on one throws `UnsupportedOperationException`."
+    },
+    {
+      "question": "A stream pipeline has `filter` and `map` but no terminal operation. What runs?",
+      "options": [
+        "Both operations run and update the source list",
+        "The `filter` runs, but the `map` waits",
+        "Both run at once and cache their results",
+        "Nothing, because intermediate operations are lazy"
+      ],
+      "answer": 3,
+      "explain": "Intermediate operations do nothing until a terminal operation such as `collect` asks for results."
+    },
+    {
+      "question": "You replace `new TreeSet<>(words)` with `new HashSet<>(words)`. What happens to the printed order?",
+      "options": [
+        "It is no longer guaranteed, because `HashSet` defines no iteration order",
+        "It stays alphabetical, because strings sort themselves",
+        "It becomes the order the words were inserted",
+        "It becomes reverse alphabetical"
+      ],
+      "answer": 0,
+      "explain": "`HashSet` defines no iteration order. Use `TreeSet` for sorted order or `LinkedHashSet` for insertion order."
+    }
+  ],
+  "java/concurrency": [
+    {
+      "question": "Why do 10,000 tasks that each sleep 100 ms finish in well under 5 seconds on virtual threads?",
+      "options": [
+        "The JVM shortens sleeps that run on virtual threads",
+        "Each virtual thread gets its own operating-system thread",
+        "A blocked virtual thread is unmounted, so its carrier runs other tasks and they all wait at once",
+        "Virtual threads run the tasks one after another, but faster"
+      ],
+      "answer": 2,
+      "explain": "When a virtual thread blocks, the JVM unmounts it and the carrier runs another. A pool of 100 platform threads would need about 10 seconds."
+    },
+    {
+      "question": "You replace the sleep with 100 ms of computation in each task. Do virtual threads still help?",
+      "options": [
+        "Yes, they make CPU-heavy work faster by using more carriers",
+        "Not much, because the tasks now need CPU rather than waiting",
+        "Yes, as long as the executor is closed with try-with-resources",
+        "No, the code no longer compiles with a virtual-thread executor"
+      ],
+      "answer": 1,
+      "explain": "Virtual threads make waiting cheap. They help when tasks mostly wait, not with CPU-heavy work."
+    },
+    {
+      "question": "A submitted task throws an exception. How does the caller see it?",
+      "options": [
+        "`submit` throws the exception straight away",
+        "The executor logs it and `get()` returns `null`",
+        "The whole JVM exits with the exception",
+        "`Future.get()` throws an `ExecutionException` that wraps it"
+      ],
+      "answer": 3,
+      "explain": "A `Future`'s `get()` either returns the result or throws an `ExecutionException` wrapping the task's exception."
+    }
+  ],
+  "java/full-stack-oop-design": [
+    {
+      "question": "Every repository method in the loan service is thread-safe. Why can two concurrent borrowers still both get the same copy?",
+      "options": [
+        "Checking availability and recording the loan are separate calls, so both can check before either records",
+        "Thread-safe methods are allowed to run twice for the same call",
+        "An in-memory repository ignores synchronisation",
+        "Interfaces cannot be used safely from more than one thread"
+      ],
+      "answer": 0,
+      "explain": "The borrowing workflow is multi-step. Each step being safe does not make the whole check-then-update atomic."
+    },
+    {
+      "question": "A record has a `List<String>` component. Which statement is true?",
+      "options": [
+        "The record copies the list deeply when it is created",
+        "Records cannot have collection components",
+        "The component cannot be reassigned, but the list it refers to can still change",
+        "The list becomes unmodifiable because records are immutable"
+      ],
+      "answer": 2,
+      "explain": "A record is a transparent data carrier, but it can still contain mutable objects."
+    }
+  ],
+  "java/full-stack-collections-lab": [
+    {
+      "question": "Two threads run `if (!map.containsKey(id)) map.put(id, reservation)` on a `ConcurrentHashMap`. What can go wrong?",
+      "options": [
+        "Nothing, because every `ConcurrentHashMap` call is thread-safe",
+        "Both can pass the check before either puts, so a reservation is lost; use an atomic method instead",
+        "The map throws `ConcurrentModificationException`",
+        "The second `put` blocks until the first thread finishes"
+      ],
+      "answer": 1,
+      "explain": "Individual operations are thread-safe, but a compound check-then-act workflow needs an atomic method or other coordination."
+    },
+    {
+      "question": "Why can `CopyOnWriteArrayList` be a poor fit for a write-heavy workload?",
+      "options": [
+        "It does not allow duplicate elements",
+        "It blocks every reader while a write is in progress",
+        "It cannot be iterated while other threads write",
+        "Every modification copies the underlying array"
+      ],
+      "answer": 3,
+      "explain": "Copying on every modification is cheap for mostly-read lists and expensive when writes are frequent."
+    }
+  ],
+  "java/full-stack-jdbc-transactions": [
+    {
+      "question": "A transfer fails after debiting the first account and before crediting the second. What should the code do?",
+      "options": [
+        "Roll back the transaction, so neither balance changes",
+        "Commit the debit and retry the credit later",
+        "Leave auto-commit on so each update stands on its own",
+        "Return the connection to the pool and let it commit"
+      ],
+      "answer": 0,
+      "explain": "A transaction makes the change one unit: commit on success, roll back on failure, so both balances stay unchanged."
+    },
+    {
+      "question": "What does JDBC batching give you?",
+      "options": [
+        "All-or-nothing behaviour for the statements in the batch",
+        "Fewer round trips to the database, but not transaction design",
+        "Protection against SQL injection",
+        "Automatic retries when a statement fails"
+      ],
+      "answer": 1,
+      "explain": "Batching reduces repeated database interactions; it does not replace a transaction."
+    }
+  ],
+  "java/thread-lifecycle-memory-model": [
+    {
+      "question": "Two threads run `count++` on a shared `volatile int`. Why can updates still be lost?",
+      "options": [
+        "`volatile` hides writes from other threads",
+        "`count++` is a read-modify-write, and `volatile` does not make it atomic",
+        "`volatile` fields are reset when a thread finishes",
+        "The JVM runs volatile updates on only one thread"
+      ],
+      "answer": 1,
+      "explain": "`volatile` gives visibility and ordering, not atomicity. Two read-modify-write steps can interleave."
+    },
+    {
+      "question": "What happens when you call `thread.run()` instead of `thread.start()`?",
+      "options": [
+        "A new thread starts, but at low priority",
+        "The thread moves to the WAITING state",
+        "An exception is thrown, because `run` is private",
+        "The code runs as an ordinary method call on the current thread"
+      ],
+      "answer": 3,
+      "explain": "`start()` schedules a new thread; calling `run()` directly is just a method call."
+    },
+    {
+      "question": "The unsafe counter printed 20,000 on one run. What does that show?",
+      "options": [
+        "Nothing about safety; a race may simply not have happened on that run",
+        "That the counter is safe on this JVM",
+        "That `join` made the increment atomic",
+        "That `int` updates are atomic on 64-bit machines"
+      ],
+      "answer": 0,
+      "explain": "One successful run does not prove safety. Lost updates depend on timing and may not show every time."
+    }
+  ],
+  "java/executors-futures-cancellation": [
+    {
+      "question": "What does `future.cancel(true)` do to a running task?",
+      "options": [
+        "It stops the task immediately, wherever it is",
+        "It requests interruption; the task stops only if it responds to it",
+        "It waits for the task to finish and then discards the result",
+        "It removes the worker thread from the pool"
+      ],
+      "answer": 1,
+      "explain": "Cancellation is cooperative. `cancel(true)` interrupts the thread, but cannot guarantee that arbitrary work stops."
+    },
+    {
+      "question": "`future.get(1, TimeUnit.SECONDS)` throws a timeout exception. What happens to the task?",
+      "options": [
+        "It is cancelled automatically",
+        "It is restarted on another thread",
+        "It keeps running; only the caller's wait has ended",
+        "It is moved to the front of the queue"
+      ],
+      "answer": 2,
+      "explain": "A timed `get` bounds the caller's wait, not the task's lifetime."
+    },
+    {
+      "question": "Why is `Executors.newFixedThreadPool(n)` alone not a production overload policy?",
+      "options": [
+        "It bounds the workers, but its default queue can grow without limit",
+        "It creates a new thread for every submitted task",
+        "It rejects every task once all workers are busy",
+        "It cannot run tasks that return a value"
+      ],
+      "answer": 0,
+      "explain": "The worker count is bounded but the queue is not. A bounded `ThreadPoolExecutor` queue and a rejection policy are needed."
+    }
+  ],
+  "java/modern-java-clean-code-design": [
+    {
+      "question": "Why does `Basket`'s compact constructor do `items = List.copyOf(items)`?",
+      "options": [
+        "To deep-copy every element object in the list",
+        "To sort the items so equal baskets compare equal",
+        "To allow `null` items, which `List.of` rejects",
+        "So later changes to the caller's list cannot change the basket"
+      ],
+      "answer": 3,
+      "explain": "Records are only shallowly immutable. `List.copyOf` makes an unmodifiable copy, though it does not deep-copy the elements."
+    },
+    {
+      "question": "Why does `switch (result)` in `describe` need no `default` branch?",
+      "options": [
+        "Pattern switches ignore values that match no case",
+        "`Result` is sealed and permits only `Found` and `Missing`, so the cases are exhaustive",
+        "Records always match the first case",
+        "The compiler adds a `default` that returns `null`"
+      ],
+      "answer": 1,
+      "explain": "A sealed type lists its alternatives, so the compiler can check that the switch handles all of them."
+    },
+    {
+      "question": "A lookup method returns `Optional<Book>`, and the database is down. What should it do?",
+      "options": [
+        "Return `Optional.empty()`, because no book was found",
+        "Return an `Optional` holding a default book",
+        "Report the failure, because empty should mean the book is absent",
+        "Return `null` so callers know something went wrong"
+      ],
+      "answer": 2,
+      "explain": "Optional is for a meaningful absent result. A dependency failure is different from absence and should be reported as a failure."
+    }
+  ],
+  "java/full-stack-hibernate-loading": [
+    {
+      "question": "A paginated endpoint lists 20 books and reads each book's lazily loaded author. What will the SQL log show?",
+      "options": [
+        "One query, because lazy loading batches all authors",
+        "No author queries, because lazy relations are never loaded",
+        "Two queries, one for books and one for all authors",
+        "One query for the page plus one more for each book's author"
+      ],
+      "answer": 3,
+      "explain": "Traversing related entities in a list can cause repeated queries. Choose a fetch strategy for the endpoint so the count does not grow per book."
+    },
+    {
+      "question": "When should deleting an author cascade to related records?",
+      "options": [
+        "Only when those records' lifecycle is owned by the author",
+        "Always, so the database never has orphaned rows",
+        "Never, because cascading is a performance risk",
+        "Whenever the relationship is loaded eagerly"
+      ],
+      "answer": 0,
+      "explain": "Cascading is a domain decision. Deleting a parent should not accidentally delete independently owned data."
+    }
+  ],
+  "java/full-stack-spring-service": [
+    {
+      "question": "A user with a valid token asks for another user's task. Which check should reject the request?",
+      "options": [
+        "Authentication, because the token must be verified again",
+        "Authorisation, because identity is known but the operation is not allowed",
+        "Input validation, because the task id is malformed",
+        "The health check, because the request is unusual"
+      ],
+      "answer": 1,
+      "explain": "Authentication establishes identity; authorisation decides whether that identity may perform the operation."
+    },
+    {
+      "question": "A task notification event is delivered twice. How should the consumer be designed?",
+      "options": [
+        "Assume the broker delivers each message exactly once",
+        "Throw an error on the second delivery so it is retried",
+        "Turn off retries in the broker",
+        "Tolerate reprocessing, so the business action happens only once"
+      ],
+      "answer": 3,
+      "explain": "Messaging brings retries and duplicate delivery, so consumers must handle the same event more than once safely."
+    }
+  ],
+  "java/full-stack-api-integration": [
+    {
+      "question": "The dashboard receives task updates over an authenticated WebSocket. What about access checks?",
+      "options": [
+        "Each update still needs authorisation; an open connection is not permission",
+        "They are no longer needed once the connection is open",
+        "They are needed only when the connection reconnects",
+        "The browser enforces them for WebSocket messages"
+      ],
+      "answer": 0,
+      "explain": "Real-time updates need authorisation too. A WebSocket connection is not a substitute for access checks."
+    },
+    {
+      "question": "The task list request succeeds and returns no tasks. How should the interface treat this?",
+      "options": [
+        "As a failure, showing an error message",
+        "By keeping the loading indicator visible",
+        "As an empty state, distinct from loading and failure",
+        "By retrying until at least one task arrives"
+      ],
+      "answer": 2,
+      "explain": "A frontend needs explicit loading, empty, success and failure states. An empty list is a successful result."
+    }
+  ],
+  "java/locks-conditions-deadlocks": [
+    {
+      "question": "One transfer locks account A then B, while another locks B then A. What reliably prevents a deadlock?",
+      "options": [
+        "Make the lock fields `volatile`",
+        "Use fair locks for both accounts",
+        "Always acquire the locks in one global order, such as by account ID",
+        "Call `Thread.yield()` between the two acquisitions"
+      ],
+      "answer": 2,
+      "explain": "Acquiring the same locks in opposite orders causes the deadlock. A single global order removes the circular wait."
+    },
+    {
+      "question": "Why should a thread wait on a `Condition` inside a `while` loop that rechecks the predicate?",
+      "options": [
+        "A wakeup does not prove the desired state holds",
+        "`await` returns immediately the first time it is called",
+        "The loop releases the lock between checks",
+        "`signal` wakes every thread twice"
+      ],
+      "answer": 0,
+      "explain": "After waking, the thread must check the condition again, because the wakeup alone does not guarantee it is true."
+    },
+    {
+      "question": "Why is `lock.unlock()` placed in a `finally` block after `lock.lock()`?",
+      "options": [
+        "Because `unlock` must run on a different thread",
+        "So the lock is released even when the guarded code returns early or throws",
+        "Because `finally` makes the critical section faster",
+        "So the lock can be acquired twice by the same thread"
+      ],
+      "answer": 1,
+      "explain": "In `withdraw`, an early `return false` or an exception would otherwise leave the lock held forever."
+    }
+  ],
+  "java/coordination-atomics-concurrent-collections": [
+    {
+      "question": "Why should a `LongAdder` sum not be used to enforce a balance limit?",
+      "options": [
+        "It can only count upwards",
+        "It is slower than `AtomicInteger` under contention",
+        "It cannot be shared between threads",
+        "Its sum is not an atomic snapshot of the value"
+      ],
+      "answer": 3,
+      "explain": "`LongAdder` suits contended statistics, but `sum()` can miss concurrent updates, so it cannot enforce an invariant."
+    },
+    {
+      "question": "Why must a compare-and-set retry loop not call an external payment service?",
+      "options": [
+        "The update logic can run several times, so the payment could be repeated",
+        "Compare-and-set cannot be used from inside a lambda",
+        "Payment calls make the atomic variable non-atomic",
+        "Network calls are blocked inside atomic classes"
+      ],
+      "answer": 0,
+      "explain": "CAS retries suit short side-effect-free logic. A retried side effect, such as a payment, happens again each time."
+    },
+    {
+      "question": "A group of worker threads must meet at a rendezvous point at the end of every round of a repeated computation. Which tool fits?",
+      "options": [
+        "`CountDownLatch`",
+        "`Semaphore`",
+        "`CyclicBarrier`",
+        "`LongAdder`"
+      ],
+      "answer": 2,
+      "explain": "`CountDownLatch` is a one-shot gate; `CyclicBarrier` supports repeated rendezvous."
+    }
+  ],
+  "java/java21-virtual-threads": [
+    {
+      "question": "After moving request handling to virtual threads, what should you do with the database connection pool?",
+      "options": [
+        "Remove it, because each virtual thread can open its own connection",
+        "Keep its bounds, because the database's capacity has not changed",
+        "Make it unbounded to match the number of virtual threads",
+        "Replace it with a pool of virtual threads"
+      ],
+      "answer": 1,
+      "explain": "Virtual threads make waiting cheap, not downstream resources bigger. Keep the pool's limits, and use a `Semaphore` for any separate limit."
+    },
+    {
+      "question": "In the example, what does `new Semaphore(4)` guarantee?",
+      "options": [
+        "Only four virtual threads are created",
+        "The tasks finish in groups of four, in order",
+        "The executor uses four carrier threads",
+        "At most four tasks run the blocking section at the same time"
+      ],
+      "answer": 3,
+      "explain": "All 20 tasks start, but each must acquire a permit first, so at most four hold permits at once."
+    },
+    {
+      "question": "In Java 21, which situation can pin a virtual thread to its carrier?",
+      "options": [
+        "Blocking while holding a `synchronized` monitor",
+        "Calling `Thread.sleep` outside any lock",
+        "Returning a value from a `Callable`",
+        "Reading from a `ConcurrentHashMap`"
+      ],
+      "answer": 0,
+      "explain": "Java 21 pinning cases include blocking inside a `synchronized` monitor and native interactions. Later JDKs change monitor pinning."
+    }
+  ],
+  "java/async-composition-structured-concurrency": [
+    {
+      "question": "You have two independent `CompletableFuture`s, an account lookup and a preferences lookup, and need both results together. Which method fits?",
+      "options": [
+        "`thenCompose`",
+        "`thenCombine`",
+        "`thenApply`",
+        "`exceptionally`"
+      ],
+      "answer": 1,
+      "explain": "`thenCombine` combines independent results; `thenCompose` chains dependent asynchronous work and `thenApply` transforms one result."
+    },
+    {
+      "question": "Why pass an explicit executor to `supplyAsync` for a blocking service call?",
+      "options": [
+        "Without one, the call runs on the caller's thread",
+        "Without one, the future can never time out",
+        "Without one, it usually runs in the common `ForkJoinPool`, which should not be blocked",
+        "Without one, exceptions are swallowed silently"
+      ],
+      "answer": 2,
+      "explain": "Async methods without an explicit executor generally use the common `ForkJoinPool`; blocking calls there can starve other work."
+    },
+    {
+      "question": "What is the status of `StructuredTaskScope` in Java 21?",
+      "options": [
+        "A preview API whose shape changes across releases",
+        "A final API, released together with virtual threads",
+        "A final API that replaces `CompletableFuture`",
+        "A third-party library, not part of the JDK"
+      ],
+      "answer": 0,
+      "explain": "Structured concurrency and scoped values are preview APIs in Java 21, so they need preview flags and may change."
+    }
+  ],
+  "java/gc-mechanics-collector-selection": [
+    {
+      "question": "A cache still references objects the business no longer needs. What will the garbage collector do with them?",
+      "options": [
+        "Reclaim them once they have not been used for a while",
+        "Keep them, because they are still reachable from a root",
+        "Move them to metaspace",
+        "Reclaim them during the next full collection"
+      ],
+      "answer": 1,
+      "explain": "GC traces reachability, not usefulness. An object reachable through a cache or listener is a retention bug GC cannot fix."
+    },
+    {
+      "question": "You set a G1 pause-time target of 100 ms. What does that give you?",
+      "options": [
+        "A guarantee that no pause exceeds 100 ms",
+        "A guarantee that request latency stays under 100 ms",
+        "A collection every 100 ms",
+        "A goal the collector aims for, not a guaranteed bound"
+      ],
+      "answer": 3,
+      "explain": "A pause target is a goal. Allocation pressure, large objects and live data still affect actual pauses."
+    },
+    {
+      "question": "Why close files and database connections explicitly rather than relying on garbage collection?",
+      "options": [
+        "GC makes no promise about when an object is collected",
+        "GC never collects objects that hold files",
+        "Closing them explicitly makes GC pauses shorter",
+        "Connections live outside the heap, so GC cannot see them"
+      ],
+      "answer": 0,
+      "explain": "Resource cleanup belongs in deterministic lifecycle management, such as try-with-resources, not in the timing of collection."
+    }
+  ],
+  "java/jvm-execution-memory-deep-dive": [
+    {
+      "question": "Two plugins each load `com.example.Event` through their own class loader. Are the two classes the same type?",
+      "options": [
+        "Yes, because they have the same fully qualified name",
+        "Yes, if the bytecode is identical",
+        "No, because class identity includes the defining class loader",
+        "No, because a class can be loaded only once per JVM"
+      ],
+      "answer": 2,
+      "explain": "A class is identified by its name and its defining loader, which is why plugin isolation can produce apparently duplicate types."
+    },
+    {
+      "question": "A hot method creates `new Point(x, y)` that never leaves the method. Is a heap allocation guaranteed?",
+      "options": [
+        "Yes, every `new` allocates on the heap",
+        "No, escape analysis in optimised code may remove the allocation",
+        "No, small objects always go into metaspace",
+        "Yes, but only after the interpreter has run it once"
+      ],
+      "answer": 1,
+      "explain": "Escape analysis may eliminate allocations, so an object in source does not guarantee a heap allocation in optimised code."
+    },
+    {
+      "question": "The diagnostic lab's deep recursive call fails. Which memory area runs out?",
+      "options": [
+        "Metaspace",
+        "The code cache",
+        "The heap's old generation",
+        "The thread's stack of call frames"
+      ],
+      "answer": 3,
+      "explain": "Each call adds a frame with locals and an operand stack to the thread's stack; unbounded recursion overflows it."
+    }
+  ],
+  "java/jvm-performance-investigation": [
+    {
+      "question": "A service runs in a container with a 4 GB memory limit. Why not set `-Xmx4g`?",
+      "options": [
+        "The heap cannot be larger than half of the container",
+        "The JVM ignores `-Xmx` inside containers",
+        "The budget must also hold metaspace, code cache, thread stacks and other native memory",
+        "`-Xmx` must always be combined with `MaxRAMPercentage`"
+      ],
+      "answer": 2,
+      "explain": "A container budget includes non-heap memory as well. Leave measured headroom outside the heap."
+    },
+    {
+      "question": "You start a JVM with both `-Xmx2g` and `-XX:MaxRAMPercentage=75`. What is the heap cap?",
+      "options": [
+        "2 GB, because an explicit `-Xmx` fixes the cap",
+        "2 GB plus 75% of the container memory",
+        "75% of the container memory, ignoring `-Xmx`",
+        "The average of the two values"
+      ],
+      "answer": 0,
+      "explain": "`MaxRAMPercentage` applies only when there is no explicit maximum. The two limits do not combine."
+    },
+    {
+      "question": "Why use JMH instead of timing a loop with a stopwatch?",
+      "options": [
+        "A stopwatch cannot measure below one millisecond",
+        "JMH runs the code without the JIT for fair results",
+        "JMH reads timings from the GC log",
+        "A stopwatch loop is distorted by warm-up, dead-code elimination and allocation optimisation"
+      ],
+      "answer": 3,
+      "explain": "JMH is built to handle the JVM effects that make naive microbenchmarks misleading."
+    }
+  ],
+  "nodejs/event-loop": [
+    {
+      "question": "A request handler runs a two-second synchronous calculation. What happens to other requests?",
+      "options": [
+        "They run on other threads in the meantime",
+        "They wait, along with every timer and I/O callback, until it finishes",
+        "Node pauses the calculation to serve them",
+        "They are rejected with an error"
+      ],
+      "answer": 1,
+      "explain": "Node runs JavaScript on one thread. A long synchronous task delays every pending request, timer and I/O event."
+    },
+    {
+      "question": "Where should heavy CPU work go in a Node service?",
+      "options": [
+        "Inside an `async` function, which runs it on another thread",
+        "Inside a `setTimeout` with zero delay",
+        "Into worker threads or a separate service",
+        "Into a longer promise chain"
+      ],
+      "answer": 2,
+      "explain": "Async code still runs on the event loop thread. Worker threads or a separate service keep the loop free."
+    }
+  ],
+  "nodejs/async-await": [
+    {
+      "question": "Two independent calls each take 100 ms. How do you make the pair take about 100 ms instead of 200 ms?",
+      "options": [
+        "Start both and wait once with `Promise.all`",
+        "`await` each one in turn inside `try`/`catch`",
+        "Mark the calling function `async`",
+        "Wrap each call in a new promise"
+      ],
+      "answer": 0,
+      "explain": "Each `await` waits for the one before it. Starting independent calls together makes the total the slowest call, not the sum."
+    },
+    {
+      "question": "You change `Promise.allSettled([fetchUser(5), fetchUser(-2)])` to `Promise.all`. What happens?",
+      "options": [
+        "It resolves and prints `fulfilled,rejected` as before",
+        "It resolves with only the result for user 5",
+        "It waits forever for the rejected promise",
+        "It rejects with the `bad id -2` error, so the `settled` line is not printed"
+      ],
+      "answer": 3,
+      "explain": "`Promise.all` rejects as soon as one promise rejects. `Promise.allSettled` waits for all and reports each outcome."
+    },
+    {
+      "question": "While an `async` function waits on `await sleep(100)`, what does the Node thread do?",
+      "options": [
+        "It blocks until the timer fires",
+        "It serves other work on the event loop",
+        "It starts a new thread for the waiting function",
+        "It exits if nothing else is scheduled"
+      ],
+      "answer": 1,
+      "explain": "`await` pauses only that function. The thread is free, so the event loop serves other work."
+    }
+  ],
+  "nodejs/http-server": [
+    {
+      "question": "Why does `readJson` stop with `413` once the body passes 10,000 characters?",
+      "options": [
+        "`JSON.parse` cannot handle longer strings",
+        "`node:http` rejects larger bodies unless told otherwise",
+        "So one client cannot exhaust the server's memory",
+        "Because `201` responses must stay small"
+      ],
+      "answer": 2,
+      "explain": "You collect the body yourself, so you must cap its size or one client can exhaust your memory."
+    },
+    {
+      "question": "Why is `handle(req, res)` followed by `.catch(...)` in the server callback?",
+      "options": [
+        "A rejected promise does not reach the server by itself, so the error must be caught and answered",
+        "`createServer` would otherwise retry the handler",
+        "It makes the server include the stack trace in the response",
+        "Without it, Node sends the error to the `404` branch"
+      ],
+      "answer": 0,
+      "explain": "Catching async errors in one place turns every thrown error into a response, so the client never hangs."
+    },
+    {
+      "question": "A bug throws a plain `Error` with no `status` inside `handle`. What does the client receive?",
+      "options": [
+        "`400` with the error message",
+        "No response; the connection hangs",
+        "`404` with `not found`",
+        "`500` with `internal error` and no stack trace"
+      ],
+      "answer": 3,
+      "explain": "Errors without a status are logged on the server and answered with `500` and a generic message."
+    }
+  ],
+  "nodejs/npm-production": [
+    {
+      "question": "Why run `npm ci` in CI rather than a plain install?",
+      "options": [
+        "It upgrades every dependency to its latest version",
+        "It installs exactly the versions pinned in the lockfile",
+        "It runs `npm audit` and fixes what it finds",
+        "It skips installing dependencies that are already cached"
+      ],
+      "answer": 1,
+      "explain": "Pinning with a lockfile and `npm ci` gives every build the same dependency versions."
+    },
+    {
+      "question": "Why should a Node service handle `SIGTERM`?",
+      "options": [
+        "To restart itself automatically after a crash",
+        "To ignore the platform's request to stop",
+        "To shut down gracefully when the platform stops it",
+        "To reload environment variables without restarting"
+      ],
+      "answer": 2,
+      "explain": "Platforms send `SIGTERM` before stopping a process; handling it allows a graceful shutdown."
+    }
+  ],
+  "nodejs/streams-performance": [
+    {
+      "question": "Why gzip a large log with `pipeline` and streams instead of reading the whole file first?",
+      "options": [
+        "Data is processed piece by piece, so memory use stays constant",
+        "Streams compress better than reading the file at once",
+        "`pipeline` runs the compression on a worker thread",
+        "Reading a whole file is not allowed in Node"
+      ],
+      "answer": 0,
+      "explain": "Streams process data in chunks with constant memory, however large the file is."
+    },
+    {
+      "question": "How do you make a Node HTTP service use every CPU core?",
+      "options": [
+        "Use more `async` functions",
+        "Raise the event loop's thread count",
+        "Send every response as a stream",
+        "Run several processes, such as Kubernetes replicas or the cluster module"
+      ],
+      "answer": 3,
+      "explain": "One Node process runs JavaScript on one thread, so you scale across cores with multiple processes."
+    }
+  ],
+  "nodejs/testing-security": [
+    {
+      "question": "How should user input reach a SQL query?",
+      "options": [
+        "Concatenated into the SQL after trimming it",
+        "As parameters of a parameterised query",
+        "Escaped with `encodeURIComponent` first",
+        "Passed through `eval` to check it is a string"
+      ],
+      "answer": 1,
+      "explain": "The checklist says to use parameterised queries and never concatenate SQL."
+    },
+    {
+      "question": "How should a Node service store user passwords?",
+      "options": [
+        "Encrypted with a key kept in the repository",
+        "Encoded as base64",
+        "Hashed with bcrypt or argon2",
+        "In plain text, behind a rate-limited endpoint"
+      ],
+      "answer": 2,
+      "explain": "Passwords should be hashed with a password-hashing algorithm such as bcrypt or argon2."
+    }
+  ],
+  "golang/basics": [
+    {
+      "question": "Why does the example read the map with `n, ok := stars[t]` instead of just `stars[t]`?",
+      "options": [
+        "Reading a missing key panics without the `ok` form",
+        "A missing key returns the zero value `0`, so `ok` tells missing from a real `0`",
+        "The `ok` form is faster for maps with string keys",
+        "`range` loops require two values from every map read"
+      ],
+      "answer": 1,
+      "explain": "Reading a missing map key returns the zero value, so without `ok` an unrated tool looks the same as one with zero stars."
+    },
+    {
+      "question": "Why does the example write `tools = append(tools, \"helm\")`?",
+      "options": [
+        "`append` returns the updated slice, so the result must be assigned",
+        "`append` changes the slice in place and the assignment is only for style",
+        "Slices are fixed-size, so `append` converts it to a map",
+        "The assignment silences a `go vet` warning"
+      ],
+      "answer": 0,
+      "explain": "A slice is a growable view of an array; `append` returns the updated slice, which you must keep."
+    },
+    {
+      "question": "Why is a Go program easy to ship in a small container image?",
+      "options": [
+        "It needs the Go runtime installed on the target machine",
+        "`go build` produces bytecode that any platform can run",
+        "`go.sum` bundles the dependencies next to the binary",
+        "`go build` makes one executable that needs no runtime on the target"
+      ],
+      "answer": 3,
+      "explain": "The program and its dependencies compile into one executable, usually statically linked for pure-Go code."
+    }
+  ],
+  "golang/structs-interfaces": [
+    {
+      "question": "You change `%w` to `%v` in `load`. Which branch runs for `rust-101`?",
+      "options": [
+        "`missing:`, because the message still contains \"not found\"",
+        "`found:`, because `%v` drops the error",
+        "`failed:`, because the returned error no longer wraps `ErrNotFound`",
+        "None, because the code no longer compiles"
+      ],
+      "answer": 2,
+      "explain": "`%w` keeps the original error reachable for `errors.Is`. With `%v` only the text is kept, so the check fails."
+    },
+    {
+      "question": "How does `*memStore` come to satisfy the `Store` interface?",
+      "options": [
+        "It declares `implements Store` on the struct",
+        "It has a `Get(id string) (string, error)` method",
+        "It embeds `Store` as an anonymous field",
+        "The line `var _ Store = (*memStore)(nil)` registers it at run time"
+      ],
+      "answer": 1,
+      "explain": "Interfaces are satisfied implicitly by having the methods. The `var _` line only asks the compiler to confirm it."
+    },
+    {
+      "question": "When should Go code use `panic`?",
+      "options": [
+        "When a record is missing from the store",
+        "When a user sends bad input",
+        "When any function call returns an error",
+        "For programmer bugs, not expected failures"
+      ],
+      "answer": 3,
+      "explain": "Expected failures are returned as `error` values. Keep `panic` for bugs."
+    }
+  ],
+  "golang/concurrency": [
+    {
+      "question": "Why does a separate goroutine run `wg.Wait()` and then `close(results)`?",
+      "options": [
+        "So `for r := range results` ends after every worker has sent its result",
+        "So the workers can start before `main` reaches the loop",
+        "To cancel the context once all tasks finish",
+        "To turn `results` into a buffered channel"
+      ],
+      "answer": 0,
+      "explain": "A `range` over a channel ends only after the channel is closed, and it must be closed only once every sender is done."
+    },
+    {
+      "question": "Why do tasks 5 and 6 report errors instead of results?",
+      "options": [
+        "The channel is unbuffered, so only four results fit",
+        "The `WaitGroup` counts only four goroutines",
+        "Their simulated work takes longer than the 450 ms deadline, so `ctx.Done()` fires first",
+        "Goroutines started last are cancelled by the scheduler"
+      ],
+      "answer": 2,
+      "explain": "`select` takes whichever is ready first. Tasks 5 and 6 need 500 and 600 ms, so the context times out first."
+    },
+    {
+      "question": "What happens when a goroutine sends on an unbuffered channel?",
+      "options": [
+        "It stores the value and continues straight away",
+        "It drops the value if no one is receiving",
+        "It panics if no receiver is ready",
+        "It waits until another goroutine receives the value"
+      ],
+      "answer": 3,
+      "explain": "On an unbuffered channel a send waits for a receiver, so the hand-off also synchronises the two goroutines."
+    }
+  ],
+  "golang/http-services": [
+    {
+      "question": "With only `\"GET /lessons/{id}\"` registered, what does `POST /lessons/42` return?",
+      "options": [
+        "`404 Not Found`",
+        "`405 Method Not Allowed`",
+        "`200 OK`, because the path matches",
+        "`400 Bad Request`"
+      ],
+      "answer": 1,
+      "explain": "Since Go 1.22, a path that matches with the wrong method gets `405`; an unknown path gets `404`."
+    },
+    {
+      "question": "Why does the example use an `http.Server` with `ReadHeaderTimeout` instead of plain `http.ListenAndServe`?",
+      "options": [
+        "`ListenAndServe` cannot serve JSON responses",
+        "`ListenAndServe` handles only one request at a time",
+        "`ListenAndServe` alone sets no timeouts, so a slow client can hold a connection open",
+        "`ReadHeaderTimeout` is required for `PathValue` to work"
+      ],
+      "answer": 2,
+      "explain": "Without timeouts a slow client can keep a connection open indefinitely, so set at least `ReadHeaderTimeout`."
+    },
+    {
+      "question": "Why does a handler that writes to a shared map need a `sync.Mutex`?",
+      "options": [
+        "The server runs each request on its own goroutine, so handlers run at the same time",
+        "`http.ResponseWriter` locks the map otherwise",
+        "Go maps cannot be read from inside a handler",
+        "`ServeMux` copies the map for every request"
+      ],
+      "answer": 0,
+      "explain": "Handlers must be safe to run concurrently, and unsynchronised writes to a shared map are a data race."
+    }
+  ],
+  "golang/generics-testing": [
+    {
+      "question": "Using the generic `Map[T, U any]`, what does `Map([]int{1, 2}, strconv.Itoa)` return?",
+      "options": [
+        "`[]int{1, 2}`",
+        "`[]any{\"1\", \"2\"}`",
+        "A compile error, because `T` and `U` differ",
+        "`[]string{\"1\", \"2\"}`"
+      ],
+      "answer": 3,
+      "explain": "`T` is inferred as `int` and `U` as `string` from the function, so the result is a `[]string`."
+    },
+    {
+      "question": "What is the idea behind the table-driven `TestSlug`?",
+      "options": [
+        "Cases are listed as data, and one loop runs the same check on each",
+        "Each case gets its own hand-written test function",
+        "The test reads its cases from a database table",
+        "The benchmark and the test share one function"
+      ],
+      "answer": 0,
+      "explain": "The `cases` slice holds inputs and expected outputs; adding a case means adding a row, not a new test."
+    }
+  ],
+  "golang/production-go": [
+    {
+      "question": "After `ctx.Done()` fires on `SIGTERM`, what does `srv.Shutdown(shutdownCtx)` do?",
+      "options": [
+        "Closes every connection at once and exits",
+        "Lets in-flight requests finish, giving up after 10 seconds",
+        "Restarts the server with a fresh context",
+        "Waits forever until every client disconnects"
+      ],
+      "answer": 1,
+      "explain": "Graceful shutdown drains in-flight requests, bounded by the 10-second timeout on `shutdownCtx`."
+    },
+    {
+      "question": "What does `slog.Info(\"lesson completed\", \"user\", userID, \"lesson\", lessonID)` produce?",
+      "options": [
+        "A plain string with all the arguments joined together",
+        "A metric counter called lesson completed",
+        "A structured log record with `user` and `lesson` as key-value fields",
+        "A pprof profile labelled with the user ID"
+      ],
+      "answer": 2,
+      "explain": "`log/slog` is structured logging: the extra arguments are key-value pairs attached to the message."
+    }
+  ],
+  "spring-boot/getting-started": [
+    {
+      "question": "You start the app with the environment variable `APP_GREETING=Hi`. What does `/hello` return?",
+      "options": [
+        "`Hi`, because environment variables override `application.yml`",
+        "`Hello from Spring Boot`, because files override environment variables",
+        "An error at startup, because the value is defined twice",
+        "`Hi`, but only when the `dev` profile is active"
+      ],
+      "answer": 0,
+      "explain": "Properties come from `application.yml`, environment variables and command-line arguments, in increasing priority."
+    },
+    {
+      "question": "You add Spring Data JPA but no `spring.datasource.url` and no embedded database. What happens?",
+      "options": [
+        "Spring Boot creates an in-memory database automatically",
+        "The app starts, and fails on the first repository call",
+        "JPA is ignored because it has no entities yet",
+        "Startup fails, because auto-configuration has nothing to connect to"
+      ],
+      "answer": 3,
+      "explain": "Auto-configuration tries to set up a data source from the classpath and properties, and there is no database to use."
+    },
+    {
+      "question": "You define your own bean of a type that an auto-configuration would otherwise create. What happens?",
+      "options": [
+        "Startup fails with a duplicate bean error",
+        "Both beans are created and one is picked at random",
+        "The auto-configuration backs off and your bean is used",
+        "Your bean is replaced by the auto-configured one"
+      ],
+      "answer": 2,
+      "explain": "Each auto-configuration is conditional and backs off when you define your own bean."
+    }
+  ],
+  "spring-boot/rest-controllers": [
+    {
+      "question": "A client POSTs a book with `\"title\": \"\"`. What happens?",
+      "options": [
+        "The controller saves it and returns `201`",
+        "Spring rejects it with `400` before `create` runs",
+        "The service throws and the client gets `500`",
+        "Spring replaces the empty title with `null` and saves it"
+      ],
+      "answer": 1,
+      "explain": "`@NotBlank` on the request record plus `@Valid` on the parameter makes Spring validate first and answer `400` on failure."
+    },
+    {
+      "question": "Why does the controller accept a `BookRequest` instead of the `Book` record?",
+      "options": [
+        "So clients cannot set fields such as `id`",
+        "Because records cannot be converted from JSON",
+        "So the request body can be larger",
+        "Because `@Valid` works only on classes named `Request`"
+      ],
+      "answer": 0,
+      "explain": "A separate request type controls exactly which fields clients may send."
+    },
+    {
+      "question": "What does `ResponseEntity.of(service.find(99))` return when there is no book 99?",
+      "options": [
+        "`200 OK` with an empty body",
+        "`204 No Content`",
+        "`500`, because the `Optional` is empty",
+        "`404 Not Found`"
+      ],
+      "answer": 3,
+      "explain": "`ResponseEntity.of(optional)` gives `200` with the value, or `404` when the Optional is empty."
+    }
+  ],
+  "spring-boot/data-jpa": [
+    {
+      "question": "Why should Flyway migrations, not `ddl-auto: update`, own the schema?",
+      "options": [
+        "`update` runs only in tests",
+        "Flyway generates entities from the tables",
+        "`update` cannot rename columns and keeps no history, while migrations are ordered and recorded",
+        "`update` deletes all data on every start"
+      ],
+      "answer": 2,
+      "explain": "Flyway applies numbered SQL files in order and records them in `flyway_schema_history`."
+    },
+    {
+      "question": "With `ddl-auto: validate`, you add a `published` field to `Book` but write no migration. What happens?",
+      "options": [
+        "Startup fails, because the entity and the table disagree",
+        "Hibernate adds the column automatically",
+        "The field is ignored until a value is saved",
+        "Flyway writes a new migration for you"
+      ],
+      "answer": 0,
+      "explain": "`validate` checks entities against tables at startup and fails on a mismatch, so you add a `V2` migration."
+    },
+    {
+      "question": "Where does the query for `findByTitleContainingIgnoreCaseOrderByTitle` come from?",
+      "options": [
+        "A SQL file in `db/migration`",
+        "Spring Data derives it from the method name",
+        "An `@Query` annotation that Spring adds at build time",
+        "Hibernate scans all titles in memory"
+      ],
+      "answer": 1,
+      "explain": "Spring Data derives queries from method names, here a case-insensitive `LIKE` with `ORDER BY`."
+    }
+  ],
+  "spring-boot/security-testing": [
+    {
+      "question": "Why test authorisation rules with `@WebMvcTest`?",
+      "options": [
+        "It makes the endpoints faster in production",
+        "It replaces the need for Spring Security",
+        "It starts a real PostgreSQL database for the rules",
+        "So a role change cannot silently open an endpoint"
+      ],
+      "answer": 3,
+      "explain": "Tests on the web layer catch a rule change that would let the wrong users through."
+    },
+    {
+      "question": "Why use Testcontainers for database tests instead of an in-memory database?",
+      "options": [
+        "An in-memory database can behave differently from PostgreSQL",
+        "In-memory databases cannot run SQL",
+        "Testcontainers tests need no Docker",
+        "Testcontainers makes the tests run without a schema"
+      ],
+      "answer": 0,
+      "explain": "Testing against a real PostgreSQL container shows how the production database actually behaves."
+    }
+  ],
+  "spring-boot/exception-handling": [
+    {
+      "question": "What does the `@RestControllerAdvice` class with `@ExceptionHandler(MethodArgumentNotValidException.class)` do?",
+      "options": [
+        "It validates requests before Spring's own validation runs",
+        "It turns validation failures from any controller into one consistent `400` Problem Details response",
+        "It retries requests that failed validation",
+        "It logs validation failures and returns `200`"
+      ],
+      "answer": 1,
+      "explain": "Controller advice applies across controllers, so every validation failure gets the same error shape listing the field errors."
+    },
+    {
+      "question": "Which endpoint follows the lesson's REST design rules?",
+      "options": [
+        "`GET /getLessons?topic={slug}`",
+        "`POST /topics/{slug}/fetchLessons`",
+        "`GET /topics/{slug}/lessons`",
+        "`GET /lessonService/list`"
+      ],
+      "answer": 2,
+      "explain": "Resources are named with nouns, and the HTTP method carries the action."
+    }
+  ],
+  "spring-boot/caching-messaging": [
+    {
+      "question": "Why is `upsertLesson` annotated with `@CacheEvict(cacheNames = \"topics\", key = \"#r.topicSlug()\")`?",
+      "options": [
+        "So the method's result is cached under the topic slug",
+        "So the lesson is published to Kafka",
+        "So the topic cache is cleared for every topic",
+        "So the next `getTopic` for that topic reads fresh data instead of a stale cached view"
+      ],
+      "answer": 3,
+      "explain": "`getTopic` caches by slug; changing a lesson evicts that topic's entry so the cache does not serve old data."
+    },
+    {
+      "question": "The progress service keeps failing. What does `@CircuitBreaker(name = \"progress\", fallbackMethod = \"noProgress\")` give the caller?",
+      "options": [
+        "An exception on every call until the service recovers",
+        "A result from `noProgress` instead of a failure",
+        "A Kafka message to retry later",
+        "A cached value from Redis"
+      ],
+      "answer": 1,
+      "explain": "Resilience4j protects calls to other services; the fallback method supplies a result when the call cannot succeed."
+    }
+  ],
+  "spring-boot/native-and-deploy": [
+    {
+      "question": "Why define readiness and liveness probes for a Spring Boot app on Kubernetes?",
+      "options": [
+        "So traffic only reaches healthy pods",
+        "So the app starts in milliseconds",
+        "So the image can be built without a Dockerfile",
+        "So the app uses virtual threads"
+      ],
+      "answer": 0,
+      "explain": "Kubernetes uses the probes to decide which pods receive traffic and which need restarting."
+    },
+    {
+      "question": "What is the main benefit of compiling the app to a GraalVM native image?",
+      "options": [
+        "It enables virtual threads on older Java versions",
+        "It removes the need for health probes",
+        "It starts in milliseconds and uses little memory",
+        "It builds an OCI image without a Dockerfile"
+      ],
+      "answer": 2,
+      "explain": "A native image starts in milliseconds with low memory; `spring-boot:build-image` is what builds an image without a Dockerfile."
+    }
+  ],
+  "typescript-nestjs/typescript-essentials": [
+    {
+      "question": "Why does data from an HTTP request still need runtime validation in a TypeScript project?",
+      "options": [
+        "`strict` mode turns off type checks for request bodies",
+        "Types are checked by `tsc` and then erased, so nothing checks them at run time",
+        "Node.js rejects typed objects it cannot parse",
+        "Interfaces are converted into validation code only for classes"
+      ],
+      "answer": 1,
+      "explain": "`tsc` outputs plain JavaScript. Types do not exist at run time, so incoming data must be validated separately."
+    },
+    {
+      "question": "You set a lesson's `level` to `'BEGINNER'`. Why does `tsc` report an error?",
+      "options": [
+        "`Level` is a union of three allowed strings, and `'BEGINNER'` is not one of them",
+        "String properties must be written in lower case",
+        "`level` is optional, so it cannot be set",
+        "`'BEGINNER'` is a reserved word in TypeScript"
+      ],
+      "answer": 0,
+      "explain": "A union of string literals lists the allowed values, so a typo or unknown value becomes a compile error."
+    },
+    {
+      "question": "You delete the `if (lesson)` check before `describe({ ...lesson, ...patch })`. Why does `tsc` reject the call?",
+      "options": [
+        "`first` returns `any`, which `describe` does not accept",
+        "`patch` is `Partial`, so it cannot be spread",
+        "Spreading an object is not allowed in strict mode",
+        "`first` returns `Lesson | undefined`, and strict null checks catch the possible `undefined`"
+      ],
+      "answer": 3,
+      "explain": "`strictNullChecks` makes `undefined` a separate type. The `if` narrows `lesson` to `Lesson`."
+    }
+  ],
+  "typescript-nestjs/nest-architecture": [
+    {
+      "question": "A service in `ProgressModule` needs `LessonsService`. What must be declared?",
+      "options": [
+        "Nothing; Nest makes every provider visible everywhere",
+        "`ProgressModule` lists `LessonsService` in its own `providers`",
+        "`LessonsModule` exports `LessonsService`, and `ProgressModule` imports `LessonsModule`",
+        "The service calls `new LessonsService()` in its constructor"
+      ],
+      "answer": 2,
+      "explain": "Injection respects module boundaries: a provider is usable elsewhere only if its module exports it and the other module imports that module."
+    },
+    {
+      "question": "Why is storing the current user in a `LessonsService` field a bug?",
+      "options": [
+        "Providers are singletons by default, so every request shares that field",
+        "Service fields are cleared after each request",
+        "Nest forbids fields on `@Injectable()` classes",
+        "The field is not serialised to JSON"
+      ],
+      "answer": 0,
+      "explain": "One instance serves all requests, so per-request data in a field leaks between users."
+    },
+    {
+      "question": "What does `curl localhost:3000/lessons/abc` return?",
+      "options": [
+        "`404`, because no lesson has the id `abc`",
+        "`500`, because `find` receives `NaN`",
+        "`200` with an empty body",
+        "`400`, because `ParseIntPipe` rejects it before the method runs"
+      ],
+      "answer": 3,
+      "explain": "Pipes run at the edge; `ParseIntPipe` turns `id` into a number or answers `400 Bad Request`."
+    }
+  ],
+  "typescript-nestjs/validation-persistence": [
+    {
+      "question": "What does `ValidationPipe({ whitelist: true })` do with a property the DTO does not declare?",
+      "options": [
+        "It stores the property in a separate column",
+        "It strips the property, so clients cannot set fields they should not control",
+        "It passes the property through unchanged",
+        "It renames the property to match the DTO"
+      ],
+      "answer": 1,
+      "explain": "`whitelist: true` removes undeclared properties before the request reaches your code."
+    },
+    {
+      "question": "Where is a malformed request rejected when you use `class-validator` DTOs with a global `ValidationPipe`?",
+      "options": [
+        "In the database, when a constraint fails",
+        "In the service, after the data is saved",
+        "In the client, because TypeScript types block it",
+        "Before it reaches business logic"
+      ],
+      "answer": 3,
+      "explain": "A DTO with validators rejects malformed requests early, before they reach business logic."
+    }
+  ],
+  "typescript-nestjs/auth-testing": [
+    {
+      "question": "A request carries a valid token, but the user lacks the required role. Which status should your test expect?",
+      "options": [
+        "`401`",
+        "`400`",
+        "`403`",
+        "`404`"
+      ],
+      "answer": 2,
+      "explain": "A missing token gets `401`, the wrong role gets `403`, and an invalid payload gets `400`."
+    },
+    {
+      "question": "Which NestJS feature should protect a route so only requests with a valid JWT reach it?",
+      "options": [
+        "A guard",
+        "An interceptor",
+        "An exception filter",
+        "A test module"
+      ],
+      "answer": 0,
+      "explain": "Guards protect routes, interceptors transform responses, and exception filters centralise errors."
+    }
+  ],
+  "typescript-nestjs/advanced-types": [
+    {
+      "question": "In `handle`, what does `const never: never = e` in the `default` branch achieve?",
+      "options": [
+        "It throws at run time if `e` is `null`",
+        "It turns off type checking for unknown events",
+        "It causes a compile error if a new event type is added but not handled",
+        "It converts `e` into a string for logging"
+      ],
+      "answer": 2,
+      "explain": "When every case is handled, `e` narrows to `never`. An unhandled variant cannot be assigned to `never`, so the compiler reports it."
+    },
+    {
+      "question": "What does `type Lesson = z.infer<typeof Lesson>` give you?",
+      "options": [
+        "A runtime validator built from a TypeScript interface",
+        "A TypeScript type derived from the zod schema, so the two stay in sync",
+        "A database table generated from the schema",
+        "A copy of the schema with every field optional"
+      ],
+      "answer": 1,
+      "explain": "The schema validates at run time, and `z.infer` derives the static type from it, so you define the shape once."
+    }
+  ],
+  "typescript-nestjs/microservices-nest": [
+    {
+      "question": "When should you add message transports, queues or GraphQL to a NestJS service?",
+      "options": [
+        "From the start, so the architecture is ready to scale",
+        "Whenever a new release of `@nestjs/microservices` appears",
+        "Only after replacing the HTTP API completely",
+        "When a real requirement appears, because each adds work to run, secure and monitor"
+      ],
+      "answer": 3,
+      "explain": "Start with a single HTTP API and add features when you need them."
+    },
+    {
+      "question": "Why send emails through a BullMQ queue handled by `EmailProcessor`?",
+      "options": [
+        "So emails and other heavy work run as background jobs, not during the request",
+        "So emails are delivered through GraphQL resolvers",
+        "Because Nest controllers cannot call a mailer",
+        "So the email address is validated by the queue"
+      ],
+      "answer": 0,
+      "explain": "BullMQ queues run background jobs such as emails, keeping that work off the request path."
+    }
+  ],
+  "microservices/when-and-why": [
+    {
+      "question": "A new product has one small team. Where does the lesson suggest starting?",
+      "options": [
+        "One microservice per technical layer",
+        "A modular monolith, split later when team size or scaling needs demand it",
+        "One microservice per database table",
+        "Microservices from day one, to avoid a rewrite"
+      ],
+      "answer": 1,
+      "explain": "Microservices bring network failures, distributed data and more infrastructure, so split only when there is a real need."
+    },
+    {
+      "question": "Along which lines should you split services?",
+      "options": [
+        "Technical layers, such as controllers, services and repositories",
+        "One service per developer",
+        "Business capabilities, such as content, auth and progress",
+        "Programming language, one service per language"
+      ],
+      "answer": 2,
+      "explain": "Split along business capabilities, the bounded contexts of DDD, not technical layers."
+    }
+  ],
+  "microservices/communication": [
+    {
+      "question": "Why avoid long synchronous chains such as A calls B calls C calls D?",
+      "options": [
+        "Availability multiplies down the chain, so every extra hop lowers the overall availability",
+        "Synchronous calls cannot return data",
+        "REST and gRPC do not allow more than two hops",
+        "Each hop must be versioned separately"
+      ],
+      "answer": 0,
+      "explain": "The request succeeds only if every service in the chain is up, so their availabilities multiply."
+    },
+    {
+      "question": "When a lesson is completed, several services want to know. What does the lesson recommend?",
+      "options": [
+        "Call each interested service synchronously in turn",
+        "Let each service poll the progress database",
+        "Route the change through the API gateway",
+        "Publish a `LessonCompleted` event that interested services consume"
+      ],
+      "answer": 3,
+      "explain": "Publish events about facts rather than calling every interested service."
+    }
+  ],
+  "microservices/data-patterns": [
+    {
+      "question": "A service updates its database and then publishes to Kafka, but crashes in between. Which pattern prevents the lost event?",
+      "options": [
+        "CQRS",
+        "A saga",
+        "A transactional outbox",
+        "Database per service"
+      ],
+      "answer": 2,
+      "explain": "The business row and an outbox row are written in one transaction, and a relay publishes outbox rows, avoiding the dual-write problem."
+    },
+    {
+      "question": "In the order saga, `ReserveStock` fails after payment was reserved. What happens?",
+      "options": [
+        "Compensating actions run: the payment is refunded and the order cancelled",
+        "A distributed transaction rolls back all services at once",
+        "The order stays open until stock arrives",
+        "The payment service retries the stock reservation"
+      ],
+      "answer": 0,
+      "explain": "Sagas replace distributed transactions with local transactions plus compensating actions."
+    },
+    {
+      "question": "Another service needs data stored in your service's tables. How should it get it?",
+      "options": [
+        "Read your tables directly with a read-only database user",
+        "Through your API or the events you publish",
+        "By copying your database nightly",
+        "By joining across both databases in one query"
+      ],
+      "answer": 1,
+      "explain": "With database per service, no other service reads your tables directly."
+    }
+  ],
+  "microservices/resilience": [
+    {
+      "question": "Which calls should be retried automatically?",
+      "options": [
+        "Every failed call, immediately and without limit",
+        "Only calls that timed out, without delay",
+        "Only calls to external clients",
+        "Only idempotent operations, with exponential backoff and jitter"
+      ],
+      "answer": 3,
+      "explain": "Retrying a non-idempotent operation can repeat its effect, and backoff with jitter avoids hammering a struggling service."
+    },
+    {
+      "question": "What problem does a bulkhead solve?",
+      "options": [
+        "One slow dependency exhausting all threads in the service",
+        "Calls that hang forever without a timeout",
+        "Clients sending too many requests",
+        "Services reading each other's tables"
+      ],
+      "answer": 0,
+      "explain": "Bulkheads isolate resource pools so one slow dependency cannot use up everything."
+    },
+    {
+      "question": "A dependency is failing on every call. What stops your service from continuing to hammer it?",
+      "options": [
+        "A retry with exponential backoff",
+        "A bulkhead",
+        "A circuit breaker",
+        "A longer timeout"
+      ],
+      "answer": 2,
+      "explain": "A circuit breaker stops calls to a failing dependency for a while instead of continuing to send them."
+    }
+  ],
+  "redis/data-structures": [
+    {
+      "question": "Which Redis structure suits a leaderboard where you add points and read the top 10?",
+      "options": [
+        "A hash, with `HSET`",
+        "A sorted set, with `ZINCRBY` and `ZREVRANGE`",
+        "A list, with `LPUSH`",
+        "A set, with `SADD`"
+      ],
+      "answer": 1,
+      "explain": "A sorted set keeps members ordered by score, so incrementing scores and reading the top range are direct operations."
+    },
+    {
+      "question": "Several app replicas count views of lesson 42. Why use `INCR views:lesson:42`?",
+      "options": [
+        "It stores the count with a five-minute expiry",
+        "It keeps a list of every viewer",
+        "It increments atomically in Redis, so concurrent updates are not lost",
+        "It sorts lessons by view count"
+      ],
+      "answer": 2,
+      "explain": "`INCR` is an atomic counter, unlike reading the value, adding one in the app and writing it back."
+    }
+  ],
+  "redis/caching-patterns": [
+    {
+      "question": "In the cache-aside `get_topic`, what happens on a cache miss?",
+      "options": [
+        "It returns `None` and waits for a background job to fill the cache",
+        "It loads the topic from the database, stores it with a 600-second expiry and returns it",
+        "It writes the topic to the database first and then to the cache",
+        "It raises an error, because the cache is the source of truth"
+      ],
+      "answer": 1,
+      "explain": "Cache-aside reads the cache first, falls back to the database on a miss, and fills the cache for next time."
+    },
+    {
+      "question": "A topic is updated in the database. What should happen to its cached copy?",
+      "options": [
+        "Delete the key, with the expiry kept as a safety net",
+        "Nothing; the expiry will eventually fix it",
+        "Make the cache the source of truth from now on",
+        "Remove the expiry so the key never changes"
+      ],
+      "answer": 0,
+      "explain": "Invalidate by deleting the key on update, and keep TTLs in case an invalidation is missed."
+    },
+    {
+      "question": "A popular key expires and many requests miss the cache at the same moment. What is this, and how is it handled?",
+      "options": [
+        "A hot key; add a second Redis server",
+        "Write-behind; write to the database asynchronously",
+        "A cache stampede; use a lock or refresh the key early",
+        "Invalidation; delete more keys"
+      ],
+      "answer": 2,
+      "explain": "Many simultaneous misses are a stampede, handled with locks or early refresh."
+    }
+  ],
+  "redis/rate-limiting-sessions": [
+    {
+      "question": "Why does `allow()` send `INCR` and `EXPIRE` together in one transaction?",
+      "options": [
+        "So a crash between them can never leave a counter with no expiry",
+        "Because Redis cannot run `INCR` on its own",
+        "To make the counter reset after every request",
+        "To share the counter across all users"
+      ],
+      "answer": 0,
+      "explain": "As two separate calls, a crash after `INCR` leaves the key without a TTL, so the user stays blocked. MULTI/EXEC or a Lua script runs both together."
+    },
+    {
+      "question": "What do `NX` and `EX 30` do in `SET lock:job NX EX 30`?",
+      "options": [
+        "`NX` sets only if absent, so one owner wins; `EX 30` frees it if the owner dies",
+        "`NX` notifies other replicas; `EX 30` retries 30 times",
+        "`NX` makes the key never expire; `EX 30` limits it to 30 owners",
+        "`NX` encrypts the value; `EX 30` exports it after 30 seconds"
+      ],
+      "answer": 0,
+      "explain": "Setting only if absent makes acquisition exclusive, and the expiry stops a crashed owner holding the lock forever."
+    }
+  ],
+  "python-interviews/how-python-interviews-work": [
+    {
+      "question": "Which answer to \"What is the difference between a list and a tuple?\" best matches the four-move structure?",
+      "options": [
+        "\"A tuple is immutable and a list is mutable.\"",
+        "Lists every method of both types",
+        "Defines both, explains that a tuple of hashable items can be a dict key, warns that immutability is shallow, and gives a real use",
+        "Says it depends, and waits for the interviewer to narrow the question"
+      ],
+      "answer": 2,
+      "explain": "A strong answer defines, shows the mechanism, gives the trade-off or trap, and connects it to experience."
+    },
+    {
+      "question": "Which of these is a CPython implementation detail rather than a guarantee of the Python language?",
+      "options": [
+        "Dicts keep insertion order",
+        "Small integers are cached, so `is` happens to be true for some equal ints",
+        "Default argument values are evaluated once, when `def` runs",
+        "`sorted` is stable"
+      ],
+      "answer": 1,
+      "explain": "Dict order (since 3.7), default evaluation and sort stability are language guarantees. The small-integer cache is a CPython detail, and its range changed in 3.15."
+    },
+    {
+      "question": "Which Python versions are supported in December 2026?",
+      "options": [
+        "3.9 to 3.13",
+        "3.10 to 3.14",
+        "3.11 to 3.15",
+        "Only 3.15"
+      ],
+      "answer": 2,
+      "explain": "Each version gets five years of support. 3.10 reached end of life in October 2026, so 3.11 to 3.15 are supported."
+    }
+  ],
+  "python-interviews/data-model-questions": [
+    {
+      "question": "After `a = [1, 2]`, `b = a` and `b.append(3)`, what is `a`?",
+      "options": [
+        "[1, 2]",
+        "[1, 2, 3]",
+        "[3]",
+        "It raises an error, because `b` is a copy"
+      ],
+      "answer": 1,
+      "explain": "Assignment binds a second name to the same list; it never copies. The change made through `b` is visible through `a`."
+    },
+    {
+      "question": "Why does `def add(x, items=[])` leak data between calls?",
+      "options": [
+        "Lists are passed by value, so the caller's list is copied",
+        "The default list is created once, when `def` runs, and shared by every call that omits `items`",
+        "Python caches the function's return value",
+        "The garbage collector reuses the list's memory"
+      ],
+      "answer": 1,
+      "explain": "Default values are evaluated once, at definition time. Use `items=None` and create a new list inside the function."
+    },
+    {
+      "question": "`t = ([1],)` and then `t[0] += [2]` runs. What happens?",
+      "options": [
+        "`t` becomes `([1, 2],)` with no error",
+        "`TypeError` is raised and `t` is unchanged",
+        "`TypeError` is raised, but `t` is now `([1, 2],)`",
+        "A new tuple is bound to `t`"
+      ],
+      "answer": 2,
+      "explain": "`+=` extends the list in place first, then tries to assign the result back into the tuple, which fails. The list has already changed."
+    }
+  ],
+  "python-interviews/functions-scope-questions": [
+    {
+      "question": "What does `[f() for f in [lambda: i for i in range(3)]]` return?",
+      "options": [
+        "[0, 1, 2]",
+        "[2, 2, 2]",
+        "[0, 0, 0]",
+        "It raises NameError"
+      ],
+      "answer": 1,
+      "explain": "Each lambda looks up `i` when it is called, after the loop has finished with `i == 2`. Bind the value with `lambda i=i: i`."
+    },
+    {
+      "question": "A module defines `count = 0`, and a function runs `count += 1` with no `global` statement. What happens when it is called?",
+      "options": [
+        "The module's count becomes 1",
+        "A new local count of 1 is created",
+        "UnboundLocalError, because the assignment makes `count` local to the whole function",
+        "NameError, because functions can't see module names"
+      ],
+      "answer": 2,
+      "explain": "Scope is decided at compile time. Any assignment makes the name local, so the read in `count += 1` happens before the local has a value."
+    },
+    {
+      "question": "What is the main reason to use `functools.wraps` in a decorator?",
+      "options": [
+        "It makes the wrapper run faster",
+        "It keeps the original function's `__name__`, `__doc__` and other metadata on the wrapper, and sets `__wrapped__`",
+        "It makes the decorator thread-safe",
+        "It caches the function's results"
+      ],
+      "answer": 1,
+      "explain": "Without it, logs, tracebacks and help show the wrapper's name and docstring. `__wrapped__` also lets `inspect.signature` find the original signature."
+    }
+  ],
+  "python-interviews/collections-complexity": [
+    {
+      "question": "What is the average cost of `x in s` when `s` is a set, and when it is a list?",
+      "options": [
+        "O(1) for both",
+        "O(1) for the set, O(n) for the list",
+        "O(log n) for the set, O(n) for the list",
+        "O(n) for both"
+      ],
+      "answer": 1,
+      "explain": "A set is a hash table, so membership is O(1) on average. A list must be scanned."
+    },
+    {
+      "question": "Which structure should a BFS loop use for its queue?",
+      "options": [
+        "A list with `pop(0)`",
+        "A set",
+        "`collections.deque` with `popleft()`",
+        "A dict"
+      ],
+      "answer": 2,
+      "explain": "`deque.popleft()` is O(1). `list.pop(0)` shifts every remaining item, so it is O(n)."
+    },
+    {
+      "question": "`grid = [[0] * 3] * 2` and then `grid[0][0] = 1`. What is `grid`?",
+      "options": [
+        "[[1, 0, 0], [0, 0, 0]]",
+        "[[1, 0, 0], [1, 0, 0]]",
+        "[[1, 1, 1], [0, 0, 0]]",
+        "It raises TypeError"
+      ],
+      "answer": 1,
+      "explain": "Multiplying the outer list copies the reference to one inner list, so both rows are the same object. Use a comprehension to build separate rows."
+    }
+  ],
+  "python-interviews/iterators-generators-questions": [
+    {
+      "question": "`g = (n * n for n in range(4))`. What does `sum(g), sum(g)` evaluate to?",
+      "options": [
+        "(14, 14)",
+        "(14, 0)",
+        "(0, 14)",
+        "It raises StopIteration"
+      ],
+      "answer": 1,
+      "explain": "A generator is single-pass. The first `sum` exhausts it, so the second gets no values and returns 0."
+    },
+    {
+      "question": "When does the body of a generator function start running?",
+      "options": [
+        "When the function is called",
+        "When the module is imported",
+        "On the first `next()` call, or the first iteration of a loop over it",
+        "When the generator is garbage-collected"
+      ],
+      "answer": 2,
+      "explain": "Calling a generator function only creates the generator object. The body runs up to the first `yield` on the first `next()`."
+    },
+    {
+      "question": "Why can `itertools.groupby` return the same key twice?",
+      "options": [
+        "It is a bug in older versions",
+        "It groups only consecutive items with equal keys, so unsorted input splits a key into several groups",
+        "It groups by hash, and hashes can collide",
+        "It never does; each key appears once"
+      ],
+      "answer": 1,
+      "explain": "`groupby` doesn't sort. Sort by the same key first, or collect groups in a `defaultdict(list)`."
+    }
+  ],
+  "python-interviews/oop-questions": [
+    {
+      "question": "A class defines `__eq__` but not `__hash__`. What happens when you add an instance to a set?",
+      "options": [
+        "It works, using identity hashing",
+        "TypeError, because defining `__eq__` sets `__hash__` to None",
+        "It works, using `__eq__` to build a hash",
+        "The instance is silently ignored"
+      ],
+      "answer": 1,
+      "explain": "Python sets `__hash__ = None` so equal objects can't have different hashes. Define `__hash__` over the same fields, or use a frozen dataclass."
+    },
+    {
+      "question": "With `class Repo(Audit, Cache)` where both subclass `Base` and every `save` calls `super().save()`, what does `super().save()` inside `Audit` call?",
+      "options": [
+        "`Base.save`",
+        "`Cache.save`, the next class in `Repo`'s MRO",
+        "`Repo.save`",
+        "`object.save`"
+      ],
+      "answer": 1,
+      "explain": "`super()` follows the MRO of the instance's type: Repo, Audit, Cache, Base, object. So Base.save runs once, after both mixins."
+    },
+    {
+      "question": "What does `isinstance(obj, P)` check when `P` is a `@runtime_checkable` Protocol?",
+      "options": [
+        "That `obj`'s class inherits from `P`",
+        "That `obj` has the methods `P` declares, without checking their signatures",
+        "That every method signature and type hint matches `P` exactly",
+        "Nothing; it always returns True"
+      ],
+      "answer": 1,
+      "explain": "Runtime checks only look for the named members. Full structural checking, including signatures, is done by a static type checker."
+    }
+  ],
+  "python-interviews/errors-context-managers": [
+    {
+      "question": "Why is a bare `except:` a problem?",
+      "options": [
+        "It is a syntax error since Python 3",
+        "It also catches `KeyboardInterrupt` and `SystemExit`, so Ctrl+C and `sys.exit()` stop working inside it",
+        "It catches nothing",
+        "It disables `finally` blocks"
+      ],
+      "answer": 1,
+      "explain": "A bare `except:` catches every `BaseException`. Catch `Exception` or, better, the narrowest type you can handle."
+    },
+    {
+      "question": "What does `raise ConfigError(...) from e` do?",
+      "options": [
+        "Discards `e` completely",
+        "Sets `e` as the new exception's `__cause__`, and the traceback shows it as the direct cause",
+        "Re-raises `e` unchanged",
+        "Converts `e` into a warning"
+      ],
+      "answer": 1,
+      "explain": "Explicit chaining keeps the low-level cause. `from None` would hide it instead."
+    },
+    {
+      "question": "In a class-based context manager, what happens when `__exit__` returns True after the block raised?",
+      "options": [
+        "The exception propagates as usual",
+        "The exception is suppressed and execution continues after the `with` block",
+        "The block is run again",
+        "`__enter__` is called again"
+      ],
+      "answer": 1,
+      "explain": "A true return value from `__exit__` suppresses the exception. Return False or None unless suppression is the point."
+    }
+  ],
+  "python-interviews/concurrency-questions": [
+    {
+      "question": "On the default CPython build, which workload gets faster with a thread pool?",
+      "options": [
+        "A pure-Python loop that computes primes",
+        "Many HTTP requests that spend most of their time waiting on the network",
+        "Neither; the GIL prevents any speed-up",
+        "Both equally"
+      ],
+      "answer": 1,
+      "explain": "Threads release the GIL while blocked on I/O, so waits overlap. Pure-Python CPU work holds the GIL, so use processes for it."
+    },
+    {
+      "question": "Which statement about the free-threaded build in Python 3.15 is accurate?",
+      "options": [
+        "It is the default build, and the GIL has been removed",
+        "It is officially supported but optional, and the default build still has the GIL",
+        "It was removed after the 3.13 experiment",
+        "It is only available on Linux"
+      ],
+      "answer": 1,
+      "explain": "Since 3.14 (PEP 779) the free-threaded build is supported but optional. Whether it becomes the default is undecided."
+    },
+    {
+      "question": "What happens if a coroutine calls `time.sleep(2)` inside a running asyncio event loop?",
+      "options": [
+        "Only that task pauses; the others keep running",
+        "Every task on the loop is blocked for 2 seconds",
+        "asyncio converts it to `asyncio.sleep` automatically",
+        "It raises RuntimeError immediately"
+      ],
+      "answer": 1,
+      "explain": "asyncio is cooperative. A blocking call never yields to the loop. Use `await asyncio.sleep`, or move blocking work to `asyncio.to_thread`."
+    }
+  ],
+  "python-interviews/python-coding-round": [
+    {
+      "question": "What does `-7 // 2` evaluate to in Python?",
+      "options": [
+        "-3",
+        "-4",
+        "-3.5",
+        "3"
+      ],
+      "answer": 1,
+      "explain": "Floor division rounds towards negative infinity. C and Java truncate towards zero and give -3."
+    },
+    {
+      "question": "What does `round(2.5)` return?",
+      "options": [
+        "3",
+        "2",
+        "2.5",
+        "It raises ValueError"
+      ],
+      "answer": 1,
+      "explain": "`round` uses round half to even, so 2.5 rounds to 2 and 3.5 rounds to 4."
+    },
+    {
+      "question": "A recursive DFS works on small inputs but fails on a path of 100,000 nodes. What is the most likely cause and fix?",
+      "options": [
+        "Integer overflow; use a bigger integer type",
+        "RecursionError from the default limit of about 1000 frames; rewrite it with an explicit stack",
+        "MemoryError; use a generator",
+        "The GIL; use threads"
+      ],
+      "answer": 1,
+      "explain": "Python's default recursion limit is 1000. An iterative version with a list or deque as the stack avoids it."
+    }
+  ],
+  "python-interviews/testing-typing-mock-interview": [
+    {
+      "question": "`prices.py` does `from rates import fetch_rate`. Where should a test patch `fetch_rate`?",
+      "options": [
+        "`rates.fetch_rate`",
+        "`prices.fetch_rate`",
+        "`builtins.fetch_rate`",
+        "It can't be patched"
+      ],
+      "answer": 1,
+      "explain": "Patch where the name is looked up. `prices` holds its own reference, so patching `rates.fetch_rate` doesn't affect it."
+    },
+    {
+      "question": "A function is annotated `def f(x: int) -> int` and called as `f(\"text\")`. What happens at run time?",
+      "options": [
+        "TypeError before the body runs",
+        "The call runs normally; type hints are not enforced at run time",
+        "Python converts the string to an int",
+        "A SyntaxWarning is printed"
+      ],
+      "answer": 1,
+      "explain": "Annotations are metadata. A type checker such as mypy or pyright reports the mismatch before the code runs."
+    },
+    {
+      "question": "In the mock interview rubric, what earns a 3?",
+      "options": [
+        "A correct one-sentence definition",
+        "A correct answer with an example",
+        "A correct answer with the mechanism, a trade-off or trap, and when you'd use it",
+        "Any answer given quickly and confidently"
+      ],
+      "answer": 2,
+      "explain": "1 is a bare definition, 2 adds an example or mechanism, and 3 adds the trade-off and when to use it."
+    }
   ]
 }

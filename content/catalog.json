@@ -1619,6 +1619,34 @@
             "title": "Test your solution and explain its cost",
             "step": 4,
             "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 246,
+            "slug": "two-pointers-and-sliding-window",
+            "title": "Two pointers and sliding windows",
+            "step": 5,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 247,
+            "slug": "graph-and-tree-traversal",
+            "title": "Graphs and trees: BFS, DFS and visited sets",
+            "step": 6,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 248,
+            "slug": "heaps-intervals-binary-search",
+            "title": "Heaps, intervals and binary search on the answer",
+            "step": 7,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 249,
+            "slug": "dynamic-programming",
+            "title": "Dynamic programming: from recursion to a table",
+            "step": 8,
+            "stage": "DEEP_DIVE"
           }
         ]
       },
@@ -1718,6 +1746,85 @@
             "slug": "mock-interview-plan",
             "title": "A Java mock interview and a two-week plan",
             "step": 13,
+            "stage": "DEEP_DIVE"
+          }
+        ]
+      },
+      {
+        "id": 36,
+        "slug": "python-interviews",
+        "name": "Python Interviews",
+        "summary": "Answer Python data model, functions, generators, classes, concurrency and testing questions with the mechanism, an example and the trade-off.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 216,
+            "slug": "how-python-interviews-work",
+            "title": "How Python interviews work and how to answer",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 217,
+            "slug": "data-model-questions",
+            "title": "The data model: identity, mutability and hashing",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 218,
+            "slug": "functions-scope-questions",
+            "title": "Functions: scope, closures and decorators",
+            "step": 3,
+            "stage": "STARTER"
+          },
+          {
+            "id": 219,
+            "slug": "collections-complexity",
+            "title": "Collections and complexity: list, dict, set and collections",
+            "step": 4,
+            "stage": "STARTER"
+          },
+          {
+            "id": 220,
+            "slug": "iterators-generators-questions",
+            "title": "Iterators, generators and comprehensions",
+            "step": 5,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 221,
+            "slug": "oop-questions",
+            "title": "Classes: dunder methods, dataclasses, MRO and protocols",
+            "step": 6,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 222,
+            "slug": "errors-context-managers",
+            "title": "Exceptions and context managers",
+            "step": 7,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 223,
+            "slug": "concurrency-questions",
+            "title": "Concurrency: the GIL, threads, processes and asyncio",
+            "step": 8,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 224,
+            "slug": "python-coding-round",
+            "title": "Coding rounds in idiomatic Python",
+            "step": 9,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 225,
+            "slug": "testing-typing-mock-interview",
+            "title": "Testing, typing, packaging and a mock interview",
+            "step": 10,
             "stage": "DEEP_DIVE"
           }
         ]

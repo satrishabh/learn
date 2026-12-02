@@ -1,6 +1,6 @@
 ## Consistent error responses
 
-Return consistent errors using RFC 7807 Problem Details:
+Return consistent errors using Problem Details (RFC 9457, which replaced RFC 7807):
 
 ```java
 @RestControllerAdvice

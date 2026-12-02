@@ -22,9 +22,15 @@ const details: Record<
   },
   "java-interviews": {
     icon: "code",
-    area: "LANGUAGE DEPTH",
+    area: "JAVA & THE JVM",
     question: "java-hashmap-lost-key",
     outcome: "Explain core Java, concurrency, the JVM and Spring with precise examples.",
+  },
+  "python-interviews": {
+    icon: "code",
+    area: "PYTHON",
+    question: "python-shared-default-argument",
+    outcome: "Explain Python's data model, generators, the GIL and idiomatic code with precise examples.",
   },
   "nodejs-interviews": {
     icon: "code",
@@ -180,7 +186,7 @@ export default function InterviewPrepPage() {
       </section>
       <section id="tracks">
         <SectionHeading
-          kicker="SEVEN WAYS TO GET SHARPER"
+          kicker="EIGHT WAYS TO GET SHARPER"
           title="Choose the conversation you’re preparing for."
           description="Study the foundations in each track, then try a related exercise in the practice room."
         />
