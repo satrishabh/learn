@@ -1,7 +1,7 @@
 ## Produce and consume
 
 ```bash
-docker run -d --name kafka -p 9092:9092 apache/kafka:3.8.0
+docker run -d --name kafka -p 9092:9092 apache/kafka:4.4.0
 docker exec kafka /opt/kafka/bin/kafka-topics.sh --create --topic lesson-completed --partitions 3 --bootstrap-server localhost:9092
 ```
 

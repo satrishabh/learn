@@ -512,7 +512,7 @@
           {
             "id": 56,
             "slug": "full-stack-hibernate-loading",
-            "title": "Hibernate relationships and query behavior",
+            "title": "Hibernate relationships and query behaviour",
             "step": 12,
             "stage": "ADVANCED"
           },
@@ -897,7 +897,7 @@
           {
             "id": 105,
             "slug": "efficiency",
-            "title": "Efficient transformers: KV cache, quantization, MoE",
+            "title": "Efficient transformers: KV cache, quantisation, MoE",
             "step": 6,
             "stage": "DEEP_DIVE"
           }
@@ -1048,7 +1048,7 @@
         "id": 18,
         "slug": "spring-boot",
         "name": "Spring Boot",
-        "summary": "Build REST APIs in Java with Spring Boot 3, JPA, security and testing.",
+        "summary": "Build REST APIs in Java with Spring Boot 4, JPA, security and testing.",
         "level": "INTERMEDIATE",
         "lessons": [
           {
