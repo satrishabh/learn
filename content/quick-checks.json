@@ -3862,37 +3862,37 @@
   ],
   "terraform/advanced-hcl": [
     {
-      "question": "What does a `validation` block inside a variable do?",
+      "question": "Since Terraform 1.9, what can a variable's `validation` condition do that it couldn't before?",
       "options": [
-        "Replaces a bad value with the default without telling anyone",
-        "Rejects a bad value early with a clear error message",
-        "Checks resources after they are created and deletes wrong ones",
-        "Prints a warning but continues with the given value"
-      ],
-      "answer": 1,
-      "explain": "If the `condition` is false, Terraform stops with your `error_message`, so a value like `env = \"prdo\"` fails fast instead of building the wrong thing."
-    },
-    {
-      "question": "A security group needs one nested `ingress` block for each port in `var.ports`. Which feature generates them?",
-      "options": [
-        "`count` placed on the `ingress` block",
-        "A `lifecycle` block with `ignore_changes`",
-        "`coalesce(var.ports)` in the `ingress` block",
-        "A `dynamic \"ingress\"` block with `for_each`"
+        "Replace a bad value with a safe default instead of failing",
+        "Run after apply and destroy resources that break the rule",
+        "Turn a failed check into a warning so the plan continues",
+        "Refer to other variables, such as checking `replicas` against `env`"
       ],
       "answer": 3,
-      "explain": "Dynamic blocks repeat nested blocks. `for_each` loops over the list and `ingress.value` is the current port."
+      "explain": "From Terraform 1.9, a validation condition can refer to other variables, so a rule like \"prod needs at least two replicas\" fits in one block. A failed rule still stops the plan with your error message."
     },
     {
-      "question": "Which lifecycle setting stops Terraform from deleting a critical resource?",
+      "question": "Which of these can a `dynamic` block NOT generate?",
       "options": [
-        "`prevent_destroy = true`",
-        "`create_before_destroy = true`",
-        "`ignore_changes = [tags]`",
-        "`replace_triggered_by = []`"
+        "A `lifecycle` block on the resource",
+        "One `ingress` block per port in a list",
+        "One `source` block per entry in a map",
+        "An optional block, from a list of zero or one item"
       ],
       "answer": 0,
-      "explain": "`prevent_destroy` makes any plan that would destroy the resource fail. `create_before_destroy` changes the order of a replacement, and `ignore_changes` skips drift on listed attributes."
+      "explain": "Dynamic blocks can't generate meta-argument blocks such as `lifecycle`, because Terraform must read those before it evaluates expressions. Repeated or optional nested blocks are exactly what they are for."
+    },
+    {
+      "question": "You want an assertion about a deployed service that reports problems but never blocks a deployment. Which feature fits?",
+      "options": [
+        "A `precondition` in the resource's `lifecycle`",
+        "A `check` block, which only warns",
+        "A `validation` block on a variable",
+        "A `postcondition` in the resource's `lifecycle`"
+      ],
+      "answer": 1,
+      "explain": "A failed `check` assertion is a warning. Validation rules, preconditions and postconditions are errors that stop the plan or apply."
     }
   ],
   "terraform/testing-and-policy": [
@@ -5297,26 +5297,37 @@
   ],
   "ci-cd/build-push-images": [
     {
-      "question": "What does `permissions: { id-token: write }` let the job do?",
+      "question": "Why does the workflow build with `load: true` and push in a later step?",
       "options": [
-        "Push commits back to the repository",
-        "Read secrets from other repositories",
-        "Exchange a short-lived GitHub OIDC token for cloud credentials",
-        "Write the image tag into the Git history"
+        "So the image is built for several CPU platforms in one step",
+        "So the layer cache is saved between workflow runs",
+        "So the image is signed before anyone can pull it",
+        "So Trivy scans it first, and a failed scan keeps it out of the registry"
       ],
-      "answer": 2,
-      "explain": "It allows the job to request an OIDC token, which the cloud trades for temporary credentials, so no access keys are stored as secrets."
+      "answer": 3,
+      "explain": "The image stays in the runner's Docker until the scan passes. Then `docker push` sends that exact image."
     },
     {
-      "question": "What does the Trivy step with `exit-code: '1'` and `severity: CRITICAL,HIGH` do?",
+      "question": "An IAM role's trust policy checks only that the token's audience is `sts.amazonaws.com`. What is the risk?",
       "options": [
-        "Only prints a report and always lets the job pass",
-        "Fails the job if the image has critical or high vulnerabilities",
-        "Deletes the image from ECR when it finds any issue",
-        "Fixes vulnerable packages and rebuilds the image"
+        "A workflow in any GitHub repository could assume the role",
+        "Only pull requests from forks could assume the role",
+        "The role's temporary credentials would never expire",
+        "Workflows on `main` could no longer request a token"
+      ],
+      "answer": 0,
+      "explain": "Every GitHub OIDC token for AWS has that audience. The `sub` condition must restrict the role to your repository and branch."
+    },
+    {
+      "question": "Why tag each image with the commit SHA rather than deploying `latest`?",
+      "options": [
+        "Trivy can only scan images tagged with a commit SHA",
+        "The tag traces the image to its code and never moves to different code",
+        "SHA tags make images smaller and faster to pull",
+        "Registries refuse pushes that use the `latest` tag"
       ],
       "answer": 1,
-      "explain": "Trivy exits with code 1 when it finds vulnerabilities at the listed severities, which fails the step and the job."
+      "explain": "`latest` moves with every push, so two pods can run different code under one name. With tag immutability on, a SHA tag always means one image."
     }
   ],
   "ci-cd/deploy-strategies": [
@@ -5706,26 +5717,37 @@
   ],
   "java/full-stack-core-java": [
     {
-      "question": "A class stores a caller's `List` in a `private final` field. Why is the class not necessarily immutable?",
+      "question": "A class stores a caller's `List` in a `private final` field without copying it. Why is the class not immutable?",
       "options": [
-        "A `final` field can still be reassigned from inside a setter",
-        "`final` applies only to primitive fields, not to lists",
         "The JVM copies the list each time the field is read",
-        "The caller can still change the list through its own reference"
+        "Any class in the same package can reassign a private field",
+        "`final` fixes the reference, but the caller can still change the list",
+        "`final` applies only to primitive fields, never to objects"
       ],
-      "answer": 3,
-      "explain": "`final` stops the reference being reassigned, not the referenced object changing. Immutable classes must protect mutable values passed in or returned, for example by copying them."
+      "answer": 2,
+      "explain": "`final` stops the field being reassigned, not the list changing. Copying with `List.copyOf` gives the class its own unmodifiable list."
     },
     {
-      "question": "Your contact validator accepts `asha@example.com` because it matches a simple email pattern. What does that prove?",
+      "question": "What does `\"v1.2.3\".replaceAll(\".\", \"-\")` return?",
       "options": [
-        "Only that the input has a valid format",
-        "That the mailbox exists and can receive mail",
-        "That the domain has been checked and is reachable",
-        "That the address belongs to the person who typed it"
+        "`v1-2-3`, because `replaceAll` treats its argument as plain text",
+        "`v1.2.3`, because a dot is never replaced without escaping",
+        "Nothing: it throws, because `.` is not a valid regular expression",
+        "`------`, because the argument is a regex and `.` matches any character"
+      ],
+      "answer": 3,
+      "explain": "`replaceAll`, `split` and `matches` take regular expressions. Use `replace` for literal text, or wrap the text in `Pattern.quote`."
+    },
+    {
+      "question": "A program compiled cleanly, but hours after starting it fails with `NoClassDefFoundError`. What does that tell you?",
+      "options": [
+        "A class first used at that point was missing at run time",
+        "The compiler skipped type checks for that class",
+        "The JIT compiler failed to compile a frequently used method",
+        "The class was compiled for a newer Java release than the JVM"
       ],
       "answer": 0,
-      "explain": "A pattern is an input-format check. It cannot show that a mailbox exists."
+      "explain": "Class loaders load a class the first time it is used, so a missing class fails late. A class compiled for a newer release fails with `UnsupportedClassVersionError` instead."
     }
   ],
   "java/full-stack-frontend-foundations": [
@@ -5835,26 +5857,37 @@
   ],
   "java/full-stack-oop-design": [
     {
-      "question": "Every repository method in the loan service is thread-safe. Why can two concurrent borrowers still both get the same copy?",
+      "question": "Every method of the in-memory copy repository is `synchronized`, yet two members were both granted the same copy. Why?",
       "options": [
-        "Checking availability and recording the loan are separate calls, so both can check before either records",
-        "Thread-safe methods are allowed to run twice for the same call",
-        "An in-memory repository ignores synchronisation",
-        "Interfaces cannot be used safely from more than one thread"
+        "A `HashMap` is never safe, even when every access holds the same lock",
+        "Checking and recording were separate calls, so each thread checked first",
+        "`synchronized` protects only static methods, so instance methods were never locked",
+        "Virtual threads ignore the locks taken by `synchronized` methods"
       ],
-      "answer": 0,
-      "explain": "The borrowing workflow is multi-step. Each step being safe does not make the whole check-then-update atomic."
+      "answer": 1,
+      "explain": "Each call was thread-safe, but the workflow was a check-then-act race. The fix is one operation that checks and records under one lock, such as `tryRecordLoan`."
     },
     {
-      "question": "A record has a `List<String>` component. Which statement is true?",
+      "question": "`future.get(100, MILLISECONDS)` throws `TimeoutException`. What happens to the task?",
       "options": [
-        "The record copies the list deeply when it is created",
-        "Records cannot have collection components",
-        "The component cannot be reassigned, but the list it refers to can still change",
-        "The list becomes unmodifiable because records are immutable"
+        "The executor restarts it on another thread",
+        "The executor shuts down and discards it",
+        "It keeps running until it finishes or is cancelled",
+        "The timeout cancels it automatically"
       ],
       "answer": 2,
-      "explain": "A record is a transparent data carrier, but it can still contain mutable objects."
+      "explain": "A timed `get` only limits how long the caller waits. Call `cancel(true)` to interrupt the task, and it stops only if it reacts to interruption."
+    },
+    {
+      "question": "A filter method passes `Copy` objects to a predicate. Which parameter type also accepts a `Predicate<Object>`?",
+      "options": [
+        "`Predicate<? extends Copy>`",
+        "`Predicate<Copy>`",
+        "`Predicate<Record>`",
+        "`Predicate<? super Copy>`"
+      ],
+      "answer": 3,
+      "explain": "The predicate consumes copies, so it may be a predicate of any supertype of `Copy`: producer `extends`, consumer `super`."
     }
   ],
   "java/full-stack-collections-lab": [
@@ -6069,26 +6102,37 @@
   ],
   "java/full-stack-spring-service": [
     {
-      "question": "A user with a valid token asks for another user's task. Which check should reject the request?",
+      "question": "Ravi is signed in and requests the ID of Asha's task. What should the task service answer?",
       "options": [
-        "Authentication, because the token must be verified again",
-        "Authorisation, because identity is known but the operation is not allowed",
-        "Input validation, because the task id is malformed",
-        "The health check, because the request is unusual"
+        "404, exactly as for a missing task, so task IDs can't be probed",
+        "403, because Ravi is authenticated but doesn't own the task",
+        "401, because Ravi's credentials don't cover this task",
+        "200 with the title removed, so the client doesn't break"
       ],
-      "answer": 1,
-      "explain": "Authentication establishes identity; authorisation decides whether that identity may perform the operation."
+      "answer": 0,
+      "explain": "The owner check belongs in every lookup, such as `findByIdAndOwner`. Answering 403 would confirm that the task exists."
     },
     {
-      "question": "A task notification event is delivered twice. How should the consumer be designed?",
+      "question": "The broker delivers the same \"task due\" event twice. How does the consumer avoid sending two reminders?",
       "options": [
-        "Assume the broker delivers each message exactly once",
-        "Throw an error on the second delivery so it is retried",
-        "Turn off retries in the broker",
-        "Tolerate reprocessing, so the business action happens only once"
+        "It lets only the first replica of the service consume events",
+        "It records each processed event ID and skips IDs it has seen",
+        "It relies on the broker to deliver each event exactly once",
+        "It throws on the second delivery so the broker retries later"
       ],
-      "answer": 3,
-      "explain": "Messaging brings retries and duplicate delivery, so consumers must handle the same event more than once safely."
+      "answer": 1,
+      "explain": "Brokers deliver at least once, so the handler must be idempotent. In production the processed ID goes in a table, in the same transaction as the business change."
+    },
+    {
+      "question": "Why must a Kubernetes liveness probe not depend on the database?",
+      "options": [
+        "Database health details are shown only to operators",
+        "Spring Boot disables liveness when a database is configured",
+        "One database outage would make Kubernetes restart every replica at once",
+        "Liveness probes aren't allowed to open network connections"
+      ],
+      "answer": 2,
+      "explain": "Liveness answers \"is this process broken?\" A dependency failure belongs in health or readiness, where it stops traffic without restarting healthy pods."
     }
   ],
   "java/full-stack-api-integration": [
