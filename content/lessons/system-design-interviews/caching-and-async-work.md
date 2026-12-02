@@ -105,8 +105,8 @@ Price change for product 42:
   cache.delete("product:42")     -- the next read reloads it
 ```
 
-What you'd say: "Prices may be up to about a minute stale in the worst race, which the product owner accepted.
-At checkout we always read the price from the database, so the customer is charged the current price."
+What you'd say: "In the worst race a price can be stale for up to one TTL, about a minute, which the product
+owner accepted. At checkout we always read the price from the database, so the customer is charged the current price."
 
 For a flash sale on one product, add a lease so only one request reloads the key. In Redis,
 `SET lock:product:42 <random-token> NX PX 5000` succeeds for only one caller at a time; the others briefly wait and
@@ -123,11 +123,12 @@ COMMIT;
 ```
 
 If the client's first attempt timed out but committed, the retry hits the unique constraint. The server then
-looks up the stored `order_id` and returns the same response instead of creating a second order. The relay publishes `OrderPlaced`. The email
-consumer records the event id in a `processed_events` table before sending, and skips ids it has already
-recorded. Because the email provider is outside that transaction, a crash between sending and recording can
-still send twice. Narrow that window by passing the event id to the provider as its own idempotency key, if it
-supports one, and say the remaining risk out loud.
+looks up the stored `order_id` and returns the same response instead of creating a second order.
+
+The relay publishes `OrderPlaced`. The email consumer skips event ids already in a `processed_events` table;
+otherwise it sends the email, then records the id. Sending and recording can't share one transaction, so a
+crash between them can still send twice. Narrow that window by passing the event id to the
+provider as its own idempotency key, if it supports one, and say the remaining risk out loud.
 
 ```text
 client --(Idempotency-Key)--> Order API --one transaction--> [orders + outbox]

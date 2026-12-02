@@ -4,7 +4,7 @@ A system-design interview is collaborative. Narrate your plan, check whether you
 
 When presenting a choice, use **requirement → option → trade-off → decision**. For example, explain which latency goal motivates a cache, what consistency it weakens, and how invalidation will work. Name an alternative and why you are not choosing it yet.
 
-Use a focused diagram with labeled arrows and data ownership. Save deep dives for the highest-risk path rather than listing every technology you know.
+Use a focused diagram with labelled arrows and data ownership. Save deep dives for the highest-risk path rather than listing every technology you know.
 
 ## Practise it
 

@@ -1898,5 +1898,69 @@
       "With threads: ThreadPoolExecutor(max_workers=20) and a blocking client with a timeout; pool.map keeps order.",
       "CPU-bound parsing holds the GIL on the default build, so send it to loop.run_in_executor with a ProcessPoolExecutor, passing raw bytes and getting compact results back to limit pickling cost."
     ]
+  },
+  {
+    "id": "ride-hailing-locations",
+    "category": "System design",
+    "title": "Design a ride-hailing location service",
+    "difficulty": "Advanced",
+    "minutes": 30,
+    "topic": "system-design-interviews",
+    "prompt": "Design the service that tracks drivers' live locations and answers \"which available drivers are near this rider?\" for a ride-hailing app. Cover location updates, the nearby query, storage and what happens when a server fails.",
+    "constraints": [
+      "Assume 1 million drivers online at peak, each sending a GPS update every 4 seconds.",
+      "A nearby-drivers query should return within about 100 ms.",
+      "Live locations are only useful for seconds; trip history is stored separately."
+    ],
+    "hints": [
+      "Estimate updates per second first: what does 1,000,000 / 4 tell you about the write path?",
+      "How can you turn \"near this point\" into a lookup of a few keys, such as grid cells or geohashes?"
+    ],
+    "criteria": [
+      "I estimated about 250,000 location updates per second and let that drive the design.",
+      "I kept live locations in memory, indexed by a spatial cell such as a geohash or grid cell.",
+      "I answered nearby queries by searching the rider's cell and its neighbours, widening if needed.",
+      "I partitioned by region or cell and named the hot spots, such as an airport or a stadium.",
+      "I explained failure handling: locations expire with a TTL and drivers rebuild state with their next update."
+    ],
+    "outline": [
+      "Clarify scale, update interval, query latency and how fresh locations must be.",
+      "Estimate: 1,000,000 drivers / 4 s = 250,000 updates per second; each update is small.",
+      "Store each driver's latest position in memory, keyed by cell, with a short TTL; don't write every update to a disk database.",
+      "Nearby query: look up the rider's cell and the neighbouring cells, filter by distance and availability.",
+      "Partition by geography, split hot cells, and send trip-relevant points to durable storage asynchronously."
+    ]
+  },
+  {
+    "id": "file-sharing-service",
+    "category": "System design",
+    "title": "Design file storage and sharing",
+    "difficulty": "Advanced",
+    "minutes": 30,
+    "topic": "system-design-interviews",
+    "prompt": "Design a service where users upload files, keep them in sync across their devices and share them with other people by link or by name. Cover uploads, metadata, sync, sharing permissions and durability.",
+    "constraints": [
+      "Files can be up to 10 GB, and uploads must resume after a dropped connection.",
+      "A user may edit the same folder from several devices.",
+      "Shared links can be revoked, and revocation must take effect quickly."
+    ],
+    "hints": [
+      "Should file bytes pass through your application servers at all?",
+      "What does splitting files into chunks with content hashes give you for resuming, sync and deduplication?"
+    ],
+    "criteria": [
+      "I separated file metadata (a database) from file contents (object storage).",
+      "I used chunked, resumable uploads directly to storage, for example with pre-signed URLs.",
+      "I described sync with a per-user change log or version numbers, and a rule for conflicting edits.",
+      "I modelled sharing permissions and checked them on every access, including revocation.",
+      "I estimated storage and bandwidth, and discussed durability, quotas and abuse."
+    ],
+    "outline": [
+      "Clarify file sizes, users, devices, sharing rules and durability expectations.",
+      "Metadata service and database: files, versions, chunks, folders, permissions.",
+      "Upload: split into chunks, hash each, upload missing chunks to object storage, then commit a new version.",
+      "Sync: each device pulls changes since its last cursor; conflicting edits create a conflicted copy.",
+      "Sharing: permission rows and revocable link tokens, checked on every read; then quotas, scanning and monitoring."
+    ]
   }
 ]

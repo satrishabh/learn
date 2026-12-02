@@ -15,14 +15,18 @@
       - uses: docker/build-push-action@v6
         with:
           context: services/content-service
-          push: true
+          load: true          # build into the runner's Docker, don't push yet
           tags: ${{ steps.ecr.outputs.registry }}/sarvaikam/content-service:${{ github.sha }}
       - uses: aquasecurity/trivy-action@0.24.0
         with:
           image-ref: ${{ steps.ecr.outputs.registry }}/sarvaikam/content-service:${{ github.sha }}
           exit-code: '1'
           severity: CRITICAL,HIGH
+      - run: docker push ${{ steps.ecr.outputs.registry }}/sarvaikam/content-service:${{ github.sha }}
 ```
+
+Scan **before** pushing. If the scan fails, the job stops and the vulnerable image never reaches the registry,
+where something could deploy it.
 
 ## Keyless authentication
 

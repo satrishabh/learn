@@ -12,7 +12,7 @@ About every 15 seconds it computes:
 
 With 4 replicas at 140% of their request and a 70% target, it asks for 8. Scaling down waits for a 5-minute stabilization window by default, so a short dip does not remove pods you need again.
 
-The HPA only adds pods. If no node has room, they stay `Pending` until a node autoscaler, such as Cluster Autoscaler or Karpenter, adds nodes. Managed services (EKS, AKS, GKE) run the control plane and offer node autoscaling.
+The HPA changes the number of pods; it can't add nodes. If no node has room for new pods, they stay `Pending` until a node autoscaler, such as Cluster Autoscaler or Karpenter, adds nodes. Managed services (EKS, AKS, GKE) run the control plane and offer node autoscaling.
 
 ## Helm, Kustomize and GitOps
 A real service needs many manifests across several environments. Three tools help; the Helm and GitOps topic teaches each:

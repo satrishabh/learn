@@ -1942,6 +1942,34 @@
             "title": "Drive the conversation with trade-offs",
             "step": 4,
             "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 254,
+            "slug": "capacity-estimation",
+            "title": "Back-of-the-envelope capacity estimates",
+            "step": 5,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 255,
+            "slug": "caching-and-async-work",
+            "title": "Caching, queues and safe asynchronous work",
+            "step": 6,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 256,
+            "slug": "data-at-scale",
+            "title": "Replication, sharding and choosing a data store",
+            "step": 7,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 257,
+            "slug": "worked-design-ticket-booking",
+            "title": "A worked design: ticket booking end to end",
+            "step": 8,
+            "stage": "DEEP_DIVE"
           }
         ]
       },

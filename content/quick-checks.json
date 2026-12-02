@@ -6991,5 +6991,252 @@
       "answer": 2,
       "explain": "1 is a bare definition, 2 adds an example or mechanism, and 3 adds the trade-off and when to use it."
     }
+  ],
+  "system-design-interviews/scope-the-design": [
+    {
+      "question": "Which of these is a non-functional requirement?",
+      "options": [
+        "Users can create a short link",
+        "Redirects complete within 100 ms",
+        "Users can delete their links",
+        "Users can set a custom alias"
+      ],
+      "answer": 1,
+      "explain": "Latency is a quality goal. The others are behaviours users need, which are functional requirements."
+    },
+    {
+      "question": "Why should you write your assumptions down?",
+      "options": [
+        "So the interviewer can correct them",
+        "Because every estimate must be exact",
+        "To avoid asking any questions",
+        "So you can skip the requirements"
+      ],
+      "answer": 0,
+      "explain": "Written assumptions let the interviewer steer you before you build on a wrong one."
+    },
+    {
+      "question": "When should you estimate scale?",
+      "options": [
+        "Always, before anything else, to as many digits as possible",
+        "When it changes a design choice, with units shown",
+        "Never: interviewers don't care about numbers",
+        "Only after the design is finished"
+      ],
+      "answer": 1,
+      "explain": "Estimate only when it changes a decision, and show the units."
+    }
+  ],
+  "system-design-interviews/design-apis-and-data": [
+    {
+      "question": "What should you explain before adding a database or a cache?",
+      "options": [
+        "Its vendor and price",
+        "The access pattern it serves",
+        "How many replicas it will have",
+        "Nothing: add them early"
+      ],
+      "answer": 1,
+      "explain": "A store or cache is justified by the reads and writes it serves."
+    },
+    {
+      "question": "Which question belongs in API design for a create operation?",
+      "options": [
+        "Which font the client uses",
+        "What happens when the same request is retried",
+        "How many engineers will build it",
+        "Which cloud region is cheapest"
+      ],
+      "answer": 1,
+      "explain": "Retries, uniqueness, access control and pagination are all part of the API's behaviour."
+    }
+  ],
+  "system-design-interviews/scale-and-reliability": [
+    {
+      "question": "What should you trace through a simple architecture before adding complexity?",
+      "options": [
+        "One read and one write",
+        "Every possible failure",
+        "The deployment pipeline",
+        "The billing flow only"
+      ],
+      "answer": 0,
+      "explain": "Tracing the critical read and write shows where the real bottleneck will be."
+    },
+    {
+      "question": "Which is a cost of adding a cache for a hot read?",
+      "options": [
+        "Writes become impossible",
+        "Reads may return stale data",
+        "The database must be removed",
+        "Requests can no longer time out"
+      ],
+      "answer": 1,
+      "explain": "Each scaling choice adds costs; for a cache, the main one is stale data."
+    }
+  ],
+  "system-design-interviews/communicate-tradeoffs": [
+    {
+      "question": "In what order should you present a design choice?",
+      "options": [
+        "Technology, then requirement",
+        "Requirement, option, trade-off, decision",
+        "Decision, then alternatives you rejected only if asked",
+        "Option, decision, requirement"
+      ],
+      "answer": 1,
+      "explain": "Start from the requirement that motivates the choice, then the option, its trade-off and your decision."
+    },
+    {
+      "question": "Where should you spend your deep-dive time?",
+      "options": [
+        "On the highest-risk path",
+        "Listing every technology you know",
+        "On the logging format",
+        "Evenly across every box"
+      ],
+      "answer": 0,
+      "explain": "Deep dives belong on the riskiest path, not on a tour of technologies."
+    }
+  ],
+  "system-design-interviews/capacity-estimation": [
+    {
+      "question": "About how many requests per second is 1 million requests per day, on average?",
+      "options": [
+        "About 1.2",
+        "About 11.6",
+        "About 116",
+        "About 1,000"
+      ],
+      "answer": 1,
+      "explain": "1,000,000 / 86,400 s ≈ 11.6 per second."
+    },
+    {
+      "question": "A link carries 1 Gbit/s. How many megabytes per second is that?",
+      "options": [
+        "1,000 MB/s",
+        "125 MB/s",
+        "8 MB/s",
+        "1 MB/s"
+      ],
+      "answer": 1,
+      "explain": "Divide bits by 8: 1,000,000,000 / 8 = 125,000,000 bytes per second = 125 MB/s."
+    },
+    {
+      "question": "A service receives 2,000 requests per second, and each spends 0.1 s in the system. By Little's law, how many requests are in flight?",
+      "options": [
+        "20",
+        "200",
+        "2,000",
+        "20,000"
+      ],
+      "answer": 1,
+      "explain": "In flight = arrival rate × time in the system = 2,000 × 0.1 = 200."
+    }
+  ],
+  "system-design-interviews/caching-and-async-work": [
+    {
+      "question": "In cache-aside, what should a write do to the cache after updating the database?",
+      "options": [
+        "Delete the cached key",
+        "Nothing",
+        "Extend the key's TTL",
+        "Write the value to the cache before the database"
+      ],
+      "answer": 0,
+      "explain": "Deleting forces the next read to reload from the database; two concurrent sets could leave the older value."
+    },
+    {
+      "question": "A queue delivers at least once. What must the consumer be?",
+      "options": [
+        "Single-threaded",
+        "Idempotent, so a repeated message has no extra effect",
+        "Faster than the producer",
+        "Stateless with no database"
+      ],
+      "answer": 1,
+      "explain": "At-least-once delivery can repeat messages, so processing must tolerate repeats."
+    },
+    {
+      "question": "What does the transactional outbox pattern fix?",
+      "options": [
+        "Cache stampedes",
+        "Losing or inventing events when a database write and a broker publish aren't atomic",
+        "Slow database queries",
+        "Hot partitions"
+      ],
+      "answer": 1,
+      "explain": "The event is written in the same transaction as the business change, and a relay publishes it afterwards."
+    }
+  ],
+  "system-design-interviews/data-at-scale": [
+    {
+      "question": "With hash(key) mod N, about what fraction of keys move when you go from 4 to 5 nodes?",
+      "options": [
+        "About 20%",
+        "About 50%",
+        "About 80%",
+        "None"
+      ],
+      "answer": 2,
+      "explain": "A key stays only if hash mod 4 equals hash mod 5: 4 residues out of 20, so about 80% move. Consistent hashing moves about 20%."
+    },
+    {
+      "question": "What does the C in CAP mean?",
+      "options": [
+        "Transactions keep the database's invariants",
+        "Linearizability: every read sees the latest write, as if there were one copy",
+        "Data is compressed",
+        "Every node is always reachable"
+      ],
+      "answer": 1,
+      "explain": "CAP consistency is linearizability. ACID consistency is a different idea."
+    },
+    {
+      "question": "A user writes to the leader, then reads from a lagging follower and doesn't see the change. Which guarantee is broken?",
+      "options": [
+        "Monotonic reads",
+        "Read-your-writes",
+        "Partition tolerance",
+        "Durability"
+      ],
+      "answer": 1,
+      "explain": "Read-your-writes means users always see their own writes. Fix it by reading from the leader for a while, or from a follower that has caught up."
+    }
+  ],
+  "system-design-interviews/worked-design-ticket-booking": [
+    {
+      "question": "In the design, what prevents two fans from holding the same seat?",
+      "options": [
+        "A 1-second cache on the seat map",
+        "A conditional UPDATE that only takes seats that are available or whose hold has expired, checked by row count",
+        "The CDN",
+        "Asking fans to refresh"
+      ],
+      "answer": 1,
+      "explain": "The conditional update runs on the primary; a concurrent update re-checks the WHERE clause and skips a seat that is already held."
+    },
+    {
+      "question": "Why is the waiting room the key part of the on-sale design?",
+      "options": [
+        "It stores the tickets",
+        "It turns about 200,000 chaotic requests per second into a few hundred controlled ones",
+        "It replaces the database",
+        "It makes payments faster"
+      ],
+      "answer": 1,
+      "explain": "Admitting fans at a fixed rate keeps seat-map loads and hold attempts in the hundreds per second."
+    },
+    {
+      "question": "A payment succeeds, but the confirming update changes fewer rows than the order has seats. What does the design do?",
+      "options": [
+        "Sells the seats anyway",
+        "Refunds automatically and tells the fan",
+        "Retries until the seats free up",
+        "Ignores the webhook"
+      ],
+      "answer": 1,
+      "explain": "The seats are no longer held by that hold, so the sale can't complete without overselling; refund instead."
+    }
   ]
 }
