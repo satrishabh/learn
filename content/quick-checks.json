@@ -2628,192 +2628,271 @@
   ],
   "behavioral-interviews/build-your-story-bank": [
     {
-      "question": "In a STAR answer, which part should be the longest?",
+      "question": "In a STAR answer, which part should take about half of your time?",
       "options": [
-        "Action: what you did and why",
-        "Situation: the background",
-        "Task: your responsibility",
-        "Result: the outcome"
+        "Situation",
+        "Task",
+        "Action",
+        "Result"
       ],
-      "answer": 0,
-      "explain": "Keep the setup brief; interviewers want to hear your own decisions and reasons."
+      "answer": 2,
+      "explain": "The Action is the evidence: what you did, the options you weighed and why. Keep the Situation to a sentence or two."
     },
     {
-      "question": "You cannot share a metric for a result. What does the lesson suggest?",
+      "question": "Why keep each story as bullet notes rather than a memorised script?",
       "options": [
-        "Describe a concrete before-and-after",
-        "Estimate a percentage that sounds plausible",
-        "Skip the result and end on the action",
-        "Say the result is confidential and move on"
+        "Interviewers mark scripted answers down automatically",
+        "A script sounds flat and breaks when you are interrupted",
+        "Notes let you change the facts to suit each question",
+        "Scripts make the answer too short to score well"
       ],
-      "answer": 0,
-      "explain": "A concrete before-and-after shows the outcome when numbers are not available."
+      "answer": 1,
+      "explain": "Interviewers interrupt with follow-ups. Notes let you adapt one real story without losing your place."
+    },
+    {
+      "question": "Asked for a time you improved something, which answer gives the strongest evidence?",
+      "options": [
+        "\"We moved to a new CI setup and builds got much faster.\"",
+        "\"I would measure the build first, then fix the slowest step.\"",
+        "\"I measured the pipeline, found the slow step and cut it from 40 to 12 minutes.\"",
+        "\"I'm someone who always looks for ways to improve things.\""
+      ],
+      "answer": 2,
+      "explain": "It is a real past event, in the first person, with a measurement and a result you could check."
     }
   ],
   "behavioral-interviews/tell-me-about-yourself": [
     {
-      "question": "What structure does the lesson suggest for \"Tell me about yourself\"?",
+      "question": "Which structure does the lesson recommend for \"Tell me about yourself\"?",
       "options": [
-        "Present, then relevant past, then why this role",
-        "Childhood, then education, then every job in order",
-        "Strengths, then weaknesses, then salary expectations",
-        "Your résumé read line by line"
+        "Childhood, education, then each job in date order",
+        "Present role, relevant past, then why this role",
+        "Strengths, weaknesses, then salary expectations",
+        "Hobbies first, then work history, then questions"
       ],
-      "answer": 0,
-      "explain": "It is a short introduction to your fit for the role, not a biography."
+      "answer": 1,
+      "explain": "Present, relevant past and why this role keeps it to about a minute and ties it to the job."
     },
     {
-      "question": "What should you do after about a minute?",
+      "question": "About how long should the main answer last before you stop and let the interviewer steer?",
       "options": [
-        "Stop and let the interviewer choose where to go deeper",
-        "Continue until you have covered every project",
-        "Ask the interviewer to describe their own career",
-        "Restart with a more detailed version"
+        "About 15 seconds",
+        "About one minute",
+        "About five minutes",
+        "As long as it takes to cover the CV"
       ],
-      "answer": 0,
-      "explain": "A short answer leaves room for the interviewer to steer towards what interests them."
+      "answer": 1,
+      "explain": "Roughly 60 to 90 seconds, or about 150 spoken words. The interviewer can then pick a thread to follow."
+    },
+    {
+      "question": "Why is \"I'm a hard worker looking for a new challenge\" a weak line?",
+      "options": [
+        "It is too specific to one employer",
+        "It could describe almost any candidate",
+        "It reveals too much personal information",
+        "It sounds too modest for a senior role"
+      ],
+      "answer": 1,
+      "explain": "Generic phrases carry no information. Replace them with something specific you own or achieved."
     }
   ],
   "behavioral-interviews/conflict-and-feedback": [
     {
-      "question": "What are interviewers looking for in a conflict story?",
+      "question": "What are interviewers mainly looking for in a disagreement story?",
       "options": [
-        "How you handled the disagreement and made progress",
-        "Proof that the other person was wrong",
-        "A story with no disagreement at all",
-        "How senior the other person was"
+        "Proof that you were right and the other person was wrong",
+        "How you understood the other view and reached a decision",
+        "That you avoid disagreeing with more senior colleagues",
+        "A story in which the conflict was never resolved"
       ],
-      "answer": 0,
-      "explain": "They want the shared goal, the different views and how you reached a decision, not a win over a colleague."
+      "answer": 1,
+      "explain": "They want a fair account of the other view, evidence rather than rank, and a decision you committed to."
     },
     {
-      "question": "What makes a strong answer to a question about feedback you received?",
+      "question": "In the model answer, what moved the tech lead to agree?",
       "options": [
-        "Showing you listened, acted and checked whether the change helped",
-        "Explaining why the feedback was unfair",
-        "Naming the person who gave it and their role",
-        "Saying you have never needed feedback"
+        "The candidate escalated the issue to their manager",
+        "A staging test showed the single-step plan failing",
+        "The team voted on the two options in a meeting",
+        "The deadline was moved so each plan could be tried"
       ],
-      "answer": 0,
-      "explain": "The lesson asks you to show the full loop: listening, acting and checking the result."
+      "answer": 1,
+      "explain": "Evidence settled it: running the one-step migration in staging with one service rolled back made every request fail."
+    },
+    {
+      "question": "Which ending makes a story about feedback you received strongest?",
+      "options": [
+        "\"I explained why the feedback didn't really apply to me.\"",
+        "\"I took the feedback on board and moved on.\"",
+        "\"I changed how I worked and checked later that it helped.\"",
+        "\"I asked for the feedback to be put in writing.\""
+      ],
+      "answer": 2,
+      "explain": "Show the full loop: what you heard, what you changed and how you confirmed the change worked."
     }
   ],
   "behavioral-interviews/failure-and-learning": [
     {
-      "question": "Which setback story fits the lesson's advice?",
+      "question": "Which story is the best choice for \"Tell me about a time you failed\"?",
       "options": [
-        "A real, bounded setback where you had meaningful responsibility",
-        "A strength described as a weakness, such as working too hard",
-        "A project that failed because of other people's mistakes",
-        "A disaster so large you had no part in fixing it"
+        "\"I work too hard and sometimes forget to take breaks.\"",
+        "A colleague's mistake that you had to clean up",
+        "A real, bounded setback where you owned part of it",
+        "A disaster that ended a project and a team"
       ],
-      "answer": 0,
-      "explain": "Choose a real setback you owned and can explain what changed afterwards; avoid disguised strengths and blame."
+      "answer": 2,
+      "explain": "Pick a real setback with consequences and meaningful responsibility, that you recovered from."
     },
     {
-      "question": "Must a good failure story end in success?",
+      "question": "Which lesson learned is most convincing to an interviewer?",
       "options": [
-        "No; a better habit or earlier communication is a useful result",
-        "Yes; interviewers only want stories with a happy ending",
-        "Yes; otherwise the story shows you cannot deliver"
+        "\"I learned to be more careful.\"",
+        "\"I learned that requirements always change.\"",
+        "\"I now add an edge-case list to every pull request.\"",
+        "\"I learned not to trust the test environment.\""
       ],
-      "answer": 0,
-      "explain": "The goal is credible reflection, not a perfect ending."
+      "answer": 2,
+      "explain": "A concrete, lasting practice, ideally with a later example of it working, shows real learning."
     }
   ],
   "devops-cloud-interviews/troubleshoot-systematically": [
     {
-      "question": "API errors rise after a deployment. What should a good troubleshooting answer put first?",
+      "question": "Errors jump right after a deploy. What is the best first mitigation?",
       "options": [
-        "Confirm the symptom with user-facing signals and protect users",
-        "Name the most likely root cause from the error graph",
-        "Restart every instance to clear the errors",
-        "Read the full application log from start to end"
+        "Restart every pod in the namespace",
+        "Save evidence, then roll back the deploy",
+        "Write a fix and deploy it straight away",
+        "Scale the database to a larger instance"
       ],
-      "answer": 0,
-      "explain": "Protect users first, then narrow the cause; do not guess a root cause from one graph."
+      "answer": 1,
+      "explain": "A rollback is quick and reversible. Keep logs first, because replaced pods take their logs with them."
     },
     {
-      "question": "Which mitigation does the lesson prefer while you are still investigating?",
+      "question": "Which are Google's four golden signals for a service?",
       "options": [
-        "A reversible one that reduces impact",
-        "A permanent fix to the suspected code",
-        "Deleting the affected instances",
-        "Waiting until the root cause is proven"
+        "Latency, traffic, errors and saturation",
+        "CPU, memory, disk and network",
+        "Utilisation, saturation, errors and uptime",
+        "Deploys, rollbacks, incidents and alerts"
       ],
       "answer": 0,
-      "explain": "A reversible mitigation reduces harm without locking you into a guess about the cause."
+      "explain": "The golden signals describe a service. The USE method (utilisation, saturation, errors) is for resources."
+    },
+    {
+      "question": "Why set --tail when running kubectl logs with a label selector?",
+      "options": [
+        "With a selector it shows only 10 lines per pod by default",
+        "Without it, kubectl follows the logs forever",
+        "It is required whenever --since is used",
+        "It stops kubectl from reading previous containers"
+      ],
+      "answer": 0,
+      "explain": "--tail defaults to all lines for one pod, but to 10 lines per pod when a selector is given."
     }
   ],
   "devops-cloud-interviews/explain-a-delivery-pipeline": [
     {
-      "question": "Why should a pipeline build an immutable artifact and identify it across environments?",
+      "question": "Why promote an image by digest rather than by tag?",
       "options": [
-        "So production runs the same build that passed the tests",
-        "So each environment can rebuild the code with its own settings",
-        "So the artifact can be edited after the security scan",
-        "So tests can be skipped in later environments"
+        "Digests are shorter and easier to type",
+        "A tag can be moved; a digest identifies fixed content",
+        "Registries delete tagged images after a week",
+        "Kubernetes can't pull images by tag"
       ],
-      "answer": 0,
-      "explain": "Promoting one identified artifact means what reaches production is exactly what was tested."
+      "answer": 1,
+      "explain": "Promoting the same digest guarantees production runs exactly what passed the tests."
     },
     {
-      "question": "Is a pipeline safe just because it is automated?",
+      "question": "How does OIDC improve how a CI job reaches the cloud?",
       "options": [
-        "No; you must say what stops promotion, how failures are seen and how to recover",
-        "Yes; automation removes human error, so it is safe by design",
-        "Yes, as long as every stage runs in under ten minutes"
+        "It encrypts long-lived keys stored as CI secrets",
+        "It issues a short-lived token trusted for that repository",
+        "It removes the need for any cloud permissions",
+        "It lets every job reuse an administrator's password"
       ],
-      "answer": 0,
-      "explain": "Safety comes from gates, observable failures and a recovery path, not from automation alone."
+      "answer": 1,
+      "explain": "The job exchanges an OIDC token for short-lived credentials, so no long-lived keys are stored."
+    },
+    {
+      "question": "With Flux or Argo CD managing a cluster, how should you roll back?",
+      "options": [
+        "Run kubectl rollout undo and leave it",
+        "Revert the commit in Git and let the controller apply it",
+        "Delete the Deployment and recreate it by hand",
+        "Push the old image under the current tag"
+      ],
+      "answer": 1,
+      "explain": "The controller reconciles the cluster to Git, so a manual change would be undone."
     }
   ],
   "devops-cloud-interviews/kubernetes-first-response": [
     {
-      "question": "Pods show an image-pull failure. Where does that signal point?",
+      "question": "A container's last state shows OOMKilled with exit code 137. What happened?",
       "options": [
-        "Image access or naming",
-        "Scheduling constraints or capacity",
-        "The application crashing at start-up",
-        "Too many replicas requested"
+        "The image could not be pulled",
+        "It exceeded its memory limit and was killed",
+        "Its readiness probe failed",
+        "No node had room to schedule it"
       ],
-      "answer": 0,
-      "explain": "An image-pull failure means the image cannot be fetched; pending pods point to scheduling and repeated restarts to the application."
+      "answer": 1,
+      "explain": "137 is 128 + 9, the SIGKILL signal. OOMKilled means the memory limit was exceeded."
     },
     {
-      "question": "How should you begin when a Kubernetes workload is unhealthy?",
+      "question": "What does a failing readiness probe do?",
       "options": [
-        "Start from the symptom, then check status, the object and its events",
-        "Restart every pod in the namespace to see if it clears",
-        "Scale the deployment to zero replicas and back up again",
-        "Delete the node the failing pods are running on"
+        "Restarts the container",
+        "Removes the pod from Service traffic",
+        "Deletes the pod and its logs",
+        "Moves the pod to another node"
+      ],
+      "answer": 1,
+      "explain": "Readiness controls load balancing. Liveness failures are what restart the container."
+    },
+    {
+      "question": "Which command shows the logs of the container that just crashed?",
+      "options": [
+        "kubectl logs POD --previous",
+        "kubectl describe deployment NAME",
+        "kubectl get pods -o wide",
+        "kubectl rollout history deployment/NAME"
       ],
       "answer": 0,
-      "explain": "The lesson says not to begin by restarting everything; take scoped, reversible action only after you understand its effect."
+      "explain": "--previous prints the logs of the last terminated container in the pod."
     }
   ],
   "devops-cloud-interviews/reliability-and-incidents": [
     {
-      "question": "When telling an incident story, what should you lead with?",
+      "question": "What is the error budget for a 99.9% SLO over 30 days, as full downtime?",
       "options": [
-        "Impact and response: how you detected, contained and restored it",
-        "The name of the engineer whose change caused the outage",
-        "The full technical root cause, in as much detail as possible",
-        "The monitoring and alerting tools your team happens to use"
+        "4.3 minutes",
+        "43.2 minutes",
+        "7.2 hours",
+        "8.8 hours"
       ],
-      "answer": 0,
-      "explain": "Lead with impact and response, then contributing conditions and follow-up, and keep it blameless."
+      "answer": 1,
+      "explain": "30 days is 43,200 minutes, and 0.1% of that is 43.2 minutes."
     },
     {
-      "question": "The interview scenario gives no availability target. How should you discuss an SLO?",
+      "question": "During an incident, what comes first?",
       "options": [
-        "Connect it to a user need and a decision, without inventing numbers",
-        "Quote 99.99% because it is the industry standard",
-        "Avoid mentioning reliability at all",
-        "Pick a number and defend it firmly"
+        "Finding the root cause",
+        "Mitigating the impact on users",
+        "Writing the postmortem",
+        "Identifying who made the change"
       ],
-      "answer": 0,
-      "explain": "Tie targets to user needs and decisions such as release risk; do not make up figures the scenario does not give."
+      "answer": 1,
+      "explain": "Mitigate first with a rollback, failover or flag. The root cause can wait until users are safe."
+    },
+    {
+      "question": "What makes a postmortem blameless?",
+      "options": [
+        "It is written without any names or dates",
+        "It treats a risky action as a gap in the system",
+        "It is shared only with the on-call engineer",
+        "It records human error as the root cause"
+      ],
+      "answer": 1,
+      "explain": "If one action could cause an outage, the system allowed it. The fix is a safeguard, not blame."
     }
   ],
   "forward-deployed-engineer/role-overview": [
@@ -3097,120 +3176,142 @@
   ],
   "coding-interviews/clarify-before-coding": [
     {
-      "question": "What should you do before reaching for an algorithm?",
+      "question": "Why ask about the maximum input size before choosing an approach?",
       "options": [
-        "Write the most efficient solution you know straight away",
-        "Restate the task and agree on its inputs, outputs, constraints and edge cases",
-        "Ask the interviewer which data structure to use",
-        "Start coding and fix misunderstandings later"
+        "It decides which programming language to use",
+        "It tells you which time complexity is fast enough",
+        "It shows how many test cases the interviewer has",
+        "It decides whether you may use the standard library"
       ],
       "answer": 1,
-      "explain": "A small clarification can change the right solution, so turn the request into a precise contract first."
+      "explain": "With n around 10^3, O(n^2) is fine. With n around 10^6, you need about O(n log n) or better."
     },
     {
-      "question": "Once the contract is clear, what is the recommended next step?",
+      "question": "In the worked example, why does the unclarified version return \"The\"?",
       "options": [
-        "Describe a simple approach before optimising it",
-        "Jump to the fastest known algorithm",
-        "Write tests for every possible input",
-        "Ask for the expected output of each test"
+        "\"The\" appears more often than any other word",
+        "Four words tie, and \"The\" was seen first",
+        "Capital letters always sort ahead of others",
+        "Punctuation is stripped before counting"
       ],
-      "answer": 0,
-      "explain": "A simple, correct approach gives you something to reason about before you optimise."
+      "answer": 1,
+      "explain": "Without lower-casing, The, cat, saw and dog all appear twice. most_common breaks the tie by first appearance."
+    },
+    {
+      "question": "Which clarifying question is most worth asking for \"find the most common word\"?",
+      "options": [
+        "\"Should the function have a docstring?\"",
+        "\"If two words tie, should I return all of them?\"",
+        "\"May I use a for loop instead of recursion?\"",
+        "\"Will the code be reviewed after the interview?\""
+      ],
+      "answer": 1,
+      "explain": "Ask questions that change the solution. Tie handling changes the return type and the result."
     }
   ],
   "coding-interviews/brute-force-to-better": [
     {
-      "question": "Your baseline repeatedly checks whether a value has been seen. Which structure does that repeated work suggest?",
+      "question": "In two-sum, what repeated work does the dict remove from the baseline?",
       "options": [
-        "A stack",
-        "A set",
-        "A sorted array",
-        "A queue"
+        "Sorting the list before every comparison",
+        "Scanning earlier items to see if the complement appeared",
+        "Copying the list on each pass of the outer loop",
+        "Recomputing the target for every pair of indices"
       ],
       "answer": 1,
-      "explain": "Repeated membership checks suggest a set, which answers them in constant average time."
+      "explain": "The inner loop asks whether target - x appeared earlier. A dict answers that in O(1) on average."
     },
     {
-      "question": "Repeated sums over ranges of an array suggest which technique?",
+      "question": "What does the faster two-sum pay in exchange for O(n) time?",
       "options": [
-        "Prefix sums",
-        "Recursion",
-        "A heap",
-        "Two stacks"
+        "O(n) extra memory for the dict",
+        "O(n log n) time to sort first",
+        "It only works on sorted input",
+        "It cannot handle duplicate values"
       ],
       "answer": 0,
-      "explain": "Precomputed prefix sums turn each range sum into one subtraction."
+      "explain": "The baseline uses O(1) extra space. The dict trades O(n) memory for the time saving."
     },
     {
-      "question": "Your straightforward solution already meets the stated limits. What should you do?",
+      "question": "For n = 2,000 and no matching pair, how many checks does the all-pairs baseline make?",
       "options": [
-        "Optimise it anyway to impress the interviewer",
-        "Say so and focus on correctness",
-        "Rewrite it with dynamic programming",
-        "Ask for larger limits"
+        "2,000",
+        "4,000,000",
+        "1,999,000",
+        "22,000"
       ],
-      "answer": 1,
-      "explain": "If the baseline meets the limits, say so and spend the time on correctness."
+      "answer": 2,
+      "explain": "It checks every pair once: n(n - 1)/2 = 2000 × 1999 / 2 = 1,999,000."
     }
   ],
   "coding-interviews/recognize-common-patterns": [
     {
-      "question": "Which pattern finds the shortest number of edges in an unweighted graph?",
+      "question": "A prompt asks for the longest subsequence (items may be skipped) with some property. What does that rule out?",
       "options": [
-        "Depth-first search",
-        "Breadth-first search",
-        "A stack",
-        "Dynamic programming"
+        "A hash map for counting",
+        "A sliding window",
+        "Dynamic programming",
+        "A depth-first search"
       ],
       "answer": 1,
-      "explain": "Breadth-first search reaches nodes in order of their distance in edges."
+      "explain": "A window covers a contiguous range. If the answer may skip items, a window does not fit."
     },
     {
-      "question": "Which pattern fits a contiguous range that expands and shrinks while keeping a rule?",
+      "question": "Why is the daily-temperatures monotonic stack O(n), despite the nested while loop?",
       "options": [
-        "Sliding window",
-        "Hash map",
-        "Heap",
-        "Binary search"
+        "The while loop runs at most once per day",
+        "Each index is pushed once and popped at most once",
+        "Temperatures are bounded, so the stack stays small",
+        "Python optimises nested loops into a single pass"
+      ],
+      "answer": 1,
+      "explain": "Total pops across the whole run can't exceed total pushes, which is n."
+    },
+    {
+      "question": "Why does is_balanced end with return not stack instead of return True?",
+      "options": [
+        "Openers left on the stack mean the text is unbalanced",
+        "An empty string must be reported as unbalanced",
+        "The stack holds closers that were never matched",
+        "Python returns None from a function without it"
       ],
       "answer": 0,
-      "explain": "A sliding window keeps a contiguous range that grows and shrinks."
-    },
-    {
-      "question": "You can't explain the invariant behind the pattern you chose. What does the lesson advise?",
-      "options": [
-        "Code it anyway and test it",
-        "Reconsider the pattern",
-        "Switch languages",
-        "Use dynamic programming instead"
-      ],
-      "answer": 1,
-      "explain": "If you cannot explain why each update preserves the invariant, the pattern may not fit."
+      "explain": "\"((\" never fails inside the loop. Only the leftover openers show it is unbalanced."
     }
   ],
   "coding-interviews/test-and-explain": [
     {
-      "question": "Which inputs should you trace after coding?",
+      "question": "Which test case exposed the bug in sorted(nums)[-2]?",
       "options": [
-        "Only the example from the prompt",
-        "A normal input, a boundary case and a case that exercises the tricky branch",
-        "Only the largest possible input",
-        "Random inputs chosen by the interviewer"
+        "[4, 9, 7]",
+        "[9, 9, 7]",
+        "[-3, -8]",
+        "[1, 2, 3]"
       ],
       "answer": 1,
-      "explain": "Together these cover the main path, the edges and the branch most likely to hide a bug."
+      "explain": "With a duplicate maximum, index -2 is the maximum again, not the largest value strictly below it."
     },
     {
-      "question": "You find a bug while tracing. What should you do?",
+      "question": "Why should first and second start at None rather than 0?",
       "options": [
-        "Quietly change the code and move on",
-        "Describe the failing case, fix it and rerun the trace",
-        "Start again from scratch",
-        "Leave it and mention it at the end"
+        "None makes the loop run faster",
+        "Starting at 0 gives a wrong answer for all-negative input",
+        "Python cannot compare integers with 0",
+        "None uses less memory than an integer"
       ],
       "answer": 1,
-      "explain": "Calm, visible debugging is better than silently changing code."
+      "explain": "For [-3, -8], no value beats 0, so a 0 start would return 0, which is not in the list."
+    },
+    {
+      "question": "What is the cost of the sort-based version compared with the one-pass fix?",
+      "options": [
+        "O(n log n) time and O(n) space, against O(n) and O(1)",
+        "O(n) time and O(1) space, against O(n log n) and O(n)",
+        "O(n^2) time and O(1) space, against O(n) and O(n)",
+        "Each is O(n) time, but sorting uses less memory"
+      ],
+      "answer": 0,
+      "explain": "sorted is O(n log n) and builds a new list. The fix makes one pass with two variables."
     }
   ],
   "coding-interviews/two-pointers-and-sliding-window": [
@@ -7016,109 +7117,131 @@
   ],
   "system-design-interviews/scope-the-design": [
     {
-      "question": "Which of these is a non-functional requirement?",
+      "question": "Which non-functional requirement is specific enough to change a design decision?",
       "options": [
-        "Users can create a short link",
-        "Redirects complete within 100 ms",
-        "Users can delete their links",
-        "Users can set a custom alias"
+        "\"The system should be fast.\"",
+        "\"Redirects in under 50 ms at p99, server-side.\"",
+        "\"The system should be highly available.\"",
+        "\"We should never lose any data at all.\""
       ],
       "answer": 1,
-      "explain": "Latency is a quality goal. The others are behaviours users need, which are functional requirements."
+      "explain": "A measurable target with a percentile tells you what to optimise and when you're done."
     },
     {
-      "question": "Why should you write your assumptions down?",
+      "question": "For the URL shortener, which number shapes the design most?",
       "options": [
-        "So the interviewer can correct them",
-        "Because every estimate must be exact",
-        "To avoid asking any questions",
-        "So you can skip the requirements"
-      ],
-      "answer": 0,
-      "explain": "Written assumptions let the interviewer steer you before you build on a wrong one."
-    },
-    {
-      "question": "When should you estimate scale?",
-      "options": [
-        "Always, before anything else, to as many digits as possible",
-        "When it changes a design choice, with units shown",
-        "Never: interviewers don't care about numbers",
-        "Only after the design is finished"
+        "The length of the longest URL",
+        "Reads outnumbering writes by about 100 to 1",
+        "The number of engineers on the team",
+        "The number of custom aliases per user"
       ],
       "answer": 1,
-      "explain": "Estimate only when it changes a decision, and show the units."
+      "explain": "A read-heavy redirect path drives caching and replica choices, so the read:write ratio matters most."
+    },
+    {
+      "question": "Why say what is out of scope early in the interview?",
+      "options": [
+        "So the interviewer can't add requirements later",
+        "So the remaining time goes on the hard parts",
+        "Because out-of-scope features must be drawn first",
+        "Because it shortens the interview for everyone"
+      ],
+      "answer": 1,
+      "explain": "Naming what you won't build focuses the session and invites the interviewer to correct you early."
     }
   ],
   "system-design-interviews/design-apis-and-data": [
     {
-      "question": "What should you explain before adding a database or a cache?",
+      "question": "Why might a URL shortener return 302 rather than 301 for redirects?",
       "options": [
-        "Its vendor and price",
-        "The access pattern it serves",
-        "How many replicas it will have",
-        "Nothing: add them early"
+        "302 responses are smaller and load faster",
+        "Browsers may cache 301, so clicks skip the counter",
+        "301 is not allowed for GET requests",
+        "302 lets the server change the short code"
       ],
       "answer": 1,
-      "explain": "A store or cache is justified by the reads and writes it serves."
+      "explain": "A cached 301 never reaches the service, which breaks click counting and can outlive a deleted link."
     },
     {
-      "question": "Which question belongs in API design for a create operation?",
+      "question": "What makes POST /links safe to retry after a timeout?",
       "options": [
-        "Which font the client uses",
-        "What happens when the same request is retried",
-        "How many engineers will build it",
-        "Which cloud region is cheapest"
+        "An Idempotency-Key that returns the first result",
+        "Returning 204 No Content instead of 201",
+        "Generating codes sequentially instead of randomly",
+        "Using offset pagination on the list endpoint"
+      ],
+      "answer": 0,
+      "explain": "The server stores the result per (owner, key), so a retried create returns the same link."
+    },
+    {
+      "question": "Why use keyset (cursor) pagination for \"list my links\"?",
+      "options": [
+        "It lets clients jump to any page number directly",
+        "Each page costs about the same however deep you go",
+        "It avoids the need for any index on the table",
+        "It returns pages in random order for fairness"
       ],
       "answer": 1,
-      "explain": "Retries, uniqueness, access control and pagination are all part of the API's behaviour."
+      "explain": "\"Rows after this cursor\" uses the index directly. Offsets get slower as they grow and shift when rows arrive."
     }
   ],
   "system-design-interviews/scale-and-reliability": [
     {
-      "question": "What should you trace through a simple architecture before adding complexity?",
+      "question": "Why must every call to a dependency have a timeout?",
       "options": [
-        "One read and one write",
-        "Every possible failure",
-        "The deployment pipeline",
-        "The billing flow only"
-      ],
-      "answer": 0,
-      "explain": "Tracing the critical read and write shows where the real bottleneck will be."
-    },
-    {
-      "question": "Which is a cost of adding a cache for a hot read?",
-      "options": [
-        "Writes become impossible",
-        "Reads may return stale data",
-        "The database must be removed",
-        "Requests can no longer time out"
+        "Timeouts make the dependency respond faster",
+        "A slow dependency can otherwise tie up every worker",
+        "Load balancers reject calls without a timeout",
+        "Timeouts replace the need for retries"
       ],
       "answer": 1,
-      "explain": "Each scaling choice adds costs; for a cache, the main one is stale data."
+      "explain": "Without a timeout, waiting requests pile up until the service can't answer even unrelated requests."
+    },
+    {
+      "question": "Which retry policy is safe?",
+      "options": [
+        "Retry immediately until the call succeeds",
+        "A few attempts with backoff and jitter, for safe operations",
+        "Retry every operation, including payments, three times at once",
+        "Never retry, and return an error on the first failure"
+      ],
+      "answer": 1,
+      "explain": "Bounded retries with backoff and jitter avoid amplifying an outage, and only repeat operations that are safe to repeat."
+    },
+    {
+      "question": "If the analytics store is down, what should happen to URL-shortener redirects?",
+      "options": [
+        "Fail them until analytics recovers",
+        "Keep working; click events may be dropped",
+        "Queue them until clicks can be recorded",
+        "Switch every redirect to a 301 response"
+      ],
+      "answer": 1,
+      "explain": "The core path must not depend on a non-core service, and the requirements allowed approximate counts."
     }
   ],
   "system-design-interviews/communicate-tradeoffs": [
     {
-      "question": "In what order should you present a design choice?",
+      "question": "Which four moves does the lesson use to present a decision?",
       "options": [
-        "Technology, then requirement",
-        "Requirement, option, trade-off, decision",
-        "Decision, then alternatives you rejected only if asked",
-        "Option, decision, requirement"
-      ],
-      "answer": 1,
-      "explain": "Start from the requirement that motivates the choice, then the option, its trade-off and your decision."
-    },
-    {
-      "question": "Where should you spend your deep-dive time?",
-      "options": [
-        "On the highest-risk path",
-        "Listing every technology you know",
-        "On the logging format",
-        "Evenly across every box"
+        "Requirement, options, trade-off, decision",
+        "Diagram, technology, cost, summary",
+        "Problem, solution, test, deploy",
+        "Assumption, estimate, cache, shard"
       ],
       "answer": 0,
-      "explain": "Deep dives belong on the riskiest path, not on a tour of technologies."
+      "explain": "Tie the choice to a requirement, compare two real options, state the cost and pick one."
+    },
+    {
+      "question": "The interviewer asks \"What if the cache goes down?\" What is it usually?",
+      "options": [
+        "A sign that your design is wrong and must be replaced",
+        "A probe inviting you to show a failure mode",
+        "A hint to remove the cache from the design",
+        "A signal that the interview is nearly over"
+      ],
+      "answer": 1,
+      "explain": "Pushback is often a probe. Answer it and keep the design, unless the interviewer has shown it to be wrong."
     }
   ],
   "system-design-interviews/capacity-estimation": [
@@ -7569,51 +7692,40 @@
   ],
   "sql-interviews/read-the-schema": [
     {
-      "question": "What should you identify about each table before writing SQL?",
+      "question": "A table has PRIMARY KEY (order_id, product_id). What is its grain?",
       "options": [
-        "Its row count",
-        "Its grain: what one row represents",
-        "Its storage engine",
-        "When it was last vacuumed"
-      ],
-      "answer": 1,
-      "explain": "The grain, the columns that identify a row, and how tables relate come first."
-    },
-    {
-      "question": "Which mistake does stating the output grain help you avoid?",
-      "options": [
-        "Returning the right columns at the wrong level of detail",
-        "Syntax errors",
-        "Choosing the wrong database",
-        "Slow queries"
-      ],
-      "answer": 0,
-      "explain": "Many incorrect answers return the right columns at the wrong level of detail."
-    },
-    {
-      "question": "Why write a tiny example by hand when a relationship is unclear?",
-      "options": [
-        "It makes the query faster",
-        "It replaces testing the query",
-        "It reveals whether you need a join, an aggregation or a subquery",
-        "It defines the indexes"
+        "One row per order",
+        "One row per product",
+        "One product within one order",
+        "One row per customer"
       ],
       "answer": 2,
-      "explain": "A small hand-made example shows the shape of the relationship before you commit to a query."
+      "explain": "A composite key means one row per pair: each product line of each order."
+    },
+    {
+      "question": "In the example, orders has 4 rows but only 2 distinct customer_ids for 3 customers. What follows?",
+      "options": [
+        "Each customer placed exactly one order",
+        "\"Each customer\" needs a LEFT JOIN from customers",
+        "The orders table has duplicate primary keys",
+        "Customers and orders can't be joined"
+      ],
+      "answer": 1,
+      "explain": "One customer has no orders, so an inner join would drop them from a per-customer result."
+    },
+    {
+      "question": "Why can joining orders to order_items inflate an order-level total?",
+      "options": [
+        "The join removes orders that have no items",
+        "Each order repeats once per item row",
+        "order_items has no primary key",
+        "Joins always return rows in random order"
+      ],
+      "answer": 1,
+      "explain": "Joining towards the many side changes the grain, so an order-level value is summed once per item."
     }
   ],
   "sql-interviews/joins-and-aggregates": [
-    {
-      "question": "Rows from the left table must remain even without a match. Where does a filter on the right-hand table go?",
-      "options": [
-        "In the WHERE clause",
-        "In the ON clause",
-        "In HAVING",
-        "In ORDER BY"
-      ],
-      "answer": 1,
-      "explain": "A right-table filter in WHERE removes the null-filled rows and turns the LEFT JOIN back into an inner join."
-    },
     {
       "question": "After customers LEFT JOIN orders, what does COUNT(*) report for a customer with no orders?",
       "options": [
@@ -7626,15 +7738,26 @@
       "explain": "The customer still has one null-filled row. COUNT(o.order_id) skips the null and reports 0."
     },
     {
-      "question": "Which clause filters groups after GROUP BY?",
+      "question": "A customer has 2 orders and 3 tickets. Joining both tables directly gives how many rows for them?",
       "options": [
-        "WHERE",
-        "HAVING",
-        "ON",
-        "LIMIT"
+        "2",
+        "3",
+        "5",
+        "6"
+      ],
+      "answer": 3,
+      "explain": "Two one-to-many joins multiply: 2 × 3 = 6 rows, so counts and sums are inflated."
+    },
+    {
+      "question": "What is the reliable fix for fan-out across two child tables?",
+      "options": [
+        "Add DISTINCT to the outer SELECT",
+        "Aggregate each child per customer, then join",
+        "Replace LEFT JOIN with INNER JOIN",
+        "Move the filters from ON into WHERE"
       ],
       "answer": 1,
-      "explain": "WHERE filters individual rows before grouping; HAVING filters groups afterwards."
+      "explain": "Pre-aggregated derived tables have one row per customer, so joining them can't multiply anything."
     }
   ],
   "sql-interviews/window-functions": [
@@ -7674,37 +7797,37 @@
   ],
   "sql-interviews/nulls-and-query-review": [
     {
-      "question": "How should you test whether a column is null?",
+      "question": "Which condition counts rows where rating is not 5, including rows with no rating?",
       "options": [
-        "column = NULL",
-        "column IS NULL",
-        "column IN (NULL)",
-        "column == NULL"
-      ],
-      "answer": 1,
-      "explain": "Comparing with = NULL gives unknown, which WHERE does not keep."
-    },
-    {
-      "question": "What does x NOT IN (subquery) return when the subquery's results contain a null?",
-      "options": [
-        "No rows",
-        "Every row",
-        "Only the rows where x is null",
-        "An error"
-      ],
-      "answer": 0,
-      "explain": "The comparison with the null is unknown, so NOT IN is never true. Prefer NOT EXISTS."
-    },
-    {
-      "question": "When is adding a COALESCE default appropriate?",
-      "options": [
-        "Always, on every nullable column",
-        "Never",
-        "When the fallback makes sense for the requirement, not just to hide missing data",
-        "Only inside ORDER BY"
+        "rating <> 5",
+        "rating != 5",
+        "rating IS DISTINCT FROM 5",
+        "NOT rating = 5"
       ],
       "answer": 2,
-      "explain": "Use a default only when you can explain why it is right for the requirement."
+      "explain": "Comparisons with NULL are unknown and WHERE drops them. IS DISTINCT FROM treats NULL as a value."
+    },
+    {
+      "question": "In PostgreSQL, where do NULLs appear with ORDER BY avg_rating DESC?",
+      "options": [
+        "First, before every non-null value",
+        "Last, after every non-null value",
+        "Wherever they were inserted",
+        "They are removed from the result"
+      ],
+      "answer": 0,
+      "explain": "PostgreSQL sorts nulls last ascending and first descending. Add NULLS LAST for a top list."
+    },
+    {
+      "question": "What does count(*) FILTER (WHERE rating = 5) / NULLIF(count(rating), 0) return for a product with no ratings?",
+      "options": [
+        "0",
+        "NULL",
+        "A division-by-zero error",
+        "1"
+      ],
+      "answer": 1,
+      "explain": "NULLIF turns the zero denominator into NULL, and dividing by NULL gives NULL instead of an error."
     }
   ],
   "sql-interviews/subqueries-ctes-anti-joins": [

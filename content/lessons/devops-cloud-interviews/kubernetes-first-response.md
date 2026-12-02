@@ -1,11 +1,108 @@
-## First response in Kubernetes
+**Baseline:** Kubernetes and kubectl 1.37. **Prerequisites:** steps 1 and 2, and basic Kubernetes objects:
+Pods, Deployments and Services.
 
-When a workload is unhealthy, start with the user's symptom and the affected service. Then move from broad status to the specific object and recent events; do not begin by restarting everything.
+## What interviewers check
 
-Check whether pods are scheduled and ready, inspect events and container state, and compare the desired replica count with what is running. Distinguish common signals: an image-pull failure points toward image access or naming; repeated restarts call for logs and termination details; pending pods may indicate scheduling constraints or capacity.
+"Pods for a service keep restarting. Walk me through it." Interviewers check that you:
 
-Use a reversible, scoped action only after understanding its likely effect. Verify the service recovers and report what evidence is still missing.
+- start from the **user impact** and the affected service, not from `kubectl delete pod`;
+- move from **broad to specific**: Deployment, then pods, then one pod's events, state and logs;
+- read the **status and exit details** correctly and know what each usually means;
+- choose a **scoped, reversible** fix, and verify that the service recovers;
+- know what **evidence** you would still need for the root cause.
+
+## Read the status
+
+`kubectl get pods` tells you which kind of problem you have. Each status points to a different next command.
+
+| What you see | Usually means | Look at |
+|---|---|---|
+| `Pending` | No node fits: not enough CPU or memory for the requests, taints, affinity, or an unbound volume | `describe pod`, the `FailedScheduling` event |
+| `ErrImagePull`, `ImagePullBackOff` | Wrong image name or tag, missing registry credentials, registry unreachable | `describe pod` events |
+| `CrashLoopBackOff` | The container starts and exits again and again. Kubernetes waits longer between restarts each time | `logs --previous`, and the last state and exit code in `describe` |
+| Last state `OOMKilled`, exit code 137 | The container went over its memory limit and was killed | Memory limit against real usage; a leak or a spike |
+| `Running` but `0/1` ready | The readiness probe fails, so the pod receives no Service traffic | Probe events in `describe`, and the EndpointSlices |
+| `CreateContainerConfigError` | A referenced ConfigMap, Secret or key does not exist | `describe pod` events |
+
+Two distinctions interviewers like. A failing **liveness** probe restarts the container. A failing **readiness**
+probe only removes the pod from load balancing. And exit code 137 is 128 + 9, the `SIGKILL` signal: an
+out-of-memory kill or a kill after the grace period ran out.
+
+## A troubleshooting walk-through
+
+**Scenario:** after a deploy, `content-service` in the `prod` namespace has pods in `CrashLoopBackOff`, and some
+requests fail.
+
+**1. Is the rollout healthy? How many replicas are ready, compared with the desired count?**
+
+```bash
+kubectl get deployment content-service -n prod
+kubectl rollout status deployment/content-service -n prod --timeout=30s
+kubectl get pods -n prod -l app=content-service -o wide
+```
+
+A rolling update stops making progress when new pods never become ready, and the old pods it hasn't replaced keep
+serving. With the default `maxUnavailable` of 25%, the service may be degraded but not down. Say so: it changes how
+urgent the fix is.
+
+**2. Why is one pod failing?** Read its events and its last terminated state:
+
+```bash
+kubectl describe pod content-service-7d9f8c6b5-x2k4q -n prod
+kubectl events -n prod --for pod/content-service-7d9f8c6b5-x2k4q
+```
+
+**3. What did the crashed container say?** `--previous` shows the logs of the last terminated container, which is
+the one that crashed:
+
+```bash
+kubectl logs content-service-7d9f8c6b5-x2k4q -n prod --previous
+```
+
+**4. Is traffic reaching only ready pods?**
+
+```bash
+kubectl get endpointslices -n prod -l kubernetes.io/service-name=content-service
+```
+
+**5. Mitigate, then verify.** Suppose the logs show `missing required setting DATABASE_URL`: the new version expects
+configuration that was never added. The quickest safe step is to roll back, then fix the configuration and roll
+forward.
+
+```bash
+kubectl rollout undo deployment/content-service -n prod
+kubectl rollout status deployment/content-service -n prod --timeout=5m
+```
+
+## Weak and strong answers
+
+**Weak:** "I'd delete the pods so they restart, and if that doesn't work, restart the nodes."
+
+**Strong:** "First, impact: is the service degraded or down? I'd compare ready replicas with desired, and check
+the error rate. Then I'd look at one failing pod. Its status tells me which branch I'm on. For `CrashLoopBackOff`
+I want the exit code and the logs from the previous container. A 137 with `OOMKilled` points to memory. An app
+error at startup points to configuration or a dependency. If this started with a deploy, I'd roll back first. It's
+one command and easy to reverse. Then I'd find the cause in the logs I saved, and add a check so the pipeline
+catches it next time."
+
+## Traps
+
+- **Deleting pods as a first step.** The Deployment recreates them in the same broken state, and you lose the
+  previous container's logs.
+- **Raising limits blindly.** Doubling memory hides a leak, which then returns later and bigger.
+- **Confusing liveness with readiness.** A liveness probe that checks the database restarts every pod when the
+  database is slow.
+- **Debugging the wrong namespace or context.** Check `kubectl config current-context` and pass `-n` explicitly.
+- **Forgetting the user.** Pod status is the means. The error rate is what you are fixing.
 
 ## Practise it
 
-**Practice:** Explain how you would investigate a deployment whose pods are repeatedly restarting.
+**Practice:** For each status in the table, say the first command you would run and one possible fix, in under 30
+seconds each. Then explain aloud how you'd investigate a Deployment whose new pods stay `Running` but `0/1`
+ready, while the old pods still serve traffic.
+
+## References
+- [Debug pods (Kubernetes)](https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/)
+- [Pod lifecycle: phases, container states and restart back-off](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/)
+- [Liveness, readiness and startup probes](https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/)
+- [`kubectl events`](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_events/)
