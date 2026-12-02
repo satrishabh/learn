@@ -505,7 +505,7 @@
           {
             "id": 51,
             "slug": "modern-patterns",
-            "title": "Modern Java patterns and clean code",
+            "title": "Java 17 to 21 features: switch, record patterns and text blocks",
             "step": 7,
             "stage": "ADVANCED"
           },

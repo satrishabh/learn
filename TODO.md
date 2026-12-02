@@ -44,8 +44,8 @@ their expected output is written down.
 | C2 | Java interviews: core APIs | INTERMEDIATE: collections internals (HashMap); generics; lambdas, streams and Optional; coding rounds in idiomatic Java | done 2026-12-03 |
 | C3 | Java interviews: depth | ADVANCED: concurrency; JVM memory, class loading and GC; Spring and Spring Boot | done 2026-12-03 |
 | C4 | Java interviews: senior | DEEP_DIVE: production debugging scenarios; a full mock interview and a two-week plan. 6 practice exercises and 32 quick-check questions; a card on the Interview prep page; topic added to the Backend path | done 2026-12-03 |
-| C5 | Thin Java lessons | Expand `oop-records` (0.5 KB), `modern-patterns`, `jvm-internals` (under 1 KB) to the depth of the other Java lessons, and merge or differentiate the two "Modern Java patterns and clean code" lessons | next |
-| C6 | More language interviews | Python, Node.js/TypeScript and Go interview topics in the same shape as Java interviews | later |
+| C5 | Thin Java lessons | Expand `oop-records` (0.5 KB), `modern-patterns`, `jvm-internals` (under 1 KB) to the depth of the other Java lessons, and merge or differentiate the two "Modern Java patterns and clean code" lessons | done 2026-12-03: all three rewritten with verified examples and quick checks; lesson 51 retitled "Java 17 to 21 features: switch, record patterns and text blocks" |
+| C6 | More language interviews | Python, Node.js/TypeScript and Go interview topics in the same shape as Java interviews | in progress |
 | C7 | Deeper interview tracks | Coding, SQL and system design interview topics: more worked problems (4 lessons each today) | later |
 | C8 | Quick checks everywhere | Quick checks for the lessons that have none (175 of 202 today) | later |
 

@@ -1200,5 +1200,110 @@
       "answer": 1,
       "explain": "A 1 is a correct definition, a 2 adds an example or mechanism, and a 3 adds the trade-off and when to use it."
     }
+  ],
+  "java/oop-records": [
+    {
+      "question": "Two Book records are created with the same isbn and title. What does equals return?",
+      "options": [
+        "true, because records compare all components",
+        "false, because they are different objects",
+        "It depends on whether you overrode hashCode",
+        "It does not compile"
+      ],
+      "answer": 0,
+      "explain": "Records generate equals, hashCode and toString from their components, so equal data means equal records."
+    },
+    {
+      "question": "Where should a record validate and normalise its inputs?",
+      "options": [
+        "In a setter",
+        "In a compact constructor",
+        "In toString",
+        "In an interface default method"
+      ],
+      "answer": 1,
+      "explain": "The compact constructor runs before the fields are assigned and may reassign the parameters. Records have no setters."
+    },
+    {
+      "question": "Shelf.books() returns its internal ArrayList directly. What is the risk?",
+      "options": [
+        "None: the field is final",
+        "Callers can add books and break the capacity rule without calling add",
+        "The list becomes immutable",
+        "Records stop working"
+      ],
+      "answer": 1,
+      "explain": "final stops the field being reassigned, not the list being changed. Return a copy such as List.copyOf."
+    }
+  ],
+  "java/modern-patterns": [
+    {
+      "question": "A switch over a sealed interface handles every permitted record with no default. What happens when a new permitted record is added?",
+      "options": [
+        "It falls into an implicit default",
+        "The switch no longer compiles until the new case is handled",
+        "It throws at run time only",
+        "Nothing changes"
+      ],
+      "answer": 1,
+      "explain": "The compiler checks exhaustiveness over the sealed hierarchy, so the missing case becomes a compile error."
+    },
+    {
+      "question": "What does a switch with pattern cases do with a null input when there is no case null?",
+      "options": [
+        "Matches the first case",
+        "Throws NullPointerException",
+        "Returns null",
+        "Skips the switch"
+      ],
+      "answer": 1,
+      "explain": "Without an explicit case null, switch throws NullPointerException on a null selector."
+    },
+    {
+      "question": "What does list.reversed() return on a Java 21 List?",
+      "options": [
+        "A reversed copy",
+        "A reversed view of the same list",
+        "An unmodifiable sorted list",
+        "A Stream"
+      ],
+      "answer": 1,
+      "explain": "Sequenced collections return a view; changes to the list are visible through it."
+    }
+  ],
+  "java/jvm-internals": [
+    {
+      "question": "The example allocates about 640 MB with -Xmx256m and does not fail. Why?",
+      "options": [
+        "The JVM ignores -Xmx for arrays",
+        "Young collections reclaim chunks that are no longer reachable",
+        "The chunks are stored on the stack",
+        "Metaspace holds the overflow"
+      ],
+      "answer": 1,
+      "explain": "Only reachable objects need heap space. Unreferenced chunks are reclaimed by young collections."
+    },
+    {
+      "question": "Why is a freshly started Java service slower for its first requests?",
+      "options": [
+        "The heap starts full",
+        "Code runs in the interpreter until the JIT compiles hot methods",
+        "Garbage collection is disabled at start-up",
+        "Class files are downloaded"
+      ],
+      "answer": 1,
+      "explain": "Tiered compilation compiles hot code after it has run for a while, so performance improves as the JVM warms up."
+    },
+    {
+      "question": "Which tool shows what is holding on to heap memory?",
+      "options": [
+        "jcmd <pid> Thread.print",
+        "A heap dump (jcmd <pid> GC.heap_dump) opened in a heap analyser",
+        "java -version",
+        "-XX:+UseZGC"
+      ],
+      "answer": 1,
+      "explain": "A heap dump records every object and its references, so the analyser can show retained sizes and paths to GC roots."
+    }
   ]
 }
