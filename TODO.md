@@ -26,10 +26,10 @@ Updated 2026-11-30. Learn is a static site with no server, like Beltaly. The con
 
 | # | Owner | Task | Done when |
 |---|---|---|---|
-| 1 | Claude | Repo public, Pages source = GitHub Actions, first deploy | https://satrishabh.github.io/learn/ serves |
-| 2 | you | DNS for sarvaikam.com: `learn` CNAME → `satrishabh.github.io` (replacing the A record to the AKS ingress) | `nslookup learn.sarvaikam.com` → github.io |
-| 3 | Claude | Repo variable `CUSTOM_DOMAIN=learn.sarvaikam.com`, Pages custom domain, re-run, Enforce HTTPS once the certificate is issued | https://learn.sarvaikam.com from Pages |
-| 4 | you | After a few days: delete the `sarvaikam` project in the AIO portal (it cascades to the cluster release) and remove the learn rule from `dev/native-applications` | cluster release gone |
+| 1 | Claude | Repo public, Pages source = GitHub Actions, first deploy | done 2026-11-30 |
+| 2 | you | DNS for sarvaikam.com (Hostinger): `learn` → GitHub Pages | done 2026-12-03 as A records 185.199.109/110/111.153; add the fourth, 185.199.108.153 (or switch to a CNAME to `satrishabh.github.io`) |
+| 3 | Claude | Repo variable `CUSTOM_DOMAIN=learn.sarvaikam.com`, Pages custom domain, re-run, Enforce HTTPS | done 2026-12-03: https://learn.sarvaikam.com serves from Pages; certificate valid until 2027-03-03 (GitHub renews it) |
+| 4 | you | From about 2026-12-06: delete the `sarvaikam` project in the AIO portal (it cascades to the cluster release) and remove the learn rule from `dev/native-applications` | cluster release gone |
 | 5 | Claude | Optional: remove `services/`, `docker/`, `deploy/` and `infra/` and the server-only pages, if the server build is no longer wanted | PR merged |
 
 ## Content schedule
