@@ -4649,50 +4649,72 @@
   ],
   "aws/serverless": [
     {
-      "question": "Which services decouple producers from consumers in an event-driven design?",
+      "question": "Why does the lesson's handler create the DynamoDB table object once, outside the per-request code path?",
       "options": [
-        "Step Functions",
-        "SQS and EventBridge",
-        "API Gateway",
-        "Provisioned concurrency"
+        "Lambda reuses the execution environment, so later requests skip that setup work",
+        "DynamoDB rejects a second connection from the same function within one minute",
+        "Code inside the handler can't read environment variables such as TABLE_NAME",
+        "API Gateway only invokes code that is defined at the top level of the module"
       ],
-      "answer": 1,
-      "explain": "Queues and event buses let producers send events without waiting for consumers. Step Functions orchestrates steps, and API Gateway handles HTTP."
+      "answer": 0,
+      "explain": "Code outside the handler runs once per execution environment, during the cold start. Warm requests reuse the client, which saves time on every call."
     },
     {
-      "question": "A Java Lambda is slow on its first requests after being idle. What helps?",
+      "question": "A Lambda function behind an HTTP API sometimes needs 45 seconds to answer. What happens to those requests?",
       "options": [
-        "Raising its timeout to 15 minutes",
-        "Putting Step Functions in front of it",
-        "Provisioned concurrency or SnapStart",
-        "Raising the per-account concurrency limit"
+        "They succeed, because Lambda allows a timeout of up to 30 minutes",
+        "They fail at the API, which waits at most 30 seconds for its integration",
+        "They succeed once you enable SnapStart on a published version",
+        "They are retried twice by Lambda and then sent to a dead-letter queue"
+      ],
+      "answer": 1,
+      "explain": "Lambda can run for longer, but an HTTP API waits at most 30 seconds for the integration. Long work belongs behind a queue or a workflow."
+    },
+    {
+      "question": "What does ConditionExpression=\"attribute_not_exists(id)\" add to the PUT handler's put_item call?",
+      "options": [
+        "It makes the write faster by skipping the table's index updates",
+        "It converts Python floats into Decimal values before writing",
+        "It makes the write create-only, so an existing lesson is never overwritten",
+        "It retries the write automatically when DynamoDB throttles the request"
       ],
       "answer": 2,
-      "explain": "The delay is a cold start. Provisioned concurrency keeps instances warm, and SnapStart speeds up Java start-up."
+      "explain": "put_item overwrites by default. With the condition, a second write with the same id fails with ConditionalCheckFailedException, which the handler turns into a 409."
     }
   ],
   "aws/well-architected": [
     {
-      "question": "Which Well-Architected pillar covers multi-AZ, backups, health checks and tested restores?",
+      "question": "In what order does the lesson suggest using the cost levers?",
       "options": [
-        "Performance efficiency",
-        "Operational excellence",
-        "Sustainability",
-        "Reliability"
+        "Buy a Savings Plan first, then right-size, then delete waste",
+        "Right-size first, then delete waste, then move everything to Spot",
+        "Move to Spot first, then buy a Savings Plan, then right-size",
+        "Delete waste, right-size, match pricing to the workload, then commit"
       ],
       "answer": 3,
-      "explain": "Reliability is about keeping the workload running and recovering from failure."
+      "explain": "Each step changes what the next one should buy. Committing to a Savings Plan before right-sizing locks in spending on capacity you don't need."
     },
     {
-      "question": "Why tag every resource with `project`, `env` and `owner` and enable cost allocation tags?",
+      "question": "You tagged resources with project yesterday, but Cost Explorer can't group spend by project. What is the likely cause?",
       "options": [
-        "So spending can be broken down and traced to whoever owns it",
-        "Because untagged resources are billed at a higher rate",
-        "So AWS can apply Savings Plans automatically",
-        "Because Budgets cannot be created without tags"
+        "The tag key hasn't been activated as a cost allocation tag yet",
+        "Cost Explorer can only group spend by service and account",
+        "Tags only work on resources created by CloudFormation",
+        "The budget for the account has no FORECASTED notification"
       ],
       "answer": 0,
-      "explain": "Cost allocation tags let billing tools split spend by project, environment and owner, which makes surprises easy to trace."
+      "explain": "User-defined tags must be activated as cost allocation tags. Keys can take up to 24 hours to appear for activation and up to 24 more to activate, and earlier costs stay untagged."
+    },
+    {
+      "question": "Your monthly budget's 80% alert fires. What happens to your running resources?",
+      "options": [
+        "AWS stops all EC2 and RDS instances in the account",
+        "New resources are blocked until the next month starts",
+        "Nothing, unless you configured a budget action",
+        "The account switches to a cheaper Savings Plan rate"
+      ],
+      "answer": 2,
+      "explain": "A budget only alerts. To act automatically, add a budget action, such as applying a deny policy or stopping chosen EC2 or RDS instances."
     }
   ],
   "azure/hierarchy-identity": [
@@ -4837,50 +4859,72 @@
   ],
   "azure/serverless-integration": [
     {
-      "question": "You need reliable queues with ordering and dead-lettering. Which service fits?",
+      "question": "A Service Bus-triggered function throws an exception on every attempt for one message. With default settings, what happens?",
       "options": [
-        "Event Grid",
-        "Event Hubs",
-        "Logic Apps",
-        "Service Bus"
+        "The message is deleted after the first failure",
+        "After 10 deliveries it moves to the dead-letter queue",
+        "The function is disabled until someone restarts it",
+        "Service Bus retries it every 12 hours for 24 hours"
       ],
-      "answer": 3,
-      "explain": "Service Bus provides queues and topics with ordering and dead-lettering. Event Grid routes lightweight events, and Event Hubs is for high-throughput streams."
+      "answer": 1,
+      "explain": "The runtime abandons the message on failure and the delivery count rises. At the default maximum delivery count of 10, Service Bus moves it to the dead-letter queue."
     },
     {
-      "question": "How should a Function get a database password?",
+      "question": "Why does the handler in the worked example record message IDs it has processed?",
       "options": [
-        "From Key Vault, using a managed identity so the code handles no credentials",
-        "From an app setting containing the plain password",
-        "From a constant in `function_app.py`",
-        "From a query string parameter on each request"
+        "Service Bus refuses to complete a message that has no stored ID",
+        "Event Grid needs the IDs to build its retry schedule",
+        "The Functions runtime only logs messages whose IDs are stored",
+        "Messages can be delivered more than once, so handlers must be idempotent"
+      ],
+      "answer": 3,
+      "explain": "Both Service Bus and Event Grid deliver at least once. Skipping IDs already processed stops a duplicate from saving progress twice."
+    },
+    {
+      "question": "Which service fits 'react when a blob is created in a storage account'?",
+      "options": [
+        "Event Grid, which pushes small events to subscribers",
+        "Event Hubs, which stores a partitioned stream for replay",
+        "Service Bus sessions, which keep related messages in order",
+        "Logic Apps, which replaces the storage account's own events"
       ],
       "answer": 0,
-      "explain": "Key Vault holds the secret and the managed identity authenticates to it, so no credential ever appears in code or config."
+      "explain": "Event Grid routes events such as 'blob created' to subscribers. Service Bus suits commands that must not be lost, and Event Hubs suits high-volume streams."
     }
   ],
   "azure/governance": [
     {
-      "question": "You want to enforce allowed regions and required tags across a subscription. Which service does that?",
+      "question": "You assign a policy with the deny effect. What happens to existing resources that break the rule?",
       "options": [
-        "Defender for Cloud",
-        "Azure Policy",
-        "Cost Management + Budgets",
-        "Reserved Instances"
-      ],
-      "answer": 1,
-      "explain": "Azure Policy enforces rules such as allowed regions or required tags, and can auto-remediate. Defender for Cloud scores security posture."
-    },
-    {
-      "question": "A production VM runs at the same size all year. Which saving fits it?",
-      "options": [
-        "Auto-shutdown every evening",
-        "A budget alert at 80% of spend",
-        "Reserved Instances or a Savings Plan",
-        "A landing zone"
+        "Azure deletes them during the next compliance scan",
+        "They are moved to a quarantine resource group",
+        "They keep running and are reported as non-compliant",
+        "They are locked as ReadOnly until they are fixed"
       ],
       "answer": 2,
-      "explain": "Reservations and Savings Plans discount steady, predictable use. Auto-shutdown is for dev VMs that can be off."
+      "explain": "Policy checks requests as they arrive. Existing resources are only reported as non-compliant; modify and deployIfNotExists can fix them through a remediation task."
+    },
+    {
+      "question": "Why does the 'Inherit a tag from the resource group if missing' assignment need --mi-system-assigned and a role?",
+      "options": [
+        "Every policy assignment needs an identity to be evaluated",
+        "Its modify effect changes resources, which needs a permitted identity",
+        "Tags can only be read by a managed identity with the Reader role",
+        "Built-in policies run under the identity of the person who assigned them"
+      ],
+      "answer": 1,
+      "explain": "Effects that change resources, modify and deployIfNotExists, act through the assignment's managed identity, which needs a role with permission to make the change."
+    },
+    {
+      "question": "What is the main governance benefit of an Azure landing zone's management group hierarchy?",
+      "options": [
+        "Policies assigned high up apply to every new subscription automatically",
+        "Each subscription gets its own Entra ID tenant for isolation",
+        "Resources in different management groups can't share a region",
+        "Budgets set on a management group stop resources when exceeded"
+      ],
+      "answer": 0,
+      "explain": "Assign security and tagging initiatives once on the top management groups, and every subscription placed below them is governed from the moment it is created."
     }
   ],
   "gcp/projects-iam": [
@@ -5025,98 +5069,142 @@
   ],
   "gcp/bigquery": [
     {
-      "question": "Why should you avoid `SELECT *` in BigQuery?",
+      "question": "On a table that isn't clustered, why doesn't adding LIMIT 10 make an on-demand query cheaper?",
       "options": [
-        "BigQuery rejects queries that use `*`",
-        "It stops the query from using partitions",
-        "It disables the query cache",
-        "BigQuery is columnar, so you pay for every column you read"
+        "LIMIT is applied before the columns are read from storage",
+        "On-demand billing charges a fixed price for every query",
+        "BigQuery still reads the full columns; LIMIT only trims the result",
+        "LIMIT turns off partition pruning for the whole query"
       ],
-      "answer": 3,
-      "explain": "Charges are based on data scanned, and each extra column adds bytes. Select only the columns you need."
+      "answer": 2,
+      "explain": "Bytes processed depend on the columns read across the partitions scanned. On a non-clustered table, LIMIT doesn't change that; name fewer columns or filter on the partition column."
     },
     {
-      "question": "Most queries on a huge events table filter on a date range. What cuts the data each query scans?",
+      "question": "What does require_partition_filter = TRUE do on the lesson_events table?",
       "options": [
-        "Partitioning the table by date",
-        "Adding `LIMIT 10` to every query",
-        "Running the queries with more reserved slots",
-        "Exporting the table to CSV first"
+        "It deletes partitions older than the filter value",
+        "It rejects queries that don't filter on the partitioning column",
+        "It sorts each partition by the clustering columns",
+        "It makes BigQuery bill only for the first partition read"
       ],
-      "answer": 0,
-      "explain": "With date partitions, a date filter reads only the matching partitions instead of the whole table."
+      "answer": 1,
+      "explain": "Queries without a filter on event_ts are refused, so nobody scans the whole table by accident."
+    },
+    {
+      "question": "How can you find out what a query will cost before running it, without being charged?",
+      "options": [
+        "Run it with LIMIT 1 and read the bytes billed",
+        "Open the table's Preview tab in the console",
+        "Check the dataset's location in its details page",
+        "Run bq query with the --dry_run flag"
+      ],
+      "answer": 3,
+      "explain": "A dry run validates the query and reports the bytes it would process, at no charge. --maximum_bytes_billed adds a hard limit to real runs."
     }
   ],
   "gcp/security-ops": [
     {
-      "question": "GitHub Actions must deploy to Google Cloud without stored keys. What do you use?",
+      "question": "Why does Google require an attribute condition on a Workload Identity Federation provider for GitHub?",
       "options": [
-        "A service account key saved as a GitHub secret",
-        "VPC Service Controls",
-        "Workload Identity Federation",
-        "Cloud KMS"
+        "Without it, gcloud can't read the provider's resource name",
+        "It turns the short-lived token into a long-lived key file",
+        "It removes the need for id-token: write in the workflow",
+        "Without it, tokens from any GitHub repository could enter the pool"
       ],
-      "answer": 2,
-      "explain": "Workload Identity Federation lets external identities such as GitHub Actions or AWS authenticate without keys."
+      "answer": 3,
+      "explain": "Every GitHub Actions job can get a token from the same issuer. The condition, for example on repository_owner_id, admits only tokens from your organisation."
     },
     {
-      "question": "You want to stop anyone in the organization from creating service-account keys. What enforces that?",
+      "question": "In a new organisation, creating a service account key fails. What is the recommended response?",
       "options": [
-        "Secret Manager",
-        "An organization policy",
-        "VPC Service Controls",
-        "A budget with Pub/Sub notifications"
+        "Use Workload Identity Federation or attached service accounts instead",
+        "Ask an admin to remove the key-creation constraint for the project",
+        "Create the key in a different region where the policy doesn't apply",
+        "Store the key in Secret Manager so the constraint allows it"
+      ],
+      "answer": 0,
+      "explain": "Organisations created since May 2024 block key creation by default. Keys are long-lived secrets; federation and attached service accounts give short-lived credentials instead."
+    },
+    {
+      "question": "Which audit logs are written even if you change no settings?",
+      "options": [
+        "Data Access logs for every service, kept for 400 days",
+        "Admin Activity, System Event and Policy Denied logs",
+        "Only logs that a log sink routes to Cloud Storage",
+        "Only Data Access logs for Cloud Storage buckets"
       ],
       "answer": 1,
-      "explain": "Organization policies restrict what can be done across the organization, such as external IPs or service-account key creation."
+      "explain": "Admin Activity, System Event and Policy Denied logs are always written. Data Access logs are off by default, except for BigQuery."
     }
   ],
   "ci-cd/concepts": [
     {
       "question": "How does continuous delivery differ from continuous deployment?",
       "options": [
-        "Delivery keeps every green build deployable with a button; deployment ships every green build automatically",
-        "Delivery runs tests on every push; deployment skips tests to ship faster",
-        "Delivery ships to production automatically; deployment waits for a button click",
-        "Delivery is for libraries; deployment is for web services"
+        "In delivery a person chooses when to release a green build; in deployment every green build ships automatically",
+        "In delivery every green build ships automatically; in deployment a person chooses when to release it",
+        "Delivery only runs unit tests, while deployment also runs integration tests before shipping",
+        "Delivery publishes libraries to a registry, while deployment is reserved for running web services"
       ],
       "answer": 0,
-      "explain": "In continuous delivery a human chooses when to release. In continuous deployment every green build goes to production automatically."
+      "explain": "Both keep every green build releasable. Continuous deployment removes the human step, so the pipeline releases every green build."
     },
     {
-      "question": "Which of these is one of the four DORA metrics?",
+      "question": "Why should production run the same image that was tested in staging, rather than a fresh build?",
       "options": [
-        "Lines of code written per day",
-        "Number of unit tests",
-        "Test coverage percentage",
-        "Change failure rate"
+        "A fresh build is slower, and production deploys must finish within a fixed time limit",
+        "Container registries refuse to store two images built from the same commit",
+        "A rebuild can differ from what was tested, so you would ship something you never tested",
+        "Staging images already contain the production secrets, so rebuilding would leak them"
       ],
-      "answer": 3,
-      "explain": "The DORA metrics are deployment frequency, lead time for changes, change failure rate and time to restore."
+      "answer": 2,
+      "explain": "Build once and promote the same artefact, identified by digest or commit SHA. Keep environment differences in configuration."
+    },
+    {
+      "question": "Which DORA metric measures the share of deployments that need urgent intervention, such as a rollback or hotfix?",
+      "options": [
+        "Deployment frequency",
+        "Change fail rate",
+        "Change lead time",
+        "Failed deployment recovery time"
+      ],
+      "answer": 1,
+      "explain": "Change fail rate is an instability metric: the share of deployments that need urgent intervention afterwards."
     }
   ],
   "ci-cd/first-workflow": [
     {
-      "question": "In the example workflow, how do the `test` and `go` jobs run?",
+      "question": "Two jobs in the same workflow have no `needs:` between them. How do they run?",
       "options": [
-        "`go` waits for `test` because it is listed second",
-        "In parallel, because neither uses `needs`",
-        "On the same runner, one step at a time",
-        "Only `test` runs on pull requests"
+        "One after the other, in the order they appear in the file",
+        "In parallel, each on its own fresh runner that shares no files with the other",
+        "In parallel on one runner, sharing the checked-out files between them",
+        "Only the first job runs unless the second one is started by hand"
       ],
       "answer": 1,
-      "explain": "Jobs run in parallel unless one is linked to another with `needs`."
+      "explain": "Jobs run in parallel by default, and each gets a new machine, so each job checks out the code and sets up its own tools."
     },
     {
-      "question": "What does `matrix.service` do in the `test` job?",
+      "question": "Why set `permissions: contents: read` at the top of a CI workflow?",
       "options": [
-        "Runs the job once for each listed service, putting its name into the paths",
-        "Picks a random service to test on each push",
-        "Installs every service's dependencies in one step",
-        "Limits the job to pushes that change that service"
+        "It makes the checkout step faster by skipping the download of Git history",
+        "It is required before any action from the marketplace can be used in a job",
+        "It stops pull requests from forks from triggering the workflow at all",
+        "It limits the automatic GITHUB_TOKEN, so a compromised step can't push code or change releases"
+      ],
+      "answer": 3,
+      "explain": "CI that only reads the code needs only read access. Least privilege limits what a malicious or buggy step could do with the token."
+    },
+    {
+      "question": "A workflow uses `${{ matrix.servce }}` but the matrix key is `service`. What does actionlint do?",
+      "options": [
+        "It reports that the property \"servce\" is not defined in the matrix object type",
+        "Nothing, because GitHub evaluates the expression as an empty string at run time",
+        "It silently corrects the typo to the nearest matrix key and passes the file",
+        "It reports a YAML syntax error because of the unknown key in the expression"
       ],
       "answer": 0,
-      "explain": "A matrix runs a copy of the job for each value. `${{ matrix.service }}` puts the current value into `working-directory` and the cache path."
+      "explain": "GitHub would evaluate the typo as an empty string. actionlint checks expressions against the matrix and catches it before you push."
     }
   ],
   "ci-cd/build-push-images": [
@@ -5145,251 +5233,317 @@
   ],
   "ci-cd/deploy-strategies": [
     {
-      "question": "What is the main trade-off of blue/green deployment?",
+      "question": "A Deployment has `replicas: 4`, `maxSurge: 1` and `maxUnavailable: 0`. What happens during a rolling update?",
       "options": [
-        "Instant rollback, but you need double the capacity",
-        "No extra capacity, but mixed versions run for a while",
-        "It catches issues early, but needs per-user flags",
-        "It is the Kubernetes default, but cannot roll back"
+        "All four old pods stop first, then four new pods start together",
+        "Up to eight pods run at once, as old and new sets run side by side",
+        "At most five pods exist, and four pods are always ready",
+        "Pods are replaced two at a time, so capacity drops to two ready pods"
       ],
-      "answer": 0,
-      "explain": "Both versions run side by side, so switching traffic back is instant, at the cost of running two full environments."
+      "answer": 2,
+      "explain": "maxSurge 1 allows one extra pod above replicas, and maxUnavailable 0 means ready capacity never drops below four."
     },
     {
-      "question": "Which strategy sends a small share of traffic, such as 5%, to the new version first?",
+      "question": "You need to rename a database column during rolling releases. What is the safe approach?",
       "options": [
-        "Rolling",
-        "Blue/green",
-        "Feature flags",
-        "Canary"
-      ],
-      "answer": 3,
-      "explain": "A canary moves traffic in steps such as 5%, 25%, 100%, and needs metrics to decide whether to continue."
-    },
-    {
-      "question": "What do feature flags let you do?",
-      "options": [
-        "Replace pods gradually without downtime",
-        "Deploy code dark and enable it per user later",
-        "Run two full environments and switch between them",
-        "Skip smoke tests after a deploy"
+        "Rename it in one release, because a rolling update replaces every pod within seconds",
+        "Expand then contract: add the new column and write to both, then drop the old one in a later release",
+        "Use blue/green instead, because the new version gets its own copy of the database",
+        "Rename it during the release and roll back the database if any old pod reports an error"
       ],
       "answer": 1,
-      "explain": "Flags decouple deploy from release: the code is in production but switched off until you enable it."
+      "explain": "Old and new versions run together during the rollout, so the old column must stay until no running version reads it."
+    },
+    {
+      "question": "Why does the example's rollback step use a condition on the rollout and smoke steps, not plain `if: failure()`?",
+      "options": [
+        "Plain `failure()` only runs when the whole workflow fails, which is too late to roll back",
+        "GitHub refuses to run `kubectl` in a step that uses `failure()` on its own",
+        "Plain `failure()` would skip the rollback when the smoke test is the step that failed",
+        "If an earlier step such as login fails, undo would replace the healthy version with an older one"
+      ],
+      "answer": 3,
+      "explain": "rollout undo goes back one revision. It should only run when the new version was actually rolled out and then failed."
     }
   ],
   "helm-gitops/helm-basics": [
     {
-      "question": "What does `helm rollback cache 1` do?",
+      "question": "You installed a chart with `--set ui.message=hello`, then upgrade with only `--set replicaCount=2`. What happens to `ui.message`?",
       "options": [
-        "Deletes the `cache` release and its history",
-        "Rolls back the last commit in the chart's Git repository",
-        "Returns the `cache` release to its revision 1",
-        "Downgrades Helm itself to version 1"
+        "It is kept, because Helm always merges the previous release's values",
+        "The upgrade fails until you repeat every earlier `--set` flag",
+        "It is dropped back to the chart default, because the upgrade starts from the chart's defaults",
+        "It is kept only if the chart version did not change between the two commands"
       ],
       "answer": 2,
-      "explain": "Helm keeps a release history, so you can return a release to an earlier revision."
+      "explain": "Without --reuse-values or the same values again, an upgrade starts from the chart defaults. Keeping values in a file and passing -f every time avoids this."
     },
     {
-      "question": "Where does `{{ .Values.replicas }}` in a chart template get its default value?",
+      "question": "Why should you pass `-n` on every Helm command?",
       "options": [
-        "`values.yaml`",
-        "`Chart.yaml`",
-        "The cluster's current Deployment",
-        "`helm lint`"
+        "Releases belong to a namespace, so without it Helm looks in your current context's namespace",
+        "Helm refuses to run any command unless a namespace flag is given",
+        "The flag sets the chart's name, which Helm otherwise reads from the directory name",
+        "It turns on server-side apply, which Helm 4 needs before it can contact the cluster"
       ],
       "answer": 0,
-      "explain": "`values.yaml` holds the defaults, which you can override with `--set` or your own values file."
+      "explain": "A release lives in one namespace. Without -n, helm list shows nothing and an upgrade can miss the release or install a second copy."
+    },
+    {
+      "question": "In the `helm create` scaffold, `image.tag` is empty. Which tag does the rendered Deployment use?",
+      "options": [
+        "The tag `latest`, which Kubernetes applies to every untagged image",
+        "The chart's `version` from Chart.yaml",
+        "No tag, so `helm lint` fails until you set one",
+        "The chart's `appVersion` from Chart.yaml"
+      ],
+      "answer": 3,
+      "explain": "The template uses `.Values.image.tag | default .Chart.AppVersion`, so set image.tag explicitly or you deploy whatever appVersion says."
     }
   ],
   "helm-gitops/helm-vs-kustomize": [
     {
-      "question": "You want to package an app so other teams can install and configure it. Which tool suits that best?",
+      "question": "How does Kustomize customise manifests for each environment?",
       "options": [
-        "Kustomize",
-        "A plain `kubectl apply -f`",
-        "A Kustomize overlay per team",
-        "Helm"
-      ],
-      "answer": 3,
-      "explain": "Helm adds templating, packaging and release history, which is what you want when distributing an app to others."
-    },
-    {
-      "question": "What does the `overlays/prod/kustomization.yaml` in the example do?",
-      "options": [
-        "Copies the base manifests into a new folder for prod",
-        "Uses the base manifests and changes the replicas and the image name and tag",
-        "Templates the manifests with Go templates and a values file",
-        "Installs a Helm chart into the prod cluster"
+        "It fills Go template placeholders in the manifests from a values file",
+        "It applies overlays of patches and changes to a base of plain, valid YAML",
+        "It stores each environment's manifests as a versioned package in a registry",
+        "It records each applied version as a revision that you can roll back"
       ],
       "answer": 1,
-      "explain": "An overlay points at the base in `resources` and patches it, here setting 3 replicas and the ECR image with a fixed tag, with no templates."
+      "explain": "Kustomize is template-free: a base of real YAML plus an overlay per environment that lists changes such as images, replicas and patches."
+    },
+    {
+      "question": "Why is `commonLabels` risky to add to a running Deployment, compared with `labels`?",
+      "options": [
+        "It also changes the selector, and a Deployment's selector can't be changed after creation",
+        "It removes every existing label from the pods before adding the new ones",
+        "It only works with Helm charts, so plain manifests fail to render",
+        "It adds the label to the namespace, which restarts every pod in it"
+      ],
+      "answer": 0,
+      "explain": "commonLabels is deprecated and also edits selectors. labels leaves selectors alone unless includeSelectors is true."
+    },
+    {
+      "question": "Which job suits Helm better than Kustomize?",
+      "options": [
+        "Showing reviewers exactly which fields differ between dev and prod",
+        "Changing any field of any object without the author planning for it",
+        "Installing third-party software as a versioned package with release history",
+        "Rendering manifests with a tool already built into kubectl"
+      ],
+      "answer": 2,
+      "explain": "Helm packages, versions and tracks releases, which suits software you share or consume. The other three are Kustomize strengths."
     }
   ],
   "helm-gitops/argocd": [
     {
-      "question": "With `selfHeal: true`, someone uses `kubectl edit` to change a Deployment that Argo CD manages. What happens?",
+      "question": "In a GitOps setup with Argo CD, how does a new image reach production?",
       "options": [
-        "Argo CD commits the change back to Git",
-        "The change stays until the next commit to the repository",
-        "Argo CD changes it back to match Git",
-        "Argo CD deletes the Application"
+        "CI runs kubectl against the cluster with credentials stored as secrets",
+        "Argo CD builds the image from source and pushes it to the cluster",
+        "An engineer runs argocd app sync after every build finishes",
+        "CI commits the new tag to the deploy repository, and Argo CD in the cluster pulls and applies it"
       ],
-      "answer": 2,
-      "explain": "Git is the single source of truth, and the in-cluster agent continuously corrects drift so the cluster matches Git."
+      "answer": 3,
+      "explain": "GitOps is pull-based: CI only changes Git, and an agent inside the cluster reconciles the cluster to match it."
     },
     {
-      "question": "Why does CI not need cluster credentials with GitOps?",
+      "question": "With `automated` sync but `prune` left at its default, what happens when you delete a manifest from Git?",
       "options": [
-        "CI only changes Git; the agent in the cluster pulls and applies the changes",
-        "Argo CD shares its admin password with CI",
-        "The cluster's API is public, so no credentials are needed",
-        "CI deploys through `helm install` instead"
+        "Argo CD deletes the object from the cluster on the next sync",
+        "The object keeps running in the cluster, because pruning is off by default",
+        "Argo CD refuses to sync until the manifest is restored",
+        "The whole application is deleted together with its namespace"
       ],
-      "answer": 0,
-      "explain": "The agent runs inside the cluster and makes it match Git, so CI never talks to the cluster directly."
+      "answer": 1,
+      "explain": "prune is off by default, so removed manifests leave orphans running. Set prune: true to delete them."
+    },
+    {
+      "question": "Production breaks after an automated sync. What is the GitOps way to roll back?",
+      "options": [
+        "Run argocd app rollback to the previous history entry",
+        "Run kubectl rollout undo, and self-heal will keep the old version",
+        "Revert the commit in Git and let Argo CD sync the reverted state",
+        "Delete the Application and recreate it from the previous manifest"
+      ],
+      "answer": 2,
+      "explain": "argocd app rollback doesn't work with automated sync, and self-heal would undo a manual kubectl change. Git is the source of truth."
     }
   ],
   "helm-gitops/progressive-delivery": [
     {
-      "question": "During a canary Rollout, the analysis finds the error rate rising. What happens?",
+      "question": "A Rollout has 5 replicas and no trafficRouting. What does `setWeight: 20` do?",
       "options": [
-        "The Rollout pauses forever and waits for a human",
-        "The Rollout jumps to 100% to finish quickly",
-        "The analysis template is deleted",
-        "The Rollout aborts and traffic returns to the stable version"
+        "Runs 1 new pod and 4 old pods, so the traffic split is only approximate",
+        "Sends exactly 20% of requests to the new version through the Service",
+        "Starts 5 new pods beside the old ones and sends them 20% of traffic",
+        "Waits until 20% of the old pods have failed before starting new ones"
       ],
-      "answer": 3,
-      "explain": "Argo Rollouts queries Prometheus in the analysis step, and a failure aborts the rollout and shifts traffic back automatically."
+      "answer": 0,
+      "explain": "Without a traffic router, Argo Rollouts can only change pod counts. Exact percentages need a router such as Istio or the Gateway API plugin."
     },
     {
-      "question": "What do the steps `setWeight: 10` followed by `pause: { duration: 5m }` do?",
+      "question": "What happens when an analysis step's AnalysisRun fails?",
       "options": [
-        "Start 10 new pods and wait five minutes for them to boot",
-        "Send 10% of traffic to the new version and wait five minutes",
-        "Retry the deploy 10 times, five minutes apart",
-        "Keep 10% of the old pods for five minutes, then delete them all"
+        "The Rollout pauses at the current step until someone promotes it",
+        "The Rollout skips to 100% and alerts the on-call engineer",
+        "The Rollout aborts: canary weight returns to zero and stable takes all traffic",
+        "The Rollout deletes the stable version and keeps the canary running"
+      ],
+      "answer": 2,
+      "explain": "A failed analysis aborts the Rollout and marks it Degraded. Pausing for a human is what an inconclusive result does."
+    },
+    {
+      "question": "Why does the example measure the success rate through a separate canary Service?",
+      "options": [
+        "Prometheus can only scrape one Service per Deployment at a time",
+        "An overall error rate dilutes a broken canary that gets only a small share of traffic",
+        "Argo Rollouts refuses to run analysis without a canaryService",
+        "The canary Service keeps the canary's metrics out of Grafana dashboards"
       ],
       "answer": 1,
-      "explain": "`setWeight` sets the share of traffic going to the new version, and `pause` holds there before the next step."
+      "explain": "At 20% traffic, errors from the canary are mixed with healthy stable traffic. Its own Service gives its metrics their own service label."
     }
   ],
   "observability/three-pillars": [
     {
-      "question": "Which signal shows one request's path across several services?",
+      "question": "A metric alert fires for content-service. Which signal best shows where in the call chain the time or errors come from?",
       "options": [
-        "A trace",
-        "A metric",
-        "A log line",
-        "A dashboard"
+        "A trace of a slow or failed request",
+        "The error-rate metric that fired",
+        "A CPU utilisation dashboard",
+        "The count of log lines per minute"
       ],
       "answer": 0,
-      "explain": "A trace follows one request through the services it touches, made up of spans."
+      "explain": "Metrics say that something is wrong, a trace shows where in the request path it happens, and logs from that span explain why."
     },
     {
-      "question": "How do you connect a log line with the trace of the request that produced it?",
+      "question": "Why should a request counter be labelled with the route template /lessons/{id} rather than the raw path?",
       "options": [
-        "Log in plain text instead of JSON",
-        "Include the trace ID in every log line",
-        "Store logs and traces in the same database",
-        "Use the same timestamp format everywhere"
+        "Prometheus rejects label values that contain digits or slashes",
+        "Every distinct label value creates a new series, so raw paths explode the series count",
+        "Raw paths make the counter reset to zero whenever a lesson is added",
+        "Route templates let the counter go down as well as up"
       ],
       "answer": 1,
-      "explain": "A trace ID in every log line lets you jump from a trace to its logs, and back."
+      "explain": "Each label combination is its own time series. Labelling by raw path or user ID can turn one metric into millions of series."
     },
     {
-      "question": "Which set of signals is meant for resources such as CPUs and disks?",
+      "question": "Under the RED method, how should a 404 for a missing lesson usually be treated?",
       "options": [
-        "RED: Rate, Errors, Duration",
-        "SLI, SLO and error budget",
-        "USE: Utilization, Saturation, Errors",
-        "Metrics, logs and traces"
+        "Counted as a server error, because the response was not a 200",
+        "Dropped entirely, because it never reached the service code",
+        "Counted apart from server errors, because it is usually the caller's mistake",
+        "Counted as saturation, because the service could not find the data"
       ],
       "answer": 2,
-      "explain": "USE is for resources, RED is for services, and the golden signals are latency, traffic, errors and saturation."
+      "explain": "A 4xx such as a 404 is usually a client error. RED's Errors should count failures that are the service's fault, such as 5xx responses."
     }
   ],
   "observability/prometheus-grafana": [
     {
-      "question": "How does Prometheus get metrics from your services?",
+      "question": "What is the right way to get requests per second for a service from a counter scraped from several pods?",
       "options": [
-        "Services email it a daily report",
-        "It reads them from the services' log files",
-        "Grafana sends them to Prometheus",
-        "It scrapes their `/metrics` endpoints"
+        "Sum the raw counters first, then apply rate() to the total",
+        "Apply rate() to each series first, then sum by job",
+        "Read the counter directly, because it already is a rate",
+        "Use histogram_quantile on the counter to smooth it"
       ],
-      "answer": 3,
-      "explain": "Prometheus pulls metrics by scraping each target's `/metrics` endpoint, which libraries such as Micrometer or `prom-client` expose."
+      "answer": 1,
+      "explain": "rate() handles counter resets per series, so it must run before sum. Summing raw counters first hides a pod's reset."
     },
     {
-      "question": "What does `sum by (service) (rate(http_requests_total[5m]))` show?",
+      "question": "With kube-prometheus-stack defaults, a new ServiceMonitor is ignored. What is the classic missing detail?",
       "options": [
-        "Requests per second for each service, over the last five minutes",
-        "Total requests since each service started",
-        "The 95th percentile latency for each service",
-        "The share of requests that returned 5xx"
+        "An annotation telling Grafana to import a dashboard",
+        "A namespace called monitoring on the ServiceMonitor",
+        "The label release set to the Helm release name",
+        "A scrape_configs entry added to prometheus.yml by hand"
       ],
-      "answer": 0,
-      "explain": "`rate` turns the counter into a per-second rate over 5 minutes, and `sum by (service)` adds it up per service."
+      "answer": 2,
+      "explain": "By default the chart's Prometheus only selects ServiceMonitors labelled release: <release-name>, here release: monitoring."
+    },
+    {
+      "question": "Why does the lesson prefer a histogram over a summary for content-service latency?",
+      "options": [
+        "Histograms give exact quantiles while summaries only give estimates",
+        "Summaries cannot record durations measured in seconds",
+        "Histograms use less memory than counters on every pod",
+        "Histogram buckets from many pods can be added before computing a quantile"
+      ],
+      "answer": 3,
+      "explain": "Bucket counts add up across pods, so histogram_quantile can work on the sum. A summary's client-side quantiles can't be combined. Histogram quantiles are estimates interpolated within a bucket."
     }
   ],
   "observability/opentelemetry": [
     {
-      "question": "What does the OpenTelemetry Collector do?",
+      "question": "In the worked example, which span ID does the traceparent header received by the server carry?",
       "options": [
-        "Instruments Java apps without code changes",
-        "Draws dashboards from traces",
-        "Receives telemetry and exports it to backends such as Tempo, Prometheus or Loki",
-        "Stores traces forever in its own database"
+        "The span ID of the server span that handles the request",
+        "The span ID of the client span that made the HTTP call",
+        "The span ID of the root span, load-dashboard",
+        "A new random span ID chosen by the propagator"
       ],
-      "answer": 2,
-      "explain": "Apps send to the Collector, which forwards to the backends of your choice, so you can change backend without changing the apps."
+      "answer": 1,
+      "explain": "The client injects its own span's ID as the parent ID. The server span records that ID as its parent, and all spans share one trace ID."
     },
     {
-      "question": "How does trace context pass from one service to the next over HTTP?",
+      "question": "The Java agent 2.x exports nothing to http://otel-collector:4317. What is the most likely cause?",
       "options": [
-        "In the `traceparent` HTTP header",
-        "In a shared database row",
-        "In the `OTEL_SERVICE_NAME` variable",
-        "In the request body as JSON"
+        "It defaults to http/protobuf, which uses port 4318, not gRPC's 4317",
+        "The agent only exports to Zipkin unless a licence key is set",
+        "Port 4317 is reserved for metrics and cannot receive traces",
+        "The Collector must be told each service name before it accepts data"
       ],
       "answer": 0,
-      "explain": "OpenTelemetry propagates trace context automatically through HTTP headers such as `traceparent`."
+      "explain": "OTLP uses 4317 for gRPC and 4318 for HTTP. The Java agent 2.x defaults to http/protobuf, so protocol and port must be set together."
+    },
+    {
+      "question": "Why does tail sampling need every span of a trace to reach the same Collector instance?",
+      "options": [
+        "Each Collector instance can only hold one trace ID at a time",
+        "The traceparent header names the Collector instance to use",
+        "It decides after the trace ends, so it must see the whole trace",
+        "Head sampling in the SDK has already dropped the other spans"
+      ],
+      "answer": 2,
+      "explain": "Tail sampling keeps or drops a trace based on all of its spans, for example keeping every error, so one instance must see them all."
     }
   ],
   "observability/slos-alerting": [
     {
-      "question": "How does an SLI differ from an SLO?",
+      "question": "A service has a 99.9% availability SLO over 30 days. How long does a total outage take to spend the whole error budget?",
       "options": [
-        "An SLI is the target; an SLO is the measurement",
-        "An SLI is the measured indicator; an SLO is the target for it",
-        "An SLI is a contract with customers; an SLO is an alert rule",
-        "An SLI covers latency only; an SLO covers errors only"
+        "7.2 hours",
+        "43.2 minutes",
+        "4.3 minutes",
+        "14.4 hours"
       ],
       "answer": 1,
-      "explain": "The SLI is what you measure, such as the share of requests under 300 ms. The SLO is the goal, such as 99.9% over 30 days."
+      "explain": "The budget is 0.1% of 30 days: 0.001 x 43,200 minutes = 43.2 minutes."
     },
     {
-      "question": "An SLO is 99.9% over 30 days. Roughly how much failure does the error budget allow?",
+      "question": "In a multiwindow burn-rate alert, what is the short window (such as 5 minutes next to 1 hour) for?",
       "options": [
-        "About 43 seconds",
-        "About 4.3 minutes",
-        "About 7 hours",
-        "About 43 minutes"
+        "It makes the alert fire before the long window has seen any errors",
+        "It lowers the burn-rate threshold so smaller problems also page",
+        "It replaces the long window during nights and weekends",
+        "It shows the problem is still happening, so the alert clears soon after a fix"
       ],
       "answer": 3,
-      "explain": "0.1% of 30 days (43,200 minutes) is about 43 minutes."
+      "explain": "The long window proves the burn is significant. The short window proves it is ongoing, so the alert stops minutes after the fix instead of an hour later."
     },
     {
-      "question": "What should alerts fire on?",
+      "question": "With a 99.9% SLO, the measured error ratio is 2%. What is the burn rate?",
       "options": [
-        "Symptoms users feel and fast error-budget burn",
-        "Every CPU spike above 80%",
-        "Every error written to the logs",
-        "Any pod restart in any namespace"
+        "2",
+        "14.4",
+        "20",
+        "0.02"
       ],
-      "answer": 0,
-      "explain": "Paging on what users feel, such as a high error rate for 10 minutes, avoids noise from causes that do not hurt anyone."
+      "answer": 2,
+      "explain": "Burn rate = observed error ratio / (1 - SLO) = 0.02 / 0.001 = 20, above the 14.4 page threshold."
     }
   ],
   "java/setup-basics": [
