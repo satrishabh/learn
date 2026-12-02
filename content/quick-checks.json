@@ -6898,98 +6898,142 @@
   ],
   "spring-boot/security-testing": [
     {
-      "question": "Why test authorisation rules with `@WebMvcTest`?",
+      "question": "A signed-in learner without the EDITOR role posts to an editor-only endpoint. Which status should the API return?",
       "options": [
-        "It makes the endpoints faster in production",
-        "It replaces the need for Spring Security",
-        "It starts a real PostgreSQL database for the rules",
-        "So a role change cannot silently open an endpoint"
+        "400 Bad Request",
+        "401 Unauthorized",
+        "403 Forbidden",
+        "404 Not Found"
       ],
-      "answer": 3,
-      "explain": "Tests on the web layer catch a rule change that would let the wrong users through."
+      "answer": 2,
+      "explain": "401 means the caller is not authenticated. This caller is known but lacks the role, so the answer is 403."
     },
     {
-      "question": "Why use Testcontainers for database tests instead of an in-memory database?",
+      "question": "Your @WebMvcTest has no @Import(SecurityConfig.class). Which rules do the tests check?",
       "options": [
-        "An in-memory database can behave differently from PostgreSQL",
-        "In-memory databases cannot run SQL",
-        "Testcontainers tests need no Docker",
-        "Testcontainers makes the tests run without a schema"
+        "Spring Boot's default security rules",
+        "Your SecurityFilterChain, as usual",
+        "No security rules at all",
+        "Only the method-level @PreAuthorize rules"
       ],
       "answer": 0,
-      "explain": "Testing against a real PostgreSQL container shows how the production database actually behaves."
+      "explain": "@WebMvcTest does not scan @Configuration classes, so without the import the default rules apply and the tests pass or fail for the wrong reasons."
+    },
+    {
+      "question": "Why does the example's rule list end with anyRequest().authenticated()?",
+      "options": [
+        "It makes Spring create a session for each user",
+        "A new endpoint stays closed until a rule opens it",
+        "It turns on CSRF protection for the API",
+        "It exposes the Actuator endpoints over HTTP"
+      ],
+      "answer": 1,
+      "explain": "Rules are checked in order and the first match wins, so a closing catch-all means anything not listed needs a login."
     }
   ],
   "spring-boot/exception-handling": [
     {
-      "question": "What does the `@RestControllerAdvice` class with `@ExceptionHandler(MethodArgumentNotValidException.class)` do?",
+      "question": "Which Problem Details member should a client switch on to decide what went wrong?",
       "options": [
-        "It validates requests before Spring's own validation runs",
-        "It turns validation failures from any controller into one consistent `400` Problem Details response",
-        "It retries requests that failed validation",
-        "It logs validation failures and returns `200`"
+        "detail",
+        "title",
+        "instance",
+        "type"
       ],
-      "answer": 1,
-      "explain": "Controller advice applies across controllers, so every validation failure gets the same error shape listing the field errors."
+      "answer": 3,
+      "explain": "type is a stable URI naming the kind of problem. detail is human-readable text that can change."
     },
     {
-      "question": "Which endpoint follows the lesson's REST design rules?",
+      "question": "ApiErrors extends ResponseEntityExceptionHandler. How should it customise validation errors?",
       "options": [
-        "`GET /getLessons?topic={slug}`",
-        "`POST /topics/{slug}/fetchLessons`",
-        "`GET /topics/{slug}/lessons`",
-        "`GET /lessonService/list`"
+        "Override handleMethodArgumentNotValid",
+        "Add @ExceptionHandler(MethodArgumentNotValidException.class)",
+        "Catch the exception inside each controller method",
+        "Set spring.mvc.problemdetails.enabled=false"
+      ],
+      "answer": 0,
+      "explain": "The base class already handles that exception. Adding a second @ExceptionHandler for it makes startup fail with an ambiguous mapping."
+    },
+    {
+      "question": "What is the risk of a catch-all @ExceptionHandler(Exception.class) in the advice?",
+      "options": [
+        "It stops validation errors from reaching the client",
+        "It doubles the size of every error response",
+        "It can turn a method-security 403 into a 500",
+        "It disables the built-in API versioning support"
       ],
       "answer": 2,
-      "explain": "Resources are named with nouns, and the HTTP method carries the action."
+      "explain": "It also catches AccessDeniedException from method security, so the client sees a server error instead of 403."
     }
   ],
   "spring-boot/caching-messaging": [
     {
-      "question": "Why is `upsertLesson` annotated with `@CacheEvict(cacheNames = \"topics\", key = \"#r.topicSlug()\")`?",
+      "question": "A method in TopicService calls this.getTopic(slug), which is @Cacheable. What happens?",
       "options": [
-        "So the method's result is cached under the topic slug",
-        "So the lesson is published to Kafka",
-        "So the topic cache is cleared for every topic",
-        "So the next `getTopic` for that topic reads fresh data instead of a stale cached view"
-      ],
-      "answer": 3,
-      "explain": "`getTopic` caches by slug; changing a lesson evicts that topic's entry so the cache does not serve old data."
-    },
-    {
-      "question": "The progress service keeps failing. What does `@CircuitBreaker(name = \"progress\", fallbackMethod = \"noProgress\")` give the caller?",
-      "options": [
-        "An exception on every call until the service recovers",
-        "A result from `noProgress` instead of a failure",
-        "A Kafka message to retry later",
-        "A cached value from Redis"
+        "The cache is used, as for any other caller",
+        "The call skips the proxy, so it skips the cache",
+        "Spring throws an exception at startup",
+        "The entry is evicted before the method runs"
       ],
       "answer": 1,
-      "explain": "Resilience4j protects calls to other services; the fallback method supplies a result when the call cannot succeed."
+      "explain": "Caching works through a proxy around the bean. A call from inside the same class never passes through it."
+    },
+    {
+      "question": "Kafka delivers at least once. What must a @KafkaListener do about that?",
+      "options": [
+        "Commit each offset before it handles the record",
+        "Run with a single consumer in every group",
+        "Turn off the error handler's retries",
+        "Handle the same event twice without harm"
+      ],
+      "answer": 3,
+      "explain": "After a crash or rebalance a record can be delivered again, so handlers must be idempotent, for example by storing event IDs."
+    },
+    {
+      "question": "In the example, @Retryable(maxRetries = 2) wraps a call that fails twice and then succeeds. What does the caller get?",
+      "options": [
+        "The successful result, after three attempts",
+        "The fallback value from the circuit breaker",
+        "An IllegalStateException from the second try",
+        "A cached value from the topics cache"
+      ],
+      "answer": 0,
+      "explain": "Two retries mean up to three attempts. The third attempt succeeds, so the breaker sees a success and no fallback runs."
     }
   ],
   "spring-boot/native-and-deploy": [
     {
-      "question": "Why define readiness and liveness probes for a Spring Boot app on Kubernetes?",
+      "question": "Why does the Dockerfile copy the extracted layers in the order dependencies, loader, snapshots, application?",
       "options": [
-        "So traffic only reaches healthy pods",
-        "So the app starts in milliseconds",
-        "So the image can be built without a Dockerfile",
-        "So the app uses virtual threads"
-      ],
-      "answer": 0,
-      "explain": "Kubernetes uses the probes to decide which pods receive traffic and which need restarting."
-    },
-    {
-      "question": "What is the main benefit of compiling the app to a GraalVM native image?",
-      "options": [
-        "It enables virtual threads on older Java versions",
-        "It removes the need for health probes",
-        "It starts in milliseconds and uses little memory",
-        "It builds an OCI image without a Dockerfile"
+        "The JVM loads classes faster in that order",
+        "Kubernetes requires that order for probes",
+        "A code change then rebuilds only the last layer",
+        "It is the only order the JarLauncher accepts"
       ],
       "answer": 2,
-      "explain": "A native image starts in milliseconds with low memory; `spring-boot:build-image` is what builds an image without a Dockerfile."
+      "explain": "Layers are ordered from least to most often changed, so the large dependency layers stay cached between builds."
+    },
+    {
+      "question": "Why should the liveness probe not check the database?",
+      "options": [
+        "Liveness probes cannot make network calls",
+        "A database outage would restart every pod",
+        "The readiness probe already restarts the pod",
+        "Spring Boot forbids it in the health groups"
+      ],
+      "answer": 1,
+      "explain": "A failing liveness probe restarts the container. Restarting every pod cannot fix the database and makes the outage worse."
+    },
+    {
+      "question": "Which statement about a GraalVM native image is true?",
+      "options": [
+        "It keeps the JIT compiler for peak speed",
+        "It lets you switch profiles freely at run time",
+        "It needs no build step beyond the plain jar",
+        "Its beans and classpath are fixed at build time"
+      ],
+      "answer": 3,
+      "explain": "Native images use a closed-world assumption: profiles, conditions and the classpath are decided when the image is built."
     }
   ],
   "typescript-nestjs/typescript-essentials": [
@@ -7064,299 +7108,387 @@
   ],
   "typescript-nestjs/validation-persistence": [
     {
-      "question": "What does `ValidationPipe({ whitelist: true })` do with a property the DTO does not declare?",
+      "question": "Why must a NestJS DTO be a class rather than an interface?",
       "options": [
-        "It stores the property in a separate column",
-        "It strips the property, so clients cannot set fields they should not control",
-        "It passes the property through unchanged",
-        "It renames the property to match the DTO"
+        "Interfaces cannot have optional properties",
+        "Classes compile to smaller JavaScript files",
+        "Interfaces vanish at run time, so nothing can be validated",
+        "TypeORM can only save class instances"
       ],
-      "answer": 1,
-      "explain": "`whitelist: true` removes undeclared properties before the request reaches your code."
+      "answer": 2,
+      "explain": "Decorators and type metadata exist only on classes. An interface is erased by the compiler, so ValidationPipe has nothing to check."
     },
     {
-      "question": "Where is a malformed request rejected when you use `class-validator` DTOs with a global `ValidationPipe`?",
+      "question": "With whitelist and forbidNonWhitelisted both true, a client sends an extra id field. What happens?",
       "options": [
-        "In the database, when a constraint fails",
-        "In the service, after the data is saved",
-        "In the client, because TypeScript types block it",
-        "Before it reaches business logic"
+        "The request is rejected with 400",
+        "The id is stored with the new row",
+        "The id is silently stripped",
+        "The request is rejected with 409"
+      ],
+      "answer": 0,
+      "explain": "whitelist alone would strip it. forbidNonWhitelisted turns that into a 400 that names the property."
+    },
+    {
+      "question": "Two requests create the same slug at once. What is the safe way to stop a duplicate?",
+      "options": [
+        "Check for the slug first, then insert it",
+        "Rely on synchronize: true to merge them",
+        "Cache existing slugs in the service",
+        "Use a unique constraint and map its error to 409"
       ],
       "answer": 3,
-      "explain": "A DTO with validators rejects malformed requests early, before they reach business logic."
+      "explain": "A check-then-insert is a race between requests. The database's unique constraint decides, and the service turns the error into 409 Conflict."
     }
   ],
   "typescript-nestjs/auth-testing": [
     {
-      "question": "A request carries a valid token, but the user lacks the required role. Which status should your test expect?",
+      "question": "An anonymous request has a broken JSON body. Why does it get 401 rather than 400?",
       "options": [
-        "`401`",
-        "`400`",
-        "`403`",
-        "`404`"
-      ],
-      "answer": 2,
-      "explain": "A missing token gets `401`, the wrong role gets `403`, and an invalid payload gets `400`."
-    },
-    {
-      "question": "Which NestJS feature should protect a route so only requests with a valid JWT reach it?",
-      "options": [
-        "A guard",
-        "An interceptor",
-        "An exception filter",
-        "A test module"
+        "Guards run before pipes",
+        "Pipes ignore anonymous requests",
+        "Exception filters prefer 401",
+        "The JWT module validates bodies"
       ],
       "answer": 0,
-      "explain": "Guards protect routes, interceptors transform responses, and exception filters centralise errors."
+      "explain": "Guards decide whether a request may continue before pipes validate arguments, so an unauthenticated caller never reaches validation."
+    },
+    {
+      "question": "Why does the example register ValidationPipe as the APP_PIPE provider instead of in main.ts?",
+      "options": [
+        "APP_PIPE makes validation run before the guards",
+        "main.ts cannot register pipes in NestJS 12",
+        "Tests build the app from modules and never run main.ts",
+        "APP_PIPE validates the JWT payload as well"
+      ],
+      "answer": 2,
+      "explain": "Anything configured only in main.ts is missing from the test app, so the e2e test would not see validation."
+    },
+    {
+      "question": "Which test is most likely to pass even when the roles guard is missing?",
+      "options": [
+        "A learner token gets 403",
+        "An editor token gets 201",
+        "A missing token gets 401",
+        "A forged token gets 401"
+      ],
+      "answer": 1,
+      "explain": "Without the roles guard every signed-in user is let through, so the happy path still passes. Only the failure tests catch the gap."
     }
   ],
   "typescript-nestjs/advanced-types": [
     {
-      "question": "In `handle`, what does `const never: never = e` in the `default` branch achieve?",
+      "question": "Why does the switch's default branch assign the event to a variable of type never?",
       "options": [
-        "It throws at run time if `e` is `null`",
-        "It turns off type checking for unknown events",
-        "It causes a compile error if a new event type is added but not handled",
-        "It converts `e` into a string for logging"
-      ],
-      "answer": 2,
-      "explain": "When every case is handled, `e` narrows to `never`. An unhandled variant cannot be assigned to `never`, so the compiler reports it."
-    },
-    {
-      "question": "What does `type Lesson = z.infer<typeof Lesson>` give you?",
-      "options": [
-        "A runtime validator built from a TypeScript interface",
-        "A TypeScript type derived from the zod schema, so the two stay in sync",
-        "A database table generated from the schema",
-        "A copy of the schema with every field optional"
+        "It makes the function return faster",
+        "Adding an unhandled event type then fails to compile",
+        "It converts the event to JSON at run time",
+        "It stops other code from calling the function"
       ],
       "answer": 1,
-      "explain": "The schema validates at run time, and `z.infer` derives the static type from it, so you define the shape once."
+      "explain": "While every case is handled the value is never there. A new union member makes the assignment a compile error at that line."
+    },
+    {
+      "question": "What does satisfies give you that a type annotation does not?",
+      "options": [
+        "It checks the value and keeps its narrower inferred type",
+        "It validates the value again at run time",
+        "It makes every property of the object optional",
+        "It lets the value skip strict null checks"
+      ],
+      "answer": 0,
+      "explain": "An annotation widens the type to the annotation. satisfies checks the same rule but keeps exact keys and literal values."
+    },
+    {
+      "question": "What does z.infer<typeof LessonSchema> produce?",
+      "options": [
+        "A function that validates a lesson",
+        "A JSON Schema document for lessons",
+        "A class that class-validator can use",
+        "The static type that the schema accepts"
+      ],
+      "answer": 3,
+      "explain": "Zod derives the TypeScript type from the runtime schema, so validation and the static type cannot drift apart."
     }
   ],
   "typescript-nestjs/microservices-nest": [
     {
-      "question": "When should you add message transports, queues or GraphQL to a NestJS service?",
+      "question": "You call client.send() but never subscribe to the result. What happens?",
       "options": [
-        "From the start, so the architecture is ready to scale",
-        "Whenever a new release of `@nestjs/microservices` appears",
-        "Only after replacing the HTTP API completely",
-        "When a real requirement appears, because each adds work to run, secure and monitor"
+        "The message is sent and the reply is dropped",
+        "Nothing is sent, because send() is cold",
+        "The message is sent as an event instead",
+        "Nest throws an error at startup"
       ],
-      "answer": 3,
-      "explain": "Start with a single HTTP API and add features when you need them."
+      "answer": 1,
+      "explain": "send() returns a cold Observable, so the request only goes out on subscription, for example via lastValueFrom. emit() is hot."
     },
     {
-      "question": "Why send emails through a BullMQ queue handled by `EmailProcessor`?",
+      "question": "Why should a BullMQ processor be safe to run twice for the same job?",
       "options": [
-        "So emails and other heavy work run as background jobs, not during the request",
-        "So emails are delivered through GraphQL resolvers",
-        "Because Nest controllers cannot call a mailer",
-        "So the email address is validated by the queue"
+        "BullMQ always runs every job twice",
+        "Redis duplicates jobs when it is full",
+        "A worker can crash after the work but before the job is marked done",
+        "Two queues with the same name share their jobs"
       ],
-      "answer": 0,
-      "explain": "BullMQ queues run background jobs such as emails, keeping that work off the request path."
+      "answer": 2,
+      "explain": "If the worker dies between doing the work and completing the job, the job runs again, so the processor must be idempotent."
+    },
+    {
+      "question": "A GraphQL query returns 50 topics, each with a @ResolveField for lessons. What does a DataLoader fix?",
+      "options": [
+        "It caches the whole response between users",
+        "It removes the need for a database index",
+        "It turns the query into a REST call",
+        "It batches 50 lesson queries into one"
+      ],
+      "answer": 3,
+      "explain": "A field resolver runs once per parent, causing N+1 queries. A per-request DataLoader collects the keys and loads them in one batch."
     }
   ],
   "microservices/when-and-why": [
     {
-      "question": "A new product has one small team. Where does the lesson suggest starting?",
+      "question": "Two services always have to be deployed together and read each other's tables. What is this?",
       "options": [
-        "One microservice per technical layer",
-        "A modular monolith, split later when team size or scaling needs demand it",
-        "One microservice per database table",
-        "Microservices from day one, to avoid a rewrite"
+        "A distributed monolith",
+        "A modular monolith",
+        "A saga",
+        "A strangler fig"
       ],
-      "answer": 1,
-      "explain": "Microservices bring network failures, distributed data and more infrastructure, so split only when there is a real need."
+      "answer": 0,
+      "explain": "Services that cannot be deployed or changed independently pay all the costs of microservices and get none of the gains."
     },
     {
-      "question": "Along which lines should you split services?",
+      "question": "Eight services in a synchronous chain are each 99.9% available. Roughly how available is the chain?",
       "options": [
-        "Technical layers, such as controllers, services and repositories",
-        "One service per developer",
-        "Business capabilities, such as content, auth and progress",
-        "Programming language, one service per language"
+        "99.9%",
+        "99.99%",
+        "99.2%",
+        "92%"
       ],
       "answer": 2,
-      "explain": "Split along business capabilities, the bounded contexts of DDD, not technical layers."
+      "explain": "Every service must be up, so availability multiplies: 0.999 to the power 8 is about 0.992."
+    },
+    {
+      "question": "Which is the better way to split a system into services?",
+      "options": [
+        "One service per technical layer, such as validation",
+        "Along business capabilities, such as progress",
+        "One service per database table",
+        "One service for each developer on the team"
+      ],
+      "answer": 1,
+      "explain": "Business capabilities (bounded contexts) change for business reasons on their own. Technical layers couple every feature to them."
     }
   ],
   "microservices/communication": [
     {
-      "question": "Why avoid long synchronous chains such as A calls B calls C calls D?",
+      "question": "Which interaction suits an asynchronous event best?",
       "options": [
-        "Availability multiplies down the chain, so every extra hop lowers the overall availability",
-        "Synchronous calls cannot return data",
-        "REST and gRPC do not allow more than two hops",
-        "Each hop must be versioned separately"
-      ],
-      "answer": 0,
-      "explain": "The request succeeds only if every service in the chain is up, so their availabilities multiply."
-    },
-    {
-      "question": "When a lesson is completed, several services want to know. What does the lesson recommend?",
-      "options": [
-        "Call each interested service synchronously in turn",
-        "Let each service poll the progress database",
-        "Route the change through the API gateway",
-        "Publish a `LessonCompleted` event that interested services consume"
+        "Showing a learner their progress on a page",
+        "Checking a password during sign-in",
+        "Reading a lesson's title for a page",
+        "Telling other services a lesson was completed"
       ],
       "answer": 3,
-      "explain": "Publish events about facts rather than calling every interested service."
+      "explain": "An event announces a fact that others may react to. The other three need an answer immediately, so they are requests."
+    },
+    {
+      "question": "Which contract change is safe for existing consumers?",
+      "options": [
+        "Renaming a field",
+        "Adding an optional field",
+        "Changing a field's type",
+        "Removing an unused field"
+      ],
+      "answer": 1,
+      "explain": "Tolerant readers ignore fields they don't know. Renaming, retyping or removing a field breaks someone, even a field you think is unused."
+    },
+    {
+      "question": "What does every synchronous call between services need?",
+      "options": [
+        "A timeout and a plan for when it fires",
+        "A message broker between the services",
+        "A shared database for the response",
+        "An API gateway in front of the callee"
+      ],
+      "answer": 0,
+      "explain": "Without a timeout, a slow dependency holds the caller's resources until it fails too. The fallback decides what the user sees."
     }
   ],
   "microservices/data-patterns": [
     {
-      "question": "A service updates its database and then publishes to Kafka, but crashes in between. Which pattern prevents the lost event?",
+      "question": "What does the transactional outbox guarantee?",
       "options": [
-        "CQRS",
-        "A saga",
-        "A transactional outbox",
-        "Database per service"
+        "Each event reaches consumers exactly once",
+        "Consumers process events in commit order",
+        "The change and its event are saved together or not at all",
+        "Services can join each other's tables safely"
       ],
       "answer": 2,
-      "explain": "The business row and an outbox row are written in one transaction, and a relay publishes outbox rows, avoiding the dual-write problem."
+      "explain": "The outbox row is written in the same local transaction as the business row. Delivery is still at least once, so consumers dedupe."
     },
     {
-      "question": "In the order saga, `ReserveStock` fails after payment was reserved. What happens?",
+      "question": "How should an idempotent consumer record that it has handled an event?",
       "options": [
-        "Compensating actions run: the payment is refunded and the order cancelled",
-        "A distributed transaction rolls back all services at once",
-        "The order stays open until stock arrives",
-        "The payment service retries the stock reservation"
+        "In the same transaction as the effect",
+        "In a log file after the effect commits",
+        "In a separate transaction before the effect",
+        "In the broker, by deleting the message"
       ],
       "answer": 0,
-      "explain": "Sagas replace distributed transactions with local transactions plus compensating actions."
+      "explain": "Recording the event ID and applying the effect in one transaction means a duplicate either finds the ID or the whole first attempt rolled back."
     },
     {
-      "question": "Another service needs data stored in your service's tables. How should it get it?",
+      "question": "In a saga, how is an earlier step undone when a later step fails?",
       "options": [
-        "Read your tables directly with a read-only database user",
-        "Through your API or the events you publish",
-        "By copying your database nightly",
-        "By joining across both databases in one query"
+        "A distributed transaction rolls it back",
+        "The broker deletes the earlier events",
+        "The database restores a snapshot",
+        "A compensating action, such as a refund"
       ],
-      "answer": 1,
-      "explain": "With database per service, no other service reads your tables directly."
+      "answer": 3,
+      "explain": "Each step committed locally, so it cannot be rolled back. A new transaction semantically undoes it."
     }
   ],
   "microservices/resilience": [
     {
-      "question": "Which calls should be retried automatically?",
+      "question": "Why add jitter to retry backoff?",
       "options": [
-        "Every failed call, immediately and without limit",
-        "Only calls that timed out, without delay",
-        "Only calls to external clients",
-        "Only idempotent operations, with exponential backoff and jitter"
+        "It makes each retry more likely to succeed",
+        "It spreads out clients that failed at the same moment",
+        "It lets you retry operations that are not idempotent",
+        "It removes the need for a circuit breaker"
       ],
-      "answer": 3,
-      "explain": "Retrying a non-idempotent operation can repeat its effect, and backoff with jitter avoids hammering a struggling service."
+      "answer": 1,
+      "explain": "Without jitter, clients that failed together retry together and can knock the recovering service over again."
     },
     {
-      "question": "What problem does a bulkhead solve?",
+      "question": "What does an open circuit breaker do with a new call?",
       "options": [
-        "One slow dependency exhausting all threads in the service",
-        "Calls that hang forever without a timeout",
-        "Clients sending too many requests",
-        "Services reading each other's tables"
+        "Fails it at once without calling the dependency",
+        "Queues it until the dependency recovers",
+        "Retries it with exponential backoff",
+        "Sends it to a different replica"
       ],
       "answer": 0,
-      "explain": "Bulkheads isolate resource pools so one slow dependency cannot use up everything."
+      "explain": "Failing fast saves the caller's resources and gives the dependency room to recover. After a pause, one trial call is let through."
     },
     {
-      "question": "A dependency is failing on every call. What stops your service from continuing to hammer it?",
+      "question": "Three layers each retry a failing call three times. How many calls can reach the bottom service for one user request?",
       "options": [
-        "A retry with exponential backoff",
-        "A bulkhead",
-        "A circuit breaker",
-        "A longer timeout"
+        "3",
+        "9",
+        "12",
+        "27"
       ],
-      "answer": 2,
-      "explain": "A circuit breaker stops calls to a failing dependency for a while instead of continuing to send them."
+      "answer": 3,
+      "explain": "Retries multiply across layers: 3 x 3 x 3 = 27. Retry at one layer only."
     }
   ],
   "redis/data-structures": [
     {
-      "question": "Which Redis structure suits a leaderboard where you add points and read the top 10?",
+      "question": "Which Redis type fits a leaderboard that shows the top ten and any learner's rank?",
       "options": [
-        "A hash, with `HSET`",
-        "A sorted set, with `ZINCRBY` and `ZREVRANGE`",
-        "A list, with `LPUSH`",
-        "A set, with `SADD`"
-      ],
-      "answer": 1,
-      "explain": "A sorted set keeps members ordered by score, so incrementing scores and reading the top range are direct operations."
-    },
-    {
-      "question": "Several app replicas count views of lesson 42. Why use `INCR views:lesson:42`?",
-      "options": [
-        "It stores the count with a five-minute expiry",
-        "It keeps a list of every viewer",
-        "It increments atomically in Redis, so concurrent updates are not lost",
-        "It sorts lessons by view count"
+        "Hash",
+        "List",
+        "Sorted set",
+        "Set"
       ],
       "answer": 2,
-      "explain": "`INCR` is an atomic counter, unlike reading the value, adding one in the app and writing it back."
+      "explain": "A sorted set keeps members ordered by score, so ZRANGE ... REV returns the top ten and ZREVRANK gives a rank."
+    },
+    {
+      "question": "Why should you not run KEYS * on a production Redis?",
+      "options": [
+        "It deletes keys that have no TTL",
+        "It only returns keys from one database",
+        "It needs a Redis Cluster to work",
+        "It scans every key in one blocking command"
+      ],
+      "answer": 3,
+      "explain": "Redis runs one command at a time, so a long KEYS blocks every other client. SCAN walks the keyspace in small batches."
+    },
+    {
+      "question": "Two clients call INCR on the same key at the same moment, starting from 0. What is the result?",
+      "options": [
+        "2, because each command runs to completion",
+        "1, because one update can be lost",
+        "An error, because the key is locked",
+        "It depends on the client library"
+      ],
+      "answer": 0,
+      "explain": "Redis executes each command atomically, one at a time, so both increments apply."
     }
   ],
   "redis/caching-patterns": [
     {
-      "question": "In the cache-aside `get_topic`, what happens on a cache miss?",
+      "question": "In cache-aside, what should a write do to the cached copy?",
       "options": [
-        "It returns `None` and waits for a background job to fill the cache",
-        "It loads the topic from the database, stores it with a 600-second expiry and returns it",
-        "It writes the topic to the database first and then to the cache",
-        "It raises an error, because the cache is the source of truth"
+        "Update it before the database commit",
+        "Delete it after the database commit",
+        "Leave it until the TTL ends",
+        "Update it instead of the database"
       ],
       "answer": 1,
-      "explain": "Cache-aside reads the cache first, falls back to the database on a miss, and fills the cache for next time."
+      "explain": "Deleting after the commit means the next read reloads the new row. Racing updates or an early delete can leave stale data cached."
     },
     {
-      "question": "A topic is updated in the database. What should happen to its cached copy?",
+      "question": "What is a cache stampede?",
       "options": [
-        "Delete the key, with the expiry kept as a safety net",
-        "Nothing; the expiry will eventually fix it",
-        "Make the cache the source of truth from now on",
-        "Remove the expiry so the key never changes"
+        "Many readers missing at once and all querying the database",
+        "Redis evicting keys when memory is full",
+        "A write that updates the cache before the database",
+        "Two caches holding different values for a key"
       ],
       "answer": 0,
-      "explain": "Invalidate by deleting the key on update, and keep TTLs in case an invalidation is missed."
+      "explain": "When a popular key expires, every request in that moment misses. A short lock lets one caller rebuild while the rest wait."
     },
     {
-      "question": "A popular key expires and many requests miss the cache at the same moment. What is this, and how is it handled?",
+      "question": "Why add random jitter to cache TTLs?",
       "options": [
-        "A hot key; add a second Redis server",
-        "Write-behind; write to the database asynchronously",
-        "A cache stampede; use a lock or refresh the key early",
-        "Invalidation; delete more keys"
+        "It makes Redis evict the oldest keys first",
+        "It keeps the cache consistent with the database",
+        "It stops keys written together from expiring together",
+        "It lets stale data be served for longer"
       ],
       "answer": 2,
-      "explain": "Many simultaneous misses are a stampede, handled with locks or early refresh."
+      "explain": "Keys created in a burst would otherwise expire in a burst, sending a wave of misses to the database."
     }
   ],
   "redis/rate-limiting-sessions": [
     {
-      "question": "Why does `allow()` send `INCR` and `EXPIRE` together in one transaction?",
+      "question": "Why are INCR and EXPIRE sent in one MULTI/EXEC transaction in the fixed-window limiter?",
       "options": [
-        "So a crash between them can never leave a counter with no expiry",
-        "Because Redis cannot run `INCR` on its own",
-        "To make the counter reset after every request",
-        "To share the counter across all users"
+        "Redis rejects EXPIRE on a key that has no value",
+        "It makes the counter increase by one per window",
+        "It lets the limiter count requests from every user",
+        "A crash between them could leave a key that never expires"
       ],
-      "answer": 0,
-      "explain": "As two separate calls, a crash after `INCR` leaves the key without a TTL, so the user stays blocked. MULTI/EXEC or a Lua script runs both together."
+      "answer": 3,
+      "explain": "If the process stops after INCR but before EXPIRE, the counter lives for ever and the user stays blocked."
     },
     {
-      "question": "What do `NX` and `EX 30` do in `SET lock:job NX EX 30`?",
+      "question": "Why must a lock be released with a compare-and-delete, such as DELEX ... IFEQ token?",
       "options": [
-        "`NX` sets only if absent, so one owner wins; `EX 30` frees it if the owner dies",
-        "`NX` notifies other replicas; `EX 30` retries 30 times",
-        "`NX` makes the key never expire; `EX 30` limits it to 30 owners",
-        "`NX` encrypts the value; `EX 30` exports it after 30 seconds"
+        "Plain DEL is not allowed on keys set with NX",
+        "Your lock may have expired and been taken by another worker",
+        "Redis keeps deleted locks until their TTL ends",
+        "The token makes the lock survive a restart"
+      ],
+      "answer": 1,
+      "explain": "Checking the token and deleting in one atomic step means you can only delete a lock that is still yours."
+    },
+    {
+      "question": "What does GETEX session:id EX 1800 do?",
+      "options": [
+        "Reads the session and resets its expiry to 30 minutes",
+        "Creates a new session that lasts 30 minutes",
+        "Deletes the session after 1,800 reads",
+        "Reads the session only if it expires within 30 minutes"
       ],
       "answer": 0,
-      "explain": "Setting only if absent makes acquisition exclusive, and the expiry stops a crashed owner holding the lock forever."
+      "explain": "It reads and extends in one command, giving a sliding expiry: active users stay signed in and idle sessions end."
     }
   ],
   "python-interviews/how-python-interviews-work": [
