@@ -2003,50 +2003,72 @@
   ],
   "databases-sql/sql-queries": [
     {
-      "question": "Why does the query use `LEFT JOIN` from `topics` to `lessons`?",
+      "question": "A query uses `LEFT JOIN completions c` and then `WHERE c.completed_on >= DATE '2026-11-05'`. What happens to topics with no matching completions?",
       "options": [
-        "So topics with no lessons still appear, with a count of 0",
-        "So lessons without a topic are included in the count",
-        "So the query runs faster than an inner join",
-        "So `RANK()` can be used in the same query"
+        "They are dropped, because their `NULL` date fails the `WHERE` condition",
+        "They stay in the result with a count of 0",
+        "They stay in the result with a `NULL` slug",
+        "PostgreSQL rejects the query with an error"
       ],
       "answer": 0,
-      "explain": "A `LEFT JOIN` keeps every row from the left table; an inner join would drop topics with no lessons."
+      "explain": "The left join adds rows with `NULL` right-hand columns, and the `WHERE` filter then removes them. Put the condition in `ON` or in a `FILTER` on the aggregate."
     },
     {
-      "question": "Two topics both have 7 lessons. What does `RANK()` give them?",
+      "question": "A topic has 3 lessons and 5 completions. After joining topics, lessons and completions, why might `COUNT(l.id)` report 5 lessons?",
       "options": [
-        "The same rank",
-        "Consecutive ranks in alphabetical order",
-        "No rank, because ties are excluded",
-        "A rank chosen at random between the two"
+        "The second one-to-many join repeats each lesson once per completion",
+        "`COUNT` includes `NULL` values from the left join",
+        "`GROUP BY` counts each lesson twice by default",
+        "The window function runs before the aggregate"
       ],
       "answer": 0,
-      "explain": "`RANK()` gives equal values the same rank."
+      "explain": "Joining two child tables multiplies rows. Count `DISTINCT` keys, or aggregate each child table before joining."
+    },
+    {
+      "question": "Why can't you filter on `RANK() OVER (...)` in the same query's `WHERE` clause?",
+      "options": [
+        "Window functions are evaluated after `WHERE`, `GROUP BY` and `HAVING`",
+        "Window functions can only appear in the `ORDER BY` clause",
+        "`WHERE` only accepts columns that have an index",
+        "`RANK()` returns text, which `WHERE` cannot compare"
+      ],
+      "answer": 0,
+      "explain": "Rows are filtered and grouped before window functions run, so wrap the query in a CTE and filter outside it."
     }
   ],
   "databases-sql/indexes-transactions": [
     {
-      "question": "You add an index, but `EXPLAIN ANALYZE` still shows a scan of the whole table. What does that tell you?",
+      "question": "A table has an index on `(user_id, created_at)` and thousands of distinct users. Which query is least helped by it?",
       "options": [
-        "The index is not being used for that query shape",
-        "The index is being built and will be used tomorrow",
-        "`EXPLAIN ANALYZE` ignores indexes by design",
-        "The transaction isolation level is too low"
+        "`WHERE created_at >= '2026-04-01'`",
+        "`WHERE user_id = 42`",
+        "`WHERE user_id = 42 AND created_at >= '2026-04-01'`",
+        "`WHERE user_id = 42 ORDER BY created_at`"
       ],
       "answer": 0,
-      "explain": "The plan shows what the database actually does; a full scan means the new index does not help this query."
+      "explain": "The index is sorted by `user_id` first, so entries for a `created_at` range are spread through the whole index."
     },
     {
-      "question": "What does the lesson advise about transactions?",
+      "question": "Inside a PostgreSQL transaction, one `UPDATE` fails a `CHECK` constraint. What happens to the next `SELECT` in the same transaction?",
       "options": [
-        "Understand isolation levels and avoid long-running transactions",
-        "Keep transactions open as long as possible to reduce commits",
-        "Use transactions only for reads, never for writes",
-        "Avoid transactions because ACID makes queries slower"
+        "It fails: the transaction is aborted until you end it with `ROLLBACK`",
+        "It runs and sees the changes made before the error",
+        "It runs and sees the data as it was before `BEGIN`",
+        "It waits until another session commits"
       ],
       "answer": 0,
-      "explain": "Transactions give ACID guarantees, but long-running ones cause trouble, so keep them short and know your isolation level."
+      "explain": "PostgreSQL aborts the transaction on an error and ignores further commands until the block ends."
+    },
+    {
+      "question": "Two sessions read a balance of 30, and each writes back its own computed value. Which change prevents the lost update most simply?",
+      "options": [
+        "Write `SET balance = balance - 20` so the database does the arithmetic",
+        "Add a B-tree index on the balance column",
+        "Use `EXPLAIN ANALYZE` before each update",
+        "Set the isolation level to Read Uncommitted"
+      ],
+      "answer": 0,
+      "explain": "In Read Committed, the second update waits for the first and then re-reads the committed row, so no change is lost."
     }
   ],
   "databases-sql/choosing": [
@@ -2086,74 +2108,107 @@
   ],
   "databases-sql/data-modeling-warehouse": [
     {
-      "question": "In a star schema, what belongs in a fact table?",
+      "question": "What should you decide first when designing a fact table?",
       "options": [
-        "Events and their measures, such as lesson completions",
-        "Descriptive context, such as a user's name and country",
-        "The calendar, such as month and weekday",
-        "Lookup lists, such as topic categories"
+        "Its grain: what exactly one row represents",
+        "Which BI tool will query it",
+        "How many indexes it needs",
+        "Which columns to store as JSON"
       ],
       "answer": 0,
-      "explain": "Fact tables record events and measures; the descriptive context lives in dimension tables joined by keys."
+      "explain": "Every measure and dimension key must be true at the declared grain; mixing grains leads to double counting."
     },
     {
-      "question": "A user moves country, and reports must still show where they lived at each completion. What handles this?",
+      "question": "A learner moves from the free plan to pro. Reports must show each completion under the plan held at the time. Which approach fits?",
       "options": [
-        "A Type 2 slowly changing dimension, which keeps history",
-        "Overwriting the country in `dim_user`",
-        "Adding the country to every row of the fact table by hand",
-        "Dropping and recreating `dim_user` each night"
+        "SCD Type 2: close the old row and add a new version with validity dates",
+        "SCD Type 1: overwrite the plan in place",
+        "Store the plan only in the fact table's measures",
+        "Delete the learner's old completions"
       ],
       "answer": 0,
-      "explain": "Type 2 slowly changing dimensions keep earlier versions of an attribute, so history stays correct."
+      "explain": "Type 2 keeps history, and each fact row points to the version that was valid on the event date."
+    },
+    {
+      "question": "Why does a star schema use a surrogate key in `dim_user` rather than the source `user_id` alone?",
+      "options": [
+        "One `user_id` can have several versions, each needing its own key",
+        "Surrogate keys make the data impossible to join",
+        "Source systems never provide user IDs",
+        "Warehouses cannot store integer columns from other systems"
+      ],
+      "answer": 0,
+      "explain": "With Type 2 history the natural key repeats, so each version gets its own generated key."
     }
   ],
   "databases-sql/postgres-deep-dive": [
     {
-      "question": "Which PostgreSQL feature suits storing and querying semi-structured data?",
+      "question": "What does an `UPDATE` do to a row's storage in PostgreSQL?",
       "options": [
-        "`JSONB` with a GIN index",
-        "Table partitioning",
-        "Read replicas",
-        "PgBouncer"
+        "It writes a new row version and marks the old one dead for `VACUUM` to clear",
+        "It overwrites the row in place and logs the old value",
+        "It moves the row to a separate history table",
+        "It locks the whole table until the next `VACUUM`"
       ],
       "answer": 0,
-      "explain": "The lesson pairs `JSONB` with GIN indexes for semi-structured data."
+      "explain": "Under MVCC each update creates a new version; old versions stay until no snapshot needs them and vacuum reclaims the space."
     },
     {
-      "question": "What does the example query on `pg_stat_statements` help you find?",
+      "question": "A table has a GIN index on `payload` with `jsonb_path_ops`. Which filter can use it?",
       "options": [
-        "The queries with the highest average execution time",
-        "The tables that take up the most disk space",
-        "The indexes that have never been used",
-        "The connections waiting in the pool"
+        "`payload @> '{\"client\": {\"app\": \"ios\"}}'`",
+        "`payload -> 'client' ->> 'app' = 'ios'`",
+        "`payload ? 'client'`",
+        "`lower(payload ->> 'type') = 'view'`"
       ],
       "answer": 0,
-      "explain": "It orders recorded statements by `mean_exec_time`, showing the slowest queries on average."
+      "explain": "The GIN index serves containment and path operators. `jsonb_path_ops` doesn't support `?`, and `->>` comparisons need an expression index."
+    },
+    {
+      "question": "Why does a session left `idle in transaction` for hours worry an operator?",
+      "options": [
+        "It holds back the oldest snapshot, so vacuum can't remove dead rows and tables bloat",
+        "It stops PostgreSQL from accepting new connections",
+        "It forces every query to use a sequential scan",
+        "It disables write-ahead logging until it ends"
+      ],
+      "answer": 0,
+      "explain": "Vacuum can only remove row versions that no open snapshot might still need."
     }
   ],
   "databricks/lakehouse": [
     {
-      "question": "What does a lakehouse combine?",
+      "question": "What turns a folder of Parquet files into a table with ACID transactions in a lakehouse?",
       "options": [
-        "Cheap data-lake files with warehouse features such as ACID and schemas",
-        "An OLTP database with a key-value cache in front of it",
-        "Several cloud providers merged into one storage account",
-        "A streaming platform joined to an in-memory database"
+        "An open table format's transaction log, such as Delta Lake's",
+        "Copying the files into a separate data warehouse",
+        "Storing the files on the driver's local disk",
+        "Converting the files to CSV before each query"
       ],
       "answer": 0,
-      "explain": "Delta Lake adds transactions and schemas on top of Parquet files in object storage."
+      "explain": "The table format adds a log of commits next to the data files, which gives transactions, schema enforcement and time travel."
     },
     {
-      "question": "When does a lakehouse fit best?",
+      "question": "On Databricks, where does classic compute run?",
       "options": [
-        "When you need large-scale file data and reliable tables for analytics and ML on one platform",
-        "When you serve many tiny transactions for a web application",
-        "When all your data fits in a single spreadsheet",
-        "When you need a cache in front of a relational database"
+        "In your own cloud account",
+        "In the Databricks control plane",
+        "Inside Unity Catalog's metadata store",
+        "On the SQL warehouse of another workspace"
       ],
       "answer": 0,
-      "explain": "The lesson recommends it for large file-based data plus reliable analytics and machine learning tables in one place."
+      "explain": "Classic compute runs in your cloud account; serverless compute runs in Databricks' account; the control plane holds the UI and services."
+    },
+    {
+      "question": "Which workload is a poor fit for a lakehouse?",
+      "options": [
+        "Serving one learner's progress to every page view in milliseconds",
+        "Joining clickstream files with course data for a dashboard",
+        "Training a model on two years of events",
+        "Streaming device logs into tables for analysis"
+      ],
+      "answer": 0,
+      "explain": "Single-row, low-latency reads and writes are OLTP work, better served by a database such as PostgreSQL."
     }
   ],
   "databricks/spark-basics": [
@@ -2263,85 +2318,107 @@
   ],
   "databricks/structured-streaming": [
     {
-      "question": "What does the `checkpointLocation` give the stream?",
+      "question": "Auto Loader runs in the default schema evolution mode and a new column appears in the JSON files. What happens?",
       "options": [
-        "Progress is recorded, so a restart resumes without loss or repeats",
-        "A copy of every input file kept for time travel",
-        "The inferred schema of the incoming JSON files",
-        "A schedule that runs the stream once every hour"
+        "The stream fails with `UnknownFieldException`, and a restart continues with the new column",
+        "The new column is silently dropped for ever",
+        "The stream deletes the files that contain the new column",
+        "Auto Loader rewrites every earlier file with the new column"
       ],
       "answer": 0,
-      "explain": "The checkpoint stores what has been processed, so the stream does not skip or repeat records after a restart."
+      "explain": "With `addNewColumns`, Auto Loader updates the stored schema and stops on purpose; the retry picks up the new schema."
     },
     {
-      "question": "What does `@dlt.expect_or_drop('valid_user', 'user_id IS NOT NULL')` do?",
+      "question": "Why is writing inside `foreachBatch` not exactly-once by default?",
       "options": [
-        "Drops rows with no `user_id` from the Silver table",
-        "Stops the whole pipeline when any row lacks a `user_id`",
-        "Fills a missing `user_id` with a default value",
-        "Deletes the Bronze table if the check fails"
+        "A replayed micro-batch runs the function again, so the write must be idempotent",
+        "`foreachBatch` skips the checkpoint entirely",
+        "`foreachBatch` can only write to files, not tables",
+        "Each micro-batch is processed on the driver only"
       ],
       "answer": 0,
-      "explain": "It is a data-quality expectation; failing rows are dropped rather than written."
+      "explain": "`foreachBatch` gives at-least-once guarantees; use a `MERGE` on a key or the Delta `txnAppId` and `txnVersion` options."
+    },
+    {
+      "question": "What does a watermark such as `withWatermark(\"event_ts\", \"1 hour\")` allow Spark to do?",
+      "options": [
+        "Drop state for data older than the allowed lateness",
+        "Process every late event no matter how late",
+        "Skip writing a checkpoint",
+        "Run the query without a trigger"
+      ],
+      "answer": 0,
+      "explain": "The watermark bounds state for deduplication and windowed aggregations; events later than it may be dropped."
     }
   ],
   "databricks/performance-cost": [
     {
-      "question": "A Spark job is slow. What should you do before changing any settings?",
+      "question": "In the Spark UI, one task in a stage runs far longer and reads much more shuffle data than the median. What is this?",
       "options": [
-        "Open the Spark UI and find the stage that takes the longest",
-        "Double the cluster size and rerun",
-        "Turn off Adaptive Query Execution",
-        "Rewrite the built-in functions as Python UDFs"
+        "Data skew on the shuffle key",
+        "Too few executors in the cluster",
+        "A slow connection to the control plane",
+        "A missing checkpoint location"
       ],
       "answer": 0,
-      "explain": "Find and fix the largest cost first, then measure again."
+      "explain": "One hot key sends most of the data to one partition, so one task does most of the work."
     },
     {
-      "question": "Queries often filter a large table on `user_id`. Which change helps them read less data?",
+      "question": "What does broadcasting the small side of a join avoid?",
       "options": [
-        "Liquid clustering or Z-ordering on `user_id`",
-        "Rewriting the filter on `user_id` as a Python UDF",
-        "Turning off Adaptive Query Execution for the job",
-        "Running the query on a larger all-purpose cluster"
+        "Shuffling the large table across the network",
+        "Reading the large table from storage",
+        "Writing the join result to Delta",
+        "Running the join on executors"
       ],
       "answer": 0,
-      "explain": "Clustering on filter columns groups related rows into fewer files, and `OPTIMIZE` applies it."
+      "explain": "Each executor gets a full copy of the small table, so the large side can be joined where it already is."
     },
     {
-      "question": "Which choice cuts cost for scheduled pipelines?",
+      "question": "A nightly pipeline runs on an all-purpose cluster that stays on all day. Which change cuts cost most directly?",
       "options": [
-        "Job clusters instead of all-purpose clusters",
-        "All-purpose clusters that never terminate",
-        "Python UDFs instead of built-in functions",
-        "Larger clusters with no cluster policy"
+        "Run it as a job on jobs or serverless compute",
+        "Add more workers to the all-purpose cluster",
+        "Switch every query to a Python UDF",
+        "Disable Adaptive Query Execution"
       ],
       "answer": 0,
-      "explain": "The lesson recommends job clusters for pipelines, plus auto-termination, Spot workers and policies to cap sizes."
+      "explain": "Jobs compute has a lower DBU rate and stops when the job ends, unlike a long-running all-purpose cluster."
     }
   ],
   "snowflake/architecture": [
     {
-      "question": "Why can many virtual warehouses query the same data without slowing each other down?",
+      "question": "How does Snowflake avoid reading every micro-partition for `WHERE order_date = '2026-11-03'`?",
       "options": [
-        "Compute is separate from storage, so each warehouse has its own",
-        "Each warehouse keeps its own full copy of the data",
-        "Warehouses take turns, so only one runs at any time",
-        "The cloud services layer caches every table in memory"
+        "It uses each micro-partition's value ranges to skip ones that can't match",
+        "It builds a B-tree index on every column automatically",
+        "It keeps the whole table in the warehouse's memory",
+        "It reads only the most recently loaded micro-partition"
       ],
       "answer": 0,
-      "explain": "Snowflake separates storage from compute, so warehouses scale independently and do not contend."
+      "explain": "Snowflake stores metadata such as min and max values per column for each micro-partition, and prunes those outside the filter."
     },
     {
-      "question": "Which cost controls does the lesson say to set first?",
+      "question": "How is a running virtual warehouse billed?",
       "options": [
-        "Auto-suspend and right-sized warehouses",
-        "Smaller micro-partitions and fewer tables",
-        "Turning off the cloud services layer",
-        "Copying data into fewer databases"
+        "Per second, with a 60-second minimum each time it starts",
+        "Per query, by the number of rows returned",
+        "Per hour, rounded up to the next full hour",
+        "Per gigabyte of data stored in the account"
       ],
       "answer": 0,
-      "explain": "You pay for compute while a warehouse runs, so suspending idle warehouses and sizing them well matters most."
+      "explain": "Warehouses consume credits per second while running, with a one-minute minimum on each resume."
+    },
+    {
+      "question": "Thirty analysts' dashboards queue at the same time each morning. Which change targets that problem?",
+      "options": [
+        "A multi-cluster warehouse that scales out under load",
+        "A larger warehouse size for the same single cluster",
+        "A shorter auto-suspend setting",
+        "Moving the tables to a different database"
+      ],
+      "answer": 0,
+      "explain": "Scaling out adds clusters for concurrency; scaling up helps heavy individual queries."
     }
   ],
   "snowflake/loading-data": [
@@ -2451,85 +2528,107 @@
   ],
   "snowflake/security-governance": [
     {
-      "question": "What does the `email_mask` policy do for a user whose current role is not `ADMIN`?",
+      "question": "A role has `SELECT` on a table and `USAGE` on the warehouse and database, but queries fail with \"does not exist or not authorized\". What is most likely missing?",
       "options": [
-        "Shows the email with the part before `@` replaced by `***`",
-        "Hides the whole row from the query result",
-        "Returns an error when the column is selected",
-        "Shows the full email address unchanged"
+        "`USAGE` on the schema",
+        "`OWNERSHIP` of the table",
+        "The `ACCOUNTADMIN` role",
+        "A masking policy on the table"
       ],
       "answer": 0,
-      "explain": "The policy returns the real value only for `ADMIN`; other roles see the address with its local part masked."
+      "explain": "A role needs `USAGE` at every level of the path: warehouse, database and schema, plus `SELECT` on the table."
     },
     {
-      "question": "You want each regional team to see only its own customers' rows. Which feature fits?",
+      "question": "Why use `IS_ROLE_IN_SESSION('PII_READER')` rather than `CURRENT_ROLE() = 'PII_READER'` in a masking policy?",
       "options": [
-        "A row access policy",
-        "A masking policy",
-        "Secure data sharing",
-        "Access history"
+        "It also matches roles that inherit `PII_READER` through the hierarchy",
+        "It runs without a warehouse, so it costs nothing",
+        "It masks data permanently in storage",
+        "It works only for the `ACCOUNTADMIN` role"
       ],
       "answer": 0,
-      "explain": "Row access policies filter rows per role; masking policies change column values instead."
+      "explain": "`CURRENT_ROLE()` checks one role name exactly, so it breaks when access comes through an inherited role."
+    },
+    {
+      "question": "Which grant makes tables created later in a schema readable by a role?",
+      "options": [
+        "`GRANT SELECT ON FUTURE TABLES IN SCHEMA ...`",
+        "`GRANT SELECT ON ALL TABLES IN SCHEMA ...`",
+        "`GRANT USAGE ON WAREHOUSE ...`",
+        "`GRANT ROLE ... TO ROLE SYSADMIN`"
+      ],
+      "answer": 0,
+      "explain": "`ON ALL TABLES` covers only existing tables; future grants apply to tables created afterwards."
     }
   ],
   "snowflake/performance-cost": [
     {
-      "question": "Many users run small queries at once and they queue. How should you size the warehouse?",
+      "question": "A query's profile shows a large amount of bytes spilled to remote storage. What does it suggest?",
       "options": [
-        "Scale out with a multi-cluster warehouse for concurrency",
-        "Scale up to a larger size for each query",
-        "Lower `AUTO_SUSPEND` to 10 seconds",
-        "Add a clustering key to every table"
+        "The warehouse ran out of memory, so try a larger size or less data per step",
+        "The table needs a masking policy",
+        "The result cache was used",
+        "Too many users are querying at the same time"
       ],
       "answer": 0,
-      "explain": "Scale up for complex queries, out for concurrency."
+      "explain": "Spilling means intermediate data didn't fit in memory; remote spilling is the most expensive kind."
     },
     {
-      "question": "What does the resource monitor `monthly_cap` do at 100% of its credit quota?",
+      "question": "Why can't a resource monitor cap the cost of Automatic Clustering?",
       "options": [
-        "Suspends the warehouse",
-        "Sends a notification only",
-        "Doubles the credit quota",
-        "Deletes the query history"
+        "Resource monitors track warehouses only; serverless features need a budget",
+        "Automatic Clustering is free of charge",
+        "Resource monitors only send notifications and never suspend",
+        "Automatic Clustering runs inside every user warehouse"
       ],
       "answer": 0,
-      "explain": "Its triggers notify at 80 percent and suspend at 100 percent."
+      "explain": "Resource monitors cover warehouse credits; budgets are used for serverless features and AI services."
+    },
+    {
+      "question": "When can an identical query reuse the result cache without using warehouse credits?",
+      "options": [
+        "When the underlying data hasn't changed and the query text matches exactly",
+        "Whenever the same user runs it within 31 days, even if the data changed",
+        "Only when the warehouse is suspended",
+        "Only for queries that call `RANDOM()`"
+      ],
+      "answer": 0,
+      "explain": "Results are cached for 24 hours (extended on reuse, up to 31 days) as long as the data and query are unchanged."
     }
   ],
   "kafka/core-concepts": [
     {
-      "question": "You need all events for one user processed in order. What should you do?",
+      "question": "All events for one learner must be processed in order. What should the producer do?",
       "options": [
-        "Use the user ID as the key, so that user's events go to one partition",
-        "Create a separate topic for every user",
-        "Use a single consumer group with many consumers",
+        "Use the learner's ID as the key, so the events share a partition",
+        "Send every event without a key",
+        "Create a new topic for each event type",
         "Raise the replication factor of the topic"
       ],
       "answer": 0,
-      "explain": "Order is guaranteed only within a partition, and events with the same key go to the same partition."
+      "explain": "Kafka orders events only within a partition, and events with the same key go to the same partition."
     },
     {
-      "question": "What happens to an event after a consumer reads it?",
+      "question": "A topic has 4 partitions and a consumer group has 6 consumers. How many consumers receive data?",
       "options": [
-        "It stays in the log until retention removes it; the consumer's offset just moves on",
-        "It is deleted from the topic immediately",
+        "4, because each partition goes to one consumer in the group",
+        "6, because Kafka splits each partition between consumers",
+        "1, because a group has only one active consumer",
+        "2, because the extra consumers take over half the partitions"
+      ],
+      "answer": 0,
+      "explain": "Within a group each partition is assigned to exactly one consumer, so extra consumers stay idle."
+    },
+    {
+      "question": "What happens to an event after a consumer group reads it?",
+      "options": [
+        "It stays in the log until retention or compaction removes it",
+        "It is deleted as soon as the offset is committed",
         "It moves to a dead-letter topic",
-        "It is copied to every other consumer group's partition"
+        "It is hidden from every other consumer group"
       ],
       "answer": 0,
-      "explain": "Kafka keeps events based on retention, not on reads; each consumer tracks its own position with an offset."
-    },
-    {
-      "question": "How do you scale processing of a topic within one consumer group?",
-      "options": [
-        "Add consumers, and the partitions are divided among them",
-        "Add brokers, and each consumer reads faster",
-        "Raise the replication factor so more copies can be read",
-        "Switch the cluster from ZooKeeper to KRaft"
-      ],
-      "answer": 0,
-      "explain": "Partitions are shared out across the consumers in a group, so adding consumers spreads the work."
+      "explain": "Reading only moves the group's offset; other groups can still read the same events."
     }
   ],
   "kafka/produce-consume": [
@@ -2569,61 +2668,72 @@
   ],
   "kafka/reliability": [
     {
-      "question": "A consumer commits its offset only after processing each event. Which guarantee does it get?",
+      "question": "A topic has a replication factor of 3 and the default `min.insync.replicas=1`. Why is `acks=all` alone not enough for durability?",
       "options": [
-        "At-least-once, so it must handle duplicates idempotently",
-        "At-most-once, so events may be lost",
-        "Exactly-once, with no further work",
-        "No guarantee, because commits are ignored"
+        "If the in-sync set shrinks to the leader, \"all\" means a single copy",
+        "`acks=all` turns off producer retries",
+        "`acks=all` waits for every consumer group to read the event",
+        "`acks=all` is ignored when idempotence is enabled"
       ],
       "answer": 0,
-      "explain": "If it crashes after processing but before committing, the event is processed again, so consumers should be idempotent."
+      "explain": "Set `min.insync.replicas=2` so writes fail instead of being stored on one replica only."
     },
     {
-      "question": "A malformed message keeps failing and blocks its partition. What does the lesson recommend?",
+      "question": "A consumer processes each event and only then commits its offset. What guarantee does it give?",
       "options": [
-        "Send it to a dead-letter topic and move on",
-        "Delete the partition and recreate it",
-        "Lower `acks` so the producer stops retrying",
-        "Rename the field in the schema to match"
+        "At-least-once: a crash before the commit means reprocessing",
+        "At-most-once: a crash can lose events",
+        "Exactly-once for every external side effect",
+        "No guarantee, because offsets are ignored after a restart"
       ],
       "answer": 0,
-      "explain": "A dead-letter topic holds poison messages for later inspection without stopping the rest of the partition."
+      "explain": "Committing after processing never skips an event but can repeat one, so processing should be idempotent."
     },
     {
-      "question": "Which schema change is safe to make with a Schema Registry?",
+      "question": "A transactional producer aborts a transaction. Which downstream consumers will still see the aborted events?",
       "options": [
-        "Adding an optional field",
-        "Renaming an existing field",
-        "Changing a field's type from number to text",
-        "Removing a required field consumers read"
+        "Consumers using the default `isolation.level=read_uncommitted`",
+        "Consumers using `isolation.level=read_committed`",
+        "No consumers, because aborted events are never written",
+        "Only consumers in the same group as the producer"
       ],
       "answer": 0,
-      "explain": "Evolve schemas compatibly: add optional fields and never rename, so existing consumers keep working."
+      "explain": "The default isolation level returns all events, including aborted ones; set `read_committed` downstream."
     }
   ],
   "kafka/ecosystem": [
     {
-      "question": "You want every change in a PostgreSQL table to flow into Kafka. Which tool fits?",
+      "question": "Why is Debezium CDC safer than \"write to the database, then publish an event\" in application code?",
       "options": [
-        "Kafka Connect with the Debezium connector",
-        "Kafka Streams with a custom Java processor",
-        "ksqlDB with a persistent query on the topic",
-        "A Schema Registry with Avro schemas"
+        "It reads committed changes from the write-ahead log, so a crash between the two steps can't lose an event",
+        "It sends events directly from the browser to Kafka",
+        "It removes the need for a database transaction",
+        "It stores the events inside the database instead of Kafka"
       ],
       "answer": 0,
-      "explain": "Kafka Connect moves data in and out, and Debezium captures database changes."
+      "explain": "Debezium captures every committed change from the log, so the database write and the event can't drift apart."
     },
     {
-      "question": "Which of these is a stream processing engine rather than a managed Kafka service?",
+      "question": "A Debezium PostgreSQL connector has been stopped for a week. What risk should you check first?",
       "options": [
-        "Apache Flink",
-        "Amazon MSK",
-        "Confluent Cloud",
-        "Azure Event Hubs"
+        "The replication slot keeping WAL on the database, which can fill its disk",
+        "The topic's partitions being merged into one",
+        "Kafka deleting the connector's configuration",
+        "PostgreSQL dropping the captured table"
       ],
       "answer": 0,
-      "explain": "Flink processes streams; the others host Kafka or a Kafka-compatible API for you."
+      "explain": "A replication slot retains WAL until the connector reads it, so an idle slot grows without limit."
+    },
+    {
+      "question": "How does a Kafka Streams application keep its counts safe if an instance restarts?",
+      "options": [
+        "Its local state store is backed up to a changelog topic in Kafka",
+        "It recounts every event from a database snapshot",
+        "It stores counts only in the consumer's offsets",
+        "It needs a separate processing cluster that holds the state"
+      ],
+      "answer": 0,
+      "explain": "State stores are rebuilt from their changelog topics, so a restarted instance recovers its state."
     }
   ],
   "behavioral-interviews/build-your-story-bank": [
