@@ -2122,5 +2122,69 @@
       "Waiters: select { case <-e.done: return e.val, e.err; case <-ctx.Done(): return \"\", ctx.Err() }.",
       "Test: 100 goroutines with a counting loader, assert one call, and run with -race."
     ]
+  },
+  {
+    "id": "login-streaks",
+    "category": "SQL",
+    "title": "Find each user's longest login streak",
+    "difficulty": "Advanced",
+    "minutes": 20,
+    "topic": "sql-interviews",
+    "prompt": "Given logins(user_id, logged_in_at timestamptz), with any number of logins per user per day, return each user's longest run of consecutive login days: user_id, streak_start, streak_end and days. Explain the technique as you write it.",
+    "constraints": [
+      "A day counts once however many logins it has.",
+      "Days are calendar days in UTC.",
+      "If a user has two equally long streaks, return the most recent one."
+    ],
+    "hints": [
+      "Reduce the data to one row per user per day before numbering anything.",
+      "For consecutive days, the day minus its row number is constant within a run."
+    ],
+    "criteria": [
+      "I deduplicated to one row per user per UTC day first.",
+      "I labelled islands with day minus ROW_NUMBER (or a flag and running sum) and explained why it works.",
+      "I collapsed each island with MIN, MAX and COUNT.",
+      "I picked one streak per user with an explicit tie-break.",
+      "I tested a single-day user, a gap of one day and a streak across a month end."
+    ],
+    "outline": [
+      "Convert logged_in_at to a UTC date and select distinct user and day.",
+      "Number each user's days with ROW_NUMBER ordered by day, cast to int.",
+      "Group by user and day minus row number to get each streak's start, end and length.",
+      "Rank streaks per user by length, then by end date descending, and keep rank 1.",
+      "Check the output on a small hand-written dataset."
+    ]
+  },
+  {
+    "id": "sessionise-clickstream",
+    "category": "SQL",
+    "title": "Split a clickstream into sessions",
+    "difficulty": "Intermediate",
+    "minutes": 15,
+    "topic": "sql-interviews",
+    "prompt": "Given clicks(user_id, occurred_at timestamptz), a session ends after 30 minutes with no clicks. Return one row per session: user_id, session number, start time, end time and number of clicks. Then report the average session length per user.",
+    "constraints": [
+      "A gap of exactly 30 minutes stays in the same session; state that rule before coding.",
+      "Each user's first click starts session 1.",
+      "Two clicks with the same timestamp must not create an extra session."
+    ],
+    "hints": [
+      "Compare each click with the previous click for the same user using LAG.",
+      "A running SUM of 'new session' flags numbers the sessions."
+    ],
+    "criteria": [
+      "I used LAG partitioned by user and ordered by time.",
+      "I handled the first click, where LAG is NULL.",
+      "I numbered sessions with a running SUM of flags.",
+      "I stated and tested the 30-minute boundary.",
+      "I computed session length as an interval and averaged it per user."
+    ],
+    "outline": [
+      "Agree the timeout rule and the boundary.",
+      "Flag a click as a new session when it has no previous click or the gap exceeds 30 minutes.",
+      "Number sessions with SUM(flag) OVER (PARTITION BY user_id ORDER BY occurred_at).",
+      "Group by user and session number for start, end and click count.",
+      "Average end minus start per user, and mention an index on (user_id, occurred_at)."
+    ]
   }
 ]

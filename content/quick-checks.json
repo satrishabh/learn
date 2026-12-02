@@ -7544,5 +7544,285 @@
       "answer": 1,
       "explain": "The pattern matters more than the total: a run of low scores in one part tells you what to practise next."
     }
+  ],
+  "sql-interviews/read-the-schema": [
+    {
+      "question": "What should you identify about each table before writing SQL?",
+      "options": [
+        "Its row count",
+        "Its grain: what one row represents",
+        "Its storage engine",
+        "When it was last vacuumed"
+      ],
+      "answer": 1,
+      "explain": "The grain, the columns that identify a row, and how tables relate come first."
+    },
+    {
+      "question": "Which mistake does stating the output grain help you avoid?",
+      "options": [
+        "Returning the right columns at the wrong level of detail",
+        "Syntax errors",
+        "Choosing the wrong database",
+        "Slow queries"
+      ],
+      "answer": 0,
+      "explain": "Many incorrect answers return the right columns at the wrong level of detail."
+    },
+    {
+      "question": "Why write a tiny example by hand when a relationship is unclear?",
+      "options": [
+        "It makes the query faster",
+        "It replaces testing the query",
+        "It reveals whether you need a join, an aggregation or a subquery",
+        "It defines the indexes"
+      ],
+      "answer": 2,
+      "explain": "A small hand-made example shows the shape of the relationship before you commit to a query."
+    }
+  ],
+  "sql-interviews/joins-and-aggregates": [
+    {
+      "question": "Rows from the left table must remain even without a match. Where does a filter on the right-hand table go?",
+      "options": [
+        "In the WHERE clause",
+        "In the ON clause",
+        "In HAVING",
+        "In ORDER BY"
+      ],
+      "answer": 1,
+      "explain": "A right-table filter in WHERE removes the null-filled rows and turns the LEFT JOIN back into an inner join."
+    },
+    {
+      "question": "After customers LEFT JOIN orders, what does COUNT(*) report for a customer with no orders?",
+      "options": [
+        "0",
+        "NULL",
+        "1",
+        "An error"
+      ],
+      "answer": 2,
+      "explain": "The customer still has one null-filled row. COUNT(o.order_id) skips the null and reports 0."
+    },
+    {
+      "question": "Which clause filters groups after GROUP BY?",
+      "options": [
+        "WHERE",
+        "HAVING",
+        "ON",
+        "LIMIT"
+      ],
+      "answer": 1,
+      "explain": "WHERE filters individual rows before grouping; HAVING filters groups afterwards."
+    }
+  ],
+  "sql-interviews/window-functions": [
+    {
+      "question": "Which function gives tied rows the same rank with no gap after them?",
+      "options": [
+        "ROW_NUMBER",
+        "RANK",
+        "DENSE_RANK",
+        "COUNT"
+      ],
+      "answer": 2,
+      "explain": "DENSE_RANK shares the rank and continues with the next number; RANK leaves a gap."
+    },
+    {
+      "question": "In the worked example, what does RANK give the employee earning 700, after two employees tied on 800?",
+      "options": [
+        "3",
+        "4",
+        "2",
+        "5"
+      ],
+      "answer": 1,
+      "explain": "The tied employees share rank 2 and RANK skips to 4. DENSE_RANK gives 3."
+    },
+    {
+      "question": "Why add employee_id as a second ORDER BY column for ROW_NUMBER?",
+      "options": [
+        "It makes the order of tied rows deterministic",
+        "It groups the rows by employee",
+        "ROW_NUMBER requires two columns",
+        "It makes RANK skip numbers"
+      ],
+      "answer": 0,
+      "explain": "Without a tie-breaker, tied rows can be numbered in any order."
+    }
+  ],
+  "sql-interviews/nulls-and-query-review": [
+    {
+      "question": "How should you test whether a column is null?",
+      "options": [
+        "column = NULL",
+        "column IS NULL",
+        "column IN (NULL)",
+        "column == NULL"
+      ],
+      "answer": 1,
+      "explain": "Comparing with = NULL gives unknown, which WHERE does not keep."
+    },
+    {
+      "question": "What does x NOT IN (subquery) return when the subquery's results contain a null?",
+      "options": [
+        "No rows",
+        "Every row",
+        "Only the rows where x is null",
+        "An error"
+      ],
+      "answer": 0,
+      "explain": "The comparison with the null is unknown, so NOT IN is never true. Prefer NOT EXISTS."
+    },
+    {
+      "question": "When is adding a COALESCE default appropriate?",
+      "options": [
+        "Always, on every nullable column",
+        "Never",
+        "When the fallback makes sense for the requirement, not just to hide missing data",
+        "Only inside ORDER BY"
+      ],
+      "answer": 2,
+      "explain": "Use a default only when you can explain why it is right for the requirement."
+    }
+  ],
+  "sql-interviews/subqueries-ctes-anti-joins": [
+    {
+      "question": "In the worked example, one order has a NULL customer_id. How many customers does the NOT IN query return?",
+      "options": [
+        "2",
+        "4",
+        "0",
+        "1"
+      ],
+      "answer": 2,
+      "explain": "The NULL makes every NOT IN comparison unknown. NOT EXISTS and the LEFT JOIN form both return Ben and Dina."
+    },
+    {
+      "question": "Since PostgreSQL 12, what happens to a non-recursive, side-effect-free CTE that is referenced once?",
+      "options": [
+        "It is always materialised first",
+        "It is folded into the main query and planned like a subquery",
+        "It is executed once per outer row",
+        "It is rejected by the planner"
+      ],
+      "answer": 1,
+      "explain": "Such a CTE is inlined. AS MATERIALIZED or AS NOT MATERIALIZED overrides the choice."
+    },
+    {
+      "question": "Why is a plain JOIN a poor way to list customers with at least one order?",
+      "options": [
+        "It returns each customer once per matching order",
+        "It drops customers who have orders",
+        "It cannot use indexes",
+        "It treats NULL as a match"
+      ],
+      "answer": 0,
+      "explain": "IN and EXISTS are semi-joins: they keep each customer once if a match exists."
+    }
+  ],
+  "sql-interviews/running-totals-and-islands": [
+    {
+      "question": "A window has ORDER BY but no frame clause. What frame does SUM(...) use?",
+      "options": [
+        "ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW",
+        "The whole partition",
+        "RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW",
+        "ROWS BETWEEN 1 PRECEDING AND CURRENT ROW"
+      ],
+      "answer": 2,
+      "explain": "The default RANGE frame includes the current row's peers, which is why tied rows share a running total."
+    },
+    {
+      "question": "Payments are 10 on 1 March, then 20 and 30 on 2 March. What does SUM(amount) OVER (ORDER BY paid_on) show on the 20 row?",
+      "options": [
+        "30",
+        "60",
+        "20",
+        "10"
+      ],
+      "answer": 1,
+      "explain": "Both 2 March rows are peers, so both include 10 + 20 + 30. A ROWS frame with a tie-breaker gives 30 then 60."
+    },
+    {
+      "question": "Why does the gaps-and-islands query cast ROW_NUMBER() to int?",
+      "options": [
+        "ROW_NUMBER returns text",
+        "ROW_NUMBER returns bigint, and date - bigint does not exist",
+        "To round the result",
+        "To make the query faster"
+      ],
+      "answer": 1,
+      "explain": "PostgreSQL has date - integer, which returns a date, but not date - bigint."
+    }
+  ],
+  "sql-interviews/dates-cohorts-sessions": [
+    {
+      "question": "Why use ts >= '2026-03-01' AND ts < '2026-04-01' instead of ts BETWEEN '2026-03-01' AND '2026-03-31'?",
+      "options": [
+        "BETWEEN stops at midnight at the start of 31 March, dropping most of that day",
+        "BETWEEN does not work with timestamps",
+        "BETWEEN includes all of April",
+        "There is no difference"
+      ],
+      "answer": 0,
+      "explain": "The half-open range covers the whole month and leaves the column bare, so an index can be used."
+    },
+    {
+      "question": "In PostgreSQL, what is 7 / 2?",
+      "options": [
+        "3.5",
+        "4",
+        "3",
+        "An error"
+      ],
+      "answer": 2,
+      "explain": "Integer division truncates. Write 100.0 * active / size to get a decimal share."
+    },
+    {
+      "question": "Why does the cohort query cross join every cohort with generate_series(1, 2)?",
+      "options": [
+        "To remove duplicate events",
+        "So a month with no returning users still appears, with 0",
+        "To convert times to UTC",
+        "To sort the output"
+      ],
+      "answer": 1,
+      "explain": "Without the grid, the February cohort's month 2 would disappear instead of showing 0 active users."
+    }
+  ],
+  "sql-interviews/indexes-and-explain": [
+    {
+      "question": "With an index on (customer_id, ordered_at), which condition can use it as one tight range?",
+      "options": [
+        "ordered_at >= '2026-03-01' alone",
+        "customer_id = 42 AND ordered_at >= '2026-03-01'",
+        "amount > 100",
+        "status = 'paid'"
+      ],
+      "answer": 1,
+      "explain": "Equality on the leading column, then a range on the next one. A condition on ordered_at alone needs a skip scan at best."
+    },
+    {
+      "question": "What does EXPLAIN ANALYZE do that plain EXPLAIN does not?",
+      "options": [
+        "Creates missing indexes",
+        "Runs the query and reports what actually happened, such as actual rows",
+        "Refreshes the table statistics",
+        "Shows only the estimated costs"
+      ],
+      "answer": 1,
+      "explain": "It executes the statement, so wrap an UPDATE or DELETE in BEGIN and ROLLBACK."
+    },
+    {
+      "question": "Which predicate is sargable for an index on ordered_at?",
+      "options": [
+        "date_trunc('month', ordered_at) = '2026-03-01'",
+        "ordered_at >= '2026-03-01' AND ordered_at < '2026-04-01'",
+        "ordered_at::text LIKE '2026-03%'",
+        "EXTRACT(MONTH FROM ordered_at) = 3"
+      ],
+      "answer": 1,
+      "explain": "The column is left bare on one side of each comparison, so the planner can turn it into an index range."
+    }
   ]
 }

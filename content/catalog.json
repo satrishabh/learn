@@ -2086,6 +2086,34 @@
             "title": "Handle nulls and review your query",
             "step": 4,
             "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 250,
+            "slug": "subqueries-ctes-anti-joins",
+            "title": "Filter with subqueries, CTEs and anti-joins",
+            "step": 5,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 251,
+            "slug": "running-totals-and-islands",
+            "title": "Running totals, frames and gaps-and-islands",
+            "step": 6,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 252,
+            "slug": "dates-cohorts-sessions",
+            "title": "Bucket dates, build cohorts and sessionise events",
+            "step": 7,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 253,
+            "slug": "indexes-and-explain",
+            "title": "Explain query performance with indexes and EXPLAIN",
+            "step": 8,
+            "stage": "DEEP_DIVE"
           }
         ]
       },
