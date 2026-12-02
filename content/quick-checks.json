@@ -436,26 +436,37 @@
   ],
   "llms/embeddings-rag": [
     {
-      "question": "What is the first step of the RAG pipeline in the lesson?",
+      "question": "Why does each chunk in the lesson start with its section heading?",
       "options": [
-        "Split documents into chunks",
-        "Generate the answer",
-        "Fine-tune the model",
-        "Embed the question"
+        "So the chunk still makes sense when retrieved on its own",
+        "So the embedding model can skip the body text",
+        "So the vector store can sort chunks alphabetically",
+        "So the prompt needs fewer delimiters around sources"
       ],
       "answer": 0,
-      "explain": "Chunk, embed and store; then retrieve and generate."
+      "explain": "A chunk is retrieved alone; the heading restores context such as which service 'it' refers to."
     },
     {
-      "question": "What should you evaluate separately from answer quality?",
+      "question": "A RAG answer is wrong, and the right chunk was not in the top k. What should you fix first?",
       "options": [
-        "Retrieval quality",
-        "Model size",
-        "Prompt length",
-        "Token cost"
+        "The prompt's instructions to the model",
+        "Retrieval: chunking, the embedding model or keyword search",
+        "The temperature used for generation",
+        "The maximum number of output tokens"
       ],
-      "answer": 0,
-      "explain": "Bad retrieval and bad generation need different fixes."
+      "answer": 1,
+      "explain": "The model never saw the evidence, so this is a retrieval miss, not a generation problem."
+    },
+    {
+      "question": "When is RAG a better fit than fine-tuning?",
+      "options": [
+        "When you need a consistent output style for one task",
+        "When facts change often and answers must cite private documents",
+        "When the model must learn a new language from scratch",
+        "When every question needs the whole corpus at once"
+      ],
+      "answer": 1,
+      "explain": "RAG updates knowledge by updating documents and can cite sources; fine-tuning suits style and format."
     }
   ],
   "llms/agents-production": [
@@ -484,354 +495,376 @@
   ],
   "llms/build-rag-app": [
     {
-      "question": "Why do the chunks overlap (size 800, overlap 100)?",
+      "question": "Why does the ingest function delete a document's old chunks before inserting new ones?",
       "options": [
-        "So text cut at a chunk boundary still appears whole in one chunk",
-        "To store fewer rows",
-        "To make embeddings smaller",
-        "To sort the chunks"
+        "To keep the HNSW index smaller than the table",
+        "So stale chunks from an edited document are never retrieved",
+        "Because pgvector cannot update an existing vector",
+        "So that chunk ids always start again from zero"
       ],
-      "answer": 0,
-      "explain": "Overlap keeps sentences that span a boundary retrievable."
+      "answer": 1,
+      "explain": "Without the delete, the bot can quote the old version of an edited policy."
     },
     {
-      "question": "What does `ORDER BY embedding <=> %s LIMIT %s` return?",
+      "question": "In the worked example, what did 60-word chunks change compared with 10-word chunks?",
       "options": [
-        "The k chunks closest to the question's embedding",
-        "Chunks in insertion order",
-        "Exact keyword matches",
-        "Every chunk"
+        "Recall@3 rose from 0.83 to 1.00",
+        "Context sent per question grew to over three times as much",
+        "The 'LessonCompleted' question was answered correctly",
+        "MRR fell to zero for every question"
       ],
-      "answer": 0,
-      "explain": "`<=>` is pgvector's cosine distance; LIMIT k keeps the nearest."
+      "answer": 1,
+      "explain": "Recall was no better, but each question sent about 90 words of context instead of 26."
     },
     {
-      "question": "What should the prompt tell the model to do when the context lacks the answer?",
+      "question": "How can you detect an invented citation in a generated answer?",
       "options": [
-        "Say it doesn't know",
-        "Guess from general knowledge",
-        "Return the context",
-        "Ask for more chunks"
+        "Check each cited id was among the retrieved chunks",
+        "Ask the model whether it is confident in the answer",
+        "Lower the temperature and generate the answer again",
+        "Count how many citations the answer contains overall"
       ],
       "answer": 0,
-      "explain": "That instruction reduces made-up answers."
+      "explain": "A citation to a chunk the model never saw cannot be genuine."
     }
   ],
   "llms/agents-mcp": [
     {
-      "question": "In tool calling, who executes the function?",
+      "question": "In MCP revision 2026-07-28, how does a server learn the client's protocol version?",
       "options": [
-        "Your code, which feeds the result back to the model",
-        "The model itself",
-        "The MCP registry",
-        "The user"
+        "From an initialize handshake at the start of the session",
+        "From fields in the _meta of every request",
+        "From the name of the stdio subprocess that was launched",
+        "From a version file the client writes to disk"
       ],
-      "answer": 0,
-      "explain": "The model returns a structured call; your code runs it."
+      "answer": 1,
+      "explain": "The 2026-07-28 revision is stateless: each request carries its version and capabilities in _meta."
     },
     {
-      "question": "What is the Model Context Protocol for?",
+      "question": "A tool cannot find the topic it was asked for. How should it report this to the model?",
       "options": [
-        "Exposing tools, resources and prompts to any LLM client",
-        "Training models faster",
-        "Compressing context windows",
-        "Encrypting prompts"
+        "As a tool result with isError true and an actionable message",
+        "As a JSON-RPC protocol error with a generic code",
+        "By returning an empty result with no explanation",
+        "By raising an exception that closes the connection"
       ],
       "answer": 0,
-      "explain": "One MCP server integration works across many assistants."
+      "explain": "Tool execution errors with clear messages let the model correct itself and retry."
     },
     {
-      "question": "How should an agent treat tool output?",
+      "question": "Which MCP server feature is a function the model can call?",
       "options": [
-        "As untrusted input",
-        "As trusted instructions",
-        "As the final answer",
-        "As training data"
+        "A resource addressed by a URI",
+        "A prompt template the user picks",
+        "A tool with an input schema",
+        "An elicitation request to the user"
       ],
-      "answer": 0,
-      "explain": "Tool output can carry prompt injection."
+      "answer": 2,
+      "explain": "Tools are model-called functions; resources are data and prompts are user-chosen templates."
     }
   ],
   "llms/llmops": [
     {
-      "question": "When should LLM evals run in CI?",
+      "question": "What should an LLM judge's scores be checked against before you trust them?",
       "options": [
-        "Whenever prompts or models change",
-        "Only before the first launch",
-        "Once a year",
-        "Never; use user feedback only"
+        "A sample of human labels",
+        "The model's own confidence",
+        "The length of each answer",
+        "The average response latency"
       ],
       "answer": 0,
-      "explain": "Changes to prompts or models can regress quality."
+      "explain": "Judges have biases, such as favouring longer answers, so calibrate them against people."
     },
     {
-      "question": "Which is a way to control cost and latency?",
+      "question": "Why did the worked example's gate fail prompt-v2?",
       "options": [
-        "Route easy requests to small models",
-        "Disable streaming",
-        "Send every request to the largest model",
-        "Log nothing"
+        "It cost more per request than prompt-v1",
+        "It dropped a citation and answered a question it should refuse",
+        "It took longer to generate its answers",
+        "It used a different model from prompt-v1"
       ],
-      "answer": 0,
-      "explain": "Routing, caching and streaming all help."
+      "answer": 1,
+      "explain": "Its pass rate fell from 100% to 50% on the golden set, so the script exits with status 1."
     },
     {
-      "question": "What does `vllm serve` provide in the example?",
+      "question": "Which latency measure do users feel most as responsiveness?",
       "options": [
-        "Production GPU serving with an OpenAI-compatible API",
-        "A local chat UI only",
-        "Model training",
-        "A vector database"
+        "Time to first token",
+        "Total tokens per day",
+        "Model loading time",
+        "Batch queue length"
       ],
       "answer": 0,
-      "explain": "vLLM serves models behind an OpenAI-compatible API."
+      "explain": "Streaming makes the answer appear as soon as the first token arrives."
     }
   ],
   "vector-databases/embeddings": [
     {
-      "question": "What does an embedding do?",
+      "question": "When do cosine similarity, dot product and Euclidean distance give the same ranking?",
       "options": [
-        "Maps content to a vector where similar meanings are close",
-        "Compresses text into a ZIP",
-        "Translates text into SQL",
-        "Counts words"
+        "When all vectors are normalised to length 1",
+        "When the vectors have fewer than 100 dimensions",
+        "When the query is shorter than the documents",
+        "When the model was trained on the same language"
       ],
       "answer": 0,
-      "explain": "Similar meanings end up near each other."
+      "explain": "For unit vectors, cosine equals the dot product, and Euclidean distance orders results the same way."
     },
     {
-      "question": "In the example, which pair should have the higher cosine similarity?",
+      "question": "Your team upgrades the embedding model. What must happen to stored vectors?",
       "options": [
-        "'deploy a container' and 'run a docker image'",
-        "'deploy a container' and 'bake a cake'",
-        "Both pairs are equal",
-        "Neither; cosine needs images"
+        "They must all be re-embedded with the new model",
+        "They can stay, because dimensions are compatible",
+        "Only the longest documents need re-embedding",
+        "They need normalising again, but nothing more"
       ],
       "answer": 0,
-      "explain": "The two container phrases mean nearly the same thing."
-    },
-    {
-      "question": "When do cosine similarity and dot product become equivalent?",
-      "options": [
-        "When vectors are normalized",
-        "When vectors are very long",
-        "Never",
-        "Only for images"
-      ],
-      "answer": 0,
-      "explain": "For unit-length vectors the dot product is the cosine."
+      "explain": "Vectors from different models, or model versions, are not comparable."
     }
   ],
   "vector-databases/ann-indexes": [
     {
-      "question": "What do ANN indexes trade for big speed-ups?",
+      "question": "What does recall@10 measure for an ANN index?",
       "options": [
-        "A little recall",
-        "All accuracy",
-        "Storage durability",
-        "Write support"
+        "The share of the true top 10 neighbours that it returned",
+        "The time it takes to return the top 10 results",
+        "The memory used by the 10 largest index lists",
+        "How often the top result is the same as last time"
       ],
       "answer": 0,
-      "explain": "Approximate search misses a few true neighbours."
+      "explain": "Compare the index's results with exact search on a sample of real queries."
     },
     {
-      "question": "Which index is a layered proximity graph with high recall and more memory?",
+      "question": "With a pgvector HNSW index, a filtered query returns 4 rows for LIMIT 10. Why?",
       "options": [
-        "HNSW",
-        "IVF",
-        "PQ",
-        "B-tree"
+        "The filter is applied after the approximate index scan",
+        "HNSW can only ever return 4 neighbours per layer",
+        "The query vector was not normalised first",
+        "The index was built with too many lists"
       ],
       "answer": 0,
-      "explain": "HNSW is the graph index."
+      "explain": "Only about ef_search candidates are scanned; iterative scans or a partial index fix it."
     },
     {
-      "question": "How should you check an ANN index?",
+      "question": "In the IVF example, what does raising nprobe trade?",
       "options": [
-        "Measure recall@k against exact search on a sample",
-        "Trust the default settings",
-        "Count the vectors",
-        "Compare index sizes only"
+        "More distance computations for higher recall",
+        "More memory for a smaller index",
+        "Faster builds for slower queries",
+        "Lower recall for exact results"
       ],
       "answer": 0,
-      "explain": "Recall@k shows how many true neighbours you keep."
+      "explain": "Probing more lists finds neighbours across cluster boundaries at extra cost."
     }
   ],
   "vector-databases/choosing": [
     {
-      "question": "When is pgvector the simplest choice?",
+      "question": "Why does a 3,072-dimension model need halfvec for an HNSW index in pgvector?",
       "options": [
-        "When you already run Postgres",
-        "When you need billions of vectors",
-        "When you have no relational data",
-        "Only on Snowflake"
+        "HNSW indexes on vector accept at most 2,000 dimensions",
+        "The vector type stores at most 2,000 dimensions",
+        "Cosine distance only works with 16-bit floats",
+        "halfvec is required for any embedding model"
       ],
       "answer": 0,
-      "explain": "It keeps vectors next to your relational data."
+      "explain": "halfvec can be indexed up to 4,000 dimensions, at half the memory."
     },
     {
-      "question": "Which is a feature the lesson says to compare between vector stores?",
+      "question": "About how much raw memory do 50 million float32 vectors of 768 dimensions need?",
       "options": [
-        "Metadata filtering",
-        "Logo colour",
-        "Programming language of the client",
-        "Number of employees"
+        "About 4.5 GiB",
+        "About 143 GiB",
+        "About 14 GiB",
+        "About 1.4 TiB"
+      ],
+      "answer": 1,
+      "explain": "50 million x 768 x 4 bytes is about 143 GiB, before index overhead."
+    },
+    {
+      "question": "What should you keep so you can move to another vector store later?",
+      "options": [
+        "The source text and the embedding model name",
+        "Only the vectors and their row ids",
+        "A screenshot of the index settings",
+        "The ANN index files from the old store"
       ],
       "answer": 0,
-      "explain": "Also hybrid search, multi-tenancy, hosting and cost."
+      "explain": "With the source and model name you can re-embed anywhere; vectors alone lock you in."
     }
   ],
   "vector-databases/hybrid-search": [
     {
-      "question": "Why combine keyword and vector search?",
+      "question": "Why does Reciprocal Rank Fusion use ranks rather than raw scores?",
       "options": [
-        "Vectors miss exact terms and keywords miss synonyms",
-        "Keyword search is always better",
-        "It removes the need for embeddings",
-        "It makes results random"
+        "BM25 and cosine scores are on different scales",
+        "Ranks are faster to store in a vector index",
+        "Raw scores are not returned by search engines",
+        "Ranks make the re-ranker unnecessary"
       ],
       "answer": 0,
-      "explain": "Each method covers the other's blind spot."
+      "explain": "BM25 is unbounded while cosine lies between -1 and 1, so a raw sum lets one dominate."
     },
     {
-      "question": "What does Reciprocal Rank Fusion do?",
+      "question": "Why is a cross-encoder used only on the top candidates?",
       "options": [
-        "Merges ranked lists into one",
-        "Trains the embedding model",
-        "Removes duplicate documents only",
-        "Compresses vectors"
+        "It needs a model call per query-document pair",
+        "It can only read documents under 50 words",
+        "It returns scores only for keyword matches",
+        "It must be retrained for each new query"
       ],
       "answer": 0,
-      "explain": "RRF scores documents by their rank in each list."
+      "explain": "Scoring the pair together is accurate but cannot be pre-computed, so it is costly."
     },
     {
-      "question": "Where does the cross-encoder re-ranker fit?",
+      "question": "Which query does keyword search handle better than vector search?",
       "options": [
-        "On the top ~50 results, for the best precision",
-        "Before any retrieval",
-        "On every document in the store",
-        "Instead of embeddings"
+        "An exact error code such as ERR_CONN_RESET",
+        "A question phrased with synonyms",
+        "A paraphrase of a document's title",
+        "A question in a different word order"
       ],
       "answer": 0,
-      "explain": "Re-rankers are accurate but slow, so they run on a short list."
+      "explain": "Embeddings are weak on rare exact tokens; BM25 matches them directly."
     }
   ],
   "mlops/lifecycle": [
     {
-      "question": "Where does the lesson say most ML projects fail?",
+      "question": "Why can a broken model go unnoticed in production?",
       "options": [
-        "After the notebook",
-        "During data collection",
-        "In the first meeting",
-        "At model training"
+        "It keeps returning predictions, just worse ones",
+        "It always crashes the service that hosts it",
+        "It stops logging requests to the server",
+        "It refuses to load without a valid licence"
       ],
       "answer": 0,
-      "explain": "Getting from notebook to production is the hard part MLOps addresses."
+      "explain": "ML fails silently, so uptime checks are not enough; you need data and quality monitoring."
     },
     {
-      "question": "What does a model registry hold?",
+      "question": "In the worked example, what changed when one label was fixed?",
       "options": [
-        "Versioned, approved models with stages",
-        "Raw training data",
-        "Experiment notes only",
-        "Server logs"
+        "The threshold and the test accuracy",
+        "Only the data fingerprint",
+        "Only the split seed",
+        "Nothing in the run record"
+      ],
+      "answer": 1,
+      "explain": "The model and score stayed the same, but the content hash showed the data was different."
+    },
+    {
+      "question": "What is training-serving skew?",
+      "options": [
+        "Features computed differently in training and in production",
+        "A model trained on more data than it serves",
+        "Serving a model on a different cloud provider",
+        "Training that takes longer than serving"
       ],
       "answer": 0,
-      "explain": "The registry tracks model versions and their stage."
+      "explain": "The model sees inputs unlike its training data and returns wrong predictions with no error."
     }
   ],
   "mlops/mlflow": [
     {
-      "question": "What does `mlflow.log_metric('f1', ...)` record?",
+      "question": "In MLflow 3, how do you mark the registered version that production should load?",
       "options": [
-        "The run's F1 score, for comparing runs",
-        "The model file",
-        "The training data",
-        "The experiment name"
+        "Move it to the Production stage",
+        "Set an alias such as champion",
+        "Rename the registered model",
+        "Delete all the older versions"
       ],
-      "answer": 0,
-      "explain": "Metrics are what you compare in the MLflow UI."
+      "answer": 1,
+      "explain": "Stages are deprecated since MLflow 2.9; load models:/churn-model@champion and move the alias to promote."
     },
     {
-      "question": "How do you load the promoted model anywhere?",
+      "question": "Why does logging a RandomForestClassifier need skops_trusted_types in MLflow 3.18?",
       "options": [
-        "models:/churn-model@champion",
-        "The run's local folder path",
-        "mlflow ui",
-        "pip install churn-model"
+        "MLflow saves scikit-learn models with skops, which refuses untrusted types",
+        "Random forests cannot be registered without an extra licence",
+        "The tree type is too large to store as an artifact",
+        "The model signature cannot be inferred for tree models"
       ],
       "answer": 0,
-      "explain": "An alias such as champion points at the promoted version."
+      "explain": "skops is safer than pickle and only loads types you have explicitly trusted."
+    },
+    {
+      "question": "What does passing input_example to log_model give you?",
+      "options": [
+        "A faster training run",
+        "An inferred signature that serving can enforce",
+        "An automatic hyperparameter search",
+        "A second copy of the training data"
+      ],
+      "answer": 1,
+      "explain": "The signature lets serving reject malformed input with a clear error."
     }
   ],
   "mlops/serving": [
     {
-      "question": "Which pattern fits nightly predictions written to a table?",
+      "question": "Nightly churn scores read by an app the next day suit which serving pattern?",
       "options": [
+        "Online REST",
         "Batch scoring",
-        "REST API",
         "Streaming",
         "Embedded"
       ],
-      "answer": 0,
-      "explain": "Batch scoring runs on a schedule."
+      "answer": 1,
+      "explain": "Predictions can be hours old, and batch is the simplest to run, retry and audit."
     },
     {
-      "question": "Which pattern fits low-latency, per-request predictions?",
+      "question": "Why did the request with two numbers per row fail with HTTP 400?",
       "options": [
-        "REST API",
-        "Batch scoring",
-        "Nightly export",
-        "Model registry"
+        "The signature expects rows of 8 floats",
+        "The server had not loaded a model yet",
+        "The alias champion pointed at nothing",
+        "JSON requests must use dataframe_split"
       ],
       "answer": 0,
-      "explain": "A REST service answers each request directly."
+      "explain": "The signature inferred from input_example was enforced, so the wrong shape was rejected."
     },
     {
-      "question": "What does the lesson suggest before a full rollout?",
+      "question": "What is a shadow deployment?",
       "options": [
-        "Shadow deployments and A/B tests",
-        "Deleting the old model first",
-        "Skipping monitoring",
-        "Training on production traffic"
+        "The new model gets copied traffic, but only its answers are logged",
+        "The new model replaces the old one for all users at once",
+        "The old model is kept on standby in another region",
+        "The new model serves only internal staff accounts"
       ],
       "answer": 0,
-      "explain": "Compare the new model safely before switching everyone."
+      "explain": "Shadowing compares the new version on live traffic with no risk to users."
     }
   ],
   "mlops/monitoring": [
     {
-      "question": "What is concept drift?",
+      "question": "Which kind of drift can input checks not detect?",
       "options": [
-        "The relationship between inputs and labels changes",
-        "Input distributions shift",
-        "Latency rises",
-        "The model file changes"
+        "Concept drift",
+        "Data drift",
+        "Prediction drift",
+        "Schema drift"
       ],
       "answer": 0,
-      "explain": "Data drift is about inputs; concept drift is about the input-label relationship."
+      "explain": "Concept drift changes the link between inputs and outcome; only performance against labels reveals it."
     },
     {
-      "question": "When can you track accuracy or AUC over time?",
+      "question": "Why judge the KS statistic D rather than only its p-value on large samples?",
       "options": [
-        "Once ground-truth labels arrive",
-        "Before deployment only",
-        "Never in production",
-        "Only with streaming"
+        "The p-value becomes tiny even for trivial shifts",
+        "The p-value cannot be computed above 1,000 rows",
+        "D is always more stable than PSI",
+        "D measures accuracy, not distribution shift"
       ],
       "answer": 0,
-      "explain": "Performance metrics need the true labels."
+      "explain": "With enough data, any tiny shift is 'significant'; D shows how large the shift is."
     },
     {
-      "question": "When drift crosses a threshold, what should the loop do?",
+      "question": "A feature arrives in hours instead of minutes and PSI jumps. What is the right fix?",
       "options": [
-        "Retrain, evaluate against the champion, promote only if better",
-        "Promote the new model immediately",
-        "Delete the old data",
-        "Raise the threshold"
+        "Fix the data pipeline",
+        "Retrain on the new data",
+        "Raise the PSI threshold",
+        "Promote the previous model"
       ],
       "answer": 0,
-      "explain": "Automate retraining but keep the champion unless the new one wins."
+      "explain": "This is a data bug, not a change in the world; retraining would learn the bug."
     }
   ],
   "java-interviews/how-java-interviews-work": [
@@ -4462,11 +4495,11 @@
       "options": [
         "Lambda cannot be triggered on a schedule",
         "Lambda is billed per hour, so it would cost too much",
-        "One Lambda invocation can run for at most 15 minutes",
+        "One Lambda invocation can run for at most 30 minutes",
         "Lambda cannot read from S3"
       ],
       "answer": 2,
-      "explain": "Lambda has a 15-minute limit per invocation. A long job fits better on ECS Fargate or EC2."
+      "explain": "Lambda has a 30-minute limit per invocation. A long job fits better on ECS Fargate or EC2."
     },
     {
       "question": "Four web servers in different AZs need shared uploads at a normal POSIX file path. Which storage fits?",
