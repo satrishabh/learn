@@ -3599,133 +3599,177 @@
   ],
   "terraform/what-is-terraform": [
     {
-      "question": "What does Terraform do with your `.tf` files when you run it?",
+      "question": "You run `terraform apply` and then `terraform plan` without changing any file. What does the plan report?",
       "options": [
-        "Compares them with the real infrastructure and plans changes to make the two match",
-        "Runs them top to bottom as a script, recreating every resource each time",
-        "Copies the settings you clicked in the console into the files",
-        "Uploads them to the cloud provider, which then applies them on its own"
+        "No changes, because the state already records the resource",
+        "One more resource to add, because apply always creates",
+        "One resource to replace, because the ID is regenerated",
+        "An error, because a plan cannot follow an apply"
       ],
       "answer": 0,
-      "explain": "Terraform reads the desired state in HCL, compares it with the real world and makes a plan to reconcile the two."
+      "explain": "Terraform is declarative. It compares the configuration with the state and the real world, finds they match, and reports `No changes.`"
     },
     {
-      "question": "Which part of Terraform records what Terraform manages?",
+      "question": "What is Terraform state used for?",
       "options": [
-        "The provider",
-        "The state",
-        "The plan",
-        "The resource block"
+        "Storing the provider plugins downloaded by `terraform init`",
+        "Recording which real object belongs to each resource block",
+        "Keeping a history of every plan that was ever reviewed",
+        "Holding the HCL source so the files can be deleted"
       ],
       "answer": 1,
-      "explain": "State is Terraform's record of the things it manages. Providers talk to APIs, resources describe what to create, and plan previews changes."
+      "explain": "State maps each resource address to a real object. Without it, Terraform cannot tell an existing resource from one it must create."
+    },
+    {
+      "question": "Which component knows how to talk to a cloud's API?",
+      "options": [
+        "The `terraform.tfstate` file",
+        "The HCL language itself",
+        "A provider plugin, such as `hashicorp/aws`",
+        "The `output` block"
+      ],
+      "answer": 2,
+      "explain": "Terraform itself knows no cloud. Providers are plugins that call an API, and `terraform init` downloads the ones your files ask for."
     }
   ],
   "terraform/first-configuration": [
     {
-      "question": "You have just written a new `main.tf` that uses the AWS provider. Which command must you run before the others?",
+      "question": "What does `.terraform.lock.hcl` record, and should you commit it?",
       "options": [
-        "`terraform plan`",
-        "`terraform apply`",
-        "`terraform init`",
-        "`terraform destroy`"
-      ],
-      "answer": 2,
-      "explain": "`terraform init` downloads the providers the configuration needs. Plan and apply cannot work until it has run."
-    },
-    {
-      "question": "What is the difference between `terraform plan` and `terraform apply`?",
-      "options": [
-        "`plan` downloads the providers; `apply` creates the resources",
-        "`plan` previews the changes; `apply` makes them",
-        "`plan` creates the resources; `apply` writes them to state",
-        "They do the same thing, but `apply` also deletes old resources"
+        "The state of each resource; never commit it",
+        "The exact provider versions and checksums; commit it",
+        "The saved plan from the last run; commit it",
+        "The provider credentials; never commit it"
       ],
       "answer": 1,
-      "explain": "`plan` shows what would change without touching anything, and `apply` carries out those changes."
+      "explain": "The lock file records the provider versions `init` chose and their checksums, so teammates and CI install the same builds. Commit it."
+    },
+    {
+      "question": "In the worked example, why is `random_pet.suffix` created before `local_file.notes`?",
+      "options": [
+        "Resources are always created in alphabetical order",
+        "It appears first in `main.tf`",
+        "The file name refers to the pet's `id`, which creates a dependency",
+        "The `random` provider is listed first in `required_providers`"
+      ],
+      "answer": 2,
+      "explain": "Terraform builds a dependency graph from references. Because the file name uses `random_pet.suffix.id`, the pet must exist first."
+    },
+    {
+      "question": "What does the version constraint `~> 6.0` allow?",
+      "options": [
+        "Exactly version 6.0.0 and nothing else",
+        "Any version from 6.0 up to, but not including, 7.0",
+        "Any version from 6.0 upwards, including 7.x",
+        "Any version below 6.0"
+      ],
+      "answer": 1,
+      "explain": "`~> 6.0` allows newer minor and patch releases within major version 6, and blocks the next major version, which may break your code."
     }
   ],
   "terraform/variables-outputs": [
     {
-      "question": "Which environment variable sets the Terraform variable `env` to `prod`?",
+      "question": "`TF_VAR_env=qa` is set, and `terraform.tfvars` contains `env = \"staging\"`. You run `terraform apply` with no `-var`. Which value is used?",
       "options": [
-        "`ENV=prod`",
-        "`TF_ENV=prod`",
-        "`TERRAFORM_ENV=prod`",
-        "`TF_VAR_env=prod`"
+        "`qa`, because environment variables always win",
+        "`staging`, because `terraform.tfvars` beats `TF_VAR_` variables",
+        "The variable's `default`, because the two sources conflict",
+        "Terraform stops and asks you to choose one"
       ],
-      "answer": 3,
-      "explain": "Terraform reads variables from environment variables named `TF_VAR_<name>`, alongside `-var` and `terraform.tfvars`."
+      "answer": 1,
+      "explain": "Later sources win: defaults, then `TF_VAR_` variables, then `terraform.tfvars`, then `*.auto.tfvars`, then `-var` and `-var-file`."
     },
     {
-      "question": "With `env` left at its default, what does the `for_each = toset([\"web\", \"api\"])` example create?",
+      "question": "Why is `for_each` usually safer than `count` for named resources?",
       "options": [
-        "Two buckets, `app-dev-web-logs` and `app-dev-api-logs`",
-        "One bucket, `app-dev-logs`, tagged with web and api",
-        "Two buckets with the same name, so the apply fails",
-        "One bucket per environment: dev, staging and prod"
+        "`for_each` creates resources faster than `count`",
+        "`count` cannot be combined with variables",
+        "Instances are keyed by name, so removing one does not shift the others",
+        "`for_each` stores no state for its instances"
       ],
-      "answer": 0,
-      "explain": "`for_each` creates one resource per set element, and `each.key` puts that element into the name, which starts with `local.name` (`app-dev`)."
+      "answer": 2,
+      "explain": "With `count`, removing an early list item shifts every later index, so Terraform recreates those instances. `for_each` keys instances by name."
+    },
+    {
+      "question": "A variable has `sensitive = true`. What does that do?",
+      "options": [
+        "Encrypts the value inside the state file",
+        "Hides the value in plan and apply output, but state still holds it",
+        "Prevents the value from being passed with `-var`",
+        "Removes the value from state after each apply"
+      ],
+      "answer": 1,
+      "explain": "Sensitive values are redacted on screen only. The state file still stores them in plain text, so protect the state."
     }
   ],
   "terraform/state-and-backends": [
     {
-      "question": "Why store state in a remote backend with locking when a team shares infrastructure?",
+      "question": "You rename `local_file.notes` to `local_file.readme`. How do you stop Terraform destroying and recreating it?",
       "options": [
-        "So Terraform can skip the plan step for small changes",
-        "So everyone uses the same state and two applies cannot run at once",
-        "Because local state cannot store outputs",
-        "So provider plugins download faster in CI"
-      ],
-      "answer": 1,
-      "explain": "Local state breaks once several people share infrastructure. A remote backend gives one shared copy, and the lock stops concurrent applies from corrupting it."
-    },
-    {
-      "question": "Why should you never commit a state file to Git?",
-      "options": [
-        "Terraform refuses to run if it finds state in a Git repository",
-        "Git cannot store JSON files",
-        "State files can contain secrets",
-        "State files change on every plan, which breaks Git"
-      ],
-      "answer": 2,
-      "explain": "State holds the real attributes of your resources, which can include passwords and keys, so it must not sit in version control."
-    },
-    {
-      "question": "In the S3 backend, what does `use_lockfile = true` do?",
-      "options": [
-        "Locks the state with a lock file in the same S3 bucket, with no DynamoDB table needed",
-        "Stops anyone from reading the state",
-        "Encrypts the state file",
-        "Keeps a local copy of the state"
+        "Add a `moved` block from the old address to the new one",
+        "Delete `terraform.tfstate` and apply again",
+        "Run `terraform init -upgrade` before planning",
+        "Add `prevent_destroy = true` to the provider block"
       ],
       "answer": 0,
-      "explain": "S3-native locking replaces the deprecated `dynamodb_table` locking."
+      "explain": "A `moved` block tells Terraform both addresses are the same object, so the plan shows a move with nothing to add or destroy."
+    },
+    {
+      "question": "In new S3 backend code, what should provide state locking?",
+      "options": [
+        "A DynamoDB table set with `dynamodb_table`",
+        "`use_lockfile = true`, a lock file in the same bucket",
+        "Bucket versioning on its own",
+        "The `encrypt = true` argument"
+      ],
+      "answer": 1,
+      "explain": "`use_lockfile` stores a lock file in the S3 bucket. The S3 backend marks `dynamodb_table` as deprecated."
+    },
+    {
+      "question": "Your backend block needs a different bucket per environment. Why can't you write `bucket = var.state_bucket`?",
+      "options": [
+        "Bucket names must be hard-coded for security reasons",
+        "Backend blocks cannot use variables; pass values with `-backend-config` at init",
+        "Variables only work inside `resource` blocks",
+        "The S3 backend reads its bucket only from environment variables"
+      ],
+      "answer": 1,
+      "explain": "The backend is configured before variables are evaluated. Leave the values out and supply them with partial configuration, such as `-backend-config=prod.s3.tfbackend`."
     }
   ],
   "terraform/modules-and-workflows": [
     {
-      "question": "What is a Terraform module?",
+      "question": "How does a root module read a value from a child module called `service`?",
       "options": [
-        "A plugin that talks to one cloud's API",
-        "A saved plan file that you apply later",
-        "A folder of `.tf` files that you call with inputs",
-        "A remote backend that stores state"
+        "Through a `local` value inside the child",
+        "By referencing the child's resources directly",
+        "Through an `output` block in the child, read as `module.service.<name>`",
+        "Through an environment variable the child sets"
       ],
       "answer": 2,
-      "explain": "A module is a reusable folder of configuration. You call it with a `module` block and pass inputs such as `name` and `cidr`."
+      "explain": "A module's outputs are its return values. The caller cannot see the child's resources or locals, only its outputs."
     },
     {
-      "question": "In the production workflow, where does `terraform apply` run?",
+      "question": "Where should a reusable child module get its provider configuration?",
       "options": [
-        "Only from the main branch, after the plan was reviewed on a pull request",
-        "On any developer laptop once `terraform fmt` passes",
-        "On every pull request branch, so reviewers see the real changes",
-        "From a nightly job, whatever branch is checked out"
+        "From its own `provider` block with credentials",
+        "From the root module, which configures providers and passes them down",
+        "From the Terraform Registry at plan time",
+        "From the lock file in the module's folder"
       ],
-      "answer": 0,
-      "explain": "Pull requests get `fmt`, `validate` and a posted `plan` for review. Applying only from main keeps one reviewed source of changes."
+      "answer": 1,
+      "explain": "Configure providers in the root module only. The child lists `required_providers` and inherits the configuration. A module with its own provider block cannot be used with `for_each` or `count`."
+    },
+    {
+      "question": "In the team workflow, what do reviewers read before approving an infrastructure pull request?",
+      "options": [
+        "Only the code diff, because the plan repeats it",
+        "The `terraform plan` output posted by CI, as well as the code",
+        "The state file from the last apply",
+        "The provider's changelog for every version"
+      ],
+      "answer": 1,
+      "explain": "A one-line code change can mean replacing a database. The plan shows what will actually happen, so CI posts it on the pull request."
     }
   ],
   "terraform/advanced-hcl": [
@@ -3765,72 +3809,72 @@
   ],
   "terraform/testing-and-policy": [
     {
-      "question": "Where do Terraform's native tests live, and how do you run them?",
+      "question": "What does `expect_failures = [var.env]` do in a `run` block?",
       "options": [
-        "In `*.tf` files, run with `terraform validate`",
-        "In `*.tftest.hcl` files, run with `terraform test`",
-        "In `plan.json`, run with `conftest test`",
-        "In `*.rego` files, run with `terraform plan`"
+        "Skips the run whenever `var.env` is set",
+        "Makes the run pass when the validation of `var.env` fails, as intended",
+        "Retries the run until `var.env` passes validation",
+        "Marks the whole test file as failed if `var.env` is used"
       ],
       "answer": 1,
-      "explain": "Since Terraform 1.6, `run` blocks with `assert` conditions go in `*.tftest.hcl` files and `terraform test` runs them."
+      "explain": "It turns an expected error into a pass, so you can test that a validation rule rejects bad input."
     },
     {
-      "question": "How does OPA / Conftest check a Terraform change in CI?",
+      "question": "A `run` block has no `command` line. What happens when `terraform test` runs it?",
       "options": [
-        "It reads the `.tf` files and reformats them",
-        "It applies the change in a sandbox and inspects the cloud",
-        "It tests Rego policies against the plan exported as JSON",
-        "It runs automatically inside HCP Terraform with no setup"
+        "It only plans, because plan is the default",
+        "It applies real resources, asserts, and destroys them at the end",
+        "It runs `terraform validate` and nothing else",
+        "It fails, because `command` is required"
       ],
-      "answer": 2,
-      "explain": "You save the plan, convert it with `terraform show -json`, and `conftest test` evaluates your Rego policies against that JSON. Sentinel is the one built into HCP Terraform."
+      "answer": 1,
+      "explain": "`command = apply` is the default. The worked example's third run really wrote a file, and the tear-down step deleted it."
     },
     {
-      "question": "A nightly `terraform plan -detailed-exitcode` on unchanged code returns exit code 2. What does that tell you?",
+      "question": "A nightly `terraform plan -detailed-exitcode` exits with code 2. What does that mean?",
       "options": [
-        "Something changed outside Terraform",
         "The configuration has a syntax error",
-        "Everything matches and there is nothing to do",
-        "Another run holds the state lock"
+        "The plan succeeded and there are changes: the real world has drifted",
+        "The plan succeeded and nothing changed",
+        "The state lock could not be acquired"
       ],
-      "answer": 0,
-      "explain": "Exit code 2 means the plan found differences. With the code unchanged, the real infrastructure has drifted."
+      "answer": 1,
+      "explain": "Exit code 0 means no changes, 1 an error, and 2 a successful plan with changes, often drift from manual edits."
     }
   ],
   "terraform/project-multi-env": [
     {
-      "question": "Why does each environment (dev, staging, prod) get its own state file?",
+      "question": "Why does each environment get its own root folder and its own state?",
       "options": [
-        "Because a module can be called only once per state file",
-        "So CI can skip the plan step for dev",
-        "Because each provider can be configured only once per state",
-        "So a bad apply in dev cannot touch prod"
-      ],
-      "answer": 3,
-      "explain": "Separate state gives each environment its own blast radius, so a mistake in one cannot change resources in another."
-    },
-    {
-      "question": "How does the prod `database` module get the IDs of the private subnets?",
-      "options": [
-        "From a list hard-coded inside the database module",
-        "From `module.network.private_subnet_ids`, an output of the network module",
-        "By reading the dev environment's state file",
-        "From a `TF_VAR_subnet_ids` variable set in CI"
+        "Because a module can be called only once per repository",
+        "So a bad apply in dev cannot touch prod, whose state is never loaded",
+        "Because providers can run in only one folder at a time",
+        "So CI can skip the plan step for dev"
       ],
       "answer": 1,
-      "explain": "The network module exposes the subnet IDs as an output, and the environment passes that output into the database module as an input."
+      "explain": "Separate state means separate blast radius. An apply in `envs/dev` loads only dev's state, so prod resources are out of reach."
     },
     {
-      "question": "How should the CI pipeline authenticate to the cloud to run `apply`?",
+      "question": "Why does the lesson prefer folders per environment over CLI workspaces for dev, staging and prod?",
       "options": [
-        "With an access key stored as a CI secret",
-        "With the personal token of whoever merged the pull request",
-        "With OIDC, so it gets short-lived credentials",
-        "With keys kept in an encrypted `terraform.tfvars`"
+        "Workspaces cannot use modules",
+        "Workspaces share one backend and credentials, and the active one is invisible in code",
+        "Workspaces only work with the local backend",
+        "Folders make Terraform plan faster"
       ],
-      "answer": 2,
-      "explain": "OIDC lets CI exchange its identity for short-lived cloud credentials, so no long-lived keys are stored anywhere."
+      "answer": 1,
+      "explain": "Workspaces give weak isolation and make it easy to apply to the wrong one. HashiCorp says they are not suited to deployments needing separate credentials."
+    },
+    {
+      "question": "In the example module, why does `deletion_protection` default to `true`?",
+      "options": [
+        "Terraform requires boolean variables to default to true",
+        "So an environment that forgets the setting errs on the safe side",
+        "Because dev environments cannot turn it off",
+        "So the plan runs without any provider"
+      ],
+      "answer": 1,
+      "explain": "Safe defaults point to production. Prod relies on the default, and dev opts out explicitly."
     }
   ],
   "virtual-machines/hypervisors": [
@@ -4045,26 +4089,37 @@
   ],
   "docker/multi-stage-builds": [
     {
-      "question": "In the example, what does `COPY --from=build /app /app` do?",
+      "question": "In a multi-stage Dockerfile, which stage becomes the image you ship?",
       "options": [
-        "Copies `/app` from the build context on your machine",
-        "Copies the compiled binary from the earlier `build` stage into the final image",
-        "Copies the whole Go toolchain into the distroless image",
-        "Downloads `/app` from a registry called `build`"
+        "The first stage, because it has the toolchain",
+        "Every stage, merged into one image",
+        "The last stage, unless you pick another with `--target`",
+        "The stage with the most `RUN` instructions"
       ],
-      "answer": 1,
-      "explain": "Each `FROM` starts a stage. `--from=build` takes a file from the named stage, so only the binary reaches the final image, not the compiler or source."
+      "answer": 2,
+      "explain": "Only the final stage becomes the image. Earlier stages are left behind except for files copied out with `COPY --from`."
     },
     {
-      "question": "Why is a small final image worth the extra stage?",
+      "question": "A Go binary copied into `distroless/static` fails at start with `no such file or directory`. What is the likely cause?",
       "options": [
-        "Faster pulls and a smaller attack surface",
-        "The container gets more memory at run time",
-        "You no longer need to push to a registry",
-        "Every rebuild is served from the cache"
+        "The binary was built with cgo enabled, so it needs a C library the image lacks",
+        "Distroless images cannot run on amd64",
+        "The `EXPOSE` port is missing",
+        "The image runs as the `nonroot` user"
       ],
       "answer": 0,
-      "explain": "Shipping only the output means less to download and fewer packages that could contain vulnerabilities."
+      "explain": "A cgo-enabled binary is dynamically linked, and the static image has no dynamic loader or C library. Build with `CGO_ENABLED=0`."
+    },
+    {
+      "question": "What does `docker build --target build` do?",
+      "options": [
+        "Builds every stage but tags only the last",
+        "Stops at the stage named `build` and tags that as the image",
+        "Pushes the `build` stage to a registry",
+        "Skips the `build` stage and uses the cache"
+      ],
+      "answer": 1,
+      "explain": "`--target` stops at a named stage. That is useful for a toolchain image or a test stage in CI."
     }
   ],
   "docker/compose": [
@@ -4104,61 +4159,72 @@
   ],
   "docker/networking-volumes": [
     {
-      "question": "Two containers run on the same user-defined network, `appnet`. How does one reach the other?",
+      "question": "Two containers run on the default bridge network. Why can't one reach the other by container name?",
       "options": [
-        "Only by its IP address",
-        "Only through a port published with `-p`",
-        "Only through the `host` network driver",
-        "By its container name, such as `db`"
-      ],
-      "answer": 3,
-      "explain": "Containers on the same user-defined network resolve each other by name, which is why `psql -h db` works."
-    },
-    {
-      "question": "Which kind of storage is managed by Docker and keeps data after the container is deleted?",
-      "options": [
-        "A named volume",
-        "The container's own filesystem",
-        "A tmpfs mount",
-        "The image's layers"
+        "The default bridge has no DNS for container names; a user-defined network does",
+        "Container names are only valid inside Compose",
+        "The other container must publish its port with `-p`",
+        "Names resolve only with the `host` network driver"
       ],
       "answer": 0,
-      "explain": "The container filesystem disappears with the container and tmpfs lives in memory. A named volume such as `pgdata` survives and can be mounted into a new container."
+      "explain": "On the default bridge, containers reach each other only by IP. A network made with `docker network create` adds an embedded DNS server."
+    },
+    {
+      "question": "Which publish flag makes a database reachable only from the host itself?",
+      "options": [
+        "`-p 5432:5432`",
+        "`-p 127.0.0.1:5432:5432`",
+        "`EXPOSE 5432` in the Dockerfile",
+        "`--network host`"
+      ],
+      "answer": 1,
+      "explain": "`-p 5432:5432` listens on every host interface. Binding to `127.0.0.1` keeps it local, and `EXPOSE` publishes nothing."
+    },
+    {
+      "question": "You run `postgres:16` with a named volume mounted at `/var/lib/postgresql`. After recreating the container, the data is gone. Why?",
+      "options": [
+        "Named volumes are deleted with their container",
+        "For Postgres 17 and below, the data lives in `/var/lib/postgresql/data`, which your volume did not cover",
+        "Postgres needs a bind mount, not a volume",
+        "The volume was mounted read-only"
+      ],
+      "answer": 1,
+      "explain": "The image keeps data in `/var/lib/postgresql/data` for version 17 and below, and declares a volume there. Mount at the wrong path and the data goes to an anonymous volume instead."
     }
   ],
   "docker/security-best-practices": [
     {
-      "question": "A build step needs an npm token. How do you use it without baking it into a layer?",
+      "question": "A build step needs an npm token. Which approach keeps it out of every image layer?",
       "options": [
-        "Set it with `ENV` and unset it in a later step",
+        "Set it with `ENV`, then unset it in a later step",
         "Copy `.npmrc` in, then delete it in the next `RUN`",
-        "Use a BuildKit secret: `RUN --mount=type=secret,id=npm npm ci`",
-        "Put it in the image label so it stays out of the filesystem"
+        "Mount it for one step with `RUN --mount=type=secret,id=npmrc,target=/root/.npmrc`",
+        "Pass it with `--build-arg NPM_TOKEN`"
       ],
       "answer": 2,
-      "explain": "A BuildKit secret is mounted only while that `RUN` step executes and is never written to a layer. Deleting a file in a later step leaves it in the earlier layer."
+      "explain": "A BuildKit secret mount exists only during that `RUN` step and is never stored. `ENV`, build args and copied files stay in the image."
     },
     {
-      "question": "Why tag images with the git SHA rather than reusing `latest`?",
+      "question": "Why does the hardened Dockerfile use `USER 1000:1000` instead of `USER node`?",
       "options": [
-        "Registries reject images tagged `latest`",
-        "An immutable tag always points to the same build, so you know exactly what runs",
-        "SHA tags make the image smaller",
-        "`latest` images cannot be scanned by `trivy`"
+        "Alpine images do not support user names",
+        "Kubernetes can verify `runAsNonRoot` only for a numeric user",
+        "Numeric users start faster",
+        "The `node` user has root privileges"
       ],
       "answer": 1,
-      "explain": "`latest` is reused for every build, so it does not tell you which code is running. A tag per commit never changes."
+      "explain": "With a named user and no `runAsUser` in the pod, the kubelet cannot prove the user is not root, and refuses to start the container."
     },
     {
-      "question": "What does adding `USER app` to the Dockerfile achieve?",
+      "question": "Which `docker run` flag removes all Linux capabilities from the container?",
       "options": [
-        "The container's process runs as an unprivileged user instead of root",
-        "Only the user `app` on the host can start the container",
-        "The image can be pulled only by the user `app`",
-        "Docker drops every Linux capability"
+        "`--read-only`",
+        "`--cap-drop ALL`",
+        "`--security-opt no-new-privileges`",
+        "`--pids-limit 100`"
       ],
-      "answer": 0,
-      "explain": "`USER` switches away from root for the rest of the build and for the running container, limiting what a compromised process can do."
+      "answer": 1,
+      "explain": "`--cap-drop ALL` removes every capability; add back only what the app needs. The other flags restrict the filesystem, privilege gain and process count."
     }
   ],
   "kubernetes/architecture": [
@@ -4198,26 +4264,37 @@
   ],
   "kubernetes/pods-deployments": [
     {
-      "question": "You run `kubectl delete pod -l app=web` against the `web` Deployment. What happens?",
+      "question": "You change a Deployment's image. What does the Deployment do?",
       "options": [
-        "The Deployment is deleted along with its pods",
-        "The pods stay deleted until you run `kubectl apply` again",
-        "New pods are created to bring it back to 3 replicas",
-        "The Deployment's `replicas` changes to 0"
+        "Edits the running pods' image in place",
+        "Creates a new ReplicaSet and shifts pods to it gradually",
+        "Deletes all pods, then creates new ones at once",
+        "Creates a new Deployment with a version suffix"
       ],
-      "answer": 2,
-      "explain": "The Deployment declares 3 replicas. When pods disappear, Kubernetes creates new ones to match that desired state."
+      "answer": 1,
+      "explain": "A template change creates a new ReplicaSet. The rolling update scales it up and the old one down. The old ReplicaSet is kept at zero for rollbacks."
     },
     {
-      "question": "How does the Deployment know which pods belong to it?",
+      "question": "Why must `spec.template.metadata.labels` match `spec.selector.matchLabels`?",
       "options": [
-        "Its `selector` matches the `app: web` label in the pod template",
-        "By the container name `web`",
-        "By the image `nginx:1.27`",
-        "By the container port 80"
+        "The scheduler places pods by their labels",
+        "The Deployment owns pods by its selector, so its new pods must match it",
+        "Labels set the container image tag",
+        "Services read the selector from the template"
+      ],
+      "answer": 1,
+      "explain": "The selector says which pods the Deployment manages. If the template's labels did not match, it could never count its own pods, so the API server rejects it."
+    },
+    {
+      "question": "With 3 replicas and the default 25% `maxSurge` and `maxUnavailable`, what happens during a rolling update?",
+      "options": [
+        "Up to 1 extra pod is added, and none may be unavailable",
+        "All 3 pods are replaced at once",
+        "1 pod may be unavailable, and no extra pod is added",
+        "The update waits for a manual approval"
       ],
       "answer": 0,
-      "explain": "`selector.matchLabels` must match the labels in `template.metadata`. Pods with that label are the ones the Deployment counts and manages."
+      "explain": "`maxSurge` rounds up (0.75 to 1) and `maxUnavailable` rounds down (0.75 to 0), so Kubernetes adds one new pod before removing an old one."
     }
   ],
   "kubernetes/services-ingress": [
@@ -4330,58 +4407,69 @@
       "question": "How do a PersistentVolumeClaim and a PersistentVolume differ?",
       "options": [
         "A PVC is the actual disk; a PV is a request for one",
-        "A PVC is a type of disk, such as gp3; a PV is a backup snapshot",
-        "A PVC is a request for storage; a PV is the actual disk that fulfils it",
-        "They are two names for the same StorageClass"
+        "A PVC is a request for storage; a PV is the disk that fulfils it",
+        "A PVC is a type of disk; a PV is a backup snapshot",
+        "They are two names for the same object"
       ],
-      "answer": 2,
-      "explain": "The PVC says what you need, such as 10Gi ReadWriteOnce. The CSI driver creates the PV, the real disk, from the StorageClass."
+      "answer": 1,
+      "explain": "A PVC in your namespace asks for storage. With dynamic provisioning, the StorageClass's CSI driver creates a disk and its PV, and binds them."
     },
     {
-      "question": "What does a StatefulSet give each replica?",
+      "question": "Why use `volumeBindingMode: WaitForFirstConsumer` for cloud disks?",
       "options": [
-        "A stable name such as `postgres-0` and its own PVC",
-        "A random name and one volume shared by all replicas",
-        "A public IP address that never changes",
-        "Automatic daily backups of its data"
+        "It makes disks faster to attach",
+        "It creates the disk only after the pod is placed, in a zone the pod can use",
+        "It lets many nodes mount the same disk",
+        "It keeps the disk when the PVC is deleted"
       ],
-      "answer": 0,
-      "explain": "StatefulSets keep stable names and use `volumeClaimTemplates` to give each replica its own claim."
+      "answer": 1,
+      "explain": "Cloud disks are zonal. `Immediate` can create the disk in a zone where the pod cannot run, leaving it `Pending`."
+    },
+    {
+      "question": "A StatefulSet runs PostgreSQL with `replicas: 3`. What do you get?",
+      "options": [
+        "One database replicated across three pods automatically",
+        "Three separate PostgreSQL servers, each with its own disk and data",
+        "Three pods that share one PVC",
+        "One primary pod and two pods that stay stopped"
+      ],
+      "answer": 1,
+      "explain": "Replicas are not replication. Each pod gets its own PVC from `volumeClaimTemplates`; copying data between them is the database's job, or an operator's."
     }
   ],
   "kubernetes/rbac-security": [
     {
-      "question": "With the `pod-reader` Role and the `dev-read` RoleBinding applied, what can members of the `developers` group do?",
+      "question": "How do you stop a user doing something that RBAC currently allows?",
       "options": [
-        "Delete pods in every namespace",
-        "Read pods in every namespace",
-        "Edit any resource in `sarvaikam`",
-        "Get, list and watch pods and pod logs in `sarvaikam` only"
-      ],
-      "answer": 3,
-      "explain": "A Role and RoleBinding are namespaced, and the rules grant only `get`, `list` and `watch` on `pods` and `pods/log`."
-    },
-    {
-      "question": "What changes once the `db-only-from-backends` NetworkPolicy is applied?",
-      "options": [
-        "Only pods with the three listed `app` labels can reach the postgres pods, on port 5432",
-        "Every pod can still reach postgres, but only on port 5432",
-        "The postgres pods can no longer make outbound connections",
-        "The three backend services can talk only to postgres"
-      ],
-      "answer": 0,
-      "explain": "By default every pod can talk to every pod. The policy selects the postgres pods and allows ingress only from the listed backends on 5432."
-    },
-    {
-      "question": "How do you check whether the user `jane` is allowed to delete pods?",
-      "options": [
-        "`kubectl get role pod-reader --as jane`",
-        "`kubectl auth can-i delete pods --as jane`",
-        "`kubectl describe rolebinding dev-read`",
-        "`kubectl delete pods --dry-run=client`"
+        "Add a deny rule to their Role",
+        "Remove or narrow the binding or rule that grants it, because RBAC is additive only",
+        "Create a ClusterRole with `verbs: []`",
+        "Label their namespace with `restricted`"
       ],
       "answer": 1,
-      "explain": "`kubectl auth can-i` asks the API server whether that identity may perform the action, taking every binding into account."
+      "explain": "RBAC has no deny rules. Anything not granted is refused, so you remove the grant."
+    },
+    {
+      "question": "A NetworkPolicy with `podSelector: {}` and `policyTypes: [\"Ingress\"]` has no ingress rules. What does it do?",
+      "options": [
+        "Nothing, because it has no rules",
+        "Allows all ingress traffic to every pod",
+        "Denies all ingress to every pod in the namespace unless another policy allows it",
+        "Blocks egress traffic from every pod"
+      ],
+      "answer": 2,
+      "explain": "Once a policy selects a pod for ingress, only traffic some policy allows gets in. An empty selector with no rules is a default deny."
+    },
+    {
+      "question": "A namespace enforces the `restricted` Pod Security Standard. Which pod is rejected?",
+      "options": [
+        "A pod with `runAsNonRoot: true`, a `RuntimeDefault` seccomp profile and all capabilities dropped",
+        "A plain busybox pod with no `securityContext`",
+        "A pod whose containers set `readOnlyRootFilesystem: true` as well",
+        "A pod that mounts an `emptyDir` volume"
+      ],
+      "answer": 1,
+      "explain": "`restricted` requires non-root, no privilege escalation, dropped capabilities and a seccomp profile. A pod that sets none of them is refused."
     }
   ],
   "kubernetes/troubleshooting": [
@@ -4391,32 +4479,32 @@
         "`kubectl get nodes`",
         "The image's Dockerfile",
         "`kubectl logs <pod> --previous`",
-        "The Service's endpoints"
+        "The Service's EndpointSlices"
       ],
       "answer": 2,
-      "explain": "The app is exiting on start. `--previous` shows the logs of the container that crashed, which usually name the bad config or unreachable dependency."
+      "explain": "The app is exiting on start. `--previous` shows the output of the container run that crashed."
     },
     {
-      "question": "A pod stays `Pending`. What is the usual cause?",
+      "question": "Pods show `CreateContainerConfigError`. What is the usual cause?",
       "options": [
-        "The image name or tag is wrong",
-        "No node has enough CPU or memory, or its PVC is unbound",
-        "The app exits as soon as it starts",
-        "Its memory limit is too low"
+        "The image tag does not exist",
+        "A referenced ConfigMap, Secret or key is missing",
+        "The node has run out of memory",
+        "The readiness probe is failing"
       ],
       "answer": 1,
-      "explain": "`Pending` means the pod has not been placed on a node. Check `kubectl describe pod` for scheduling or volume events."
+      "explain": "The kubelet cannot build the container's configuration. `describe pod` names the missing object."
     },
     {
-      "question": "Pods are `Running`, but calls through the Service return 503. What should you suspect?",
+      "question": "Why does `kubeconform` report the broken manifest as valid?",
       "options": [
-        "The image cannot be pulled from the registry",
-        "The node has run out of disk",
-        "The container's memory limit is too low",
-        "A failing readiness probe or a Service selector that does not match the pod labels"
+        "It checks only YAML syntax, not field names",
+        "It checks shape and types against the API schema, not what exists in a registry or cluster",
+        "It needs a running cluster to find errors",
+        "It ignores Deployments and validates only Services"
       ],
-      "answer": 3,
-      "explain": "Either way the Service has no ready endpoints. `kubectl get endpoints` and a look at the labels show which."
+      "answer": 1,
+      "explain": "A missing tag, a missing Secret and a selector that matches nothing are all well-formed. They fail only at run time."
     }
   ],
   "aws/accounts-iam": [
