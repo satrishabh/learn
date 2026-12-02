@@ -1305,5 +1305,1783 @@
       "answer": 1,
       "explain": "A heap dump records every object and its references, so the analyser can show retained sizes and paths to GC roots."
     }
+  ],
+  "nodejs-interviews/how-nodejs-interviews-work": [
+    {
+      "question": "Which statement about threads in Node.js is accurate?",
+      "options": [
+        "Your JavaScript runs on one main thread, while libuv uses a thread pool for work such as most fs calls",
+        "Every incoming HTTP request gets its own operating system thread",
+        "Node.js cannot use more than one CPU core in any way",
+        "Network sockets are read by the libuv thread pool"
+      ],
+      "answer": 0,
+      "explain": "Your code runs on one thread with one event loop. The thread pool handles fs, dns.lookup and some crypto and zlib work; sockets use the operating system's non-blocking I/O."
+    },
+    {
+      "question": "What does Node.js 24 do when you run `node app.ts`?",
+      "options": [
+        "Type-checks the file and refuses to run it if there are type errors",
+        "Strips the erasable type syntax and runs the JavaScript without checking types",
+        "Reads tsconfig.json and compiles the project with tsc",
+        "Fails, because Node.js can only run .js files"
+      ],
+      "answer": 1,
+      "explain": "Type stripping replaces types with whitespace. It never type-checks and ignores tsconfig.json, so you still run tsc for type errors."
+    }
+  ],
+  "nodejs-interviews/javascript-core-questions": [
+    {
+      "question": "Three arrow functions are created in `for (var i = 0; i < 3; i++)`, each returning `i`. What do they return when called after the loop?",
+      "options": [
+        "0, 1 and 2",
+        "3, 3 and 3",
+        "undefined three times",
+        "A ReferenceError"
+      ],
+      "answer": 1,
+      "explain": "var creates one function-scoped variable. The closures read its current value, which is 3 after the loop. With let, each iteration gets its own binding."
+    },
+    {
+      "question": "In strict mode, `const f = obj.method; f();` is called. What is `this` inside `method`, a normal function?",
+      "options": [
+        "obj",
+        "The global object",
+        "undefined",
+        "The function f itself"
+      ],
+      "answer": 2,
+      "explain": "this depends on the call. A plain call gets undefined in strict mode; the link to obj is lost when the method is detached."
+    },
+    {
+      "question": "What happens when code reads a `let` variable before its declaration in the same block?",
+      "options": [
+        "It reads undefined",
+        "It reads the value from the outer scope",
+        "It throws a ReferenceError (the temporal dead zone)",
+        "It is a syntax error before the code runs"
+      ],
+      "answer": 2,
+      "explain": "let, const and class are hoisted but not initialised until their declaration runs. var would give undefined."
+    }
+  ],
+  "nodejs-interviews/event-loop-questions": [
+    {
+      "question": "In a CommonJS script, `process.nextTick(a)`, `Promise.resolve().then(b)` and `setImmediate(c)` are scheduled in that order. In what order do the callbacks run?",
+      "options": [
+        "a, b, c",
+        "b, a, c",
+        "c, a, b",
+        "The order is random"
+      ],
+      "answer": 0,
+      "explain": "After the script, Node drains the nextTick queue, then the promise microtask queue. setImmediate waits for the check phase of the event loop."
+    },
+    {
+      "question": "Inside an fs.readFile callback, `setTimeout(x, 0)` and `setImmediate(y)` are scheduled. Which runs first?",
+      "options": [
+        "x, always",
+        "y, always",
+        "It varies from run to run",
+        "Neither runs until the program exits"
+      ],
+      "answer": 1,
+      "explain": "The I/O callback runs in the poll phase. The check phase, where setImmediate runs, comes next in the same turn; the timer waits for the next timers phase."
+    },
+    {
+      "question": "At the top level of the main script, `setTimeout(x, 0)` and `setImmediate(y)` are scheduled. What can you say about their order?",
+      "options": [
+        "x always runs first",
+        "y always runs first",
+        "It is not guaranteed; it depends on timing when the loop starts",
+        "They run at the same time on different threads"
+      ],
+      "answer": 2,
+      "explain": "Whether the 1 ms timer is due when the loop first reaches the timers phase depends on how busy the process is, so the order can change."
+    }
+  ],
+  "nodejs-interviews/async-promises-questions": [
+    {
+      "question": "`Promise.all([a, b, c])` is awaited and b rejects first. What happens to a and c?",
+      "options": [
+        "They are cancelled automatically",
+        "They keep running; Promise.all just stops waiting for them",
+        "They are retried",
+        "Promise.all waits for them before rejecting"
+      ],
+      "answer": 1,
+      "explain": "Promise.all rejects with the first error, but promises can't be cancelled. To stop the work, pass an AbortSignal to the operations."
+    },
+    {
+      "question": "Which combinator fulfils with the first successful result and rejects with an AggregateError only if every promise rejects?",
+      "options": [
+        "Promise.race",
+        "Promise.allSettled",
+        "Promise.any",
+        "Promise.all"
+      ],
+      "answer": 2,
+      "explain": "Promise.any ignores rejections until one fulfils. Promise.race settles with the first result either way."
+    },
+    {
+      "question": "What does Node.js 24 do by default when a promise rejects and no handler is attached?",
+      "options": [
+        "Ignores it silently",
+        "Prints a warning and keeps running",
+        "Raises it as an uncaught exception, which ends the process unless handled",
+        "Retries the operation"
+      ],
+      "answer": 2,
+      "explain": "Since Node 15, the default --unhandled-rejections mode is throw."
+    }
+  ],
+  "nodejs-interviews/typescript-types-questions": [
+    {
+      "question": "A request body is typed as `unknown`. What must you do before reading `body.name`?",
+      "options": [
+        "Nothing; unknown allows any property access",
+        "Narrow it, for example with typeof and in checks or a type guard",
+        "Declare a matching interface; that validates it at run time",
+        "Cast it with as, which checks the shape at run time"
+      ],
+      "answer": 1,
+      "explain": "unknown allows nothing until you narrow it. Interfaces and as are erased and check nothing at run time."
+    },
+    {
+      "question": "What does `satisfies` do that a type annotation does not?",
+      "options": [
+        "It checks the value against the type but keeps the narrower inferred type",
+        "It validates the value at run time",
+        "It turns off type checking for the value",
+        "It converts the value to the target type"
+      ],
+      "answer": 0,
+      "explain": "An annotation widens the variable to the declared type. satisfies only checks, so literal keys and values stay precise."
+    },
+    {
+      "question": "Which TypeScript syntax fails when Node.js 24 runs a .ts file with type stripping?",
+      "options": [
+        "A generic function",
+        "An interface",
+        "An enum declaration",
+        "A satisfies expression"
+      ],
+      "answer": 2,
+      "explain": "Enums need code generation, so stripping can't handle them (ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX). The others are erasable."
+    }
+  ],
+  "nodejs-interviews/modules-tooling-questions": [
+    {
+      "question": "A package's package.json has an \"exports\" map that lists only \".\". What happens on `require('pkg/lib/internal.js')`?",
+      "options": [
+        "It loads the file, because it exists on disk",
+        "It throws ERR_PACKAGE_PATH_NOT_EXPORTED",
+        "It loads the \"main\" file instead",
+        "It returns undefined"
+      ],
+      "answer": 1,
+      "explain": "\"exports\" defines the public entry points. Subpaths that aren't listed can't be loaded, whether or not the file exists."
+    },
+    {
+      "question": "Which version range does `^0.2.3` allow?",
+      "options": [
+        ">=0.2.3 <1.0.0",
+        ">=0.2.3 <0.3.0",
+        "Exactly 0.2.3",
+        ">=0.2.3 with no upper limit"
+      ],
+      "answer": 1,
+      "explain": "For versions below 1.0, the caret allows only changes that don't modify the leftmost non-zero part."
+    },
+    {
+      "question": "Why use `npm ci` instead of `npm install` in a CI pipeline?",
+      "options": [
+        "It installs the newest versions allowed by package.json",
+        "It installs exactly what package-lock.json records and fails if it doesn't match package.json",
+        "It skips devDependencies",
+        "It doesn't need a lockfile"
+      ],
+      "answer": 1,
+      "explain": "npm ci gives reproducible installs from the lockfile, removes any existing node_modules first, and never rewrites the lockfile."
+    }
+  ],
+  "nodejs-interviews/nodejs-coding-round": [
+    {
+      "question": "What does `[10, 9, 1].sort()` return?",
+      "options": [
+        "[1, 9, 10]",
+        "[1, 10, 9]",
+        "[10, 9, 1]",
+        "[9, 10, 1]"
+      ],
+      "answer": 1,
+      "explain": "With no comparator, sort compares the values as strings. Pass (a, b) => a - b to sort numbers."
+    },
+    {
+      "question": "Why does a Map make an O(1) LRU cache easy in JavaScript?",
+      "options": [
+        "Map keeps its keys sorted",
+        "Map iterates in insertion order, so deleting and re-setting a key moves it to the end, and the first key is the oldest",
+        "Map evicts old entries automatically",
+        "Map is backed by an array, so the first index is always the oldest"
+      ],
+      "answer": 1,
+      "explain": "Insertion order plus O(1) delete and set gives the recency list that other languages build with a linked list."
+    },
+    {
+      "question": "What does `['1', '2', '3'].map(parseInt)` return?",
+      "options": [
+        "[1, 2, 3]",
+        "[1, NaN, NaN]",
+        "['1', '2', '3']",
+        "A TypeError"
+      ],
+      "answer": 1,
+      "explain": "map passes the index as the second argument, which parseInt reads as the radix. Use map(Number) instead."
+    }
+  ],
+  "nodejs-interviews/node-internals-performance": [
+    {
+      "question": "Which of these runs on the libuv thread pool?",
+      "options": [
+        "Reading from a TCP socket",
+        "crypto.scrypt with a callback",
+        "A for loop in your request handler",
+        "JSON.parse"
+      ],
+      "answer": 1,
+      "explain": "Asynchronous crypto functions such as scrypt and pbkdf2 use the pool. Sockets use the OS's non-blocking I/O, and your JavaScript runs on the main thread."
+    },
+    {
+      "question": "`writable.write(chunk)` returns false. What should the producer do?",
+      "options": [
+        "Write the chunk again immediately",
+        "Stop writing and wait for the 'drain' event",
+        "Destroy the stream",
+        "Ignore it; the data was lost"
+      ],
+      "answer": 1,
+      "explain": "false means the buffer has reached highWaterMark. The chunk was accepted, but more writes would pile up in memory. pipeline handles this for you."
+    },
+    {
+      "question": "You need to resize images with a pure JavaScript library without slowing down other requests. Which is the best fit?",
+      "options": [
+        "Run it in the request handler with async/await",
+        "worker_threads, ideally a pool of workers",
+        "process.nextTick",
+        "Increase UV_THREADPOOL_SIZE"
+      ],
+      "answer": 1,
+      "explain": "CPU-heavy JavaScript blocks the main thread even inside an async function. A worker runs it on its own thread; the libuv pool only runs Node's built-in tasks."
+    }
+  ],
+  "nodejs-interviews/api-design-questions": [
+    {
+      "question": "In the Koa-style example, why is the request logger first in the middleware chain?",
+      "options": [
+        "Because the first middleware runs fastest",
+        "So that its code after `await next()` runs last and sees the final status, including errors the error handler turned into responses",
+        "Because the error handler must always be last",
+        "Order does not matter in a middleware chain"
+      ],
+      "answer": 1,
+      "explain": "In the onion model, the outermost middleware finishes last. If the logger were inside the error handler, thrown errors would skip the rest of the logger."
+    },
+    {
+      "question": "What should a service do first when it receives SIGTERM during a deploy?",
+      "options": [
+        "Call process.exit(0) immediately",
+        "Stop taking new traffic (fail readiness, server.close()) and let in-flight requests finish",
+        "Ignore it and wait for SIGKILL",
+        "Restart itself"
+      ],
+      "answer": 1,
+      "explain": "Graceful shutdown stops new work, finishes current requests, closes pools and exits, with a hard timeout in case something hangs."
+    },
+    {
+      "question": "A handler hits an unexpected database error. What should the client receive?",
+      "options": [
+        "A 500 with a generic message, while the full error is logged on the server",
+        "A 500 with the stack trace, to help debugging",
+        "A 200 with an empty body",
+        "A 400, because the request failed"
+      ],
+      "answer": 0,
+      "explain": "Internal details help attackers and confuse clients. Log the detail with a request ID and return a generic 500."
+    }
+  ],
+  "nodejs-interviews/mock-interview-plan": [
+    {
+      "question": "In the scoring rubric, what earns an answer the top score of 3?",
+      "options": [
+        "A correct one-sentence definition",
+        "Correct, with the mechanism, a trade-off or trap, and when you'd use it",
+        "Mentioning as many APIs as possible",
+        "Answering in under ten seconds"
+      ],
+      "answer": 1,
+      "explain": "A 1 is a correct definition; 2 adds an example or mechanism; 3 adds the trade-off and when to use it."
+    },
+    {
+      "question": "What is the main purpose of scoring your mock interview?",
+      "options": [
+        "To predict whether you will get an offer",
+        "To find the areas with low scores and choose what to study next",
+        "To compare yourself with other candidates",
+        "To decide which questions to skip in a real interview"
+      ],
+      "answer": 1,
+      "explain": "The pattern of low scores tells you what to practise. A self-score is not an interview result."
+    }
+  ],
+  "machine-learning/ml-fundamentals": [
+    {
+      "question": "Which score tells you whether a machine learning model is actually useful?",
+      "options": [
+        "How well it does on data it has never seen",
+        "How well it fits the data it was trained on",
+        "How many parameters training managed to set",
+        "How quickly the training step finishes"
+      ],
+      "answer": 0,
+      "explain": "Generalization, performance on unseen data, is the score that matters; fitting the training data alone proves little."
+    },
+    {
+      "question": "You want to group support tickets by theme, and no tickets carry a theme label. Which kind of learning fits?",
+      "options": [
+        "Supervised classification",
+        "Supervised regression",
+        "Unsupervised learning",
+        "Reinforcement learning"
+      ],
+      "answer": 2,
+      "explain": "With no labels, unsupervised learning finds structure such as clusters of similar items."
+    },
+    {
+      "question": "Why does the ML workflow end with monitoring rather than deployment?",
+      "options": [
+        "Deployed models keep retraining themselves on live traffic",
+        "The world changes, so a model trained on old data slowly gets worse",
+        "Monitoring is the only way to find the model's parameters",
+        "The test split is only scored after the model is deployed"
+      ],
+      "answer": 1,
+      "explain": "Data drifts over time, so a model trained on last year's data degrades and must be watched."
+    }
+  ],
+  "machine-learning/first-model": [
+    {
+      "question": "What does `model.score(X_te, y_te)` report for the random forest classifier?",
+      "options": [
+        "Accuracy on the training rows it was fitted on",
+        "Accuracy on held-out rows it did not see during training",
+        "The share of features the forest actually used",
+        "The loss value reached at the end of training"
+      ],
+      "answer": 1,
+      "explain": "For a classifier `score` returns accuracy, and here it is computed on the test split held back from training."
+    },
+    {
+      "question": "You change `random_state` and the score moves a lot between runs. What does the lesson conclude?",
+      "options": [
+        "The model is overfitting and needs more trees",
+        "The estimate is unstable, so you need more data or cross-validation",
+        "The highest score you saw is the true accuracy",
+        "`random_state` should be removed so results vary freely"
+      ],
+      "answer": 1,
+      "explain": "A score that swings with the split is an unreliable estimate; more data or cross-validation steadies it."
+    }
+  ],
+  "machine-learning/evaluation": [
+    {
+      "question": "95% of users never churn. Why is a model with 95% accuracy not necessarily useful?",
+      "options": [
+        "Accuracy cannot be computed on imbalanced data",
+        "Always predicting \"no churn\" already scores 95% while catching no churners",
+        "95% accuracy always means the model is overfitting",
+        "Accuracy only applies to regression problems"
+      ],
+      "answer": 1,
+      "explain": "On imbalanced data a trivial majority-class model gets high accuracy, so you must measure the minority class with precision and recall."
+    },
+    {
+      "question": "Missing a fraudulent transaction is very expensive. Which metric should you favour?",
+      "options": [
+        "Precision, so fewer flagged cases are false alarms",
+        "Recall, so more of the real fraud cases are flagged",
+        "Accuracy, since it covers both classes at once",
+        "RMSE, since it punishes large errors more"
+      ],
+      "answer": 1,
+      "explain": "Recall measures how many real cases you caught, which is what matters when a miss is costly."
+    },
+    {
+      "question": "A decision tree scores F1 1.0 on training data and 0.81 on test data. What does that gap show, and what helps?",
+      "options": [
+        "Underfitting; add capacity to the model",
+        "Overfitting; regularize or simplify the model",
+        "Data leakage; drop the test set",
+        "A good fit; no change is needed"
+      ],
+      "answer": 1,
+      "explain": "A training score far above the validation score means the model memorized the training data; limiting depth closed the gap."
+    }
+  ],
+  "machine-learning/features-pipelines": [
+    {
+      "question": "You fit a `StandardScaler` on the whole dataset and then cross-validate. Why is that a problem?",
+      "options": [
+        "The scaler's statistics include the validation rows, so scores look better than production will be",
+        "Scaling the whole dataset at once makes cross-validation crash",
+        "The scaler removes the categorical columns before training",
+        "Cross-validation needs the data unscaled to choose its folds"
+      ],
+      "answer": 0,
+      "explain": "This is data leakage: information from the evaluation rows reaches training through the scaler's mean and spread."
+    },
+    {
+      "question": "What does wrapping preprocessing and the model in one `Pipeline` give you?",
+      "options": [
+        "Each fold fits preprocessing on its own training rows, and production applies the same steps",
+        "Faster training, because preprocessing is skipped during cross-validation",
+        "Automatic feature engineering from domain knowledge",
+        "A model that no longer needs numeric inputs"
+      ],
+      "answer": 0,
+      "explain": "Inside cross-validation each fold refits the steps on its training rows only, and you ship one object so serving matches training."
+    },
+    {
+      "question": "Which of these models needs its numeric features scaled?",
+      "options": [
+        "A decision tree",
+        "A random forest",
+        "A nearest-neighbour model",
+        "A gradient-boosted tree ensemble"
+      ],
+      "answer": 2,
+      "explain": "Linear and nearest-neighbour models are sensitive to units, so large ones dominate; tree-based models are not."
+    }
+  ],
+  "machine-learning/unsupervised": [
+    {
+      "question": "Your data has clusters of irregular shapes and some outliers. Which algorithm suits it?",
+      "options": [
+        "K-Means",
+        "DBSCAN",
+        "PCA",
+        "Logistic regression"
+      ],
+      "answer": 1,
+      "explain": "DBSCAN is density-based, so it finds clusters of arbitrary shape and marks outliers; K-Means assumes roughly spherical clusters."
+    },
+    {
+      "question": "What is PCA used for in the example?",
+      "options": [
+        "Compressing the features to two while keeping variance",
+        "Assigning each row to one of four clusters",
+        "Flagging anomalies in the scaled rows of the data",
+        "Choosing the number of clusters for K-Means"
+      ],
+      "answer": 0,
+      "explain": "PCA reduces many features to a few components that keep the variance, which is also handy for plotting."
+    }
+  ],
+  "machine-learning/project-churn": [
+    {
+      "question": "Why should the churn data be split by time rather than randomly?",
+      "options": [
+        "A random split would let the model learn from the future it is meant to predict",
+        "Time-based splits always give a larger training set",
+        "Gradient boosting cannot train on randomly ordered rows",
+        "A random split removes the label column"
+      ],
+      "answer": 0,
+      "explain": "Splitting by time keeps future information out of training, matching how the model will be used."
+    },
+    {
+      "question": "How should you choose the probability threshold for flagging a learner as likely to churn?",
+      "options": [
+        "Always use 0.5, the default",
+        "From the business cost of each kind of mistake",
+        "From the SHAP value of the most important feature",
+        "Whatever threshold gives the highest training accuracy"
+      ],
+      "answer": 1,
+      "explain": "The lesson says to choose the threshold from business cost, not to accept 0.5 by default."
+    }
+  ],
+  "deep-learning/neural-networks": [
+    {
+      "question": "What happens if you stack linear layers with no non-linear activation between them?",
+      "options": [
+        "They collapse into a single linear map",
+        "Each layer learns a more complex function",
+        "Backpropagation can no longer compute gradients",
+        "The network overfits immediately"
+      ],
+      "answer": 0,
+      "explain": "A composition of linear maps is still linear, so non-linear activations are what give depth its power."
+    },
+    {
+      "question": "What role does backpropagation play in training?",
+      "options": [
+        "It computes the gradients of the loss using the chain rule",
+        "It chooses the activation function for each layer",
+        "It updates the weights by itself without an optimizer",
+        "It measures the loss on validation data"
+      ],
+      "answer": 0,
+      "explain": "Backpropagation computes gradients with the chain rule; gradient descent then uses them to minimize the loss."
+    }
+  ],
+  "deep-learning/pytorch-basics": [
+    {
+      "question": "What goes wrong if you leave out `opt.zero_grad()` from the loop?",
+      "options": [
+        "Gradients accumulate across batches",
+        "The forward pass is skipped",
+        "The loss is never computed",
+        "The weights are reset each epoch"
+      ],
+      "answer": 0,
+      "explain": "PyTorch adds new gradients to the stored ones, so without clearing them they pile up across batches."
+    },
+    {
+      "question": "Which call actually updates the model's weights?",
+      "options": [
+        "`loss.backward()`",
+        "`opt.step()`",
+        "`loss_fn(model(X), y)`",
+        "`opt.zero_grad()`"
+      ],
+      "answer": 1,
+      "explain": "`backward()` only computes gradients; `step()` uses them to update the weights."
+    }
+  ],
+  "deep-learning/cnns-rnns": [
+    {
+      "question": "Why does the 3 by 3 convolution need only 448 parameters when a dense layer of the same sizes needs over 50 million?",
+      "options": [
+        "Each output sees only a small patch and one filter is reused at every position",
+        "Convolutions store their weights in a compressed format",
+        "Pooling removes most of the convolution's parameters",
+        "The convolution ignores two of the three colour channels"
+      ],
+      "answer": 0,
+      "explain": "Local connectivity and weight sharing mean a few small filters cover the whole image."
+    },
+    {
+      "question": "Why do plain RNNs forget long context?",
+      "options": [
+        "The training signal from early steps shrinks at every step back",
+        "The hidden state is reset after every time step",
+        "They process all positions in parallel and lose order",
+        "Their filters only see three steps at once"
+      ],
+      "answer": 0,
+      "explain": "This is the vanishing gradient problem; LSTMs and GRUs add gates to ease it."
+    },
+    {
+      "question": "Besides handling long context better, why did transformers replace RNNs on GPUs?",
+      "options": [
+        "An RNN needs step t-1 before step t, while attention computes all positions in parallel",
+        "Transformers need far fewer parameters than any RNN",
+        "RNNs cannot be trained with backpropagation",
+        "Transformers use convolutions instead of a hidden state"
+      ],
+      "answer": 0,
+      "explain": "RNN steps are sequential, which wastes a GPU; attention lets every position look at every other directly and in parallel."
+    }
+  ],
+  "deep-learning/training-tips": [
+    {
+      "question": "What is transfer learning?",
+      "options": [
+        "Fine-tuning a pretrained model instead of training from scratch",
+        "Moving training from one GPU to several with DDP",
+        "Copying the validation set into the training set",
+        "Switching to mixed precision halfway through training"
+      ],
+      "answer": 0,
+      "explain": "Transfer learning starts from a model already trained on other data and fine-tunes it for your task."
+    },
+    {
+      "question": "After recording a baseline's validation score, why change only one thing at a time?",
+      "options": [
+        "So you know which change helped",
+        "Because PyTorch allows only one change per run",
+        "So the GPU memory does not run out",
+        "Because the baseline score resets after each change"
+      ],
+      "answer": 0,
+      "explain": "Changing several things at once hides which one caused the improvement or the regression."
+    }
+  ],
+  "deep-learning/computer-vision-project": [
+    {
+      "question": "Why does the example set `requires_grad = False` on every parameter before replacing `model.fc`?",
+      "options": [
+        "To freeze the pretrained backbone so only the new head trains at first",
+        "To stop the model from running on the GPU",
+        "To delete the pretrained ImageNet weights",
+        "To make the forward pass skip the final layer"
+      ],
+      "answer": 0,
+      "explain": "Freezing keeps the pretrained features fixed; the new 5-class head is the only part the optimizer updates."
+    },
+    {
+      "question": "After training only the head, what is the next step the lesson recommends?",
+      "options": [
+        "Unfreeze the last block and fine-tune with a lower learning rate",
+        "Unfreeze everything and raise the learning rate",
+        "Replace the backbone with a model trained from scratch",
+        "Remove data augmentation and retrain the head"
+      ],
+      "answer": 0,
+      "explain": "Fine-tuning the last block gently, with a lower learning rate, adapts the features without wrecking them."
+    }
+  ],
+  "deep-learning/generative-models": [
+    {
+      "question": "How does a diffusion model generate data?",
+      "options": [
+        "It learns to reverse a gradual noising process",
+        "A generator competes against a discriminator",
+        "It reconstructs input from a compressed latent vector",
+        "It predicts the next pixel from the previous ones"
+      ],
+      "answer": 0,
+      "explain": "Diffusion models learn to undo noise step by step; the other options describe GANs, autoencoders and other approaches."
+    },
+    {
+      "question": "What trade-off does the lesson give for GANs?",
+      "options": [
+        "Sharp results but unstable training",
+        "Stable training but blurry results",
+        "Smooth latent space but no sampling",
+        "Fast training but only text output"
+      ],
+      "answer": 0,
+      "explain": "GANs pit a generator against a discriminator, which gives sharp output but makes training unstable."
+    }
+  ],
+  "databases-sql/relational-model": [
+    {
+      "question": "Lessons and tags have a many-to-many relationship. How does the lesson model it?",
+      "options": [
+        "A junction table keyed by both foreign keys",
+        "A comma-separated tags column on `lessons`",
+        "A foreign key to `lessons` on the `tags` table",
+        "A foreign key to `tags` on the `lessons` table"
+      ],
+      "answer": 0,
+      "explain": "`lesson_tags` holds one row per lesson-tag pair, with both foreign keys forming its primary key."
+    },
+    {
+      "question": "A teammate adds a `topic_name` column to `lessons` to avoid a join. What risk does normalization warn about?",
+      "options": [
+        "A topic rename must touch many rows, and a missed row contradicts the rest",
+        "The foreign key on `topic_id` stops working",
+        "Queries on `lessons` can no longer use the primary key",
+        "PostgreSQL refuses to store the same text in two tables"
+      ],
+      "answer": 0,
+      "explain": "Copying a fact into many rows means every copy must change together; normalization stores each fact once."
+    },
+    {
+      "question": "Why put `NOT NULL`, `UNIQUE` and foreign key rules in the database rather than only in application code?",
+      "options": [
+        "They hold for every writer, including batch jobs, and do not miss race conditions",
+        "They make every query run faster than application checks",
+        "Application code is not allowed to validate input",
+        "They remove the need for a primary key"
+      ],
+      "answer": 0,
+      "explain": "Database constraints apply to all writers at once; application checks alone can be bypassed or race each other."
+    }
+  ],
+  "databases-sql/sql-queries": [
+    {
+      "question": "Why does the query use `LEFT JOIN` from `topics` to `lessons`?",
+      "options": [
+        "So topics with no lessons still appear, with a count of 0",
+        "So lessons without a topic are included in the count",
+        "So the query runs faster than an inner join",
+        "So `RANK()` can be used in the same query"
+      ],
+      "answer": 0,
+      "explain": "A `LEFT JOIN` keeps every row from the left table; an inner join would drop topics with no lessons."
+    },
+    {
+      "question": "Two topics both have 7 lessons. What does `RANK()` give them?",
+      "options": [
+        "The same rank",
+        "Consecutive ranks in alphabetical order",
+        "No rank, because ties are excluded",
+        "A rank chosen at random between the two"
+      ],
+      "answer": 0,
+      "explain": "`RANK()` gives equal values the same rank."
+    }
+  ],
+  "databases-sql/indexes-transactions": [
+    {
+      "question": "You add an index, but `EXPLAIN ANALYZE` still shows a scan of the whole table. What does that tell you?",
+      "options": [
+        "The index is not being used for that query shape",
+        "The index is being built and will be used tomorrow",
+        "`EXPLAIN ANALYZE` ignores indexes by design",
+        "The transaction isolation level is too low"
+      ],
+      "answer": 0,
+      "explain": "The plan shows what the database actually does; a full scan means the new index does not help this query."
+    },
+    {
+      "question": "What does the lesson advise about transactions?",
+      "options": [
+        "Understand isolation levels and avoid long-running transactions",
+        "Keep transactions open as long as possible to reduce commits",
+        "Use transactions only for reads, never for writes",
+        "Avoid transactions because ACID makes queries slower"
+      ],
+      "answer": 0,
+      "explain": "Transactions give ACID guarantees, but long-running ones cause trouble, so keep them short and know your isolation level."
+    }
+  ],
+  "databases-sql/choosing": [
+    {
+      "question": "Which workload is OLAP rather than OLTP?",
+      "options": [
+        "Revenue per month across two years of orders",
+        "Updating one order's amount by its id",
+        "Adding an item to a user's shopping cart",
+        "Reading a user's profile on login"
+      ],
+      "answer": 0,
+      "explain": "OLAP queries scan many rows but few columns across history; the others are small reads and writes by key."
+    },
+    {
+      "question": "Why should heavy reports not run on your OLTP primary database?",
+      "options": [
+        "They slow down user traffic, so copy changes to a warehouse instead",
+        "OLTP databases cannot run `GROUP BY` queries",
+        "Reports on the primary break foreign key constraints",
+        "The primary database only stores the last 90 days"
+      ],
+      "answer": 0,
+      "explain": "Large scans compete with the application's short transactions; a pipeline or change data capture feeds a warehouse instead."
+    },
+    {
+      "question": "What do most NoSQL stores give up in exchange for speed?",
+      "options": [
+        "Joins and multi-record transactions",
+        "Persistence, so data is lost on every restart",
+        "Access by key, so every read becomes a full scan",
+        "Horizontal scaling, so they run on one machine"
+      ],
+      "answer": 0,
+      "explain": "NoSQL stores are fast for queries you plan in advance; ad hoc queries across records are where they struggle."
+    }
+  ],
+  "databases-sql/data-modeling-warehouse": [
+    {
+      "question": "In a star schema, what belongs in a fact table?",
+      "options": [
+        "Events and their measures, such as lesson completions",
+        "Descriptive context, such as a user's name and country",
+        "The calendar, such as month and weekday",
+        "Lookup lists, such as topic categories"
+      ],
+      "answer": 0,
+      "explain": "Fact tables record events and measures; the descriptive context lives in dimension tables joined by keys."
+    },
+    {
+      "question": "A user moves country, and reports must still show where they lived at each completion. What handles this?",
+      "options": [
+        "A Type 2 slowly changing dimension, which keeps history",
+        "Overwriting the country in `dim_user`",
+        "Adding the country to every row of the fact table by hand",
+        "Dropping and recreating `dim_user` each night"
+      ],
+      "answer": 0,
+      "explain": "Type 2 slowly changing dimensions keep earlier versions of an attribute, so history stays correct."
+    }
+  ],
+  "databases-sql/postgres-deep-dive": [
+    {
+      "question": "Which PostgreSQL feature suits storing and querying semi-structured data?",
+      "options": [
+        "`JSONB` with a GIN index",
+        "Table partitioning",
+        "Read replicas",
+        "PgBouncer"
+      ],
+      "answer": 0,
+      "explain": "The lesson pairs `JSONB` with GIN indexes for semi-structured data."
+    },
+    {
+      "question": "What does the example query on `pg_stat_statements` help you find?",
+      "options": [
+        "The queries with the highest average execution time",
+        "The tables that take up the most disk space",
+        "The indexes that have never been used",
+        "The connections waiting in the pool"
+      ],
+      "answer": 0,
+      "explain": "It orders recorded statements by `mean_exec_time`, showing the slowest queries on average."
+    }
+  ],
+  "databricks/lakehouse": [
+    {
+      "question": "What does a lakehouse combine?",
+      "options": [
+        "Cheap data-lake files with warehouse features such as ACID and schemas",
+        "An OLTP database with a key-value cache in front of it",
+        "Several cloud providers merged into one storage account",
+        "A streaming platform joined to an in-memory database"
+      ],
+      "answer": 0,
+      "explain": "Delta Lake adds transactions and schemas on top of Parquet files in object storage."
+    },
+    {
+      "question": "When does a lakehouse fit best?",
+      "options": [
+        "When you need large-scale file data and reliable tables for analytics and ML on one platform",
+        "When you serve many tiny transactions for a web application",
+        "When all your data fits in a single spreadsheet",
+        "When you need a cache in front of a relational database"
+      ],
+      "answer": 0,
+      "explain": "The lesson recommends it for large file-based data plus reliable analytics and machine learning tables in one place."
+    }
+  ],
+  "databricks/spark-basics": [
+    {
+      "question": "Why does defining `completions` return instantly while `show(5)` takes seconds?",
+      "options": [
+        "Transformations only record steps; an action makes Spark optimize and run the whole plan",
+        "Spark caches the result of the definition and `show` reads from disk",
+        "The definition runs on the driver and `show` waits for executors to start",
+        "`show` re-reads the JSON once per row it prints"
+      ],
+      "answer": 0,
+      "explain": "Spark is lazy: `filter`, `groupBy` and `orderBy` build a plan, and only an action like `show` executes it."
+    },
+    {
+      "question": "Why are `groupBy`, `join` and `orderBy` usually the expensive parts of a Spark job?",
+      "options": [
+        "They are wide: rows with the same key must meet, so data is shuffled across the network",
+        "They can only run on the driver, not the executors",
+        "They force Spark to read every column of the source files",
+        "They cannot be optimized because they are actions"
+      ],
+      "answer": 0,
+      "explain": "Wide transformations trigger a shuffle, which moves data between machines; that is why you filter early."
+    },
+    {
+      "question": "Why should you avoid `collect()` on a large DataFrame?",
+      "options": [
+        "It pulls every row to the driver, which can run out of memory",
+        "It deletes the partitions after reading them",
+        "It is a transformation, so it never actually runs",
+        "It writes the data to a table you did not ask for"
+      ],
+      "answer": 0,
+      "explain": "`collect()` brings all data to one machine; use `show`, `limit` or a table write instead."
+    }
+  ],
+  "databricks/delta-medallion": [
+    {
+      "question": "What makes a Delta table more than a folder of Parquet files?",
+      "options": [
+        "A transaction log that records which files each commit added and removed",
+        "Parquet files that are edited in place on every update",
+        "A separate database server that stores the rows",
+        "An index file that replaces the Parquet data"
+      ],
+      "answer": 0,
+      "explain": "The `_delta_log` lets readers find the current files, which gives ACID writes, MERGE and time travel."
+    },
+    {
+      "question": "A cleaning rule changes. Why does the medallion layout make this easy to fix?",
+      "options": [
+        "You rebuild Silver and Gold from Bronze without touching the source system",
+        "Gold tables update their own cleaning rules automatically",
+        "Bronze is deleted after each run, so the new rule applies to fresh data only",
+        "Silver reads straight from the source, so you simply rerun it"
+      ],
+      "answer": 0,
+      "explain": "Bronze keeps the raw data as it arrived, so later layers can always be rebuilt from it."
+    },
+    {
+      "question": "Why is the `MERGE` job safe to retry after a failure?",
+      "options": [
+        "Matching events are updated rather than inserted twice",
+        "Delta deletes every row in the table before each MERGE",
+        "`OPTIMIZE` removes any duplicate rows after every run",
+        "Time travel automatically undoes the failed run"
+      ],
+      "answer": 0,
+      "explain": "MERGE on `event_id` is idempotent: a second run updates existing rows rather than adding duplicates."
+    }
+  ],
+  "databricks/governance-ml": [
+    {
+      "question": "Why grant Unity Catalog permissions to groups rather than individuals?",
+      "options": [
+        "When someone changes team you change one membership and every grant follows",
+        "Unity Catalog does not allow grants to individual users",
+        "Group grants are the only ones that record lineage",
+        "Grants to individuals expire after a fixed period"
+      ],
+      "answer": 0,
+      "explain": "Managing membership in one place is simpler and safer than updating many individual grants."
+    },
+    {
+      "question": "Which grants does an analyst need to read a table in `main.gold`?",
+      "options": [
+        "`USE CATALOG`, `USE SCHEMA`, and `SELECT` on the table or its schema",
+        "`SELECT` on the table alone",
+        "`USE CATALOG` and `SELECT`, with no schema grant",
+        "`MODIFY` on the schema and `SELECT` on the catalog"
+      ],
+      "answer": 0,
+      "explain": "Permissions are inherited downward, but reading needs access to the catalog, the schema and the table itself."
+    },
+    {
+      "question": "How should a scheduled Lakeflow Job be set up to run?",
+      "options": [
+        "On job or serverless compute, as a service principal",
+        "On a shared interactive cluster, as the engineer who wrote it",
+        "On a SQL warehouse, as an account admin",
+        "On the driver of any running notebook, as the notebook owner"
+      ],
+      "answer": 0,
+      "explain": "Job or serverless compute fits scheduled work, and a service principal keeps the job independent of any person's account."
+    }
+  ],
+  "databricks/structured-streaming": [
+    {
+      "question": "What does the `checkpointLocation` give the stream?",
+      "options": [
+        "Progress is recorded, so a restart resumes without loss or repeats",
+        "A copy of every input file kept for time travel",
+        "The inferred schema of the incoming JSON files",
+        "A schedule that runs the stream once every hour"
+      ],
+      "answer": 0,
+      "explain": "The checkpoint stores what has been processed, so the stream does not skip or repeat records after a restart."
+    },
+    {
+      "question": "What does `@dlt.expect_or_drop('valid_user', 'user_id IS NOT NULL')` do?",
+      "options": [
+        "Drops rows with no `user_id` from the Silver table",
+        "Stops the whole pipeline when any row lacks a `user_id`",
+        "Fills a missing `user_id` with a default value",
+        "Deletes the Bronze table if the check fails"
+      ],
+      "answer": 0,
+      "explain": "It is a data-quality expectation; failing rows are dropped rather than written."
+    }
+  ],
+  "databricks/performance-cost": [
+    {
+      "question": "A Spark job is slow. What should you do before changing any settings?",
+      "options": [
+        "Open the Spark UI and find the stage that takes the longest",
+        "Double the cluster size and rerun",
+        "Turn off Adaptive Query Execution",
+        "Rewrite the built-in functions as Python UDFs"
+      ],
+      "answer": 0,
+      "explain": "Find and fix the largest cost first, then measure again."
+    },
+    {
+      "question": "Queries often filter a large table on `user_id`. Which change helps them read less data?",
+      "options": [
+        "Liquid clustering or Z-ordering on `user_id`",
+        "Rewriting the filter on `user_id` as a Python UDF",
+        "Turning off Adaptive Query Execution for the job",
+        "Running the query on a larger all-purpose cluster"
+      ],
+      "answer": 0,
+      "explain": "Clustering on filter columns groups related rows into fewer files, and `OPTIMIZE` applies it."
+    },
+    {
+      "question": "Which choice cuts cost for scheduled pipelines?",
+      "options": [
+        "Job clusters instead of all-purpose clusters",
+        "All-purpose clusters that never terminate",
+        "Python UDFs instead of built-in functions",
+        "Larger clusters with no cluster policy"
+      ],
+      "answer": 0,
+      "explain": "The lesson recommends job clusters for pipelines, plus auto-termination, Spot workers and policies to cap sizes."
+    }
+  ],
+  "snowflake/architecture": [
+    {
+      "question": "Why can many virtual warehouses query the same data without slowing each other down?",
+      "options": [
+        "Compute is separate from storage, so each warehouse has its own",
+        "Each warehouse keeps its own full copy of the data",
+        "Warehouses take turns, so only one runs at any time",
+        "The cloud services layer caches every table in memory"
+      ],
+      "answer": 0,
+      "explain": "Snowflake separates storage from compute, so warehouses scale independently and do not contend."
+    },
+    {
+      "question": "Which cost controls does the lesson say to set first?",
+      "options": [
+        "Auto-suspend and right-sized warehouses",
+        "Smaller micro-partitions and fewer tables",
+        "Turning off the cloud services layer",
+        "Copying data into fewer databases"
+      ],
+      "answer": 0,
+      "explain": "You pay for compute while a warehouse runs, so suspending idle warehouses and sizing them well matters most."
+    }
+  ],
+  "snowflake/loading-data": [
+    {
+      "question": "You rerun the same `COPY INTO` on the same staged files. What happens?",
+      "options": [
+        "Snowflake skips files it already loaded, so no rows are duplicated",
+        "Every row is loaded again, doubling the table",
+        "The command fails because the files were already loaded",
+        "The table is truncated and reloaded from scratch"
+      ],
+      "answer": 0,
+      "explain": "Load metadata remembers loaded files for 64 days; only `FORCE = TRUE` reloads them."
+    },
+    {
+      "question": "Where does the data live when a virtual warehouse runs a load?",
+      "options": [
+        "In Snowflake storage; the warehouse only supplies compute",
+        "Inside the warehouse, until it is suspended",
+        "In the stage, permanently, even after loading",
+        "In the file format object"
+      ],
+      "answer": 0,
+      "explain": "Warehouses provide compute for loads and queries; data does not live in them."
+    },
+    {
+      "question": "Which option lets you check files for errors without loading them, when the COPY has no transformation?",
+      "options": [
+        "`VALIDATION_MODE = RETURN_ERRORS`",
+        "`ON_ERROR = CONTINUE`",
+        "`FORCE = TRUE`",
+        "`ON_ERROR = SKIP_FILE`"
+      ],
+      "answer": 0,
+      "explain": "`VALIDATION_MODE` checks files and reports errors without loading; the `ON_ERROR` options decide what happens during a real load."
+    }
+  ],
+  "snowflake/pipelines": [
+    {
+      "question": "When does the lesson recommend Streams and Tasks over a Dynamic Table?",
+      "options": [
+        "When you need procedural logic or exact control over each step",
+        "For any SQL transformation, by default",
+        "When you want Snowflake to choose the refresh schedule",
+        "When the table must be chained to other tables"
+      ],
+      "answer": 0,
+      "explain": "Dynamic Tables are the default for SQL transformations; streams and tasks suit procedural logic and step-by-step control."
+    },
+    {
+      "question": "Why does the task include `WHEN SYSTEM$STREAM_HAS_DATA('events_stream')`?",
+      "options": [
+        "It skips runs when the stream is empty, so the warehouse stays off",
+        "It makes the task run continuously instead of every 5 minutes",
+        "It resumes the task automatically when it is created",
+        "It copies the stream's contents into a backup table"
+      ],
+      "answer": 0,
+      "explain": "Without the condition the task would wake a warehouse on every schedule, even with nothing to do."
+    },
+    {
+      "question": "Why is a zero-copy clone fast and cheap to create?",
+      "options": [
+        "It shares the original's storage, and you pay only for data that later changes",
+        "It copies only the table's schema, with no rows",
+        "It is stored in the warehouse cache rather than in storage",
+        "It is deleted automatically after one day"
+      ],
+      "answer": 0,
+      "explain": "A clone points at the same storage as the original; only changes made afterwards take new space."
+    }
+  ],
+  "snowflake/snowpark-cortex": [
+    {
+      "question": "Why should you prefer Snowpark DataFrame operations over a Python UDF where possible?",
+      "options": [
+        "DataFrame code becomes SQL the optimizer understands; a UDF is opaque",
+        "Python UDFs move the data out of Snowflake to run it",
+        "DataFrame operations run on your laptop, which costs nothing",
+        "Python UDFs can only be applied to one row in each query"
+      ],
+      "answer": 0,
+      "explain": "Snowpark turns DataFrame code into SQL that Snowflake can optimize; a UDF is a black box to the optimizer."
+    },
+    {
+      "question": "What happens when you call `low.show(5)` on a Snowpark DataFrame?",
+      "options": [
+        "Snowpark sends the generated SQL to a virtual warehouse and runs it there",
+        "Snowpark downloads the table and filters it in Python",
+        "Nothing runs until you call `explain()`",
+        "The query runs inside the Cortex model service"
+      ],
+      "answer": 0,
+      "explain": "Snowpark builds the query lazily; an action like `show` sends SQL to the warehouse, and the data stays in Snowflake."
+    },
+    {
+      "question": "Why does the lesson advise testing Cortex AI functions on `LIMIT 100` first?",
+      "options": [
+        "You pay per token in credits, and results need spot-checking",
+        "Cortex functions only work on 100 rows at a time",
+        "Larger queries send table text to an outside service",
+        "`AI_CLASSIFY` needs exactly 100 rows to learn its categories"
+      ],
+      "answer": 0,
+      "explain": "Every row costs tokens, so start small and check the output by hand before running on a whole table."
+    }
+  ],
+  "snowflake/security-governance": [
+    {
+      "question": "What does the `email_mask` policy do for a user whose current role is not `ADMIN`?",
+      "options": [
+        "Shows the email with the part before `@` replaced by `***`",
+        "Hides the whole row from the query result",
+        "Returns an error when the column is selected",
+        "Shows the full email address unchanged"
+      ],
+      "answer": 0,
+      "explain": "The policy returns the real value only for `ADMIN`; other roles see the address with its local part masked."
+    },
+    {
+      "question": "You want each regional team to see only its own customers' rows. Which feature fits?",
+      "options": [
+        "A row access policy",
+        "A masking policy",
+        "Secure data sharing",
+        "Access history"
+      ],
+      "answer": 0,
+      "explain": "Row access policies filter rows per role; masking policies change column values instead."
+    }
+  ],
+  "snowflake/performance-cost": [
+    {
+      "question": "Many users run small queries at once and they queue. How should you size the warehouse?",
+      "options": [
+        "Scale out with a multi-cluster warehouse for concurrency",
+        "Scale up to a larger size for each query",
+        "Lower `AUTO_SUSPEND` to 10 seconds",
+        "Add a clustering key to every table"
+      ],
+      "answer": 0,
+      "explain": "Scale up for complex queries, out for concurrency."
+    },
+    {
+      "question": "What does the resource monitor `monthly_cap` do at 100% of its credit quota?",
+      "options": [
+        "Suspends the warehouse",
+        "Sends a notification only",
+        "Doubles the credit quota",
+        "Deletes the query history"
+      ],
+      "answer": 0,
+      "explain": "Its triggers notify at 80 percent and suspend at 100 percent."
+    }
+  ],
+  "kafka/core-concepts": [
+    {
+      "question": "You need all events for one user processed in order. What should you do?",
+      "options": [
+        "Use the user ID as the key, so that user's events go to one partition",
+        "Create a separate topic for every user",
+        "Use a single consumer group with many consumers",
+        "Raise the replication factor of the topic"
+      ],
+      "answer": 0,
+      "explain": "Order is guaranteed only within a partition, and events with the same key go to the same partition."
+    },
+    {
+      "question": "What happens to an event after a consumer reads it?",
+      "options": [
+        "It stays in the log until retention removes it; the consumer's offset just moves on",
+        "It is deleted from the topic immediately",
+        "It moves to a dead-letter topic",
+        "It is copied to every other consumer group's partition"
+      ],
+      "answer": 0,
+      "explain": "Kafka keeps events based on retention, not on reads; each consumer tracks its own position with an offset."
+    },
+    {
+      "question": "How do you scale processing of a topic within one consumer group?",
+      "options": [
+        "Add consumers, and the partitions are divided among them",
+        "Add brokers, and each consumer reads faster",
+        "Raise the replication factor so more copies can be read",
+        "Switch the cluster from ZooKeeper to KRaft"
+      ],
+      "answer": 0,
+      "explain": "Partitions are shared out across the consumers in a group, so adding consumers spreads the work."
+    }
+  ],
+  "kafka/produce-consume": [
+    {
+      "question": "What does the producer in the example send to `lesson-completed`?",
+      "options": [
+        "Key `user-7` with the JSON value `{\"lessonId\": 42}`",
+        "Key `42` with the value `user-7`",
+        "No key, with the value `lesson-completed`",
+        "Key `stats` with the JSON value `{\"lessonId\": 42}`"
+      ],
+      "answer": 0,
+      "explain": "`produce` is called with `key='user-7'` and a value made by `json.dumps({'lessonId': 42})`."
+    },
+    {
+      "question": "In the consumer loop, when does the code print a message?",
+      "options": [
+        "When `poll` returns a message and that message has no error",
+        "Every second, whether or not a message arrived",
+        "Only after the producer calls `flush`",
+        "Only when the topic has three partitions ready"
+      ],
+      "answer": 0,
+      "explain": "`poll(1.0)` waits up to a second and may return nothing, so the loop checks `msg and not msg.error()` before printing."
+    }
+  ],
+  "kafka/reliability": [
+    {
+      "question": "A consumer commits its offset only after processing each event. Which guarantee does it get?",
+      "options": [
+        "At-least-once, so it must handle duplicates idempotently",
+        "At-most-once, so events may be lost",
+        "Exactly-once, with no further work",
+        "No guarantee, because commits are ignored"
+      ],
+      "answer": 0,
+      "explain": "If it crashes after processing but before committing, the event is processed again, so consumers should be idempotent."
+    },
+    {
+      "question": "A malformed message keeps failing and blocks its partition. What does the lesson recommend?",
+      "options": [
+        "Send it to a dead-letter topic and move on",
+        "Delete the partition and recreate it",
+        "Lower `acks` so the producer stops retrying",
+        "Rename the field in the schema to match"
+      ],
+      "answer": 0,
+      "explain": "A dead-letter topic holds poison messages for later inspection without stopping the rest of the partition."
+    },
+    {
+      "question": "Which schema change is safe to make with a Schema Registry?",
+      "options": [
+        "Adding an optional field",
+        "Renaming an existing field",
+        "Changing a field's type from number to text",
+        "Removing a required field consumers read"
+      ],
+      "answer": 0,
+      "explain": "Evolve schemas compatibly: add optional fields and never rename, so existing consumers keep working."
+    }
+  ],
+  "kafka/ecosystem": [
+    {
+      "question": "You want every change in a PostgreSQL table to flow into Kafka. Which tool fits?",
+      "options": [
+        "Kafka Connect with the Debezium connector",
+        "Kafka Streams with a custom Java processor",
+        "ksqlDB with a persistent query on the topic",
+        "A Schema Registry with Avro schemas"
+      ],
+      "answer": 0,
+      "explain": "Kafka Connect moves data in and out, and Debezium captures database changes."
+    },
+    {
+      "question": "Which of these is a stream processing engine rather than a managed Kafka service?",
+      "options": [
+        "Apache Flink",
+        "Amazon MSK",
+        "Confluent Cloud",
+        "Azure Event Hubs"
+      ],
+      "answer": 0,
+      "explain": "Flink processes streams; the others host Kafka or a Kafka-compatible API for you."
+    }
+  ],
+  "behavioral-interviews/build-your-story-bank": [
+    {
+      "question": "In a STAR answer, which part should be the longest?",
+      "options": [
+        "Action: what you did and why",
+        "Situation: the background",
+        "Task: your responsibility",
+        "Result: the outcome"
+      ],
+      "answer": 0,
+      "explain": "Keep the setup brief; interviewers want to hear your own decisions and reasons."
+    },
+    {
+      "question": "You cannot share a metric for a result. What does the lesson suggest?",
+      "options": [
+        "Describe a concrete before-and-after",
+        "Estimate a percentage that sounds plausible",
+        "Skip the result and end on the action",
+        "Say the result is confidential and move on"
+      ],
+      "answer": 0,
+      "explain": "A concrete before-and-after shows the outcome when numbers are not available."
+    }
+  ],
+  "behavioral-interviews/tell-me-about-yourself": [
+    {
+      "question": "What structure does the lesson suggest for \"Tell me about yourself\"?",
+      "options": [
+        "Present, then relevant past, then why this role",
+        "Childhood, then education, then every job in order",
+        "Strengths, then weaknesses, then salary expectations",
+        "Your résumé read line by line"
+      ],
+      "answer": 0,
+      "explain": "It is a short introduction to your fit for the role, not a biography."
+    },
+    {
+      "question": "What should you do after about a minute?",
+      "options": [
+        "Stop and let the interviewer choose where to go deeper",
+        "Continue until you have covered every project",
+        "Ask the interviewer to describe their own career",
+        "Restart with a more detailed version"
+      ],
+      "answer": 0,
+      "explain": "A short answer leaves room for the interviewer to steer towards what interests them."
+    }
+  ],
+  "behavioral-interviews/conflict-and-feedback": [
+    {
+      "question": "What are interviewers looking for in a conflict story?",
+      "options": [
+        "How you handled the disagreement and made progress",
+        "Proof that the other person was wrong",
+        "A story with no disagreement at all",
+        "How senior the other person was"
+      ],
+      "answer": 0,
+      "explain": "They want the shared goal, the different views and how you reached a decision, not a win over a colleague."
+    },
+    {
+      "question": "What makes a strong answer to a question about feedback you received?",
+      "options": [
+        "Showing you listened, acted and checked whether the change helped",
+        "Explaining why the feedback was unfair",
+        "Naming the person who gave it and their role",
+        "Saying you have never needed feedback"
+      ],
+      "answer": 0,
+      "explain": "The lesson asks you to show the full loop: listening, acting and checking the result."
+    }
+  ],
+  "behavioral-interviews/failure-and-learning": [
+    {
+      "question": "Which setback story fits the lesson's advice?",
+      "options": [
+        "A real, bounded setback where you had meaningful responsibility",
+        "A strength described as a weakness, such as working too hard",
+        "A project that failed because of other people's mistakes",
+        "A disaster so large you had no part in fixing it"
+      ],
+      "answer": 0,
+      "explain": "Choose a real setback you owned and can explain what changed afterwards; avoid disguised strengths and blame."
+    },
+    {
+      "question": "Must a good failure story end in success?",
+      "options": [
+        "No; a better habit or earlier communication is a useful result",
+        "Yes; interviewers only want stories with a happy ending",
+        "Yes; otherwise the story shows you cannot deliver"
+      ],
+      "answer": 0,
+      "explain": "The goal is credible reflection, not a perfect ending."
+    }
+  ],
+  "devops-cloud-interviews/troubleshoot-systematically": [
+    {
+      "question": "API errors rise after a deployment. What should a good troubleshooting answer put first?",
+      "options": [
+        "Confirm the symptom with user-facing signals and protect users",
+        "Name the most likely root cause from the error graph",
+        "Restart every instance to clear the errors",
+        "Read the full application log from start to end"
+      ],
+      "answer": 0,
+      "explain": "Protect users first, then narrow the cause; do not guess a root cause from one graph."
+    },
+    {
+      "question": "Which mitigation does the lesson prefer while you are still investigating?",
+      "options": [
+        "A reversible one that reduces impact",
+        "A permanent fix to the suspected code",
+        "Deleting the affected instances",
+        "Waiting until the root cause is proven"
+      ],
+      "answer": 0,
+      "explain": "A reversible mitigation reduces harm without locking you into a guess about the cause."
+    }
+  ],
+  "devops-cloud-interviews/explain-a-delivery-pipeline": [
+    {
+      "question": "Why should a pipeline build an immutable artifact and identify it across environments?",
+      "options": [
+        "So production runs the same build that passed the tests",
+        "So each environment can rebuild the code with its own settings",
+        "So the artifact can be edited after the security scan",
+        "So tests can be skipped in later environments"
+      ],
+      "answer": 0,
+      "explain": "Promoting one identified artifact means what reaches production is exactly what was tested."
+    },
+    {
+      "question": "Is a pipeline safe just because it is automated?",
+      "options": [
+        "No; you must say what stops promotion, how failures are seen and how to recover",
+        "Yes; automation removes human error, so it is safe by design",
+        "Yes, as long as every stage runs in under ten minutes"
+      ],
+      "answer": 0,
+      "explain": "Safety comes from gates, observable failures and a recovery path, not from automation alone."
+    }
+  ],
+  "devops-cloud-interviews/kubernetes-first-response": [
+    {
+      "question": "Pods show an image-pull failure. Where does that signal point?",
+      "options": [
+        "Image access or naming",
+        "Scheduling constraints or capacity",
+        "The application crashing at start-up",
+        "Too many replicas requested"
+      ],
+      "answer": 0,
+      "explain": "An image-pull failure means the image cannot be fetched; pending pods point to scheduling and repeated restarts to the application."
+    },
+    {
+      "question": "How should you begin when a Kubernetes workload is unhealthy?",
+      "options": [
+        "Start from the symptom, then check status, the object and its events",
+        "Restart every pod in the namespace to see if it clears",
+        "Scale the deployment to zero replicas and back up again",
+        "Delete the node the failing pods are running on"
+      ],
+      "answer": 0,
+      "explain": "The lesson says not to begin by restarting everything; take scoped, reversible action only after you understand its effect."
+    }
+  ],
+  "devops-cloud-interviews/reliability-and-incidents": [
+    {
+      "question": "When telling an incident story, what should you lead with?",
+      "options": [
+        "Impact and response: how you detected, contained and restored it",
+        "The name of the engineer whose change caused the outage",
+        "The full technical root cause, in as much detail as possible",
+        "The monitoring and alerting tools your team happens to use"
+      ],
+      "answer": 0,
+      "explain": "Lead with impact and response, then contributing conditions and follow-up, and keep it blameless."
+    },
+    {
+      "question": "The interview scenario gives no availability target. How should you discuss an SLO?",
+      "options": [
+        "Connect it to a user need and a decision, without inventing numbers",
+        "Quote 99.99% because it is the industry standard",
+        "Avoid mentioning reliability at all",
+        "Pick a number and defend it firmly"
+      ],
+      "answer": 0,
+      "explain": "Tie targets to user needs and decisions such as release risk; do not make up figures the scenario does not give."
+    }
+  ],
+  "forward-deployed-engineer/role-overview": [
+    {
+      "question": "What is the core idea of the forward deployed engineer model?",
+      "options": [
+        "The engineer goes to where the problem lives instead of making the customer bring it to the product",
+        "The engineer sells the product and hands technical work to others",
+        "The engineer builds the core platform away from customers",
+        "The engineer becomes the customer's permanent operator"
+      ],
+      "answer": 0,
+      "explain": "FDEs work inside the customer's environment to build, deploy and operate solutions."
+    },
+    {
+      "question": "What does \"feed the product\" mean in an FDE's work?",
+      "options": [
+        "Turning repeated customizations into evidence and requests the product team can act on",
+        "Adding every customer's custom code directly into the product",
+        "Writing marketing copy for new features",
+        "Sending customer data to the product team for training"
+      ],
+      "answer": 0,
+      "explain": "Repeated field work becomes evidence for product changes rather than a pile of one-offs."
+    },
+    {
+      "question": "Which of these is a common trap for an FDE?",
+      "options": [
+        "Becoming the permanent operator of something that should have been handed off",
+        "Saying \"not in this phase\" to a request outside the success measure",
+        "Explaining trade-offs in plain language to non-engineers",
+        "Learning the workarounds operators do not document"
+      ],
+      "answer": 0,
+      "explain": "Staying attached creates dependence on one engineer; the other options are strengths the lesson recommends."
+    }
+  ],
+  "forward-deployed-engineer/customer-discovery": [
+    {
+      "question": "Why does the lesson suggest drawing the workflow map yourself?",
+      "options": [
+        "Customers correct a drawing faster than they describe a process",
+        "Customers are not allowed to see their own workflow",
+        "A drawing replaces the need to interview operators",
+        "The map becomes the contract for the project"
+      ],
+      "answer": 0,
+      "explain": "A draft map gives people something concrete to fix, which surfaces hidden steps quickly."
+    },
+    {
+      "question": "What does a value hypothesis force you to name?",
+      "options": [
+        "The metric, the baseline, the expected change and the owner of the result",
+        "The technology stack and the delivery date",
+        "The price of the contract and the renewal terms",
+        "The list of every feature the customer asked for"
+      ],
+      "answer": 0,
+      "explain": "Stating the expected change in one sentence makes the success measure concrete and shows early if it is not worth doing."
+    },
+    {
+      "question": "Which situation should stop you starting a proof of value?",
+      "options": [
+        "There is no named sponsor, agreed access or written success measure",
+        "The operators use spreadsheets nobody mentioned",
+        "The customer requires a sandbox for data access",
+        "The first request turns out not to be the real problem"
+      ],
+      "answer": 0,
+      "explain": "Without a sponsor, access and a written measure, even a successful prototype will not get used."
+    }
+  ],
+  "forward-deployed-engineer/building-prototypes": [
+    {
+      "question": "Why build the thinnest end-to-end path before perfecting any one step?",
+      "options": [
+        "A rough path that reaches a user teaches more than a perfect step",
+        "End-to-end code is always ready for production use",
+        "Customers only pay for pipelines that are complete",
+        "It removes the need for an evaluation harness later"
+      ],
+      "answer": 0,
+      "explain": "Once input connects to output, you can improve the step that fails most often."
+    },
+    {
+      "question": "Why use the customer's real data as early as their policies allow?",
+      "options": [
+        "Synthetic data hides missing fields, duplicates and edge cases",
+        "Real data makes the prototype run noticeably faster",
+        "Synthetic data is not permitted in any prototype",
+        "Real data lets you skip the customer's security review"
+      ],
+      "answer": 0,
+      "explain": "The messy details that decide whether an approach works only show up in real data."
+    },
+    {
+      "question": "Why does the lesson say never to skip the rollback path when hardening?",
+      "options": [
+        "It is often the reason a customer agrees to try the next change",
+        "It replaces the need for tests",
+        "It lets you store sensitive fields in logs",
+        "It means uncertain cases no longer need a person"
+      ],
+      "answer": 0,
+      "explain": "Being able to return to the old process within minutes makes trying something new low-risk for the customer."
+    }
+  ],
+  "forward-deployed-engineer/data-access-and-security": [
+    {
+      "question": "What access should you request first?",
+      "options": [
+        "Read-only access to a sandbox or a copy of the data",
+        "Admin access to every system, to save time later",
+        "Write access to the production tables you might need",
+        "The same access as the customer's database administrators"
+      ],
+      "answer": 0,
+      "explain": "Start with the smallest access that works and ask for write access only when a specific step needs it."
+    },
+    {
+      "question": "Why write down integration contracts, including units, time zones and what \"empty\" means?",
+      "options": [
+        "Many integration failures are disagreements about these details, which are easy to test once written",
+        "Security reviews only accept integrations with written contracts",
+        "It lets you store credentials alongside the field list",
+        "It removes the need to test the integration"
+      ],
+      "answer": 0,
+      "explain": "Ambiguous field details cause most integration bugs; a written contract makes them testable."
+    },
+    {
+      "question": "Where should an automated process's credentials be stored?",
+      "options": [
+        "In the customer's secret manager",
+        "In a config file in the repository",
+        "In the code, encrypted with a fixed key",
+        "In the team's chat channel for easy access"
+      ],
+      "answer": 0,
+      "explain": "Credentials belong in the customer's secret manager, never in code or repository config files."
+    }
+  ],
+  "forward-deployed-engineer/evaluation-and-guardrails": [
+    {
+      "question": "Why include negative cases in the evaluation set?",
+      "options": [
+        "To check it declines or escalates when it should",
+        "To make the overall accuracy score look higher",
+        "To replace the common cases with harder examples",
+        "To test how quickly the model returns a response"
+      ],
+      "answer": 0,
+      "explain": "Some correct answers are to decline or escalate, and the set must test that behaviour."
+    },
+    {
+      "question": "Which system does the lesson consider better?",
+      "options": [
+        "85% accurate and flags its uncertain cases",
+        "90% accurate but silently wrong on the expensive 10%",
+        "95% accurate on synthetic data only"
+      ],
+      "answer": 0,
+      "explain": "A single accuracy score hides costly failures; flagging uncertainty limits the damage."
+    },
+    {
+      "question": "A prompt change raises overall accuracy but lowers a key measure. What should happen?",
+      "options": [
+        "Block the change",
+        "Accept it, because the overall number rose",
+        "Accept it and remove the key measure",
+        "Accept it and retest next quarter"
+      ],
+      "answer": 0,
+      "explain": "Compare with the last accepted result and block the change if a key measure drops, even when the overall number rises."
+    }
+  ],
+  "forward-deployed-engineer/production-handoff": [
+    {
+      "question": "Why separate the implementation lead's role from the FDE's?",
+      "options": [
+        "So the FDE does not become the project manager by default",
+        "So the FDE can avoid talking to the customer's operators",
+        "So the implementation lead can write the integration code",
+        "So the customer has two separate people to blame for delays"
+      ],
+      "answer": 0,
+      "explain": "The implementation lead owns plan and coordination; the FDE owns technical problem-solving."
+    },
+    {
+      "question": "Why monitor outcomes such as match rate as well as uptime?",
+      "options": [
+        "A service can be healthy and still failing its job",
+        "Uptime cannot be measured in a customer's environment",
+        "Outcome metrics replace the need for health checks",
+        "Customers only read uptime reports"
+      ],
+      "answer": 0,
+      "explain": "Technical health says the system runs; the discovery measures say whether it still delivers value."
+    },
+    {
+      "question": "After go-live, where should each customization end up?",
+      "options": [
+        "Removed, made owned configuration, or turned into a product request",
+        "Kept as custom code that the FDE maintains indefinitely",
+        "Merged straight into the core product with no review",
+        "Left undocumented until something in production breaks"
+      ],
+      "answer": 0,
+      "explain": "Every customization should have a clear fate so nothing is left as an unowned one-off."
+    }
+  ],
+  "forward-deployed-engineer/measuring-impact": [
+    {
+      "question": "Why should the baseline be recorded over a representative period?",
+      "options": [
+        "A baseline from an unusually quiet month will overstate your results",
+        "Customers only accept baselines from the busiest month",
+        "The baseline is used to set the project price",
+        "Seasonality makes baselines unnecessary"
+      ],
+      "answer": 0,
+      "explain": "An unrepresentative starting point makes any later change look bigger or smaller than it really is."
+    },
+    {
+      "question": "How is the payback period calculated in the lesson?",
+      "options": [
+        "One-time cost divided by monthly net benefit",
+        "Monthly benefit divided by ongoing cost",
+        "Ongoing cost multiplied by the number of months",
+        "Benefit minus one-time cost, in months"
+      ],
+      "answer": 0,
+      "explain": "Payback is how many months of net benefit it takes to cover the one-time cost."
+    },
+    {
+      "question": "Why report the cases the solution handled badly?",
+      "options": [
+        "A report listing only successes will not be trusted",
+        "Customers are required to see every error",
+        "It makes the project look harder than it was",
+        "It shortens the measurement cycle"
+      ],
+      "answer": 0,
+      "explain": "Showing limits builds trust, and customers who see them clearly are more likely to expand the project."
+    }
+  ],
+  "forward-deployed-engineer/communicating-trade-offs": [
+    {
+      "question": "A data quality issue threatens the success measure. When and how should you raise it?",
+      "options": [
+        "The same week, with a proposed fix",
+        "At the next scheduled review, with full analysis",
+        "Only once you have fixed it yourself",
+        "After the customer notices it"
+      ],
+      "answer": 0,
+      "explain": "People forgive a problem they heard about early; bring a proposal with it."
+    },
+    {
+      "question": "When presenting a decision, what does the lesson recommend?",
+      "options": [
+        "Compare two or three options on the same terms, recommend one and say why",
+        "Give only your recommended answer to avoid confusion",
+        "List every possible option without a recommendation",
+        "Let the customer propose the options first"
+      ],
+      "answer": 0,
+      "explain": "Comparing options on time to value, effort, risk and reversibility lets the customer choose with the full picture."
+    },
+    {
+      "question": "You disagree with a decision. How should you handle it?",
+      "options": [
+        "Raise it in a working session first, then commit and record your concern",
+        "Object openly during the meeting where the decision is announced",
+        "Deliver the decision half-heartedly so that it can be revisited",
+        "Stay silent, go along with it, and keep no record of the concern"
+      ],
+      "answer": 0,
+      "explain": "Disagree in private, commit in public, and record the concern so the outcome can be reviewed."
+    }
   ]
 }

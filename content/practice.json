@@ -1471,5 +1471,168 @@
       "In MAT: the dominator tree and retained size show the holder; the path to GC roots shows why it is reachable.",
       "Typical cause: an unbounded static cache. Fix with a bounded cache (size and expiry), and alert on heap after GC."
     ]
+  },
+  {
+    "id": "node-this-closure-bugs",
+    "category": "Coding",
+    "title": "Fix the lost this and the loop closure",
+    "difficulty": "Foundation",
+    "minutes": 10,
+    "topic": "nodejs-interviews",
+    "prompt": "A Poller class stores a name and has a start() method. start() calls setInterval(this.tick, 1000), and tick() logs this.name, which prints undefined. In the same file, a loop `for (var i = 0; i < 3; i++) setTimeout(() => console.log(i), 0)` prints 3 three times. Explain both bugs using the language rules, then fix each one.",
+    "constraints": [
+      "Explain the rule that decides this for a normal function, and why the callback breaks it.",
+      "Give at least two different fixes for the this bug and say which you prefer.",
+      "Fix the loop without changing what each callback is meant to print."
+    ],
+    "hints": [
+      "Who calls tick when the timer fires? Is it still called as poller.tick()?",
+      "How many variables named i does the var loop create, and when do the callbacks read it?"
+    ],
+    "criteria": [
+      "I explained that this depends on how a normal function is called, not where it is defined.",
+      "I fixed the callback with bind, an arrow wrapper, or an arrow function class field, and named the trade-off.",
+      "I explained that var gives one function-scoped binding and the callbacks read it after the loop ends.",
+      "I fixed the loop with let and explained the fresh binding per iteration.",
+      "I described how I would check the fix, for example by running it."
+    ],
+    "outline": [
+      "A normal function gets this from the call site: new, explicit (call/apply/bind), implicit (obj.method()), or default.",
+      "setInterval calls the function itself, not as poller.tick(), so this is not the Poller.",
+      "Fixes: setInterval(() => this.tick(), 1000), setInterval(this.tick.bind(this), 1000), or tick = () => {...} as a class field.",
+      "var i is one variable for the whole function; by the time the timers run, it is 3.",
+      "let creates a new binding for each iteration, so the callbacks print 0, 1 and 2."
+    ]
+  },
+  {
+    "id": "node-concurrency-limit",
+    "category": "Coding",
+    "title": "Write a concurrency limiter with cancellation",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "nodejs-interviews",
+    "prompt": "Write mapLimit(items, limit, fn, { signal }) in TypeScript. It calls the async function fn for every item with at most limit calls running at once, and resolves to the results in input order. Explain what happens when one call rejects and when the signal aborts, then write it.",
+    "constraints": [
+      "Results must be in input order, even though calls finish in any order.",
+      "No more than limit calls may be in flight at any moment.",
+      "When the signal aborts, start no new calls and reject with the signal's reason.",
+      "An empty input resolves to an empty array."
+    ],
+    "hints": [
+      "Start limit workers that each loop: take the next index, await fn, store the result at that index.",
+      "Where is it safe to read and increment the shared index without a race? Is there an await between the two?"
+    ],
+    "criteria": [
+      "I explained why Promise.all over every item at once is unsafe for large inputs.",
+      "I kept results in input order by index, not by completion order.",
+      "I chose and explained a failure policy, such as fail fast without starting new calls.",
+      "I passed the signal to fn and checked it before starting each call.",
+      "I tested limit 1, limit larger than the input, a rejection and an abort."
+    ],
+    "outline": [
+      "Create results = new Array(items.length) and a shared next index.",
+      "Start Math.min(limit, items.length) workers with Promise.all.",
+      "Each worker: while next < length, call signal?.throwIfAborted(), take index = next++, then results[index] = await fn(items[index], signal).",
+      "A rejection rejects Promise.all; set a flag so other workers stop taking new items.",
+      "Return results; state that calls already running are not cancelled unless fn honours the signal."
+    ]
+  },
+  {
+    "id": "ts-validate-unknown-input",
+    "category": "Coding",
+    "title": "Validate unknown input without as",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "nodejs-interviews",
+    "prompt": "A webhook handler receives JSON that should be one of two events: { type: 'order.paid', orderId: string, amountCents: number } or { type: 'order.refunded', orderId: string, reason: string }. Write parseEvent(input: unknown): OrderEvent in TypeScript that returns a correctly typed discriminated union or throws a helpful error. Then write a handler that switches on type with an exhaustive check.",
+    "constraints": [
+      "Do not use any, and do not use as to assert the final type.",
+      "amountCents must be a non-negative integer.",
+      "Unknown event types must produce a clear error, not a crash.",
+      "Adding a third event type later must cause a compile error in the handler until it is handled."
+    ],
+    "hints": [
+      "Narrow step by step: is it an object, is it not null, does it have a string type field?",
+      "In the default branch of the switch, assign the value to a variable of type never."
+    ],
+    "criteria": [
+      "I explained that TypeScript types are erased and cannot validate JSON at run time.",
+      "I narrowed from unknown with typeof, in and null checks, with no any or as on the result.",
+      "I validated each field's type and range and gave an error naming the bad field.",
+      "I used a discriminated union and a never check for exhaustiveness.",
+      "I mentioned that a schema library such as Zod would do the same with less code, and how the type is derived from it."
+    ],
+    "outline": [
+      "type OrderEvent = { type: 'order.paid'; orderId: string; amountCents: number } | { type: 'order.refunded'; orderId: string; reason: string }.",
+      "Check typeof input === 'object' && input !== null, then read fields with 'type' in input and typeof checks.",
+      "Validate amountCents with Number.isInteger and >= 0; build and return a fresh object literal of the right member.",
+      "Throw new Error naming the field for anything else, including an unknown type.",
+      "handle(event) switches on event.type; default: const unreachable: never = event."
+    ]
+  },
+  {
+    "id": "node-stream-large-file",
+    "category": "Coding",
+    "title": "Process a huge log file with streams",
+    "difficulty": "Advanced",
+    "minutes": 25,
+    "topic": "nodejs-interviews",
+    "prompt": "A 5 GB gzipped access log must be turned into a CSV of status code counts per hour. The current code calls fs.readFile, gunzips the buffer and splits it into lines, and the process runs out of memory. Design and write a streaming version, and explain how it keeps memory flat.",
+    "constraints": [
+      "Memory use must not grow with the file size.",
+      "An error in any stage (missing file, corrupt gzip, bad line) must stop the job and close every stream.",
+      "Lines can be split across chunks.",
+      "The event loop must stay responsive enough to answer a health check."
+    ],
+    "hints": [
+      "Which built-in modules give you a gunzip stream and a line-by-line reader?",
+      "What does pipeline from node:stream/promises do that .pipe() does not?"
+    ],
+    "criteria": [
+      "I explained why readFile plus split loads everything into memory.",
+      "I used fs.createReadStream, zlib.createGunzip and readline or a Transform that handles partial lines.",
+      "I used pipeline so errors propagate and streams are destroyed.",
+      "I explained back-pressure: write() returning false and waiting for drain.",
+      "I kept the aggregation small (a Map keyed by hour and status) and discussed malformed lines."
+    ],
+    "outline": [
+      "pipeline(fs.createReadStream(path), zlib.createGunzip(), lineSplitter, aggregator).",
+      "readline.createInterface({ input: gunzipStream }) with for await...of also handles partial lines.",
+      "Aggregate into Map<string, number> keyed by `${hour},${status}`; memory depends on distinct keys, not lines.",
+      "Write the CSV at the end, respecting the return value of write().",
+      "Count and log malformed lines instead of crashing, or fail fast, and say which you chose and why."
+    ]
+  },
+  {
+    "id": "node-memory-leak",
+    "category": "Coding",
+    "title": "Find a memory leak in a Node.js service",
+    "difficulty": "Advanced",
+    "minutes": 25,
+    "topic": "nodejs-interviews",
+    "prompt": "An Express service's memory grows steadily under traffic until the container is killed, then it restarts and the cycle repeats. The code has a module-level Map that caches user profiles by id, adds a listener to a shared EventEmitter in each request, and starts a setInterval per WebSocket connection. Explain how you would find the leak, list the likely causes in this code, and fix them.",
+    "constraints": [
+      "You cannot reproduce it locally; it shows up only in production after hours.",
+      "Restarting more often is not an acceptable fix.",
+      "Explain which tools you would use and what you would look for in their output."
+    ],
+    "hints": [
+      "What does the garbage collector need before it can free an object?",
+      "How would two heap snapshots taken an hour apart help you find what keeps growing?"
+    ],
+    "criteria": [
+      "I explained that a leak is memory that stays reachable, not memory the GC failed to see.",
+      "I described watching heapUsed and comparing two heap snapshots, then following the retainer path.",
+      "I identified the unbounded Map, the per-request listener and the uncleared interval as candidates.",
+      "I fixed each one: an LRU or TTL cache, removing or not adding the listener, clearing the interval on close.",
+      "I explained why raising --max-old-space-size only delays the crash, and how I would confirm the fix."
+    ],
+    "outline": [
+      "Confirm with metrics: heapUsed climbs and does not fall back after garbage collection.",
+      "Take a heap snapshot on one instance out of the load balancer (v8.writeHeapSnapshot or --heapsnapshot-signal), wait, take another, compare.",
+      "Look for growing object counts: Map entries, listener closures, Timeout objects, and their retainers.",
+      "Fix: bound the cache (size limit and expiry), use once or remove the listener in finally, clearInterval on socket close.",
+      "Verify with a load test and a flat heapUsed graph; mention MaxListenersExceededWarning as an early signal."
+    ]
   }
 ]

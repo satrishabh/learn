@@ -1723,6 +1723,85 @@
         ]
       },
       {
+        "id": 37,
+        "slug": "nodejs-interviews",
+        "name": "Node.js & TypeScript Interviews",
+        "summary": "Answer JavaScript, event loop, async, TypeScript and Node.js backend questions with the mechanism, an example and the trade-off.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 226,
+            "slug": "how-nodejs-interviews-work",
+            "title": "How Node.js and TypeScript interviews work",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 227,
+            "slug": "javascript-core-questions",
+            "title": "JavaScript core: equality, scope, closures and this",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 228,
+            "slug": "event-loop-questions",
+            "title": "The event loop: microtasks, timers and phases",
+            "step": 3,
+            "stage": "STARTER"
+          },
+          {
+            "id": 229,
+            "slug": "async-promises-questions",
+            "title": "Promises, async/await and cancellation",
+            "step": 4,
+            "stage": "STARTER"
+          },
+          {
+            "id": 230,
+            "slug": "typescript-types-questions",
+            "title": "TypeScript types: narrowing, generics and erasure",
+            "step": 5,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 231,
+            "slug": "modules-tooling-questions",
+            "title": "Modules and tooling: ESM, CommonJS, npm and node:test",
+            "step": 6,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 232,
+            "slug": "nodejs-coding-round",
+            "title": "Coding rounds in idiomatic TypeScript",
+            "step": 7,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 233,
+            "slug": "node-internals-performance",
+            "title": "Node internals: thread pool, workers, streams and memory",
+            "step": 8,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 234,
+            "slug": "api-design-questions",
+            "title": "Building APIs: middleware, validation, errors and shutdown",
+            "step": 9,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 235,
+            "slug": "mock-interview-plan",
+            "title": "A Node.js mock interview and a two-week plan",
+            "step": 10,
+            "stage": "DEEP_DIVE"
+          }
+        ]
+      },
+      {
         "id": 31,
         "slug": "system-design-interviews",
         "name": "System Design Interviews",

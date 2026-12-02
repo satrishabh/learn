@@ -6,6 +6,7 @@
 CREATE ROLE analyst;
 GRANT USAGE ON WAREHOUSE learn_wh TO ROLE analyst;
 GRANT USAGE ON DATABASE learn TO ROLE analyst;
+GRANT USAGE ON SCHEMA learn.public TO ROLE analyst;
 GRANT SELECT ON ALL TABLES IN SCHEMA learn.public TO ROLE analyst;
 GRANT ROLE analyst TO USER jane;
 ```

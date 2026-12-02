@@ -26,6 +26,12 @@ const details: Record<
     question: "java-hashmap-lost-key",
     outcome: "Explain core Java, concurrency, the JVM and Spring with precise examples.",
   },
+  "nodejs-interviews": {
+    icon: "code",
+    area: "JAVASCRIPT & TYPESCRIPT",
+    question: "node-concurrency-limit",
+    outcome: "Explain the event loop, async code and TypeScript types, and build APIs that hold up.",
+  },
   "system-design-interviews": {
     icon: "layers",
     area: "SYSTEMS THINKING",
@@ -174,7 +180,7 @@ export default function InterviewPrepPage() {
       </section>
       <section id="tracks">
         <SectionHeading
-          kicker="SIX WAYS TO GET SHARPER"
+          kicker="SEVEN WAYS TO GET SHARPER"
           title="Choose the conversation you’re preparing for."
           description="Study the foundations in each track, then try a related exercise in the practice room."
         />
