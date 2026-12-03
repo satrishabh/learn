@@ -798,5 +798,6 @@
   "machine-learning/ml-fundamentals": {"pip":["numpy==2.5.5"]},
   "machine-learning/evaluation": {"pip":["scikit-learn==1.9.1","numpy==2.5.5","pandas==3.1.2"]},
   "machine-learning/features-pipelines": {"pip":["scikit-learn==1.9.1","numpy==2.5.5","pandas==3.1.2"]},
-  "deep-learning/cnns-rnns": {"pip":["torch==2.15.0+cpu","scikit-learn==1.9.1","numpy==2.5.5"],"pipIndex":"https://download.pytorch.org/whl/cpu"}
+  "deep-learning/cnns-rnns": {"pip":["torch==2.15.0+cpu","scikit-learn==1.9.1","numpy==2.5.5"],"pipIndex":"https://download.pytorch.org/whl/cpu"},
+  "transformers/hugging-face": {"pip":["torch==2.15.0+cpu","transformers==5.25.1"],"pipIndex":"https://download.pytorch.org/whl/cpu","ignore":["'score': [0-9.]+"]}
 }

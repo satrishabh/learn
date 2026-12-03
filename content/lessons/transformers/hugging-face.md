@@ -39,6 +39,14 @@ with torch.no_grad():
 print(model.config.id2label[int(probs.argmax())], round(float(probs.max()), 3))
 ```
 
+Expected output:
+
+```text
+[{'label': 'POSITIVE', 'score': 0.9998500347137451}, {'label': 'NEGATIVE', 'score': 0.9996647834777832}]
+['[CLS]', 'learning', 'transformers', 'step', 'by', 'step', 'is', 'great', '!', '[SEP]']
+POSITIVE 1.0
+```
+
 The first print shows one dictionary per sentence, such as `{'label': 'POSITIVE', 'score': 0.99...}`, then `NEGATIVE` for the second. The token list starts with `[CLS]`, ends with `[SEP]` and is lowercase, because the model is uncased. The last line reproduces the pipeline's first answer by hand.
 
 ## Practice and self-review
