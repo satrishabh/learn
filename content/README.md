@@ -55,7 +55,7 @@ lessons a push changes, and for every lesson each Monday, on the versions the le
 
 Run it locally with `node scripts/check-examples.mjs --only <topic>/<lesson>`.
 
-Three more checks guard what readers see:
+More checks guard what readers see:
 
 - `scripts/check-configs.mjs` lints the Dockerfiles, Kubernetes manifests, workflows and Terraform shown in lessons,
   and sends each manifest to a real API server (a kind cluster in CI) with `--dry-run=server`.
@@ -63,6 +63,9 @@ Three more checks guard what readers see:
   they become ready, or fail the way a troubleshooting lesson says they should (`"expect": "image-pull-error"`).
 - `scripts/check-references.mjs` checks that references to other lessons by step ("the Java Interviews track,
   step 9") name a topic and steps that exist; the Pages build fails otherwise.
+- `scripts/check-sql.mjs` runs the SQL worked examples of lessons whose Baseline says "run through PGlite" (the SQL
+  Interviews track) in PGlite, the PostgreSQL build pinned in `package.json`, and compares each result table with
+  the lesson; planner estimates in `EXPLAIN` plans are not compared. `--print` shows the actual output.
 - `scripts/smoke-site.mjs` opens every page of the built site in a browser before each deploy; lesson and topic
   pages must show their catalog title.
 
