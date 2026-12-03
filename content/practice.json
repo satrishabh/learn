@@ -3667,5 +3667,229 @@
       "For background work, capture var ctx = CONTEXT.get() and submit () -> ScopedValue.where(CONTEXT, ctx).run(task).",
       "Test that two concurrent requests log their own ids and that CONTEXT.isBound() is false after the filter returns."
     ]
+  },
+  {
+    "id": "spring-iv-config-record",
+    "category": "Coding",
+    "title": "Replace scattered @Value settings with a validated record",
+    "difficulty": "Foundation",
+    "minutes": 15,
+    "topic": "spring-interviews",
+    "prompt": "A Spring Boot 4 payment client reads eight settings with @Value across four classes: base URL, connect and read timeouts, retry count and four feature flags. A typo in an environment variable silently fell back to a default and caused an outage. Redesign the configuration so that a bad or missing setting stops the application at start-up.",
+    "constraints": [
+      "Keep every setting overridable by environment variables in Kubernetes.",
+      "Timeouts must be typed durations, not numbers of milliseconds.",
+      "The base URL has no safe default and must be required."
+    ],
+    "hints": [
+      "Which annotation binds a whole prefix to one immutable type?",
+      "How do you make binding fail when a value is missing or invalid?"
+    ],
+    "criteria": [
+      "I bound the settings to one @ConfigurationProperties record under a single prefix.",
+      "I used Duration for timeouts and explained relaxed binding for environment variables.",
+      "I added @Validated with constraints so a missing base URL fails start-up.",
+      "I removed the @Value fields and injected the record through constructors.",
+      "I described a test that proves start-up fails with a bad value."
+    ],
+    "outline": [
+      "Create a record PaymentClientProperties(@NotNull URI baseUrl, Duration connectTimeout, Duration readTimeout, @DefaultValue(\"3\") int retries, Features features) under the prefix payment.client.",
+      "Annotate it with @ConfigurationProperties(\"payment.client\") and @Validated, add spring-boot-starter-validation, and register it with @ConfigurationPropertiesScan.",
+      "Show that PAYMENT_CLIENT_READTIMEOUT=2s binds through relaxed binding, and that the profile file, environment variable and command line override in that order.",
+      "Inject the record into the client's constructor and delete every @Value.",
+      "Write an ApplicationContextRunner or @SpringBootTest case that starts without payment.client.base-url and asserts the context fails with a binding validation error."
+    ]
+  },
+  {
+    "id": "spring-iv-internal-starter",
+    "category": "Coding",
+    "title": "Build an auto-configured starter for an audit client",
+    "difficulty": "Advanced",
+    "minutes": 30,
+    "topic": "spring-interviews",
+    "prompt": "Twelve services copy the same 80 lines of configuration to create an AuditClient bean with an HTTP client, timeouts and a Micrometer counter. Package it as an internal Spring Boot 4 starter that configures itself, can be switched off, and lets a service replace any bean it provides.",
+    "constraints": [
+      "Services must be able to define their own AuditClient and have yours back off.",
+      "The starter must do nothing when audit.enabled=false.",
+      "It must not be picked up by component scanning in the services."
+    ],
+    "hints": [
+      "How does Spring Boot discover auto-configuration classes, and when are they processed?",
+      "Which test utility runs a configuration under different properties without starting an application?"
+    ],
+    "criteria": [
+      "I split the work into an auto-configure module and a starter module.",
+      "I registered the class in an AutoConfiguration.imports file and kept it out of scanned packages.",
+      "I used @ConditionalOnClass, @ConditionalOnProperty and @ConditionalOnMissingBean correctly.",
+      "I exposed the settings as a @ConfigurationProperties type.",
+      "I tested the back-off and switch-off cases with ApplicationContextRunner."
+    ],
+    "outline": [
+      "Create an @AutoConfiguration class in a package no service scans, guarded by @ConditionalOnClass(AuditClient.class) and @ConditionalOnProperty(name = \"audit.enabled\", matchIfMissing = true).",
+      "Declare each bean with @ConditionalOnMissingBean so a service's own bean wins, and bind settings with @EnableConfigurationProperties(AuditProperties.class).",
+      "List the class in META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports.",
+      "Publish a starter POM that depends on the auto-configure module and the client library.",
+      "Test with ApplicationContextRunner: default creates the bean, a user bean replaces it, and audit.enabled=false creates nothing."
+    ]
+  },
+  {
+    "id": "spring-iv-api-v2",
+    "category": "Coding",
+    "title": "Ship a breaking change behind API versioning",
+    "difficulty": "Intermediate",
+    "minutes": 25,
+    "topic": "spring-interviews",
+    "prompt": "A mobile app you can't force-upgrade calls GET /orders/{id}. Product wants the response to split customerName into a nested customer object, which breaks old clients. Using Spring Framework 7 API versioning in Spring Boot 4, add version 2.0 without breaking version 1.0 clients, and plan the retirement of 1.0.",
+    "constraints": [
+      "Old clients send no version header and must keep working.",
+      "Errors in both versions must use the same RFC 9457 format.",
+      "You must know when version 1.0 traffic has stopped."
+    ],
+    "hints": [
+      "Which spring.mvc.apiversion properties choose the header and the default?",
+      "How can clients be told that a version is deprecated?"
+    ],
+    "criteria": [
+      "I configured the version source and a default version so old clients keep working.",
+      "I mapped both versions with the version attribute and shared the service layer.",
+      "I returned ProblemDetail errors for both versions, including unsupported versions.",
+      "I planned deprecation headers and a sunset date for version 1.0.",
+      "I described how to measure remaining version 1.0 traffic before removing it."
+    ],
+    "outline": [
+      "Set spring.mvc.apiversion.use.header=API-Version and spring.mvc.apiversion.default=1.0.",
+      "Add @GetMapping(path = \"/orders/{id}\", version = \"2.0\") next to the version 1.0 mapping, with separate response records and one service.",
+      "Enable spring.mvc.problemdetails.enabled and keep one @RestControllerAdvice so both versions and invalid versions return application/problem+json.",
+      "Configure an API version deprecation handler to send Deprecation, Sunset and Link headers for 1.0.",
+      "Track version 1.0 usage with a metric or log field per client, and remove the mapping only when it reaches zero."
+    ]
+  },
+  {
+    "id": "spring-iv-lost-update",
+    "category": "Coding",
+    "title": "Stop two admins overwriting each other's price change",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "spring-interviews",
+    "prompt": "In a Spring Data JPA back office, two admins open the same product, both change the price, and the second save silently overwrites the first. Fix the lost update and make the API tell the second admin what happened.",
+    "constraints": [
+      "Contention is low: conflicts happen a few times a day.",
+      "Admins may keep the edit form open for minutes.",
+      "The API is REST with JSON."
+    ],
+    "hints": [
+      "Which JPA annotation makes an UPDATE check that the row hasn't changed?",
+      "Which HTTP status describes a conflicting update?"
+    ],
+    "criteria": [
+      "I chose optimistic locking and explained why pessimistic locks fit long think times badly.",
+      "I added a @Version field and sent the version to and from the client.",
+      "I mapped ObjectOptimisticLockingFailureException to a 409 or 412 ProblemDetail.",
+      "I explained how the client should recover from the conflict.",
+      "I described a test that reproduces two stale updates."
+    ],
+    "outline": [
+      "Add @Version long version to the entity, so Hibernate updates with WHERE id = ? AND version = ?.",
+      "Return the version in the GET response (or as an ETag) and require it on the update request.",
+      "Load the entity, compare versions, apply the change and save; a stale version throws ObjectOptimisticLockingFailureException.",
+      "Handle that exception in @RestControllerAdvice as 409 Conflict (or 412 with If-Match) with a clear ProblemDetail.",
+      "Write a test that saves two copies loaded with the same version and asserts the second fails."
+    ]
+  },
+  {
+    "id": "spring-iv-batch-import",
+    "category": "Coding",
+    "title": "Design a restartable nightly import with Spring Batch 6",
+    "difficulty": "Advanced",
+    "minutes": 30,
+    "topic": "spring-interviews",
+    "prompt": "Every night a partner drops a CSV of about 3 million transactions. The current @Scheduled loop inserts row by row; when it crashes half-way, people rerun it and get duplicates. Redesign it with Spring Batch 6 in Spring Boot 4 so it is restartable, never imports a file twice, and reports bad lines.",
+    "constraints": [
+      "Bad lines (about 0.1%) must not stop the import, but must be reviewed.",
+      "A crash at any point must be recoverable without duplicates.",
+      "Two application instances run in production."
+    ],
+    "hints": [
+      "What identifies a JobInstance, and what happens when the same one is launched again?",
+      "What must the chunk transaction cover for a restart to be safe?"
+    ],
+    "criteria": [
+      "I used the file name or business date as an identifying job parameter.",
+      "I used a chunk-oriented step with a restartable reader and a JDBC job repository.",
+      "I set the chunk step's transaction manager so writes roll back with the chunk.",
+      "I configured skip with a limit and recorded skipped lines for review.",
+      "I explained restart, recovery of a crashed execution, and why two instances can't run the same file."
+    ],
+    "outline": [
+      "Define a job with a FlatFileItemReader (named, saveState on), a validating processor and a JdbcBatchItemWriter, using spring-boot-starter-batch-jdbc.",
+      "Build the step with chunk(1000) and .transactionManager(dataSourceTransactionManager), because the Batch 6 builder defaults to a resourceless one.",
+      "Make it faultTolerant with a skip policy for parse and validation exceptions, a limit, and a SkipListener writing to an error table.",
+      "Launch with the file name as an identifying parameter, so a second launch is refused and a failed one restarts from the last committed chunk.",
+      "Use an idempotent upsert as a second defence, and JobOperator.recover for executions left STARTED after a crash."
+    ]
+  },
+  {
+    "id": "spring-iv-breaker",
+    "category": "Coding",
+    "title": "Protect checkout from a failing pricing service",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "spring-interviews",
+    "prompt": "Checkout calls a pricing service over HTTP. When pricing slows down, checkout threads pile up and checkout fails too. Using Spring Cloud Circuit Breaker with Resilience4j in a Spring Boot 4 service, make checkout degrade gracefully and prove the behaviour in a test.",
+    "constraints": [
+      "Checkout may use the last cached price for up to 10 minutes.",
+      "No call may wait longer than 2 seconds.",
+      "The pricing team needs to see when the breaker opens."
+    ],
+    "hints": [
+      "What must come before a circuit breaker for slow calls to fail fast?",
+      "How can you observe state transitions?"
+    ],
+    "criteria": [
+      "I set connect and read timeouts on the HTTP client.",
+      "I wrapped the call with CircuitBreakerFactory.create(...).run(supplier, fallback).",
+      "I configured window size, minimum calls, failure threshold and wait duration deliberately.",
+      "I used the cached price as the fallback and logged or measured fallbacks.",
+      "I tested the closed, open and half-open behaviour with a stub."
+    ],
+    "outline": [
+      "Give the pricing client connect and read timeouts through spring.http.clients or the client builder.",
+      "Add spring-cloud-starter-circuitbreaker-resilience4j and wrap the call in circuitBreakerFactory.create(\"pricing\").run(...).",
+      "Customise Resilience4JCircuitBreakerFactory with a sliding window, minimum number of calls, 50% failure threshold, a wait duration and a 2-second time limiter.",
+      "Return the cached price in the fallback when it is fresh enough, otherwise a clear error, and publish breaker state transitions as metrics or logs.",
+      "Test with a stub that fails: assert the breaker opens, calls stop reaching the stub, and it closes again after a successful half-open trial."
+    ]
+  },
+  {
+    "id": "spring-iv-slow-suite",
+    "category": "Coding",
+    "title": "Cut a 25-minute Spring test suite in half",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "spring-interviews",
+    "prompt": "A Spring Boot 4 service has 400 tests that take 25 minutes. The logs show the application starting 60 times. Many classes use @SpringBootTest with different @MockitoBean sets, several use @DirtiesContext, and the database is H2 although production runs PostgreSQL. Make the suite faster and more trustworthy.",
+    "constraints": [
+      "Coverage of controllers, queries and end-to-end paths must stay.",
+      "Production uses PostgreSQL-specific SQL.",
+      "CI agents have Docker."
+    ],
+    "hints": [
+      "What decides whether Spring reuses a cached application context?",
+      "Which tests need the whole application?"
+    ],
+    "criteria": [
+      "I explained context caching and why each new mock combination starts a context.",
+      "I moved web tests to @WebMvcTest and repository tests to @DataJpaTest.",
+      "I standardised shared test configurations and removed unneeded @DirtiesContext.",
+      "I replaced H2 with PostgreSQL in Testcontainers using @ServiceConnection.",
+      "I described how to measure the improvement."
+    ],
+    "outline": [
+      "Count context starts from the logs and group test classes by their configuration.",
+      "Turn controller tests into @WebMvcTest slices with @MockitoBean services, and pure logic tests into plain unit tests.",
+      "Create a few shared base configurations so the remaining @SpringBootTest classes share cached contexts; remove @DirtiesContext where tests clean up after themselves.",
+      "Run @DataJpaTest and integration tests against a PostgreSQL container declared once with @ServiceConnection.",
+      "Compare suite time and context count before and after, and keep a CI check on the number of contexts."
+    ]
   }
 ]

@@ -2232,6 +2232,85 @@
             "stage": "INTERMEDIATE"
           }
         ]
+      },
+      {
+        "id": 40,
+        "slug": "spring-interviews",
+        "name": "Spring Interviews: Core, Boot, Batch and Cloud",
+        "summary": "Answer Spring Framework, Spring Boot 4, Spring Batch 6 and Spring Cloud interview questions at four levels, with the mechanism, the trap and a runnable example.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 268,
+            "slug": "core-spring-questions",
+            "title": "Core Spring: the container, beans, events and proxies",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 269,
+            "slug": "spring-boot-questions",
+            "title": "Spring Boot 4: auto-configuration, configuration and what changed",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 270,
+            "slug": "spring-mvc-rest-questions",
+            "title": "Spring MVC and REST: request lifecycle, errors, clients and versioning",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 271,
+            "slug": "data-jpa-transactions-questions",
+            "title": "Spring Data JPA and transactions under pressure",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 272,
+            "slug": "spring-security-questions",
+            "title": "Spring Security: filter chain, JWT and method security",
+            "step": 5,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 273,
+            "slug": "testing-spring-questions",
+            "title": "Testing Spring apps: slices, mocks and real dependencies",
+            "step": 6,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 274,
+            "slug": "spring-batch-questions",
+            "title": "Spring Batch 6: jobs, chunks, restarts and scaling",
+            "step": 7,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 275,
+            "slug": "spring-cloud-questions",
+            "title": "Spring Cloud: config, gateway, load balancing and resilience",
+            "step": 8,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 276,
+            "slug": "production-spring-questions",
+            "title": "Production Spring: observability, virtual threads and fast startup",
+            "step": 9,
+            "stage": "DEEP_DIVE"
+          },
+          {
+            "id": 277,
+            "slug": "spring-mock-interview",
+            "title": "A tiered Spring mock interview with a scoring rubric",
+            "step": 10,
+            "stage": "DEEP_DIVE"
+          }
+        ]
       }
     ]
   },

@@ -9089,5 +9089,355 @@
       "answer": 1,
       "explain": "A 2 is correct with the release and an example; a 3 also explains how it works or where it goes wrong, and when to use it."
     }
+  ],
+  "spring-interviews/core-spring-questions": [
+    {
+      "question": "In the worked example, why does `ReportService` print `injected #1` on both calls?",
+      "options": [
+        "`ObjectProvider` returned the same instance twice",
+        "The prototype was injected once, when the singleton was built",
+        "Prototype beans are cached after their first use",
+        "`@Scope(\"prototype\")` is ignored on `@Component` classes"
+      ],
+      "answer": 1,
+      "explain": "Injection happens once per singleton. Only `ObjectProvider.getObject()` asks the container for a new prototype each time."
+    },
+    {
+      "question": "What does `@Configuration(proxyBeanMethods = false)` change?",
+      "options": [
+        "Calls between `@Bean` methods become plain Java calls that create new objects",
+        "Its beans become prototypes",
+        "The class is no longer scanned",
+        "Its `@Bean` methods run lazily"
+      ],
+      "answer": 0,
+      "explain": "Without the CGLIB subclass nothing intercepts the call, so `liteClock()` called twice built two objects. Use method parameters for collaborators in lite mode."
+    },
+    {
+      "question": "By default, how does an `@EventListener` method run when an event is published?",
+      "options": [
+        "On a separate thread from a shared pool",
+        "Only after the current transaction commits",
+        "Once the application context has finished refreshing",
+        "Synchronously, on the publisher's thread, before `publishEvent` returns"
+      ],
+      "answer": 3,
+      "explain": "The example's listener ran on `main` before `publishEvent returned`. `@Async` or `@TransactionalEventListener` change that."
+    }
+  ],
+  "spring-interviews/spring-boot-questions": [
+    {
+      "question": "In the second run of the worked example, why was `shop.timeout` 5 seconds?",
+      "options": [
+        "Command-line arguments are read last",
+        "`Duration` properties default to 5 seconds",
+        "The `SHOP_TIMEOUT` environment variable outranks both properties files",
+        "The `prod` profile file set it"
+      ],
+      "answer": 2,
+      "explain": "OS environment variables beat config data files, and relaxed binding maps `SHOP_TIMEOUT` to `shop.timeout`."
+    },
+    {
+      "question": "Where does Spring Boot 3 and later look for auto-configuration classes?",
+      "options": [
+        "Classes annotated with `@SpringBootApplication`",
+        "`META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` files",
+        "`META-INF/spring.factories` under `EnableAutoConfiguration`",
+        "Every class in the main application's package"
+      ],
+      "answer": 1,
+      "explain": "Boot 3.0 stopped reading auto-configurations from `spring.factories`; the `.imports` file lists them."
+    },
+    {
+      "question": "Which starter replaces `spring-boot-starter-web` in Spring Boot 4?",
+      "options": [
+        "`spring-boot-starter-webmvc`",
+        "`spring-boot-starter-servlet`",
+        "`spring-boot-starter-tomcat-web`",
+        "`spring-boot-starter-classic`"
+      ],
+      "answer": 0,
+      "explain": "Starters were renamed to match Boot 4's modules. `spring-boot-starter-classic` is only a temporary bridge that brings all modules back."
+    }
+  ],
+  "spring-interviews/spring-mvc-rest-questions": [
+    {
+      "question": "In the worked example, what happened to the request with `API-Version: 3.0`?",
+      "options": [
+        "It fell back to version `2.0`",
+        "It fell back to the default version `1.0`",
+        "It returned 404 because no mapping matched",
+        "It was parsed as `3.0.0`, rejected as unsupported, and answered with a 400 problem detail"
+      ],
+      "answer": 3,
+      "explain": "Unsupported versions raise `InvalidApiVersionException`, which becomes a 400 response; ProblemDetails were enabled."
+    },
+    {
+      "question": "What is the status of `RestTemplate` in Spring Framework 7.1?",
+      "options": [
+        "Recommended for new code",
+        "Replaced by `WebClient` only for reactive apps, otherwise unchanged",
+        "Deprecated, and scheduled for removal in Framework 8",
+        "Removed"
+      ],
+      "answer": 2,
+      "explain": "Framework 7.1 deprecates `RestTemplate`; use `RestClient` or HTTP interface clients."
+    },
+    {
+      "question": "An exception is thrown inside a servlet `Filter`. Which component can handle it?",
+      "options": [
+        "A `HandlerInterceptor`'s `afterCompletion`",
+        "Not a `@ControllerAdvice`: the filter runs before `DispatcherServlet`",
+        "Any `@ExceptionHandler` in a `@RestControllerAdvice`",
+        "The controller's local `@ExceptionHandler`"
+      ],
+      "answer": 1,
+      "explain": "Filters run in the servlet container before Spring MVC, so MVC's exception resolvers never see their exceptions."
+    }
+  ],
+  "spring-interviews/data-jpa-transactions-questions": [
+    {
+      "question": "Why did the worked example count 4 statements for `findAll` followed by touching each author's books?",
+      "options": [
+        "One query for the authors plus one lazy query per author",
+        "Hibernate ran a count query for each page",
+        "The books were fetched eagerly with a join",
+        "Each entity was flushed before reading"
+      ],
+      "answer": 0,
+      "explain": "Three authors means 1 + 3. The `@EntityGraph` method fetched the same data in one statement."
+    },
+    {
+      "question": "An inner `@Transactional` method (default propagation) throws a runtime exception, and the outer method catches it and returns. What happens at commit?",
+      "options": [
+        "The outer work commits and the inner work rolls back",
+        "Everything commits, because the exception was caught",
+        "The inner method's work commits in its own transaction",
+        "`UnexpectedRollbackException`: the shared transaction was marked rollback-only"
+      ],
+      "answer": 3,
+      "explain": "With `REQUIRED` both methods share one transaction; the inner proxy marks it rollback-only."
+    },
+    {
+      "question": "Which id generation strategy stops Hibernate from batching inserts?",
+      "options": [
+        "`TABLE` with a high allocation size",
+        "A UUID assigned in the constructor",
+        "`IDENTITY`",
+        "`SEQUENCE` with a pooled optimiser"
+      ],
+      "answer": 2,
+      "explain": "Hibernate must execute each `IDENTITY` insert at once to learn the generated key, so it can't batch them."
+    }
+  ],
+  "spring-interviews/spring-security-questions": [
+    {
+      "question": "In the worked example, why did the reader's `DELETE` get 403 rather than 401?",
+      "options": [
+        "CSRF protection rejected the request",
+        "The token was valid, but `@PreAuthorize` required `SCOPE_reports.admin`",
+        "The token had expired",
+        "The URL rule blocked all DELETE requests"
+      ],
+      "answer": 1,
+      "explain": "Authentication succeeded, so it isn't 401; the method rule then denied the authenticated caller."
+    },
+    {
+      "question": "Which of these did Spring Security 7 remove?",
+      "options": [
+        "The `and()` chaining style in the `HttpSecurity` DSL",
+        "`authorizeHttpRequests`",
+        "`SecurityFilterChain` beans",
+        "`@EnableMethodSecurity`"
+      ],
+      "answer": 0,
+      "explain": "Only the lambda DSL remains; `authorizeRequests`, `AntPathRequestMatcher` and `MvcRequestMatcher` were removed too."
+    },
+    {
+      "question": "Why can a stateless API that reads bearer tokens from the `Authorization` header disable CSRF protection?",
+      "options": [
+        "Tokens are encrypted, so they can't be forged",
+        "CSRF only applies to GET requests",
+        "Spring Security disables CSRF for JSON automatically",
+        "A forged cross-site request can't add that header, so no credential is sent automatically"
+      ],
+      "answer": 3,
+      "explain": "CSRF exploits credentials the browser sends by itself, such as session cookies."
+    }
+  ],
+  "spring-interviews/testing-spring-questions": [
+    {
+      "question": "What does `@WebMvcTest(CatalogController.class)` start?",
+      "options": [
+        "JPA repositories with an embedded database",
+        "Only the controller object, with no Spring context",
+        "The MVC infrastructure and that controller, with no services or database",
+        "The whole application on a random port"
+      ],
+      "answer": 2,
+      "explain": "That is why the example replaced `CatalogService` with a `@MockitoBean`."
+    },
+    {
+      "question": "Why did `CatalogApiTest` delete its own data instead of relying on rollback?",
+      "options": [
+        "`RestTestClient` commits the test's transaction",
+        "The request ran on a server thread in a separate, committed transaction",
+        "`@SpringBootTest` disables transactions",
+        "H2 doesn't support rollback"
+      ],
+      "answer": 1,
+      "explain": "Rollback only applies to the test's own thread and transaction; a real server request commits on its own."
+    },
+    {
+      "question": "What makes a Spring test suite build many application contexts?",
+      "options": [
+        "Different combinations of mocks, properties, profiles or imports between test classes",
+        "Using `@Test` methods in more than one class",
+        "Using AssertJ instead of Hamcrest",
+        "Running tests in alphabetical order"
+      ],
+      "answer": 0,
+      "explain": "Contexts are cached by configuration; every distinct configuration needs a new one."
+    }
+  ],
+  "spring-interviews/spring-batch-questions": [
+    {
+      "question": "In the worked example, why did run 2 read only four items?",
+      "options": [
+        "Items 1 to 6 had been deleted from the file",
+        "The skip policy skipped six items",
+        "The job ran with new parameters",
+        "The reader resumed from the position saved after the last committed chunk"
+      ],
+      "answer": 3,
+      "explain": "`FlatFileItemReader` stores its read count in the step's `ExecutionContext`, and a restart reopens it there."
+    },
+    {
+      "question": "Which transaction manager does Spring Batch 6's `ChunkOrientedStepBuilder` use if you don't set one?",
+      "options": [
+        "A JTA transaction manager",
+        "None: the step fails to build",
+        "A `ResourcelessTransactionManager`",
+        "The application's `DataSource` transaction manager"
+      ],
+      "answer": 2,
+      "explain": "That's why the example passes `.transactionManager(tx)`: otherwise a JDBC writer's rows aren't rolled back with the chunk."
+    },
+    {
+      "question": "Why was run 3 refused?",
+      "options": [
+        "Run 2 was still running",
+        "The job instance for those identifying parameters had already completed",
+        "The job repository was full",
+        "The reader had reached the end of the file"
+      ],
+      "answer": 1,
+      "explain": "A completed `JobInstance` can't run again, which prevents importing the same file twice."
+    }
+  ],
+  "spring-interviews/spring-cloud-questions": [
+    {
+      "question": "In the worked example, why did call 5 not reach the downstream service?",
+      "options": [
+        "The circuit was open, so the call failed fast with `CallNotPermittedException` and the fallback ran",
+        "The load balancer had no instances",
+        "The time limiter cancelled it",
+        "The supplier was cached after four calls"
+      ],
+      "answer": 0,
+      "explain": "Four failures out of four calls reached the 50% threshold and opened the breaker."
+    },
+    {
+      "question": "What does the Spring Cloud OpenFeign documentation recommend for new code?",
+      "options": [
+        "Upgrading to a newer Feign major version",
+        "`RestTemplate` with `@LoadBalanced`",
+        "Writing clients with `WebClient` only",
+        "Spring HTTP service clients (`@HttpExchange` interfaces)"
+      ],
+      "answer": 3,
+      "explain": "The project is feature-complete and suggests migrating to HTTP service clients."
+    },
+    {
+      "question": "Which Spring Boot line is the Spring Cloud 2026.0 (Paddington) release train built on?",
+      "options": [
+        "Spring Boot 3.5",
+        "Any Spring Boot 4.x release",
+        "Spring Boot 4.2",
+        "Spring Boot 4.0"
+      ],
+      "answer": 2,
+      "explain": "Its BOM is built against Boot 4.2.0; 2025.1 (Oakwood) covers Boot 4.0 and 4.1."
+    }
+  ],
+  "spring-interviews/production-spring-questions": [
+    {
+      "question": "In the worked example, why was the most concurrent calls inside `check()` 2?",
+      "options": [
+        "H2 allowed only two connections",
+        "`@ConcurrencyLimit(2)` let only two callers in at a time",
+        "Only two virtual threads were created",
+        "The JVM had two carrier threads"
+      ],
+      "answer": 1,
+      "explain": "Ten virtual threads called at once; the limit made the other callers wait."
+    },
+    {
+      "question": "What is the default trace sampling probability in Spring Boot 4.2?",
+      "options": [
+        "0.1",
+        "1.0",
+        "0.5",
+        "0, until you enable tracing"
+      ],
+      "answer": 0,
+      "explain": "`management.tracing.sampling.probability` defaults to 0.1, so 10% of traces are kept."
+    },
+    {
+      "question": "Which JEP removed pinning of virtual threads in `synchronized` blocks, and in which Java release?",
+      "options": [
+        "JEP 444, in Java 21",
+        "JEP 483, in Java 24",
+        "JEP 515, in Java 25",
+        "JEP 491, in Java 24"
+      ],
+      "answer": 3,
+      "explain": "JEP 444 delivered virtual threads in Java 21; JEP 491 (Java 24) stopped `synchronized` from pinning."
+    }
+  ],
+  "spring-interviews/spring-mock-interview": [
+    {
+      "question": "In the worked example's Q1, why was the row kept and the mail sent?",
+      "options": [
+        "The listener sent the mail before the insert",
+        "Q1's method wasn't transactional",
+        "A checked exception doesn't roll back by default, so the transaction committed and the after-commit listener ran",
+        "`PaymentDeclined` was caught inside the method"
+      ],
+      "answer": 2,
+      "explain": "Default rollback rules cover unchecked exceptions and errors only; `rollbackFor` changes that, as Q2 shows."
+    },
+    {
+      "question": "Under the rubric, what earns an answer a score of 3?",
+      "options": [
+        "Any answer that mentions a production incident",
+        "The mechanism and an example, plus the trap or trade-off and how you would verify it",
+        "A correct definition given quickly",
+        "Naming the right annotation"
+      ],
+      "answer": 1,
+      "explain": "A 2 has definition, mechanism and example; a 3 adds the trap or trade-off and the evidence."
+    },
+    {
+      "question": "Why does a `@TransactionalEventListener` not send mail for Q3?",
+      "options": [
+        "The transaction rolled back, and the listener's default phase is after commit",
+        "Events are never published inside transactions",
+        "The listener threw an exception",
+        "`UnexpectedRollbackException` disables event publishing for the context"
+      ],
+      "answer": 0,
+      "explain": "The default phase is `AFTER_COMMIT`, so a rolled-back transaction never triggers it."
+    }
   ]
 }

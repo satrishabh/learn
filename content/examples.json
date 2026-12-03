@@ -458,5 +458,218 @@
   },
   "java-versions-interviews/java22-to-25-questions": {
     "jdk": 25
+  },
+  "spring-interviews/core-spring-questions": {
+    "project": {
+      "template": "spring-boot",
+      "name": "core",
+      "app": false,
+      "testStarters": [],
+      "deps": [
+        "org.springframework.boot:spring-boot-starter"
+      ],
+      "files": {
+        "1": "src/main/java/com/example/core/CoreApplication.java"
+      },
+      "setup": [
+        "mvn -q -B package -DskipTests"
+      ],
+      "run": "java -jar target/core-0.0.1-SNAPSHOT.jar --spring.main.banner-mode=off --logging.level.root=off"
+    }
+  },
+  "spring-interviews/spring-boot-questions": {
+    "project": {
+      "template": "spring-boot",
+      "name": "shop",
+      "app": false,
+      "testStarters": [],
+      "deps": [
+        "org.springframework.boot:spring-boot-starter"
+      ],
+      "files": {
+        "1": "src/main/java/com/example/shop/ShopApplication.java",
+        "2": "src/main/java/com/example/autoconfig/GreetingAutoConfiguration.java",
+        "3": "src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports",
+        "4": "src/main/resources/application.properties",
+        "5": "src/main/resources/application-prod.properties"
+      },
+      "setup": [
+        "mvn -q -B package -DskipTests"
+      ],
+      "run": "block:6"
+    }
+  },
+  "spring-interviews/spring-mvc-rest-questions": {
+    "project": {
+      "template": "spring-boot",
+      "name": "books",
+      "starters": [
+        "webmvc"
+      ],
+      "files": {
+        "1": "src/main/java/com/example/books/Books.java",
+        "2": "src/main/resources/application.properties"
+      },
+      "setup": [
+        "mvn -q -B package -DskipTests"
+      ],
+      "serve": {
+        "cmd": "java -jar target/books-0.0.1-SNAPSHOT.jar",
+        "url": "http://localhost:8080/books/1"
+      },
+      "run": "block:3"
+    }
+  },
+  "spring-interviews/data-jpa-transactions-questions": {
+    "project": {
+      "template": "spring-boot",
+      "name": "jpa",
+      "app": false,
+      "starters": [
+        "data-jpa"
+      ],
+      "testStarters": [],
+      "deps": [
+        "com.h2database:h2"
+      ],
+      "files": {
+        "1": "src/main/java/com/example/jpa/JpaApplication.java",
+        "2": "src/main/resources/application.properties"
+      },
+      "setup": [
+        "mvn -q -B package -DskipTests"
+      ],
+      "run": "java -jar target/jpa-0.0.1-SNAPSHOT.jar --spring.main.banner-mode=off --logging.level.root=off"
+    }
+  },
+  "spring-interviews/spring-security-questions": {
+    "project": {
+      "template": "spring-boot",
+      "name": "reports",
+      "starters": [
+        "webmvc",
+        "security-oauth2-resource-server"
+      ],
+      "testStarters": [],
+      "files": {
+        "1": "src/main/java/com/example/reports/Reports.java"
+      },
+      "setup": [
+        "mvn -q -B package -DskipTests"
+      ],
+      "serve": {
+        "cmd": "java -jar target/reports-0.0.1-SNAPSHOT.jar",
+        "url": "http://localhost:8080/reports"
+      },
+      "run": "block:2"
+    }
+  },
+  "spring-interviews/testing-spring-questions": {
+    "project": {
+      "template": "spring-boot",
+      "name": "catalog",
+      "starters": [
+        "webmvc",
+        "data-jpa"
+      ],
+      "deps": [
+        "com.h2database:h2"
+      ],
+      "files": {
+        "1": "src/main/java/com/example/catalog/Catalog.java",
+        "2": "src/test/java/com/example/catalog/CatalogControllerTest.java",
+        "3": "src/test/java/com/example/catalog/ProductRepositoryTest.java",
+        "4": "src/test/java/com/example/catalog/CatalogApiTest.java"
+      },
+      "setup": [
+        "mvn -q -B test"
+      ],
+      "run": "grep -h \"Tests run\" target/surefire-reports/*.txt | sed 's/, Time elapsed.* -- in / in /'"
+    }
+  },
+  "spring-interviews/spring-batch-questions": {
+    "project": {
+      "template": "spring-boot",
+      "name": "payments",
+      "app": false,
+      "starters": [
+        "batch-jdbc"
+      ],
+      "testStarters": [],
+      "deps": [
+        "com.h2database:h2"
+      ],
+      "files": {
+        "1": "src/main/java/com/example/payments/BatchApplication.java",
+        "2": "src/main/resources/application.properties"
+      },
+      "setup": [
+        "mvn -q -B package -DskipTests"
+      ],
+      "run": "java -jar target/payments-0.0.1-SNAPSHOT.jar --spring.main.banner-mode=off --logging.level.root=off"
+    }
+  },
+  "spring-interviews/spring-cloud-questions": {
+    "project": {
+      "template": "spring-boot",
+      "name": "orders",
+      "app": false,
+      "starters": [
+        "restclient"
+      ],
+      "testStarters": [],
+      "deps": [
+        "org.springframework.cloud:spring-cloud-starter-circuitbreaker-resilience4j:5.1.0",
+        "org.springframework.cloud:spring-cloud-starter-loadbalancer:5.1.0"
+      ],
+      "files": {
+        "1": "src/main/java/com/example/orders/CloudApplication.java",
+        "2": "src/main/resources/application.properties"
+      },
+      "setup": [
+        "mvn -q -B package -DskipTests"
+      ],
+      "run": "java -jar target/orders-0.0.1-SNAPSHOT.jar --spring.main.banner-mode=off --logging.level.root=off"
+    }
+  },
+  "spring-interviews/production-spring-questions": {
+    "project": {
+      "template": "spring-boot",
+      "name": "prod",
+      "app": false,
+      "starters": [
+        "actuator"
+      ],
+      "testStarters": [],
+      "files": {
+        "1": "src/main/java/com/example/prod/ProdApplication.java",
+        "2": "src/main/resources/application.properties"
+      },
+      "setup": [
+        "mvn -q -B package -DskipTests"
+      ],
+      "run": "java -jar target/prod-0.0.1-SNAPSHOT.jar --spring.main.banner-mode=off --logging.level.root=off"
+    }
+  },
+  "spring-interviews/spring-mock-interview": {
+    "project": {
+      "template": "spring-boot",
+      "name": "mock",
+      "app": false,
+      "starters": [
+        "jdbc"
+      ],
+      "testStarters": [],
+      "deps": [
+        "com.h2database:h2"
+      ],
+      "files": {
+        "1": "src/main/java/com/example/mock/MockApplication.java"
+      },
+      "setup": [
+        "mvn -q -B package -DskipTests"
+      ],
+      "run": "java -jar target/mock-0.0.1-SNAPSHOT.jar --spring.main.banner-mode=off --logging.level.root=off"
+    }
   }
 }
