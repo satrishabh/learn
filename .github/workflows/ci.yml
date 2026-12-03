@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# Maven Central answers shared runners with 429 Too Many Requests at times. Maven Resolver 1.x gives up after 3
+# retries 5 s apart; retry 6 times from 10 s, and give up on a stalled download after 60 s instead of 30 minutes.
+env:
+  MAVEN_OPTS: -Daether.connector.http.retryHandler.count=6 -Daether.connector.http.retryHandler.interval=10000 -Daether.connector.requestTimeout=60000
+
 jobs:
   frontend:
     # The web app is the repo root.
