@@ -9900,12 +9900,12 @@
       "question": "What is the status of structured concurrency as of December 2026?",
       "options": [
         "Final since Java 21",
-        "A preview API through JDK 27, with JEP 543 targeting it as final in JDK 28",
+        "A preview API through JDK 27, with JEP 543 making it final in JDK 28",
         "Removed from the JDK",
         "Final in JDK 25 as part of the LTS"
       ],
       "answer": 1,
-      "explain": "It previewed from JDK 21 to 27 (JEP 533 in 27). JEP 543 proposes finalising it in JDK 28, due in March 2027."
+      "explain": "It previewed from JDK 21 to 27 (JEP 533 in 27). JEP 543, already integrated for JDK 28 (due in March 2027), finalises it without further change."
     },
     {
       "question": "What did Python 3.14 change about the GIL?",

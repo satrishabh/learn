@@ -60,7 +60,8 @@ cancelling the owner cancels the children. Thread dumps show the parent-child tr
 
 It is still a preview API, and its shape has changed in nearly every release since Java 21: JDK 25 replaced the
 constructors with `StructuredTaskScope.open(...)` factory methods, and JDK 27 changed how `join()` reports failures.
-In JDK 27 (`--enable-preview`), the shape is:
+JEP 543, integrated for JDK 28 (due in March 2027), makes this JDK 27 shape final without further change. In JDK 27
+(`--enable-preview`), the shape is:
 
 ```text
 try (var scope = StructuredTaskScope.open()) {      // default policy: fail if any subtask fails

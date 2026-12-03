@@ -14,7 +14,7 @@ Interviewers notice when a candidate calls a preview feature "final". Check each
 |---|---|---|
 | Virtual threads | 444 (JDK 21), 491 (JDK 24) | Final. JEP 491 stops `synchronized` from pinning a virtual thread to its carrier |
 | Scoped values | 506 (JDK 25) | Final |
-| Structured concurrency | 505, 525, 533 (previews in 25, 26, 27); 543 | Still a preview API in JDK 27. JEP 543 proposes it final, without change, in JDK 28 |
+| Structured concurrency | 505, 525, 533 (previews in 25, 26, 27); 543 | Still a preview API in JDK 27. JEP 543, integrated for JDK 28, makes it final without further change |
 | Leyden: the AOT cache | 483 (24), 514 and 515 (25), 516 (26), 544 | Final: class loading and linking, one-step `-XX:AOTCacheOutput`, method profiles, and use with any GC including ZGC. JEP 544 (compiled code in the cache) is targeted to JDK 28 |
 | Compact object headers | 450 (24), 519 (25), 534 (27) | Experimental in 24, a product option in 25, the default in 27. Headers shrink from 96 to 64 bits on 64-bit platforms |
 | Garbage collectors | 439 (21), 474 (23), 490 (24), 523 (27) | ZGC is generational only. JEP 523 makes G1 the default in all environments |
@@ -63,8 +63,8 @@ Many concurrent tasks that **block on I/O**, written as plain blocking code. A b
 carrier, so thousands can wait on model calls at once. They don't make CPU-bound work faster.
 
 **Q: Is structured concurrency final?**
-Not in any GA release as of December 2026. It was a preview API through JDK 27 (JEP 533). JEP 543 proposes
-finalising it in JDK 28, due in March 2027. Using it on 25 needs `--enable-preview`.
+Not in any GA release as of December 2026. It was a preview API through JDK 27 (JEP 533). JEP 543, already
+integrated for JDK 28 (due in March 2027), makes it final without further change. Using it on 25 needs `--enable-preview`.
 
 **Q: What is Project Leyden's AOT cache?**
 A file built in a training run (`-XX:AOTCacheOutput=app.aot`) and used at start (`-XX:AOTCache=app.aot`). It holds
