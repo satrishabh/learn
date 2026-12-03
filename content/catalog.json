@@ -1988,6 +1988,85 @@
         ]
       },
       {
+        "id": 39,
+        "slug": "java-versions-interviews",
+        "name": "Java 8 to 25: Version and Functional Interviews",
+        "summary": "Tiered interview questions on Java 8 functional interfaces and on what changed in every release from Java 8 to the Java 25 LTS, with migrations and a mock interview.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 258,
+            "slug": "how-version-questions-work",
+            "title": "How Java version questions are asked: LTS releases and the release cadence",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 259,
+            "slug": "java8-functional-interfaces",
+            "title": "Java 8 functional interfaces: Predicate, Function, Consumer, Supplier and more",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 260,
+            "slug": "java8-beyond-lambdas",
+            "title": "Java 8 beyond lambdas: default methods, Optional, java.time and collectors",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 261,
+            "slug": "java9-to-11-questions",
+            "title": "Java 9 to 11: modules, var, collection factories and HttpClient",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 262,
+            "slug": "java12-to-15-questions",
+            "title": "Java 12 to 15: switch expressions, text blocks and helpful NPEs",
+            "step": 5,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 263,
+            "slug": "java16-17-questions",
+            "title": "Java 16 and 17 LTS: records, sealed classes and strong encapsulation",
+            "step": 6,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 264,
+            "slug": "java18-to-21-questions",
+            "title": "Java 18 to 21 LTS: virtual threads, pattern matching and sequenced collections",
+            "step": 7,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 265,
+            "slug": "java22-to-25-questions",
+            "title": "Java 22 to 25 LTS: FFM, gatherers, scoped values and compact source files",
+            "step": 8,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 266,
+            "slug": "version-migration-questions",
+            "title": "Migration questions: from Java 8 to 11, 17, 21 and 25",
+            "step": 9,
+            "stage": "DEEP_DIVE"
+          },
+          {
+            "id": 267,
+            "slug": "versions-mock-interview",
+            "title": "A tiered mock interview across Java versions",
+            "step": 10,
+            "stage": "DEEP_DIVE"
+          }
+        ]
+      },
+      {
         "id": 31,
         "slug": "system-design-interviews",
         "name": "System Design Interviews",

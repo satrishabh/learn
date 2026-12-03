@@ -3441,5 +3441,231 @@
       "Write the security document: data flows, what is stored and for how long, the access list, failure modes and who can switch it off. Book change control now, log decisions with sensitive fields masked, and keep a way back to the manual process within minutes.",
       "Exit criteria: live on real data, a named owner, a support path, the runbook, evaluation set and known limits handed over, and operators running the exception path without you."
     ]
+  },
+  {
+    "id": "jver-validator-composition",
+    "category": "Coding",
+    "title": "Compose validators that explain why they failed",
+    "difficulty": "Foundation",
+    "minutes": 15,
+    "topic": "java-versions-interviews",
+    "prompt": "A sign-up form is validated with a chain of Predicate<Signup> rules combined with and(), so a rejected sign-up gives no reason. Design a Validator<T> functional interface that returns a list of error messages, with a way to combine validators, and use it to validate record Signup(String email, int age).",
+    "constraints": [
+      "Combining two validators must keep the errors from both, not stop at the first.",
+      "A valid input returns an empty, unmodifiable list.",
+      "Existing Predicate rules must be reusable without rewriting them."
+    ],
+    "hints": [
+      "A functional interface can have default and static methods as long as it has exactly one abstract method.",
+      "A static factory can turn a Predicate<T> and a message into a Validator<T>."
+    ],
+    "criteria": [
+      "I declared Validator<T> with exactly one abstract method and marked it @FunctionalInterface.",
+      "I added a default and() that concatenates both validators' errors.",
+      "I adapted existing Predicate rules with a static factory method.",
+      "I returned unmodifiable lists and tested valid, single-error and multi-error inputs.",
+      "I explained why composed Predicates were not enough for error reporting."
+    ],
+    "outline": [
+      "Declare @FunctionalInterface interface Validator<T> { List<String> validate(T value); }.",
+      "Add static <T> Validator<T> of(Predicate<T> rule, String message) returning v -> rule.test(v) ? List.of() : List.of(message).",
+      "Add default Validator<T> and(Validator<T> other) that streams both results into one list with Stream.concat(...).toList().",
+      "Build the Signup validator from an email rule and an age rule, and test inputs that break none, one and both rules.",
+      "Explain that Predicate.and short-circuits and returns one boolean, so it cannot say which rule failed."
+    ]
+  },
+  {
+    "id": "jver-checked-exceptions-stream",
+    "category": "Coding",
+    "title": "Read files in a stream without losing failures",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "java-versions-interviews",
+    "prompt": "Given a List<Path>, return the line count of each readable file using streams. Files.readAllLines throws IOException, which Function.apply cannot declare. Report which files failed and why, instead of failing the whole batch or swallowing errors.",
+    "constraints": [
+      "No empty catch blocks, and the original exception must be kept as a cause or in the result.",
+      "The output keeps the input order.",
+      "One unreadable file must not stop the others being counted."
+    ],
+    "hints": [
+      "A small sealed result type (success or failure) lets every element produce a value.",
+      "Catch the IOException inside the lambda and map it to the failure case."
+    ],
+    "criteria": [
+      "I explained why map(Files::readAllLines) does not compile.",
+      "I modelled each outcome as a value instead of throwing out of the stream.",
+      "I kept the exception, or its message and type, for each failed path.",
+      "I tested a readable file, a missing file and an empty list.",
+      "I compared this with wrapping in UncheckedIOException and said when each is right."
+    ],
+    "outline": [
+      "Define sealed interface LineCount permits Counted, Failed, with record Counted(Path path, int lines) and record Failed(Path path, IOException error).",
+      "Write a helper count(Path p) that returns new Counted(p, Files.readAllLines(p).size()) or catches IOException and returns new Failed(p, e).",
+      "Return paths.stream().map(this::count).toList(), which keeps encounter order.",
+      "Show callers splitting results with a switch over the sealed type or Collectors.partitioningBy(r -> r instanceof Counted).",
+      "Contrast with throwing new UncheckedIOException(e), which is right when one failure should abort the whole operation."
+    ]
+  },
+  {
+    "id": "jver-modernise-java8-class",
+    "category": "Coding",
+    "title": "Modernise a Java 8 order model to Java 21",
+    "difficulty": "Intermediate",
+    "minutes": 25,
+    "topic": "java-versions-interviews",
+    "prompt": "A Java 8 codebase models payments as an abstract class Payment with CardPayment, UpiPayment and CashPayment subclasses (mutable fields, getters, equals and hashCode written by hand), dates as java.util.Date, and a fee calculator built from an if/instanceof/cast chain. Rewrite it for Java 21 and explain each change and the release it needs.",
+    "constraints": [
+      "Behaviour must not change: the same inputs give the same fees.",
+      "Adding a new payment type later must cause a compile error in the fee calculator.",
+      "Dates must be time-zone safe for a service running in several regions.",
+      "No preview features."
+    ],
+    "hints": [
+      "Records (16) and sealed interfaces (17) replace the hand-written hierarchy.",
+      "A switch expression with type or record patterns (21) and no default is checked for exhaustiveness."
+    ],
+    "criteria": [
+      "I replaced the mutable subclasses with records implementing a sealed interface.",
+      "I validated fields in compact constructors and copied any collection components.",
+      "I rewrote the fee calculator as an exhaustive switch with no default branch.",
+      "I replaced java.util.Date with Instant for stored timestamps and explained why.",
+      "I named the release each feature became final in and kept tests proving fees were unchanged."
+    ],
+    "outline": [
+      "Write characterisation tests for the current fee calculator before changing anything.",
+      "Declare sealed interface Payment permits Card, Upi, Cash and make each a record with validation in a compact constructor.",
+      "Replace the instanceof chain with return switch (payment) { case Card c -> ...; case Upi u -> ...; case Cash c -> ...; } and no default.",
+      "Store Instant for timestamps and convert to ZonedDateTime only for display; use LocalDate only for zone-free dates.",
+      "Run the tests, then add a fourth record to the permits list to show the calculator no longer compiles until it is handled."
+    ]
+  },
+  {
+    "id": "jver-virtual-thread-fanout",
+    "category": "Coding",
+    "title": "Fan out 500 slow calls on virtual threads",
+    "difficulty": "Advanced",
+    "minutes": 25,
+    "topic": "java-versions-interviews",
+    "prompt": "A pricing job calls a blocking PriceClient.price(String sku) for 500 SKUs, one after another, and takes minutes. The downstream service allows at most 20 concurrent calls. Rewrite it on Java 21 with virtual threads so it finishes quickly without overloading the service, and explain the design.",
+    "constraints": [
+      "Never more than 20 calls in flight.",
+      "Each call has a 2-second timeout; a slow or failing SKU is reported, not fatal.",
+      "Return results in the input order.",
+      "Do not pool virtual threads."
+    ],
+    "hints": [
+      "Executors.newVirtualThreadPerTaskExecutor() in try-with-resources waits for all tasks on close().",
+      "A Semaphore, not a small thread pool, is the tool the virtual threads JEP recommends for limiting concurrency."
+    ],
+    "criteria": [
+      "I created one virtual thread per task and closed the executor with try-with-resources.",
+      "I limited concurrency with a Semaphore acquired and released in try/finally.",
+      "I applied a timeout per call and turned failures into per-SKU results.",
+      "I kept input order by collecting the futures in a list before reading them.",
+      "I explained why virtual threads help here and what would still limit throughput."
+    ],
+    "outline": [
+      "Create Semaphore permits = new Semaphore(20) and open try (var executor = Executors.newVirtualThreadPerTaskExecutor()).",
+      "For each SKU submit a task that acquires a permit, calls the client inside try/finally, and releases the permit.",
+      "Keep the List<Future<Price>> in SKU order; read each with future.get(2, TimeUnit.SECONDS) and map TimeoutException or ExecutionException to a failed result, cancelling timed-out futures.",
+      "Let the executor's close() wait for remaining tasks, then return the ordered results.",
+      "Explain that blocking calls release the carrier thread, that the 20-call limit now sets throughput, and that on Java 21 synchronized blocks around I/O can pin carriers (fixed in 24 by JEP 491)."
+    ]
+  },
+  {
+    "id": "jver-sealed-shipping-switch",
+    "category": "Coding",
+    "title": "Price shipping options with an exhaustive switch",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "java-versions-interviews",
+    "prompt": "Model shipping as Standard, Express(int hours) and Collect(String storeId). Express under 24 hours costs 15.00, other Express 9.00, Standard 4.50 and Collect is free unless the store is closed. Write price(Shipping s) on Java 21 so that adding a new option is a compile error until it is priced.",
+    "constraints": [
+      "Use BigDecimal for money.",
+      "Express hours must be positive and storeId must not be blank, checked at construction.",
+      "No default branch in the switch."
+    ],
+    "hints": [
+      "Put guarded cases (case Express e when e.hours() < 24) before the unguarded case for the same type.",
+      "Inject the closed-store check as a Predicate<String> so the pricing stays testable."
+    ],
+    "criteria": [
+      "I used a sealed interface with one record per option and compact-constructor validation.",
+      "I wrote a switch expression with record or type patterns and guards, and no default.",
+      "I ordered guarded cases before unguarded ones and can explain dominance errors.",
+      "I tested each branch, including the 24-hour boundary and a closed store.",
+      "I showed that adding a new record to the permits list breaks compilation of price()."
+    ],
+    "outline": [
+      "Declare sealed interface Shipping permits Standard, Express, Collect, with records that validate in compact constructors.",
+      "Write price as return switch (s) { case Standard st -> new BigDecimal(\"4.50\"); case Express e when e.hours() < 24 -> new BigDecimal(\"15.00\"); case Express e -> new BigDecimal(\"9.00\"); case Collect c -> closed.test(c.storeId()) ? ... : BigDecimal.ZERO; }.",
+      "Decide and document what a closed store means (reject, or charge Standard) and test it.",
+      "Add tests for hours 23, 24 and 0 (rejected) and for a blank storeId.",
+      "Add a Drone record to the permits list and show the compile error that points at price()."
+    ]
+  },
+  {
+    "id": "jver-gatherer-dedupe",
+    "category": "Coding",
+    "title": "Write a stream gatherer on Java 25",
+    "difficulty": "Advanced",
+    "minutes": 20,
+    "topic": "java-versions-interviews",
+    "prompt": "Sensor readings arrive as a Stream<Integer> with long runs of repeated values. On Java 25, write a reusable intermediate operation that drops consecutive duplicates ([1, 1, 2, 2, 1] becomes [1, 2, 1]), then compute a three-reading moving average of the result using built-in gatherers.",
+    "constraints": [
+      "Use only final Java 25 APIs, no --enable-preview.",
+      "The operation must work on infinite streams combined with limit().",
+      "It must preserve encounter order."
+    ],
+    "hints": [
+      "Gatherer.ofSequential takes an initializer for per-stream state and an integrator that decides what to push downstream.",
+      "Gatherers.windowSliding(3) gives the windows for the moving average."
+    ],
+    "criteria": [
+      "I implemented the gatherer with Gatherer.ofSequential and a mutable state holder created per stream.",
+      "I pushed an element only when it differed from the previous one, and returned the downstream's push result.",
+      "I tested empty, single-element, all-equal and alternating inputs, and an infinite stream with limit.",
+      "I used windowSliding(3) and mapped each window to its average.",
+      "I explained why a collector could not do this lazily and why gatherers became final in Java 24 (JEP 485)."
+    ],
+    "outline": [
+      "Hold state in a small class with a boolean seen and an Integer last, created by the initializer.",
+      "Integrator: if (!state.seen || !Objects.equals(state.last, element)) { state.seen = true; state.last = element; return downstream.push(element); } return true;",
+      "Wrap it in static Gatherer<Integer, ?, Integer> dropRepeats() and apply with stream.gather(dropRepeats()).",
+      "Chain .gather(Gatherers.windowSliding(3)).map(w -> w.stream().mapToInt(Integer::intValue).average().orElseThrow()).",
+      "Test with Stream.iterate(...).gather(dropRepeats()).limit(5) to show it stays lazy."
+    ]
+  },
+  {
+    "id": "jver-scoped-request-context",
+    "category": "Coding",
+    "title": "Replace a ThreadLocal request context with a scoped value",
+    "difficulty": "Advanced",
+    "minutes": 25,
+    "topic": "java-versions-interviews",
+    "prompt": "A Java 21 service stores the current tenant and request id in a static ThreadLocal<RequestContext>, set by a filter and cleared in finally. After moving to virtual threads, a missed clear leaked one tenant's id into another request's logs. Redesign it on Java 25 with ScopedValue and show the change in the filter, the service code and a background task.",
+    "constraints": [
+      "Only final Java 25 APIs; StructuredTaskScope is a preview in 25, so do not depend on it.",
+      "Code deep in the call stack must still read the context without extra parameters.",
+      "Work handed to an ordinary ExecutorService must still log the right request id."
+    ],
+    "hints": [
+      "ScopedValue.where(CONTEXT, ctx).run(...) binds the value only for the duration of the call.",
+      "A plain executor does not inherit scoped-value bindings, so capture the value and rebind it inside the task."
+    ],
+    "criteria": [
+      "I declared a static final ScopedValue<RequestContext> and bound it once in the filter with where(...).run(...).",
+      "I removed every set and remove call and explained why a binding cannot leak past run().",
+      "I read the context with get(), and used isBound() where code can run outside a request.",
+      "I captured the context before submitting to an executor and rebound it inside the task.",
+      "I explained the trade-offs against ThreadLocal, including immutability and the preview status of StructuredTaskScope."
+    ],
+    "outline": [
+      "Declare static final ScopedValue<RequestContext> CONTEXT = ScopedValue.newInstance() and make RequestContext an immutable record.",
+      "In the filter, replace set/try/finally/remove with ScopedValue.where(CONTEXT, ctx).run(() -> chain.doFilter(request, response)), wrapping checked exceptions as needed.",
+      "In services and logging, read CONTEXT.get(), guarding with CONTEXT.isBound() in code that also runs at start-up.",
+      "For background work, capture var ctx = CONTEXT.get() and submit () -> ScopedValue.where(CONTEXT, ctx).run(task).",
+      "Test that two concurrent requests log their own ids and that CONTEXT.isBound() is false after the filter returns."
+    ]
   }
 ]

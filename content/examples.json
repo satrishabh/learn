@@ -455,5 +455,8 @@
       "db healthy",
       "PostgreSQL 16"
     ]
+  },
+  "java-versions-interviews/java22-to-25-questions": {
+    "jdk": 25
   }
 }

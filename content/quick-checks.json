@@ -8739,5 +8739,355 @@
       "answer": 1,
       "explain": "The column is left bare on one side of each comparison, so the planner can turn it into an index range."
     }
+  ],
+  "java-versions-interviews/how-version-questions-work": [
+    {
+      "question": "Which list contains only Java LTS releases, according to Oracle's support roadmap?",
+      "options": [
+        "8, 11, 17, 21, 25",
+        "8, 11, 16, 21, 24",
+        "9, 11, 17, 22, 25",
+        "8, 12, 17, 20, 26"
+      ],
+      "answer": 0,
+      "explain": "Oracle lists 8, 11, 17, 21 and 25 as LTS releases, with Java 29 planned as the next one in September 2027."
+    },
+    {
+      "question": "What does javac --release 17 check that -source 17 -target 17 alone does not?",
+      "options": [
+        "That the code only uses language features from Java 17",
+        "That the code only uses APIs that exist in Java 17",
+        "That the class files are signed",
+        "That the code has no preview features"
+      ],
+      "answer": 1,
+      "explain": "--release (JEP 247) compiles against the Java 17 API, so a call to a newer method fails at compile time instead of with NoSuchMethodError at run time."
+    },
+    {
+      "question": "A JVM rejects a class with UnsupportedClassVersionError naming class file version 65. What was the class compiled for?",
+      "options": [
+        "Java 11",
+        "Java 17",
+        "Java 21",
+        "Java 25"
+      ],
+      "answer": 2,
+      "explain": "Major version 65 is Java 21 (52 is 8, 55 is 11, 61 is 17, 69 is 25). The JVM running it is older than 21."
+    }
+  ],
+  "java-versions-interviews/java8-functional-interfaces": [
+    {
+      "question": "With plusOne = x -> x + 1 and twice = x -> x * 2, what does plusOne.compose(twice).apply(5) return?",
+      "options": [
+        "12",
+        "11",
+        "10",
+        "7"
+      ],
+      "answer": 1,
+      "explain": "compose runs its argument first: twice gives 10, then plusOne gives 11. andThen would give 12."
+    },
+    {
+      "question": "Why does a lambda refuse to compile when it increments a local int declared outside it?",
+      "options": [
+        "Lambdas cannot read local variables at all",
+        "The local variable is not effectively final, and lambdas capture its value",
+        "int is a primitive, and lambdas only accept objects",
+        "Local variables are stored on the heap"
+      ],
+      "answer": 1,
+      "explain": "A lambda may only use local variables that are effectively final, because it captures a copy of the value and may run later or on another thread."
+    },
+    {
+      "question": "Which interface lets IntStream.filter test int values without boxing them?",
+      "options": [
+        "Predicate<Integer>",
+        "IntPredicate",
+        "ToIntFunction<Integer>",
+        "IntSupplier"
+      ],
+      "answer": 1,
+      "explain": "IntPredicate has boolean test(int), so no Integer objects are created. Primitive specialisations exist for int, long and double."
+    }
+  ],
+  "java-versions-interviews/java8-beyond-lambdas": [
+    {
+      "question": "A class implements two unrelated interfaces that both declare default String move(). What happens?",
+      "options": [
+        "The first interface listed wins",
+        "The compiler reports an error until the class overrides move()",
+        "The JVM picks one at random at run time",
+        "Both methods run in order"
+      ],
+      "answer": 1,
+      "explain": "With no class method and no more specific interface, the conflict must be resolved by overriding, optionally calling Walker.super.move()."
+    },
+    {
+      "question": "In London on 28 March 2026 at 12:00, what local time does plus(Duration.ofDays(1)) give, given the clocks went forward on 29 March?",
+      "options": [
+        "11:00",
+        "12:00",
+        "13:00",
+        "00:00"
+      ],
+      "answer": 2,
+      "explain": "A Duration is exactly 24 hours, and 29 March had only 23 hours, so the result is 13:00. Period.ofDays(1) would keep 12:00."
+    },
+    {
+      "question": "What does Optional.map do when the mapping function returns null?",
+      "options": [
+        "Throws NullPointerException",
+        "Returns an empty Optional",
+        "Returns Optional.of(null)",
+        "Returns the original Optional"
+      ],
+      "answer": 1,
+      "explain": "map wraps the result with ofNullable semantics, which is why chains like customer.map(Customer::address).map(Address::city) are null-safe."
+    }
+  ],
+  "java-versions-interviews/java9-to-11-questions": [
+    {
+      "question": "What does List.of(1, 2).contains(null) do?",
+      "options": [
+        "Returns false",
+        "Returns true",
+        "Throws NullPointerException",
+        "Throws UnsupportedOperationException"
+      ],
+      "answer": 2,
+      "explain": "The unmodifiable collections from List.of reject null even in queries such as contains and indexOf."
+    },
+    {
+      "question": "What type does var list = new ArrayList<>(); infer?",
+      "options": [
+        "ArrayList<Object>",
+        "List<Object>",
+        "ArrayList<String>",
+        "It does not compile"
+      ],
+      "answer": 0,
+      "explain": "The diamond has nothing to infer from, so it becomes ArrayList<Object>. Put the type argument on the right when using var."
+    },
+    {
+      "question": "Which release added the standard java.net.http HttpClient?",
+      "options": [
+        "Java 8",
+        "Java 9",
+        "Java 11",
+        "Java 17"
+      ],
+      "answer": 2,
+      "explain": "JEP 321 made HttpClient standard in Java 11, after an incubator in 9 and 10."
+    }
+  ],
+  "java-versions-interviews/java12-to-15-questions": [
+    {
+      "question": "In which release did switch expressions become final?",
+      "options": [
+        "Java 12",
+        "Java 13",
+        "Java 14",
+        "Java 15"
+      ],
+      "answer": 2,
+      "explain": "They were previews in 12 and 13 and became final in Java 14 (JEP 361)."
+    },
+    {
+      "question": "How does a block on the right of a case arrow give a switch expression its value?",
+      "options": [
+        "return value;",
+        "break value;",
+        "yield value;",
+        "The last expression is used automatically"
+      ],
+      "answer": 2,
+      "explain": "yield gives the switch expression's value; return would leave the enclosing method. break value was used only in the first preview."
+    },
+    {
+      "question": "Which statement about records in Java 15 is correct?",
+      "options": [
+        "They were final and ready for production",
+        "They were a preview feature needing --enable-preview",
+        "They did not exist until Java 17",
+        "They were an incubator module"
+      ],
+      "answer": 1,
+      "explain": "Records were previews in 14 and 15 and became final in Java 16 (JEP 395)."
+    }
+  ],
+  "java-versions-interviews/java16-17-questions": [
+    {
+      "question": "A permitted subclass of a sealed class must be declared with which modifiers?",
+      "options": [
+        "final, sealed or non-sealed",
+        "public, protected or private",
+        "abstract or final",
+        "static or final"
+      ],
+      "answer": 0,
+      "explain": "JEP 409 requires each permitted subclass to choose final, sealed or non-sealed; records are implicitly final."
+    },
+    {
+      "question": "On Java 17, what happens when class-path code calls setAccessible(true) on a private field of java.util.ArrayList?",
+      "options": [
+        "It works with a warning",
+        "It throws InaccessibleObjectException unless the package is opened",
+        "It returns false",
+        "It works only with --illegal-access=permit"
+      ],
+      "answer": 1,
+      "explain": "JEP 403 strongly encapsulated JDK internals and made --illegal-access obsolete; only --add-opens can open the package."
+    },
+    {
+      "question": "Why is record Team(String name, List<String> members) not fully immutable?",
+      "options": [
+        "Records are mutable by default",
+        "The list passed in can still be modified unless it is copied",
+        "String is mutable",
+        "The accessor methods are setters"
+      ],
+      "answer": 1,
+      "explain": "Records are shallowly immutable. Copy the list in a compact constructor with List.copyOf."
+    }
+  ],
+  "java-versions-interviews/java18-to-21-questions": [
+    {
+      "question": "What does a switch with type patterns do when the value is null and there is no case null?",
+      "options": [
+        "Runs the default branch",
+        "Throws NullPointerException",
+        "Matches the first case",
+        "Returns null"
+      ],
+      "answer": 1,
+      "explain": "Pattern switches keep the old null behaviour and throw NullPointerException unless a case null label is present."
+    },
+    {
+      "question": "In Java 21, what pinned a virtual thread to its carrier platform thread?",
+      "options": [
+        "Any call to Thread.sleep",
+        "Blocking inside a synchronized block or method",
+        "Using a ReentrantLock",
+        "Reading a ThreadLocal"
+      ],
+      "answer": 1,
+      "explain": "In 21, blocking inside synchronized pinned the carrier. JEP 491 removed that pinning in Java 24."
+    },
+    {
+      "question": "After list.add(\"z\") on a list [x, y], what does a reversed() view obtained earlier show?",
+      "options": [
+        "[y, x]",
+        "[z, y, x]",
+        "[x, y, z]",
+        "It throws ConcurrentModificationException"
+      ],
+      "answer": 1,
+      "explain": "reversed() returns a live view, not a copy, so it reflects later changes to the list."
+    }
+  ],
+  "java-versions-interviews/java22-to-25-questions": [
+    {
+      "question": "Which of these became final in Java 25?",
+      "options": [
+        "Structured concurrency",
+        "Scoped values",
+        "String templates",
+        "Primitive types in patterns"
+      ],
+      "answer": 1,
+      "explain": "Scoped values became final in 25 (JEP 506). Structured concurrency and primitive patterns were still previews, and string templates were withdrawn."
+    },
+    {
+      "question": "Since Java 25, what may a constructor do before calling super(...)?",
+      "options": [
+        "Call instance methods of the object being built",
+        "Validate arguments and assign its own class's fields",
+        "Read fields of the superclass",
+        "Nothing: super(...) must still come first"
+      ],
+      "answer": 1,
+      "explain": "JEP 513 allows statements before super(...) that don't use the object under construction, including assigning this class's fields."
+    },
+    {
+      "question": "What does java -XX:AOTCacheOutput=app.aot -cp app.jar com.example.App do on Java 25?",
+      "options": [
+        "Compiles the application to a native executable",
+        "Runs a training run and creates an AOT cache in one step",
+        "Enables compact object headers",
+        "Starts the application from an existing cache"
+      ],
+      "answer": 1,
+      "explain": "JEP 514 added the one-step workflow; later runs use the cache with -XX:AOTCache=app.aot."
+    }
+  ],
+  "java-versions-interviews/version-migration-questions": [
+    {
+      "question": "Why does an application fail on Java 11 with ClassNotFoundException: javax.xml.bind.JAXBContext?",
+      "options": [
+        "JAXB was renamed to jakarta in the JDK",
+        "JEP 320 removed the Java EE modules, including JAXB, from the JDK",
+        "Strong encapsulation hides JAXB",
+        "JAXB needs --enable-preview"
+      ],
+      "answer": 1,
+      "explain": "Java 11 removed JAXB, JAX-WS, JAF, Common Annotations, JTA and CORBA. Add them as ordinary dependencies."
+    },
+    {
+      "question": "Which change is part of Jakarta EE, not the JDK?",
+      "options": [
+        "Removal of Nashorn",
+        "The javax.persistence to jakarta.persistence package rename",
+        "UTF-8 as the default charset",
+        "Strong encapsulation of JDK internals"
+      ],
+      "answer": 1,
+      "explain": "Jakarta EE 9 renamed its packages to jakarta.*; Java SE packages such as javax.sql and javax.crypto were not renamed."
+    },
+    {
+      "question": "Which tool lists a JAR's uses of APIs that are deprecated for removal?",
+      "options": [
+        "jlink",
+        "jdeprscan --for-removal",
+        "jpackage",
+        "jshell"
+      ],
+      "answer": 1,
+      "explain": "jdeprscan scans class files for deprecated APIs; --for-removal limits the report to those marked for removal."
+    }
+  ],
+  "java-versions-interviews/versions-mock-interview": [
+    {
+      "question": "In the predict-the-output round, why is calls equal to 1 after name.orElse(expensiveDefault()) and name.orElseGet(...) on a present Optional?",
+      "options": [
+        "orElseGet always runs its supplier",
+        "orElse evaluates its argument even when a value is present, and orElseGet does not",
+        "Both methods ran expensiveDefault once each but one result was cached",
+        "The Optional was empty"
+      ],
+      "answer": 1,
+      "explain": "The argument to orElse is evaluated before the call. orElseGet only calls the supplier when the Optional is empty."
+    },
+    {
+      "question": "Why does (x, y) -> x == y print false for apply(1000, 1000) on a BiFunction<Integer, Integer, Boolean>?",
+      "options": [
+        "The lambda compares Integer references, and 1000 is outside the default Integer cache",
+        "Lambdas cannot compare numbers",
+        "1000 overflows an Integer",
+        "The arguments are evaluated lazily"
+      ],
+      "answer": 0,
+      "explain": "Autoboxing uses Integer.valueOf, which caches -128 to 127 by default, so two boxed 1000s are different objects. Use equals."
+    },
+    {
+      "question": "According to the rubric, what turns a 2-point answer into a 3?",
+      "options": [
+        "Speaking for longer",
+        "Adding the mechanism or a trap, and when you would or would not use it",
+        "Naming more JEP numbers",
+        "Mentioning every release from 8 to 25"
+      ],
+      "answer": 1,
+      "explain": "A 2 is correct with the release and an example; a 3 also explains how it works or where it goes wrong, and when to use it."
+    }
   ]
 }
