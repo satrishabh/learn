@@ -61,6 +61,8 @@ Three more checks guard what readers see:
   and sends each manifest to a real API server (a kind cluster in CI) with `--dry-run=server`.
 - `scripts/check-kube-apply.mjs` deploys the Kubernetes lessons listed under `kubeApply` in `examples.json` and checks
   they become ready, or fail the way a troubleshooting lesson says they should (`"expect": "image-pull-error"`).
+- `scripts/check-references.mjs` checks that references to other lessons by step ("the Java Interviews track,
+  step 9") name a topic and steps that exist; the Pages build fails otherwise.
 - `scripts/smoke-site.mjs` opens every page of the built site in a browser before each deploy; lesson and topic
   pages must show their catalog title.
 

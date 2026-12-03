@@ -33,6 +33,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:learning
+      # Lessons that point to another lesson by step ("Java Interviews, step 9") must point at a real step.
+      - run: node scripts/check-references.mjs
       # Validates content/ (fails naming the file and field), builds data/, the app and one page per route.
       - run: npm run build:static
       # Every page must render in a real browser before anything is deployed (scripts/smoke-site.mjs).
