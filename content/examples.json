@@ -816,5 +816,20 @@
       ],
       "run": "java -cp 'out:lib/*' ExactlyOnceDemo; status=$?; docker rm -f lesson-kafka >/dev/null; exit $status"
     }
+  },
+  "kafka/ecosystem": {
+    "project": {
+      "files": {
+        "1": "LessonCountsTest.java"
+      },
+      "write": {
+        "pom.xml": "<project xmlns=\"http://maven.apache.org/POM/4.0.0\">\n  <modelVersion>4.0.0</modelVersion>\n  <groupId>com.example</groupId>\n  <artifactId>streams-demo</artifactId>\n  <version>1.0.0</version>\n  <dependencies>\n    <dependency>\n      <groupId>org.apache.kafka</groupId>\n      <artifactId>kafka-streams</artifactId>\n      <version>4.4.0</version>\n    </dependency>\n    <dependency>\n      <groupId>org.apache.kafka</groupId>\n      <artifactId>kafka-streams-test-utils</artifactId>\n      <version>4.4.0</version>\n    </dependency>\n  </dependencies>\n</project>\n"
+      },
+      "setup": [
+        "mvn -q -B dependency:copy-dependencies -DoutputDirectory=lib",
+        "javac --release 21 -proc:none -cp 'lib/*' -d out LessonCountsTest.java"
+      ],
+      "run": "java -cp \"out$(node -e 'process.stdout.write(require(\"path\").delimiter)')lib/*\" LessonCountsTest"
+    }
   }
 }

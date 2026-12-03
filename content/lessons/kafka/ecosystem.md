@@ -69,9 +69,9 @@ instance rebuilds it. With `processing.guarantee=exactly_once_v2` it uses transa
 Self-managing Kafka means patching, rebalancing partitions across brokers, and watching disks and lag. A managed
 service is usually cheaper than the engineers' time unless you run Kafka at a large scale.
 
-## Worked example
-A Kafka Streams service that counts completions per lesson. This is a walkthrough: the code compiles against
-`kafka-streams` 4.4, but it needs a running broker and the input topic.
+## The Streams service
+A Kafka Streams service that counts completions per lesson. It runs against a broker until stopped; the worked
+example below tests the same topology without one.
 
 ```java
 import java.util.Properties;
@@ -119,6 +119,84 @@ How it works:
   `LongDeserializer` for the values.
 - `application.id` is also the consumer group ID and the prefix of the internal topics. Changing it starts the
   application from scratch.
+
+## Worked example
+`TopologyTestDriver`, from `kafka-streams-test-utils`, runs a topology in memory, one record at a time, with no
+broker: the usual way to unit-test a Streams application. It also creates the repartition topic and the state
+store for you. Save as `LessonCountsTest.java`, with `kafka-streams` and `kafka-streams-test-utils` 4.4 on the
+class path:
+
+```java
+import java.util.Properties;
+import org.apache.kafka.common.serialization.LongDeserializer;
+import org.apache.kafka.common.serialization.Serdes;
+import org.apache.kafka.common.serialization.StringDeserializer;
+import org.apache.kafka.common.serialization.StringSerializer;
+import org.apache.kafka.streams.KeyValue;
+import org.apache.kafka.streams.StreamsBuilder;
+import org.apache.kafka.streams.StreamsConfig;
+import org.apache.kafka.streams.TestInputTopic;
+import org.apache.kafka.streams.TestOutputTopic;
+import org.apache.kafka.streams.Topology;
+import org.apache.kafka.streams.TopologyTestDriver;
+import org.apache.kafka.streams.kstream.Consumed;
+import org.apache.kafka.streams.kstream.Grouped;
+import org.apache.kafka.streams.kstream.Materialized;
+import org.apache.kafka.streams.kstream.Produced;
+import org.apache.kafka.streams.state.KeyValueStore;
+
+public class LessonCountsTest {
+    // The same topology as the service above.
+    static Topology topology() {
+        StreamsBuilder builder = new StreamsBuilder();
+        builder.stream("lesson-completed", Consumed.with(Serdes.String(), Serdes.String()))
+               .selectKey((userId, lessonId) -> lessonId)
+               .groupByKey(Grouped.with(Serdes.String(), Serdes.String()))
+               .count(Materialized.as("completions-per-lesson"))
+               .toStream()
+               .to("lesson-completion-counts", Produced.with(Serdes.String(), Serdes.Long()));
+        return builder.build();
+    }
+
+    public static void main(String[] args) {
+        Properties props = new Properties();
+        props.put(StreamsConfig.APPLICATION_ID_CONFIG, "lesson-counts");
+        props.put(StreamsConfig.BOOTSTRAP_SERVERS_CONFIG, "unused:9092");   // the driver never connects
+
+        try (TopologyTestDriver driver = new TopologyTestDriver(topology(), props)) {
+            TestInputTopic<String, String> completed = driver.createInputTopic(
+                    "lesson-completed", new StringSerializer(), new StringSerializer());
+            TestOutputTopic<String, Long> counts = driver.createOutputTopic(
+                    "lesson-completion-counts", new StringDeserializer(), new LongDeserializer());
+
+            completed.pipeInput("asha", "kafka-basics");
+            completed.pipeInput("ravi", "kafka-basics");
+            completed.pipeInput("asha", "transactions");
+            completed.pipeInput("meera", "kafka-basics");
+
+            for (KeyValue<String, Long> update : counts.readKeyValuesToList()) {
+                System.out.println(update.key + " -> " + update.value);
+            }
+            KeyValueStore<String, Long> store = driver.getKeyValueStore("completions-per-lesson");
+            System.out.println("store: kafka-basics=" + store.get("kafka-basics") + ", transactions=" + store.get("transactions"));
+        }
+    }
+}
+```
+
+Expected output:
+
+```text
+kafka-basics -> 1
+kafka-basics -> 2
+transactions -> 1
+kafka-basics -> 3
+store: kafka-basics=3, transactions=1
+```
+
+Every input record produces an updated count for its lesson: the output topic is a changelog of the table, not one
+final total. The re-key by lesson is why Ravi's and Meera's completions add to Asha's `kafka-basics` count. The test
+reads the state store directly, which is how you check an aggregate without reading the output topic.
 
 ## Practice and self-review
 1. Why does `selectKey` before `groupByKey` cost an extra topic? When can you avoid it?
