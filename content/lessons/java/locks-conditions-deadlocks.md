@@ -39,7 +39,13 @@ public class LockDemo {
 }
 ```
 
-Compile with `javac --release 21 LockDemo.java`; run `java LockDemo`. Expected output: true, then false on separate lines.
+Compile with `javac --release 21 LockDemo.java`; run `java LockDemo`. Expected output:
+
+```text
+true
+false
+```
+
 
 ## Practice and self-review
 Run simultaneous withdrawals and verify that successes never exceed available funds. Extend to transfers using a stable account-ID lock order. For a Condition, wait in a while loop that rechecks the predicate: wakeups do not prove that the desired state holds. Explain why calling await or signal requires holding its associated lock.

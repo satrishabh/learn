@@ -25,7 +25,13 @@ public class FuturesDemo {
 }
 ```
 
-Compile with `javac --release 21 FuturesDemo.java`, then run `java FuturesDemo`. Expected output: `42`. Executor close waits for termination; a timed get does not make this whole scope time-bounded.
+Compile with `javac --release 21 FuturesDemo.java`, then run `java FuturesDemo`. Expected output:
+
+```text
+42
+```
+
+Executor close waits for termination; a timed get does not make this whole scope time-bounded.
 
 ## Practice and self-review
 Add a task that throws, then an interruptible task that times out and is cancelled. Verify the failure reaches the caller and the worker exits. Explain queue capacity, rejection behavior, and why ignoring interruption can delay shutdown.

@@ -37,7 +37,14 @@ public class ModernJavaDemo {
 }
 ```
 
-Compile with `javac --release 21 ModernJavaDemo.java`; run `java ModernJavaDemo`. Expected output: 1, then Found: Java on separate lines. List.copyOf rejects nulls and prevents structural changes; it does not deep-copy arbitrary element objects. Here the elements are immutable strings. The switch rejects a null input unless null is handled explicitly.
+Compile with `javac --release 21 ModernJavaDemo.java`; run `java ModernJavaDemo`. Expected output:
+
+```text
+1
+Found: Java
+```
+
+List.copyOf rejects nulls and prevents structural changes; it does not deep-copy arbitrary element objects. Here the elements are immutable strings. The switch rejects a null input unless null is handled explicitly.
 
 ## Practice and self-review
 Refactor a controller containing validation, SQL, and response formatting into boundary, service, and repository collaborators. Preserve its behavior with tests for valid input, invalid input, absence, and dependency failure. Explain which change becomes easier and avoid introducing an interface for every class without a concrete need.

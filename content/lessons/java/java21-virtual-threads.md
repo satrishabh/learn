@@ -41,7 +41,13 @@ public class VirtualThreadsDemo {
 }
 ```
 
-Compile with `javac --release 21 VirtualThreadsDemo.java`; run `java VirtualThreadsDemo`. Expected output: `190`. At most four tasks hold permits. The small task count bounds this example's admitted work.
+Compile with `javac --release 21 VirtualThreadsDemo.java`; run `java VirtualThreadsDemo`. Expected output:
+
+```text
+190
+```
+
+At most four tasks hold permits. The small task count bounds this example's admitted work.
 
 ## Practice and self-review
 Add active and peak-active counters and verify peak activity is at most four. Compare blocking and CPU workloads without asserting a fixed speedup. Explain permit cleanup on interruption and why the semaphore is acquired inside try/finally only after acquire succeeds.
