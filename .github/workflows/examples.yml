@@ -52,9 +52,9 @@ jobs:
           cache-dependency-path: |
             scripts/example-projects/spring-boot/pom.xml
             content/examples.json
-      # Terraform lessons that use the local provider are applied for real (no cloud account needed), and
-      # Prometheus recording rules are unit-tested with promtool.
-      - name: Install Terraform and promtool (checked against their published checksums)
+      # Terraform lessons that use the local provider are applied for real (no cloud account needed),
+      # Prometheus recording rules are unit-tested with promtool, and Helm charts are linted and rendered.
+      - name: Install Terraform, promtool and Helm (checked against their published checksums)
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/bin" && cd "$RUNNER_TEMP/bin"
@@ -67,6 +67,10 @@ jobs:
           curl -fsSLO "$base/sha256sums.txt"
           grep -E ' \*?prometheus-3\.16\.0\.linux-amd64\.tar\.gz$' sha256sums.txt | sha256sum -c -
           tar -xzf prometheus-3.16.0.linux-amd64.tar.gz --strip-components=1 prometheus-3.16.0.linux-amd64/promtool
+          curl -fsSLO https://get.helm.sh/helm-v4.3.2-linux-amd64.tar.gz
+          curl -fsSLO https://get.helm.sh/helm-v4.3.2-linux-amd64.tar.gz.sha256sum
+          sha256sum -c helm-v4.3.2-linux-amd64.tar.gz.sha256sum
+          tar -xzf helm-v4.3.2-linux-amd64.tar.gz --strip-components=1 linux-amd64/helm
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - name: Changed lessons only
         if: github.event_name == 'push' || github.event_name == 'pull_request'

@@ -983,5 +983,13 @@
       },
       "run": "bash rules-demo.sh"
     }
+  },
+  "helm-gitops/helm-basics": {
+    "project": {
+      "files": {
+        "1": "chart-demo.sh"
+      },
+      "run": "bash chart-demo.sh"
+    }
   }
 }
