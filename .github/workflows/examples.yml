@@ -7,9 +7,9 @@ name: Lesson examples and links
 on:
   push:
     branches: [main]
-    paths: ["content/lessons/**", "content/examples.json", "scripts/check-examples.mjs", "scripts/check-links.mjs", "scripts/example-projects.mjs", "scripts/example-projects/**", "scripts/check-configs.mjs"]
+    paths: ["content/lessons/**", "content/examples.json", "scripts/check-examples.mjs", "scripts/check-links.mjs", "scripts/example-projects.mjs", "scripts/example-projects/**", "scripts/check-configs.mjs", "scripts/check-kube-apply.mjs"]
   pull_request:
-    paths: ["content/lessons/**", "content/examples.json", "scripts/check-examples.mjs", "scripts/check-links.mjs", "scripts/example-projects.mjs", "scripts/example-projects/**", "scripts/check-configs.mjs"]
+    paths: ["content/lessons/**", "content/examples.json", "scripts/check-examples.mjs", "scripts/check-links.mjs", "scripts/example-projects.mjs", "scripts/example-projects/**", "scripts/check-configs.mjs", "scripts/check-kube-apply.mjs"]
   schedule:
     - cron: "17 5 * * 1"
   workflow_dispatch:
@@ -93,6 +93,10 @@ jobs:
           version: v0.33.0
           cluster_name: lessons
       - run: node scripts/check-configs.mjs
+        env:
+          KUBECTL: kubectl
+      # Deploy the Kubernetes lessons whose images are public, and check they behave as the lessons say.
+      - run: node scripts/check-kube-apply.mjs
         env:
           KUBECTL: kubectl
 

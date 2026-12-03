@@ -779,5 +779,10 @@
       },
       "run": "block:7"
     }
-  }
+  },
+  "kubernetes/pods-deployments": {"kubeApply":[{"block":1,"expect":"ready"}]},
+  "kubernetes/config-secrets": {"kubeApply":[{"block":2,"before":1,"expect":"ready"}]},
+  "kubernetes/storage": {"kubeApply":[{"block":2,"expect":"ready"}]},
+  "kubernetes/rbac-security": {"kubeApply":[{"block":3,"expect":"ready"}]},
+  "kubernetes/troubleshooting": {"kubeApply":[{"block":2,"expect":"image-pull-error"}]}
 }

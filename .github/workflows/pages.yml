@@ -35,6 +35,12 @@ jobs:
       - run: npm run test:learning
       # Validates content/ (fails naming the file and field), builds data/, the app and one page per route.
       - run: npm run build:static
+      # Every page must render in a real browser before anything is deployed (scripts/smoke-site.mjs).
+      - name: Smoke-test every page
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1.65.2
+          npx playwright install --with-deps chromium
+          node scripts/smoke-site.mjs
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

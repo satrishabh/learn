@@ -1,0 +1,81 @@
+// Opens every page of the built site (dist/, after `npm run build:static`) in a real browser before it is deployed,
+// and fails if any page doesn't render: no h1, the 404 page, the "couldn't load" panel, or a JavaScript error.
+// Lesson and topic pages must show their catalog title as the h1, so a page that renders the wrong data fails too.
+//   npm i --no-save playwright && npx playwright install chromium && node scripts/smoke-site.mjs
+// The routes come from dist/sitemap.xml; BASE_PATH (default "/") is where the site is served, as in the build.
+import { createServer } from "node:http";
+import { readFileSync, existsSync, statSync, appendFileSync } from "node:fs";
+import { join, resolve, extname } from "node:path";
+import { chromium } from "playwright";
+
+const root = resolve(import.meta.dirname, "..");
+const dist = join(root, "dist");
+const base = process.env.BASE_PATH || "/";
+const catalog = JSON.parse(readFileSync(join(root, "content/catalog.json"), "utf8"));
+const titles = new Map();
+for (const c of catalog) for (const t of c.topics) {
+  titles.set(`topics/${t.slug}`, t.name);
+  for (const l of t.lessons) titles.set(`topics/${t.slug}/${l.slug}`, l.title);
+}
+
+// A static server that behaves like GitHub Pages: /path/ serves path/index.html, unknown paths get 404.html.
+const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json", ".xml": "application/xml", ".woff2": "font/woff2" };
+const server = createServer((req, res) => {
+  let path = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  if (!path.startsWith(base)) { res.writeHead(404); return res.end(); }
+  path = path.slice(base.length);
+  let file = join(dist, path);
+  if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
+  const found = existsSync(file) && statSync(file).isFile();
+  if (!found) file = join(dist, "404.html");
+  res.writeHead(found ? 200 : 404, { "content-type": types[extname(file)] ?? "application/octet-stream" });
+  res.end(readFileSync(file));
+});
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const origin = `http://127.0.0.1:${server.address().port}`;
+
+const sitemap = readFileSync(join(dist, "sitemap.xml"), "utf8");
+const routes = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname.replace(/^\//, "").replace(/\/$/, ""));
+console.log(`checking ${routes.length} pages`);
+
+// PW_CHANNEL=chrome uses an installed Chrome instead of the downloaded Chromium (handy locally).
+const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
+const failures = [];
+let next = 0;
+async function worker() {
+  const page = await browser.newPage();
+  // Don't let the offline service worker or analytics affect the check.
+  await page.context().route("**/sw.js", (r) => r.abort());
+  while (next < routes.length) {
+    const route = routes[next++];
+    const errors = [];
+    const onError = (e) => errors.push(e.message);
+    page.on("pageerror", onError);
+    try {
+      await page.goto(`${origin}${base}${route ? route + "/" : ""}`, { waitUntil: "domcontentloaded" });
+      // The h1 appears once the page's data has loaded; the skeleton has none.
+      const h1 = (await page.locator("h1").first().textContent({ timeout: 20_000 }))?.replace(/\s+/g, " ").trim() ?? "";
+      const body = await page.locator("body").innerText();
+      const want = titles.get(route);
+      if (/This page doesn.t exist/.test(h1)) errors.push("rendered the 404 page");
+      if (/couldn.t load/.test(body)) errors.push("showed the couldn't-load panel");
+      if (want && h1 !== want.replace(/\s+/g, " ")) errors.push(`h1 is "${h1}", expected "${want}"`);
+      if (!h1) errors.push("no h1");
+    } catch (e) {
+      errors.push(String(e.message ?? e).split("\n")[0]);
+    }
+    page.off("pageerror", onError);
+    if (errors.length) failures.push(`/${route}: ${errors.join("; ")}`);
+  }
+  await page.close();
+}
+await Promise.all(Array.from({ length: 6 }, worker));
+await browser.close();
+server.close();
+
+console.log(`${routes.length - failures.length} of ${routes.length} pages rendered correctly`);
+for (const f of failures) console.log(`FAIL ${f}`);
+if (process.env.GITHUB_STEP_SUMMARY) {
+  appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Site smoke test\n\n${routes.length - failures.length} of ${routes.length} pages rendered correctly.\n\n` + failures.map((f) => `- **FAIL** ${f}\n`).join(""));
+}
+if (failures.length) process.exit(1);

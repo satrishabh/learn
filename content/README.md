@@ -55,6 +55,15 @@ lessons a push changes, and for every lesson each Monday, on the versions the le
 
 Run it locally with `node scripts/check-examples.mjs --only <topic>/<lesson>`.
 
+Three more checks guard what readers see:
+
+- `scripts/check-configs.mjs` lints the Dockerfiles, Kubernetes manifests, workflows and Terraform shown in lessons,
+  and sends each manifest to a real API server (a kind cluster in CI) with `--dry-run=server`.
+- `scripts/check-kube-apply.mjs` deploys the Kubernetes lessons listed under `kubeApply` in `examples.json` and checks
+  they become ready, or fail the way a troubleshooting lesson says they should (`"expect": "image-pull-error"`).
+- `scripts/smoke-site.mjs` opens every page of the built site in a browser before each deploy; lesson and topic
+  pages must show their catalog title.
+
 ## Where this came from
 
 The content was converted on 2026-11-30 from the live site's content API, plus the content-service's bundled
