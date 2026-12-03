@@ -1019,5 +1019,22 @@
       "same kernel as the host",
       "ps lists one process"
     ]
+  },
+  "mlops/serving": {
+    "project": {
+      "borrow": {
+        "track.py": "mlops/mlflow#1"
+      },
+      "setup": [
+        "python -m pip install --quiet --disable-pip-version-check mlflow==3.18.0 scikit-learn==1.9.1",
+        "python track.py >/dev/null"
+      ],
+      "serve": {
+        "cmd": "env MLFLOW_TRACKING_URI=sqlite:///mlflow.db mlflow models serve -m \"models:/churn-model@champion\" -p 5001 --env-manager local",
+        "url": "http://127.0.0.1:5001/ping",
+        "secs": 300
+      },
+      "run": "block:1"
+    }
   }
 }
