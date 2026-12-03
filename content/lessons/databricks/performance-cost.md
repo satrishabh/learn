@@ -1,5 +1,5 @@
 **Baseline:** Databricks with Unity Catalog and Apache Spark 4 (classic or serverless compute), as documented in
-December 2026. Defaults quoted are Apache Spark's unless marked otherwise. **Prerequisites:** every earlier lesson
+December 2026; the local example uses PySpark 4.3.0. Defaults quoted are Apache Spark's unless marked otherwise. **Prerequisites:** every earlier lesson
 in this topic, especially "Apache Spark DataFrames" (shuffles and plans).
 
 ## What you will learn
@@ -50,9 +50,9 @@ classic VMs.
 - On classic compute, run workers on **spot instances** for fault-tolerant batch work; keep the driver on-demand.
 - Measure: the `system.billing.usage` table records every DBU, with the job ID and your custom tags.
 
-## Worked example
-Check a join's plan, then find the most expensive jobs of the last 30 days. This is a walkthrough: it needs a
-Databricks workspace, and the billing query needs access to system tables.
+## On Databricks
+Check a join's plan, then find the most expensive jobs of the last 30 days. This needs a Databricks workspace,
+and the billing query needs access to system tables; the worked example below runs the join part locally.
 
 ```python
 from pyspark.sql import functions as F
@@ -87,10 +87,80 @@ spark.sql("""
 
 What to look for:
 - The plan starts with `AdaptiveSparkPlan`, and shows a `BroadcastHashJoin` fed by a `BroadcastExchange` of the
-  small table (operator names start with `Photon` on Photon compute). Only the aggregation causes a shuffle
-  `Exchange`. Remove `F.broadcast` and compare.
+  small table (operator names start with `Photon` on Photon compute). Only the aggregation causes shuffle
+  `Exchange`s: two, because `countDistinct` aggregates in two steps. Remove `F.broadcast` and compare.
 - The scan of `events` carries the date filter, so files whose statistics rule out November can be skipped.
 - The billing query ranks jobs by estimated list-price cost. Your invoice may differ if you have negotiated rates.
+
+## Worked example
+The join part in Spark local mode, run with and without the broadcast hint. Automatic broadcasting is turned off
+so that only the hint decides. Install `pip install pyspark==4.3.0` (Java 17 or 21 must be installed), then save
+as `join_plans.py`:
+
+```python
+import contextlib
+import io
+import re
+
+from pyspark.sql import SparkSession, functions as F
+
+spark = (SparkSession.builder
+         .master("local[2]")
+         .config("spark.sql.shuffle.partitions", "4")
+         .config("spark.sql.autoBroadcastJoinThreshold", "-1")   # no automatic broadcast: hints decide
+         .config("spark.ui.enabled", "false")
+         .getOrCreate())
+spark.sparkContext.setLogLevel("ERROR")
+
+events = spark.sql("""SELECT * FROM VALUES
+    ('kafka', 'asha', DATE'2026-11-02'), ('kafka', 'ravi', DATE'2026-11-03'),
+    ('spark', 'asha', DATE'2026-11-04'), ('terraform', 'meera', DATE'2026-11-05'),
+    ('kafka', 'asha', DATE'2026-11-06'), ('spark', 'ravi', DATE'2026-10-30')
+    AS events(topic, user_id, event_date)""")
+topics = spark.sql("""SELECT * FROM VALUES
+    ('kafka', 'streaming'), ('spark', 'data'), ('terraform', 'infrastructure')
+    AS topics(topic, category)""")
+
+def per_category(small):
+    return (events
+        .filter(F.col("event_date") >= "2026-11-01")
+        .select("topic", "user_id")
+        .join(small.select("topic", "category"), "topic")
+        .groupBy("category")
+        .agg(F.countDistinct("user_id").alias("learners"))
+        .orderBy("category"))
+
+def operators(df):
+    """The physical operators that move or join data, in the order explain() prints them (top down)."""
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        df.explain()
+    names = [re.match(r"[\s:+*-]*(\w+)", line).group(1) for line in out.getvalue().splitlines()[1:] if line.strip()]
+    return [n for n in names if "Join" in n or "Exchange" in n]
+
+print("no hint:  ", ", ".join(operators(per_category(topics))))
+hinted = per_category(F.broadcast(topics))
+print("broadcast:", ", ".join(operators(hinted)))
+for row in hinted.collect():
+    print(f"{row.category}: {row.learners}")
+spark.stop()
+```
+
+Expected output:
+
+```text
+no hint:   Exchange, Exchange, Exchange, SortMergeJoin, Exchange, Exchange
+broadcast: Exchange, Exchange, Exchange, BroadcastHashJoin, BroadcastExchange
+data: 1
+infrastructure: 1
+streaming: 2
+```
+
+The operators are listed top down, as `explain()` prints them. Without the hint, both sides of the join are
+shuffled by `topic` (the last two `Exchange`s) so that `SortMergeJoin` can merge them. With it, the small table
+is copied to every executor once (`BroadcastExchange`) and the large side is not shuffled for the join at all.
+The three `Exchange`s in both plans come from the aggregation (two, for `countDistinct`) and the `orderBy`.
+The answer is the same either way: only the cost changes. The October event is filtered out before the join.
 
 ## Practice and self-review
 1. Run the job, open the Spark UI, and record the longest stage's median and maximum task time.
