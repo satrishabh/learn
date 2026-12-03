@@ -20,6 +20,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20 # normally about 3 minutes
     env:
       CUSTOM_DOMAIN: ${{ vars.CUSTOM_DOMAIN }}
       SITE_URL: ${{ vars.CUSTOM_DOMAIN && format('https://{0}', vars.CUSTOM_DOMAIN) || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
@@ -40,10 +41,16 @@ jobs:
       # Validates content/ (fails naming the file and field), builds data/, the app and one page per route.
       - run: npm run build:static
       # Every page must render in a real browser before anything is deployed (scripts/smoke-site.mjs).
+      # The runner image ships Google Chrome; using it skips downloading Chromium's OS packages, which stalled
+      # on the Ubuntu mirror for up to 12 minutes. Without Chrome, fall back to Playwright's own Chromium.
       - name: Smoke-test every page
         run: |
           npm i --no-save --no-audit --no-fund playwright@1.65.2
-          npx playwright install --with-deps chromium
+          if command -v google-chrome >/dev/null; then
+            export PW_CHANNEL=chrome
+          else
+            npx playwright install --with-deps chromium
+          fi
           node scripts/smoke-site.mjs
       - uses: actions/upload-pages-artifact@v5
         with:
