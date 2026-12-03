@@ -1370,7 +1370,7 @@
     "outline": [
       "orders.stream().filter(o -> o.status().equals(\"PAID\")).filter(o -> YearMonth.from(o.date()).equals(YearMonth.of(2026, 11))).",
       "collect(groupingBy(Order::customer, reducing(BigDecimal.ZERO, Order::amount, BigDecimal::add))).",
-      "Stream the map entries, sorted by comparing(Map.Entry::getValue).reversed(), thenComparing(Map.Entry::getKey).",
+      "Stream the map entries, sorted by Map.Entry.<String, BigDecimal>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey()). (comparing(Map.Entry::getValue).reversed() does not compile: with .reversed() chained on, javac has no target type to infer the entry types from.)",
       "map(e -> e.getKey() + \": \" + e.getValue()).toList() returns an unmodifiable list.",
       "Nothing runs until collect; the second pipeline runs when toList is called."
     ]
