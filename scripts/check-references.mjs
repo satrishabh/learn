@@ -48,6 +48,25 @@ for (const dir of readdirSync(lessonsDir)) {
     }
   }
 }
-console.log(`${checked} references to other lessons checked, ${problems.length} broken`);
+// The app links to practice exercises by id and lists interview tracks by topic slug (src/pages): a renamed id or
+// slug would quietly open the wrong exercise or drop a card, so both must exist in content/.
+const practiceIds = new Set(JSON.parse(readFileSync(join(root, "content/practice.json"), "utf8")).map((p) => p.id));
+const topicSlugs = new Set(topics.map((t) => t.slug));
+let siteRefs = 0;
+const pagesDir = join(root, "src/pages");
+for (const file of readdirSync(pagesDir).filter((f) => f.endsWith(".tsx"))) {
+  const src = readFileSync(join(pagesDir, file), "utf8");
+  for (const m of src.matchAll(/question(?::\s*|=)"([a-z0-9-]+)"/g)) {
+    siteRefs++;
+    if (!practiceIds.has(m[1])) problems.push(`src/pages/${file}: practice exercise "${m[1]}" does not exist`);
+  }
+  // Interview prep cards: `const details = { "<topic-slug>": { icon, area, question, outcome }, ... }`.
+  const details = src.match(/const details[^=]*=\s*\{([\s\S]*?)\n\};/);
+  for (const m of details?.[1].matchAll(/^\s{2}"([a-z0-9-]+)":\s*\{/gm) ?? []) {
+    siteRefs++;
+    if (!topicSlugs.has(m[1])) problems.push(`src/pages/${file}: interview card for topic "${m[1]}", which does not exist`);
+  }
+}
+console.log(`${checked} references to other lessons and ${siteRefs} app links to exercises and topics checked, ${problems.length} broken`);
 for (const p of problems) console.log(`BROKEN ${p}`);
 if (problems.length) process.exit(1);
