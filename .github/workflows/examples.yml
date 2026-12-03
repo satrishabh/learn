@@ -139,3 +139,5 @@ jobs:
         with:
           node-version: "24"
       - run: node scripts/check-links.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # read-only lookups of pinned actions' tags
