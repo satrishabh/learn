@@ -40,6 +40,13 @@ print(f"learned: F = {slope:.2f} * C + {intercept:.2f}")
 print(f"test MAE: {mae:.2f} degrees")
 ```
 
+Expected output:
+
+```text
+learned: F = 1.82 * C + 31.85
+test MAE: 1.21 degrees
+```
+
 You should see `learned: F = 1.82 * C + 31.85` and `test MAE: 1.21 degrees`. The model recovered the formula from examples alone, and the error is measured on readings it never saw.
 
 ## Practice and self-review

@@ -48,6 +48,13 @@ new = pd.DataFrame({"lessons_per_week": [1], "days_since_active": [45], "plan": 
 print(model.predict_proba(new)[:, 1].round(2))
 ```
 
+Expected output:
+
+```text
+0.907
+[0.93]
+```
+
 You should see a ROC-AUC near 0.907 and a churn probability near 0.93 for the new user. The unseen plan `"enterprise"` becomes all zeros instead of an error, because of `handle_unknown="ignore"`.
 
 For tabular data, gradient boosting (`HistGradientBoostingClassifier`, XGBoost or LightGBM) is a strong next step. Log each experiment's settings and scores with a tracker such as MLflow.

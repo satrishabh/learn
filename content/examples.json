@@ -794,5 +794,9 @@
   "kubernetes/troubleshooting": {"kubeApply":[{"block":2,"expect":"image-pull-error"}]},
   "llms/how-llms-work": {"pip":["numpy==2.5.5"]},
   "transformers/attention": {"pip":["numpy==2.5.5"]},
-  "transformers/architecture": {"pip":["numpy==2.5.5"]}
+  "transformers/architecture": {"pip":["numpy==2.5.5"]},
+  "machine-learning/ml-fundamentals": {"pip":["numpy==2.5.5"]},
+  "machine-learning/evaluation": {"pip":["scikit-learn==1.9.1","numpy==2.5.5","pandas==3.1.2"]},
+  "machine-learning/features-pipelines": {"pip":["scikit-learn==1.9.1","numpy==2.5.5","pandas==3.1.2"]},
+  "deep-learning/cnns-rnns": {"pip":["torch==2.15.0+cpu","scikit-learn==1.9.1","numpy==2.5.5"],"pipIndex":"https://download.pytorch.org/whl/cpu"}
 }

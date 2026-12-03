@@ -44,6 +44,16 @@ for depth in (None, 3):
     print(depth, f1_score(y_tr, tree.predict(X_tr)), f1_score(y_te, tree.predict(X_te)))
 ```
 
+Expected output:
+
+```text
+dummy: 0.944 0.0
+[0.74 0.84 0.69 0.83 0.79]
+recall: 0.5714285714285714
+None 1.0 0.8135593220338984
+3 0.7887323943661971 0.7659574468085106
+```
+
 The dummy model scores about 0.94 accuracy with recall 0.0. The five logistic regression F1 scores range from about 0.69 to 0.84, and its test recall is about 0.57. The unlimited tree has F1 1.0 on training data and about 0.81 on test data: that gap is overfitting. With `max_depth=3` the gap almost disappears.
 
 ## Practice and self-review

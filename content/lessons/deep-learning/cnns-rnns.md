@@ -39,6 +39,15 @@ out, (h, c) = lstm(seq)
 print(out.shape, h.shape)  # torch.Size([4, 15, 20]) torch.Size([1, 4, 20])
 ```
 
+Expected output:
+
+```text
+torch.Size([8, 16, 16, 16])
+448
+50348032
+torch.Size([4, 15, 20]) torch.Size([1, 4, 20])
+```
+
 The convolution needs 448 parameters (16 filters of 3x3x3 plus 16 biases); the dense layer needs over 50 million. The LSTM returns an output for every time step, plus each sequence's final hidden state.
 
 ## Practice and self-review
