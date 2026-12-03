@@ -17,8 +17,9 @@ on:
 permissions:
   contents: read
 
+# A newer push replaces an older push's run, but never cancels the weekly or on-demand full run (its own group).
 concurrency:
-  group: examples-${{ github.ref }}
+  group: examples-${{ github.ref }}-${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'full' || 'changed' }}
   cancel-in-progress: true
 
 jobs:
