@@ -135,6 +135,52 @@ const warmup = [
     question: "notification-system",
   },
 ];
+// The same rhythm for the Crack the Java AI Interview roadmap, using its tracks' exercises.
+const javaAiWarmup = [
+  {
+    title: "Functional Java",
+    detail:
+      "Design a Validator<T> that says why a sign-up failed, and compose validators the way Predicate composes.",
+    question: "jver-validator-composition",
+  },
+  {
+    title: "Modern concurrency",
+    detail:
+      "Fan out 500 blocking calls on virtual threads without exceeding the 20 the downstream service allows.",
+    question: "jver-virtual-thread-fanout",
+  },
+  {
+    title: "Spring under load",
+    detail:
+      "Stop two admins overwriting each other's price change, and tell the second one what happened.",
+    question: "spring-iv-lost-update",
+  },
+  {
+    title: "Spring AI basics",
+    detail:
+      "Turn support tickets into a typed record with ChatClient, and test it without calling a model.",
+    question: "sai-structured-triage",
+  },
+  {
+    title: "Retrieval that works",
+    detail:
+      "Explain why questions with exact error codes retrieve the wrong pages, then fix it with hybrid search.",
+    question: "sai-hybrid-retrieval",
+  },
+  {
+    title: "Prove it with evaluation",
+    detail:
+      "Design a RAG evaluation suite that runs in CI and blocks a release that makes answers worse.",
+    question: "sai-rag-eval-gate",
+  },
+  {
+    title: "Design the whole service",
+    detail:
+      "Design a RAG assistant for 30,000 employees over 1.5 million documents, with citations and access control.",
+    question: "jai-rag-service-design",
+  },
+];
+const warmups = { general: warmup, "java-ai": javaAiWarmup } as const;
 export default function InterviewPrepPage() {
   const { questions: practiceQuestions } = usePracticeQuestions();
   const { categories, error, retry } = useCatalogue();
@@ -142,10 +188,12 @@ export default function InterviewPrepPage() {
     categories ?? [],
   );
   const [day, setDay] = useState(0);
+  const [plan, setPlan] = useState<keyof typeof warmups>("general");
+  const sessions = warmups[plan];
   const category = categories?.find((c) => c.slug === "interview-preparation");
   const skill = skills.find((c) => c.slug === "interview-preparation");
   const total = category?.topics.reduce((n, t) => n + t.lessonCount, 0) ?? 0;
-  const selected = warmup[day];
+  const selected = sessions[day];
   return (
     <div className="page-stack">
       <section className="interview-intro grid overflow-hidden rounded-[24px] border border-line bg-surface lg:grid-cols-[1.1fr_.9fr]">
@@ -330,7 +378,27 @@ export default function InterviewPrepPage() {
             role="group"
             aria-label="Choose a warm-up session"
           >
-            {warmup.map((item, i) => (
+            <div className="mb-3 flex gap-2" role="group" aria-label="Choose a warm-up plan">
+              {(
+                [
+                  ["general", "General"],
+                  ["java-ai", "Java AI"],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  aria-pressed={plan === key}
+                  className={`min-h-11 flex-1 rounded-xl px-3 text-sm ${plan === key ? "bg-accent-soft font-semibold text-accent-strong" : "text-muted hover:bg-canvas"}`}
+                  onClick={() => {
+                    setPlan(key);
+                    setDay(0);
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {sessions.map((item, i) => (
               <button
                 key={item.title}
                 aria-pressed={day === i}
