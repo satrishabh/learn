@@ -29,6 +29,9 @@ jobs:
       # Maven Resolver 1.x waits up to 30 minutes for a stalled download (aether.connector.requestTimeout), longer
       # than a lesson's 10-minute limit. Give up after 60 s of silence and retry, up to 5 times.
       MAVEN_OPTS: -Daether.connector.requestTimeout=60000 -Daether.connector.http.retryHandler.count=5
+      # Maven Central rate-limits shared runners (HTTP 429), sometimes for longer than retries wait. Every mvn run
+      # in a lesson project fetches from Google's mirror of Maven Central instead (docker/maven-settings.xml).
+      MAVEN_ARGS: -s ${{ github.workspace }}/docker/maven-settings.xml
     steps:
       - uses: actions/checkout@v7
         with:
