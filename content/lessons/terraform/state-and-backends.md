@@ -75,7 +75,7 @@ moved {
 }
 ```
 
-Expected output of `terraform plan` (your `id` will differ):
+Expected output of `terraform plan`. A `local_file` id is the SHA-1 of the file's content, so yours is the same:
 
 ```text
 local_file.readme: Refreshing state... [id=44e8fd7172944c50f1f4eebae81f8bb2a64f1731]

@@ -886,5 +886,21 @@
       "Apply complete! Resources: 2 added, 0 changed, 0 destroyed.\nlocal_file.notes\nrandom_pet.suffix",
       "No changes. Your infrastructure matches the configuration."
     ]
+  },
+  "terraform/state-and-backends": {
+    "project": {
+      "files": {
+        "1": "main.tf",
+        "2": "moved.txt"
+      },
+      "setup": [
+        "terraform init -input=false -no-color >/dev/null",
+        "terraform apply -auto-approve -no-color >/dev/null && terraform state list | grep -qx 'local_file.notes'",
+        "sed -i 's/resource \"local_file\" \"notes\" {/resource \"local_file\" \"readme\" {/' main.tf",
+        "terraform plan -no-color > rename.txt; grep -q 'local_file.notes will be destroyed' rename.txt && grep -q 'local_file.readme will be created' rename.txt",
+        "cat moved.txt >> main.tf"
+      ],
+      "run": "terraform plan -no-color"
+    }
   }
 }
