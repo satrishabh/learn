@@ -20,7 +20,7 @@
         "Replaces the whole dict"
       ],
       "answer": 0,
-      "explain": "Assigning to a missing key adds it."
+      "explain": "Assigning to a key that isn't in the dict adds it, here with the value 0; assigning to an existing key replaces its value. Reading a missing key with skills[\"rust\"] raises KeyError instead."
     }
   ],
   "python/environments": [
@@ -68,7 +68,7 @@
         "A database table"
       ],
       "answer": 0,
-      "explain": "frozen=True makes instances immutable."
+      "explain": "frozen=True makes assigning to a field raise FrozenInstanceError, and with the default eq=True the class also gets __hash__, so instances can be dict keys. A mutable field value, such as a list, can still change inside."
     },
     {
       "question": "Which tool does the lesson use to check types?",
@@ -197,7 +197,7 @@
         "Updating the embeddings during training only"
       ],
       "answer": 0,
-      "explain": "The attention weights mix the value vectors."
+      "explain": "Softmax turns the scaled query-key scores into weights that sum to 1 for each query. Each output is the weighted sum of the value vectors, so a token mixes in information from the tokens it attends to."
     },
     {
       "question": "Why run several attention heads side by side?",
@@ -221,7 +221,7 @@
         "Recurrent"
       ],
       "answer": 0,
-      "explain": "Decoder-only models are used for text generation."
+      "explain": "GPT and Llama stack decoder blocks with causal (masked) self-attention, so each token sees only the tokens before it. That suits generating text one token at a time."
     },
     {
       "question": "Which architecture does the lesson list for translation and summarization?",
@@ -232,7 +232,7 @@
         "Mixture of Experts"
       ],
       "answer": 0,
-      "explain": "T5 is the encoder-decoder example."
+      "explain": "The encoder reads the whole input with bidirectional attention, and the decoder writes the output while attending to it through cross-attention. That fits tasks that map one text to another; T5 is the lesson's example."
     },
     {
       "question": "Why are positional encodings such as RoPE needed?",
@@ -385,7 +385,7 @@
         "Retrieve documents"
       ],
       "answer": 0,
-      "explain": "Next-token prediction, then alignment."
+      "explain": "Pre-training predicts the next token over huge text corpora, which is how the model picks up grammar, facts and patterns. Following instructions comes later, from tuning on examples and human preferences."
     },
     {
       "question": "What happens after pre-training to make an LLM follow instructions?",
@@ -396,7 +396,7 @@
         "Tokenization"
       ],
       "answer": 0,
-      "explain": "The lesson names instruction tuning and RLHF."
+      "explain": "Instruction tuning trains on example instructions with good answers; RLHF, reinforcement learning from human feedback, then rewards the answers people prefer. Together they turn a text predictor into an assistant."
     }
   ],
   "llms/prompting": [
@@ -409,7 +409,7 @@
         "Ask the model to ignore attackers"
       ],
       "answer": 0,
-      "explain": "Keep instructions and untrusted input clearly apart."
+      "explain": "The model can't reliably tell your instructions from text it is asked to read. Delimit untrusted input, tell the model to treat it as data, and don't give it tools the untrusted text could misuse; no prompt removes the risk completely."
     },
     {
       "question": "What should you do with structured JSON output?",
@@ -420,7 +420,7 @@
         "Ask for it only in examples"
       ],
       "answer": 0,
-      "explain": "Ask for JSON and validate it."
+      "explain": "A model can return invalid JSON, missing fields or the wrong types. Parse the output, validate it against a schema, and retry or fail cleanly; structured-output modes reduce the need to check but don't remove it."
     },
     {
       "question": "What does treating prompts like code mean?",
@@ -431,7 +431,7 @@
         "Keep them secret"
       ],
       "answer": 0,
-      "explain": "Version prompts and test them."
+      "explain": "A small change in wording can change the output. Keep prompts in version control, run each change against a fixed set of test inputs before shipping, and record which version produced each answer."
     }
   ],
   "llms/embeddings-rag": [
@@ -479,7 +479,7 @@
         "Avoid evaluation"
       ],
       "answer": 0,
-      "explain": "Agents call tools in a loop."
+      "explain": "An agent lets the model pick a tool, read the result and decide the next step, repeating until it can answer. Every step costs tokens and time, so cap the number of steps."
     },
     {
       "question": "Which of these does the lesson list for running agents in production?",
@@ -490,7 +490,7 @@
         "Skipping output validation"
       ],
       "answer": 0,
-      "explain": "Guardrails, cost control, observability and CI evals."
+      "explain": "Agents can regress whenever a prompt, tool or model changes. An evaluation set that runs in CI catches that before release, alongside guardrails, cost limits and tracing in production."
     }
   ],
   "llms/build-rag-app": [
