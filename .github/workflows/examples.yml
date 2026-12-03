@@ -53,8 +53,8 @@ jobs:
             scripts/example-projects/spring-boot/pom.xml
             content/examples.json
       # Terraform lessons that use the local provider are applied for real (no cloud account needed),
-      # Prometheus recording rules are unit-tested with promtool, and Helm charts are linted and rendered.
-      - name: Install Terraform, promtool and Helm (checked against their published checksums)
+      # Prometheus recording rules are unit-tested with promtool, and Helm charts and Kustomize overlays are rendered.
+      - name: Install Terraform, promtool, Helm and kubectl (checked against their published checksums)
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/bin" && cd "$RUNNER_TEMP/bin"
@@ -71,6 +71,10 @@ jobs:
           curl -fsSLO https://get.helm.sh/helm-v4.3.2-linux-amd64.tar.gz.sha256sum
           sha256sum -c helm-v4.3.2-linux-amd64.tar.gz.sha256sum
           tar -xzf helm-v4.3.2-linux-amd64.tar.gz --strip-components=1 linux-amd64/helm
+          # kubectl pinned (not the runner's own), so `kubectl kustomize` output matches the lessons' Kustomize 5.8.
+          curl -fsSLO https://dl.k8s.io/release/v1.37.3/bin/linux/amd64/kubectl
+          echo "$(curl -fsSL https://dl.k8s.io/release/v1.37.3/bin/linux/amd64/kubectl.sha256)  kubectl" | sha256sum -c -
+          chmod +x kubectl
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - name: Changed lessons only
         if: github.event_name == 'push' || github.event_name == 'pull_request'

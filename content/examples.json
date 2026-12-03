@@ -991,5 +991,13 @@
       },
       "run": "bash chart-demo.sh"
     }
+  },
+  "helm-gitops/helm-vs-kustomize": {
+    "project": {
+      "files": {
+        "1": "overlay-demo.sh"
+      },
+      "run": "bash overlay-demo.sh"
+    }
   }
 }
