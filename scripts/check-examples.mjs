@@ -160,6 +160,12 @@ async function check(key, ex, spec) {
     (text, r) => text.split("\n").filter((l) => !new RegExp(r).test(l)).join("\n"), ex.expected ?? "");
   // "stderr": true for an example whose lesson shows what it writes to stderr after its normal output.
   const actual = spec.stderr ? result.stdout.replace(/\n*$/, "\n") + result.stderr : result.stdout;
+  // "contains": [...] for training runs whose numbers move with the CPU (the lesson says so): the example must run
+  // and print each of these, but its numbers aren't compared.
+  if (spec.contains) {
+    const missing = spec.contains.filter((s) => !actual.includes(s));
+    return missing.length ? { ok: false, why: `output lacks: ${missing.join(" | ")}` } : { ok: true };
+  }
   const cmp = compare(expected, actual, spec.ignore);
   if (!cmp.ok) {
     const at = cmp.exp.findIndex((l, i) => l !== cmp.act[i]);
