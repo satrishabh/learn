@@ -8,10 +8,13 @@ on:
 permissions:
   contents: read
 
-# Maven Central answers shared runners with 429 Too Many Requests at times. Maven Resolver 1.x gives up after 3
-# retries 5 s apart; retry 6 times from 10 s, and give up on a stalled download after 60 s instead of 30 minutes.
+# Maven Central answers shared runners with 429 Too Many Requests, sometimes for longer than any retry waits. Fetch
+# from Google's mirror of Maven Central (docker/maven-settings.xml, also used by the image build); retry 6 times from
+# 10 s instead of Maven Resolver 1.x's 3 times, 5 s apart; and give up on a stalled download after 60 s, not 30 min.
+# MAVEN_ARGS (Maven 3.9+) is added to every mvn command line.
 env:
   MAVEN_OPTS: -Daether.connector.http.retryHandler.count=6 -Daether.connector.http.retryHandler.interval=10000 -Daether.connector.requestTimeout=60000
+  MAVEN_ARGS: -s ${{ github.workspace }}/docker/maven-settings.xml
 
 jobs:
   frontend:
