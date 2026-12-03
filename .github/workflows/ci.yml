@@ -12,6 +12,7 @@ jobs:
   frontend:
     # The web app is the repo root.
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -25,6 +26,7 @@ jobs:
 
   auth-service:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: services/auth-service
@@ -40,6 +42,7 @@ jobs:
 
   progress-service:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: services/progress-service
@@ -52,6 +55,7 @@ jobs:
 
   content-service:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: services/content-service
@@ -66,6 +70,7 @@ jobs:
 
   core:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: services/core
@@ -81,6 +86,7 @@ jobs:
 
   secret-scan:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
@@ -95,6 +101,7 @@ jobs:
   image:
     # Builds the all-in-one image exactly as Kaniko does, so a broken Dockerfile fails here instead of at deploy.
     runs-on: ubuntu-latest
+    timeout-minutes: 25 # builds and smoke-tests the server image; normally about 4 minutes
     needs: [frontend, auth-service, progress-service, content-service, core]
     steps:
       - uses: actions/checkout@v7
