@@ -22,8 +22,9 @@ system or a thread pool. If you understand that model, you can predict behaviour
 
 Node and TypeScript both move fast, and an answer that was right five years ago can now be wrong.
 
-- **Node 24** is a Long-Term Support (LTS) line. Teams usually run an LTS line in production. Say which version
-  you mean when it matters.
+- **Node 24** is a Long-Term Support (LTS) line: in maintenance since 20 October 2026 and supported until 30 April
+  2028. Node 26 became the active LTS line on 28 October 2026, and odd-numbered releases never become LTS. Teams
+  usually run an LTS line in production. Say which version you mean when it matters.
 - **Built-in tools that replaced packages:** `fetch`, `AbortController`, the `node:test` test runner,
   `node --watch`, and `node --env-file` for loading a `.env` file.
 - **TypeScript in Node:** Node 24 runs `.ts` files directly by **stripping** the types. It does not check them.
