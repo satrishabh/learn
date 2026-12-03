@@ -832,5 +832,6 @@
       "run": "java -cp \"out$(node -e 'process.stdout.write(require(\"path\").delimiter)')lib/*\" LessonCountsTest"
     }
   },
-  "databricks/spark-basics": {"pip":["pyspark==4.3.0"]}
+  "databricks/spark-basics": {"pip":["pyspark==4.3.0"]},
+  "databricks/structured-streaming": {"pip":["pyspark==4.3.0"]}
 }

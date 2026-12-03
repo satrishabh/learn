@@ -1,5 +1,5 @@
 **Baseline:** Databricks with Unity Catalog, on Databricks Runtime with Apache Spark 4 or serverless compute, as
-documented in December 2026. Pipelines use the `pyspark.pipelines` Python API. **Prerequisites:** "Delta Lake and
+documented in December 2026; the local example uses PySpark 4.3.0. Pipelines use the `pyspark.pipelines` Python API. **Prerequisites:** "Delta Lake and
 the medallion architecture" and "Unity Catalog, workflows and ML" in this topic.
 
 ## What you will learn
@@ -66,9 +66,10 @@ def silver_events():
     return spark.readStream.table("bronze_events")
 ```
 
-## Worked example
-Bronze and Silver for the progress service's events, as two `availableNow` streams in a scheduled job. This is
-a walkthrough: it needs a Databricks workspace with a `main` catalog and the volumes shown.
+## The Databricks job
+Bronze and Silver for the progress service's events, as two `availableNow` streams in a scheduled job. It needs
+a Databricks workspace with a `main` catalog and the volumes shown; the worked example below runs the Silver
+logic on your machine.
 
 ```python
 from pyspark.sql import functions as F
@@ -113,6 +114,89 @@ What to check after the first run:
   already hold every file and offset.
 - Drop a file with an extra field into the landing folder. The bronze stream fails once with
   `UnknownFieldException`; the retry picks up the new column.
+
+## Worked example
+The Silver stream's logic in Spark local mode, with the plain `json` file source in place of Auto Loader and a
+`foreachBatch` sink in place of a table. It runs three times, like three runs of a scheduled job, sharing one
+checkpoint. Install `pip install pyspark==4.3.0` (Java 17 or 21 must be installed; on Windows, Spark also needs
+Hadoop's native `winutils`), then save as `stream_runs.py`:
+
+```python
+import json
+import os
+import shutil
+
+from pyspark.sql import SparkSession, functions as F
+
+spark = (SparkSession.builder
+         .master("local[2]")
+         .config("spark.sql.shuffle.partitions", "2")
+         .config("spark.ui.enabled", "false")
+         .getOrCreate())
+spark.sparkContext.setLogLevel("ERROR")
+
+LANDING, CHECKPOINT = "landing", "checkpoint"
+for d in (LANDING, CHECKPOINT):
+    shutil.rmtree(d, ignore_errors=True)
+os.makedirs(LANDING)
+
+def land(name, events):
+    """Write one JSON Lines file, as an upstream service would drop it in the landing folder."""
+    with open(os.path.join(LANDING, name), "w") as f:
+        for e in events:
+            f.write(json.dumps(e) + "\n")
+
+written = []
+
+def write_batch(batch, batch_id):
+    """The sink: a real job would MERGE into a table here. This one collects the rows to print them."""
+    written.extend(batch.collect())
+
+def run(label):
+    """One scheduled run: process every file not yet in the checkpoint, then stop."""
+    written.clear()
+    silver = (spark.readStream
+        .schema("event_id STRING, user_id STRING, event STRING, event_ts STRING")
+        .json(LANDING)
+        .filter(F.col("user_id").isNotNull())
+        .withColumn("event_ts", F.col("event_ts").cast("timestamp"))
+        .withWatermark("event_ts", "1 hour")
+        .dropDuplicatesWithinWatermark(["event_id"]))
+    query = (silver.writeStream
+        .foreachBatch(write_batch)
+        .option("checkpointLocation", CHECKPOINT)
+        .trigger(availableNow=True)
+        .start())
+    query.awaitTermination()
+    rows = sorted(written, key=lambda r: r.event_id)
+    print(f"{label}: " + (", ".join(f"{r.event_id} {r.user_id}" for r in rows) or "no new rows"))
+
+land("part-1.json", [
+    {"event_id": "e1", "user_id": "asha", "event": "lesson_complete", "event_ts": "2026-12-03 10:00:00"},
+    {"event_id": "e2", "user_id": "ravi", "event": "lesson_start", "event_ts": "2026-12-03 10:05:00"},
+    {"event_id": "e2", "user_id": "ravi", "event": "lesson_start", "event_ts": "2026-12-03 10:05:00"},
+    {"event_id": "e3", "user_id": None, "event": "lesson_start", "event_ts": "2026-12-03 10:06:00"}])
+run("run 1")
+run("run 2, no new files")
+land("part-2.json", [
+    {"event_id": "e2", "user_id": "ravi", "event": "lesson_start", "event_ts": "2026-12-03 10:05:00"},
+    {"event_id": "e4", "user_id": "meera", "event": "lesson_complete", "event_ts": "2026-12-03 10:20:00"}])
+run("run 3, one new file")
+spark.stop()
+```
+
+Expected output:
+
+```text
+run 1: e1 asha, e2 ravi
+run 2, no new files: no new rows
+run 3, one new file: e4 meera
+```
+
+Run 1 drops `e3` (no user) and the second copy of `e2` in the same file. Run 2 finds nothing new: the checkpoint
+already lists `part-1.json` as processed. Run 3 reads only `part-2.json`, and the `e2` in it is dropped too,
+because the deduplication state in the checkpoint still holds `e2`: its event time is within the 1-hour
+watermark.
 
 ## Practice and self-review
 1. Why does `awaitTermination()` matter here, given that silver reads what bronze writes?
