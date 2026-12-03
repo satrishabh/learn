@@ -423,5 +423,37 @@
       "(1 row)",
       "could not translate host name \"lesson-db\""
     ]
+  },
+  "docker/dockerfile": {
+    "project": {
+      "files": {
+        "1": "server.js",
+        "2": "Dockerfile"
+      },
+      "write": {
+        ".dockerignore": "node_modules\n.git\n.env\n"
+      },
+      "setup": [
+        "npm init -y >/dev/null && npm install --silent",
+        "docker build -t lesson-myapp-basic:1.0 ."
+      ],
+      "run": "docker run --rm -d --name lesson-myapp-basic -p 3000:3000 lesson-myapp-basic:1.0 >/dev/null; for i in $(seq 1 30); do curl -fsS localhost:3000 && break; sleep 1; done; start=$(date +%s); docker stop lesson-myapp-basic >/dev/null; [ $(( $(date +%s) - start )) -lt 5 ] && echo 'stopped quickly'"
+    },
+    "contains": [
+      "hello from a container",
+      "stopped quickly"
+    ]
+  },
+  "docker/compose": {
+    "project": {
+      "files": {
+        "1": "compose.yaml"
+      },
+      "run": "docker compose -p lesson up -d --wait >/dev/null 2>&1; docker compose -p lesson ps --format '{{.Service}} {{.Health}}'; docker compose -p lesson exec -T db psql -U postgres -tAc 'select version();'; docker compose -p lesson down -v >/dev/null 2>&1"
+    },
+    "contains": [
+      "db healthy",
+      "PostgreSQL 16"
+    ]
   }
 }
