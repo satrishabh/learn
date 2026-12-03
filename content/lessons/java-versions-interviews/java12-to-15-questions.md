@@ -63,7 +63,7 @@ It finds the smallest indentation among the non-blank content lines and the clos
 ## Intermediate questions
 
 **Q: Is a switch expression over an enum safe if someone adds a constant?**
-Safer than a statement. If the switch has no `default`, adding a constant makes the expression non-exhaustive and the next compile fails, pointing at every place to update. Code compiled against the old enum throws at run time on the new constant, rather than skipping it. Adding a `default` removes that compile-time check, so leave it out when you want it.
+Safer than a statement. If the switch has no `default`, adding a constant makes the expression non-exhaustive and the next compile fails, pointing at every place to update. Code compiled against the old enum throws at run time on the new constant, rather than skipping it. Which error depends on the class-file version it was compiled for: `IncompatibleClassChangeError` for Java 14 to 20 (JEP 361), and `MatchException` from Java 21 (JEP 441). Adding a `default` removes that compile-time check, so leave it out when you want it.
 
 **Q: Why might you turn helpful NPE messages off?**
 They include code details such as field and method names. If an application echoes `exception.getMessage()` to users, an attacker learns about internal structure. The fix is to stop sending raw exception messages to clients; the flag `-XX:-ShowCodeDetailsInExceptionMessages` exists if you can't.
