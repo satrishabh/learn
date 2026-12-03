@@ -11,7 +11,7 @@ Java 21 is the LTS that most "modern Java" questions are about. Its headline fea
 | 18 | `@snippet` code in Javadoc | 413 |
 | 18 | Core reflection reimplemented with method handles | 416 |
 | 18 | Finalization deprecated for removal | 421 |
-| 19, 20 | Previews: virtual threads, record patterns, pattern matching for `switch`, structured concurrency | 425, 405, 427, 428 |
+| 19, 20 | Previews: virtual threads, record patterns, pattern matching for `switch`; incubator: structured concurrency | 425, 405, 427; 428 |
 | 21 | **Virtual threads** | 444 |
 | 21 | **Record patterns** | 440 |
 | 21 | **Pattern matching for `switch`** | 441 |
