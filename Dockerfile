@@ -5,9 +5,11 @@
 
 # ---------- content-service (Java / Spring Boot) ----------
 FROM maven:3.9-eclipse-temurin-21 AS content
-# Maven Central answers shared CI runners with 429 Too Many Requests at times. Maven Resolver 1.x retries 3 times,
-# 5 s x 1, 2, 3 apart, by default; retry 6 times from 10 s instead (it obeys Retry-After when the server sends one).
+# Maven Central answers shared CI runners with 429 Too Many Requests, sometimes for longer than any retry waits.
+# Fetch from Google's mirror of Maven Central (docker/maven-settings.xml), and retry 6 times from 10 s apart
+# instead of Maven Resolver 1.x's default 3 times, 5 s apart (Retry-After is still obeyed).
 ENV MAVEN_OPTS="-Daether.connector.http.retryHandler.count=6 -Daether.connector.http.retryHandler.interval=10000"
+COPY docker/maven-settings.xml /root/.m2/settings.xml
 WORKDIR /src
 COPY services/content-service/pom.xml .
 RUN mvn -q -B dependency:go-offline
@@ -17,6 +19,7 @@ RUN mvn -q -B -DskipTests package
 # ---------- Sarvaikam Core (Java / Spring Modulith) ----------
 FROM maven:3.9-eclipse-temurin-21 AS core
 ENV MAVEN_OPTS="-Daether.connector.http.retryHandler.count=6 -Daether.connector.http.retryHandler.interval=10000"
+COPY docker/maven-settings.xml /root/.m2/settings.xml
 WORKDIR /src
 COPY services/core/pom.xml .
 RUN mvn -q -B dependency:go-offline
