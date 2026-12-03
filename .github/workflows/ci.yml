@@ -105,7 +105,18 @@ jobs:
     needs: [frontend, auth-service, progress-service, content-service, core]
     steps:
       - uses: actions/checkout@v7
-      - run: docker build -t sarvaikam:ci .
+      # Maven Central sometimes answers 429 (Too Many Requests) to shared runners. Stages that built are cached,
+      # so a retry only redoes the one that failed.
+      - name: Build the image
+        run: |
+          for attempt in 1 2 3; do
+            docker build -t sarvaikam:ci . && exit 0
+            if [ "$attempt" -lt 3 ]; then
+              echo "::warning::docker build failed on attempt $attempt; retrying in $((attempt * 30)) s"
+              sleep $((attempt * 30))
+            fi
+          done
+          exit 1
       # Boots the image (no database needed for these checks): the entrypoint validates the nginx config, known
       # app routes return 200, unknown paths a real 404 with the app shell, and access logs are Cloud Logging JSON.
       - name: Smoke-test the image
