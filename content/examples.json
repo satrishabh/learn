@@ -318,7 +318,14 @@
       "run": "block:2"
     }
   },
-  "python/environments": { "skip": "its output depends on whether a virtual environment is active" },
+  "python/environments": {
+    "project": {
+      "files": {
+        "1": "where.py"
+      },
+      "run": "${PYTHON:-python3} -I where.py && ${PYTHON:-python3} -m venv .venv >/dev/null && .venv/bin/pip install --quiet --disable-pip-version-check requests==2.34.2 && .venv/bin/python where.py"
+    }
+  },
   "python/typing-testing": {
     "project": {
       "files": {
