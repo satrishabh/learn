@@ -151,9 +151,15 @@ async function check(key, ex, spec) {
     const jars = [];
     for (const coord of spec.maven ?? []) jars.push(await mavenJar(coord));
     const cp = [...jars, "out"].join(isWin ? ";" : ":");
-    const c = run(bin.javac, ["--release", "21", "-proc:none", "-d", "out", "-cp", cp, ex.file], dir);
+    // "jdk": 25 for a lesson about a newer release: that JDK comes from JAVA_HOME_25_X64 (what actions/setup-java
+    // sets when it installs several versions) or JAVA_HOME_25; the default is the JDK on PATH, at release 21.
+    const home = spec.jdk ? process.env[`JAVA_HOME_${spec.jdk}_X64`] ?? process.env[`JAVA_HOME_${spec.jdk}`] : undefined;
+    if (spec.jdk && !home) return { ok: false, why: `needs JDK ${spec.jdk}: set JAVA_HOME_${spec.jdk}_X64 or JAVA_HOME_${spec.jdk}` };
+    const javac = home ? join(home, "bin", "javac") : bin.javac;
+    const java = home ? join(home, "bin", "java") : bin.java;
+    const c = run(javac, ["--release", String(spec.jdk ?? 21), "-proc:none", "-d", "out", "-cp", cp, ex.file], dir);
     if (c.code !== 0) return { ok: false, why: `javac: ${(c.stderr + c.stdout).slice(0, 600)}` };
-    result = run(bin.java, ["-cp", cp, ...(spec.javaArgs ?? []), ex.javaClass, ...(spec.args ?? [])], dir);
+    result = run(java, ["-cp", cp, ...(spec.javaArgs ?? []), ex.javaClass, ...(spec.args ?? [])], dir);
   }
   const wantCode = spec.exitCode ?? 0;
   if (result.code !== wantCode) return { ok: false, why: `exit code ${result.code}, expected ${wantCode}\n${result.stderr.slice(-800)}` };
