@@ -55,29 +55,54 @@ Kafka 4.2 also added **share groups**, which let several consumers read one part
 per-event acknowledgement. Use them only when the order of events doesn't matter.
 
 ## Worked example
-A tour with the command-line tools in the official Docker image. This is a walkthrough: no output is shown.
+A tour with the command-line tools in the official Docker image. Each tool runs inside the container through
+`docker exec`. Save as `tour.sh` and run `bash tour.sh`:
 
 ```bash
-docker run -d --name kafka -p 9092:9092 apache/kafka:4.4.0
-docker exec -it kafka bash
-cd /opt/kafka/bin
+docker run -d --name kafka -p 9092:9092 apache/kafka:4.4.0 >/dev/null
+until docker exec kafka /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1; do
+  sleep 2    # wait until the broker answers
+done
+BIN=/opt/kafka/bin
 
-./kafka-topics.sh --bootstrap-server localhost:9092 --create --topic lesson-completed --partitions 3
-./kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic lesson-completed
+docker exec kafka $BIN/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic lesson-completed --partitions 3
+docker exec kafka $BIN/kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic lesson-completed
 
 # Five events, as key:value
 printf 'user-7:lesson-10\nuser-8:lesson-10\nuser-7:lesson-11\nuser-9:lesson-20\nuser-7:lesson-12\n' |
-  ./kafka-console-producer.sh --bootstrap-server localhost:9092 --topic lesson-completed \
+  docker exec -i kafka $BIN/kafka-console-producer.sh --bootstrap-server localhost:9092 --topic lesson-completed \
     --reader-property parse.key=true --reader-property key.separator=:
 
 # Read them as the "stats" group, showing each event's partition and offset
-./kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic lesson-completed \
-  --group stats --from-beginning --timeout-ms 10000 \
+docker exec kafka $BIN/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic lesson-completed \
+  --group stats --from-beginning --timeout-ms 15000 \
   --formatter-property print.key=true --formatter-property print.partition=true \
-  --formatter-property print.offset=true
+  --formatter-property print.offset=true 2>/dev/null
 
-./kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group stats
+docker exec kafka $BIN/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group stats
 ```
+
+After `Created topic lesson-completed.` and the topic description, the consumer and the group description print
+(events from different partitions can come in another order):
+
+```text
+Partition:2	Offset:0	user-7	lesson-10
+Partition:2	Offset:1	user-7	lesson-11
+Partition:2	Offset:2	user-9	lesson-20
+Partition:2	Offset:3	user-7	lesson-12
+Partition:0	Offset:0	user-8	lesson-10
+
+GROUP           TOPIC            PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+stats           lesson-completed 0          1               1               0               -               -               -
+stats           lesson-completed 1          0               0               0               -               -               -
+stats           lesson-completed 2          4               4               0               -               -               -
+```
+
+The partitions are the same on every machine: the Java producer that the console tool uses hashes each key with
+murmur2, so `user-7` and `user-9` both land on partition 2 of three, and `user-8` on partition 0. The consumer
+stops when no event arrives for 15 seconds; `2>/dev/null` hides its log, which ends with a `TimeoutException`
+because that is how `--timeout-ms` ends it, not because anything failed. Remove the container with
+`docker rm -f kafka`.
 
 What to look for:
 - `--describe` lists three partitions. On one broker each has `ReplicationFactor: 1`, and the same broker is

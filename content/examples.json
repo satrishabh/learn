@@ -952,5 +952,28 @@
       ],
       "run": "cd infra && for env in dev prod; do terraform -chdir=envs/$env apply -auto-approve -no-color | sed -n '/: Creating/,$p' | sed 's/after [0-9]*s /after 0s /' || exit 1; done"
     }
+  },
+  "kafka/core-concepts": {
+    "project": {
+      "files": {
+        "1": "tour.sh"
+      },
+      "setup": [
+        "docker rm -f kafka >/dev/null 2>&1; true"
+      ],
+      "run": "bash tour.sh; status=$?; docker rm -f kafka >/dev/null; exit $status"
+    },
+    "contains": [
+      "Created topic lesson-completed.",
+      "PartitionCount: 3\tReplicationFactor: 1",
+      "Partition:2\tOffset:0\tuser-7\tlesson-10",
+      "Partition:2\tOffset:1\tuser-7\tlesson-11",
+      "Partition:2\tOffset:2\tuser-9\tlesson-20",
+      "Partition:2\tOffset:3\tuser-7\tlesson-12",
+      "Partition:0\tOffset:0\tuser-8\tlesson-10",
+      "stats           lesson-completed 0          1               1               0               -",
+      "stats           lesson-completed 1          0               0               0               -",
+      "stats           lesson-completed 2          4               4               0               -"
+    ]
   }
 }
