@@ -25,6 +25,10 @@ jobs:
   examples:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      # Maven Resolver 1.x waits up to 30 minutes for a stalled download (aether.connector.requestTimeout), longer
+      # than a lesson's 10-minute limit. Give up after 60 s of silence and retry, up to 5 times.
+      MAVEN_OPTS: -Daether.connector.requestTimeout=60000 -Daether.connector.http.retryHandler.count=5
     steps:
       - uses: actions/checkout@v7
         with:
