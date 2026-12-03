@@ -42,6 +42,15 @@ print(weights.round(2))
 print(out.shape)
 ```
 
+Expected output:
+
+```text
+[[0.38 0.3  0.32]
+ [0.32 0.21 0.47]
+ [0.05 0.01 0.94]]
+(3, 4)
+```
+
 The weight matrix's first row is `[0.38 0.3 0.32]` and its last is `[0.05 0.01 0.94]`, so the third token mostly attends to itself. Rows sum to 1; `out` has shape `(3, 4)`.
 
 ## Practice and self-review

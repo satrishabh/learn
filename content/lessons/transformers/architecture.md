@@ -42,6 +42,13 @@ print(np.allclose(attend(a).mean(axis=0), attend(b).mean(axis=0)))
 print(np.allclose(attend(a + pe).mean(axis=0), attend(b + pe).mean(axis=0)))
 ```
 
+Expected output:
+
+```text
+True
+False
+```
+
 You should see `True`, then `False`: only positional encodings tell the sentences apart.
 
 ## Practice and self-review

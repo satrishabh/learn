@@ -42,6 +42,15 @@ p = next_token_probs(logits, 2.0)
 print([vocab[i] for i in rng.choice(len(vocab), size=8, p=p)])
 ```
 
+Expected output:
+
+```text
+0.2 [1. 0. 0. 0. 0.]
+1.0 [0.899 0.074 0.016 0.01  0.001]
+2.0 [0.642 0.184 0.087 0.068 0.019]
+['Paris', 'Paris', 'Paris', 'Paris', 'Lyon', 'a', 'Paris', 'Lyon']
+```
+
 At 0.2, "Paris" gets almost all the probability; at 1.0 about 0.90; at 2.0 about 0.64. Samples at 2.0 are mostly, not always, "Paris".
 
 ## Practice and self-review

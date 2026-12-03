@@ -50,6 +50,13 @@ for raw in ('{"category": "bug", "priority": 1, "summary": "Player crashes"}',
         print("rejected:", err)
 ```
 
+Expected output:
+
+```text
+{'category': 'bug', 'priority': 1, 'summary': 'Player crashes'}
+rejected: bad or missing field: priority
+```
+
 You should see the first ticket as a dictionary and `rejected: bad or missing field: priority` for the second. Broken JSON raises `JSONDecodeError`, a `ValueError`, so it is rejected too.
 
 ## Practice and self-review

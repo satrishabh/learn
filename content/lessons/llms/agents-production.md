@@ -47,6 +47,14 @@ def run_agent(question):
 print(run_agent("How far am I in the LLMs topic?"))
 ```
 
+Expected output:
+
+```text
+trace 0 {"tool": "get_progress", "args": {"topic": "llms"}}
+trace 1 {"answer": "You are 40% through the LLMs topic."}
+You are 40% through the LLMs topic.
+```
+
 You should see two trace lines, the tool call then the answer, followed by `You are 40% through the LLMs topic.`
 
 ## Practice and self-review

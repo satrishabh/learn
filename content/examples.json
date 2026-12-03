@@ -791,5 +791,8 @@
   "kubernetes/config-secrets": {"kubeApply":[{"block":2,"before":1,"expect":"ready"}]},
   "kubernetes/storage": {"kubeApply":[{"block":2,"expect":"ready"}]},
   "kubernetes/rbac-security": {"kubeApply":[{"block":3,"expect":"ready"}]},
-  "kubernetes/troubleshooting": {"kubeApply":[{"block":2,"expect":"image-pull-error"}]}
+  "kubernetes/troubleshooting": {"kubeApply":[{"block":2,"expect":"image-pull-error"}]},
+  "llms/how-llms-work": {"pip":["numpy==2.5.5"]},
+  "transformers/attention": {"pip":["numpy==2.5.5"]},
+  "transformers/architecture": {"pip":["numpy==2.5.5"]}
 }
