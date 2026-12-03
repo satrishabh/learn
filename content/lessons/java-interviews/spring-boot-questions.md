@@ -77,7 +77,8 @@ The interview favourites follow from this:
 - Validate request bodies with `@Valid` and Bean Validation annotations, and return 400 with field errors.
 - **Test slices** start only part of the context: `@WebMvcTest` for controllers, `@DataJpaTest` for
   repositories. `@SpringBootTest` starts everything; use it for a few integration tests, ideally against a real
-  database in Testcontainers. Replace beans with `@MockitoBean` (`@MockBean` is deprecated since Boot 3.4).
+  database in Testcontainers. Replace beans with `@MockitoBean`: `@MockBean` was deprecated for removal in Boot
+  3.4 and is gone in Boot 4.
 
 ## Worked example: why self-invocation skips the proxy
 
