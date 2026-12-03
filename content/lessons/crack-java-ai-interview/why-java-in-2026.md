@@ -15,7 +15,7 @@ Interviewers notice when a candidate calls a preview feature "final". Check each
 | Virtual threads | 444 (JDK 21), 491 (JDK 24) | Final. JEP 491 stops `synchronized` from pinning a virtual thread to its carrier |
 | Scoped values | 506 (JDK 25) | Final |
 | Structured concurrency | 505, 525, 533 (previews in 25, 26, 27); 543 | Still a preview API in JDK 27. JEP 543, integrated for JDK 28, makes it final without further change |
-| Leyden: the AOT cache | 483 (24), 514 and 515 (25), 516 (26), 544 | Final: class loading and linking, one-step `-XX:AOTCacheOutput`, method profiles, and use with any GC including ZGC. JEP 544 (compiled code in the cache) is targeted to JDK 28 |
+| Leyden: the AOT cache | 483 (24), 514 and 515 (25), 516 (26), 544 | Final: class loading and linking, one-step `-XX:AOTCacheOutput`, method profiles, and use with any GC including ZGC. JEP 544 (compiled code in the cache) is integrated for JDK 28 |
 | Compact object headers | 450 (24), 519 (25), 534 (27) | Experimental in 24, a product option in 25, the default in 27. Headers shrink from 96 to 64 bits on 64-bit platforms |
 | Garbage collectors | 439 (21), 474 (23), 490 (24), 523 (27) | ZGC is generational only. JEP 523 makes G1 the default in all environments |
 | Panama | 454 (22), 537 (27), 548 | The Foreign Function & Memory API is final. The Vector API is in its twelfth incubator in JDK 27, the thirteenth is targeted to 28, and it stays incubating until Valhalla features reach preview |
@@ -111,7 +111,7 @@ Measure time-to-ready and the first-minute p99 under the real autoscaling patter
 AOT cache in CI, keep a minimum replica count, or build a native image and run the test suite against it.
 
 **Q: A colleague says "Valhalla shipped, so our records are now value objects." Respond.**
-Not as of December 2026. JEP 401 is a preview targeted to JDK 28. Records still have identity, and nothing changes
+Not as of December 2026. JEP 401 is a preview, integrated for JDK 28 (due in March 2027). Records still have identity, and nothing changes
 without opting in to preview features. Value classes would be declared differently, and `==` semantics change.
 
 ## Worked example
