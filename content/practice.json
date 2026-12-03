@@ -2840,7 +2840,7 @@
     ],
     "outline": [
       "Inventory the old VM: packages, services, config files, cron jobs and listening ports. Commit what you find to the repository.",
-      "Write a Packer template that installs Java and the OS packages on Debian 12, and run packer init and packer build to produce a versioned image.",
+      "Write a Packer template that installs Java and the OS packages on Debian 13 (the debian-13 image family the lessons use), and run packer init and packer build to produce a versioned image.",
       "Write user data that starts with #cloud-config, writes the environment's config file and starts the service. Test it with Multipass and cloud-init status --wait.",
       "Launch the new VM from the image with no external IP, and allow tcp:22 only from 35.235.240.0/20. Connect with gcloud compute ssh --tunnel-through-iap.",
       "Switch traffic once health checks pass, keep the old VM briefly for rollback, then delete it. Create future VMs with Terraform."
