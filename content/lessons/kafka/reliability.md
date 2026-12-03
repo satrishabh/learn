@@ -55,10 +55,10 @@ schema can still read old events: add fields with defaults, and never rename a f
 A **poison event** that always fails blocks its partition, because offsets advance in order. After a few
 retries, write it to a **dead-letter topic** (`lesson-completed.dlq`) with the error in headers, and move on.
 
-## Worked example
+## The service loop
 A consume-transform-produce loop for the stats service: it reads `lesson-completed` and writes `lesson-stats`
-with exactly-once semantics inside Kafka. This is a walkthrough: the code compiles against `kafka-clients` 4.4,
-but it needs a running broker and both topics.
+with exactly-once semantics inside Kafka. It runs until stopped; the worked example below runs one batch of it
+and shows what readers see.
 
 ```java
 import java.time.Duration;
@@ -126,6 +126,122 @@ Read it in this order:
   aborted output.
 - A second copy started with the same `transactional.id` fences this one, whose next call fails with
   `ProducerFencedException`. That is how zombies are stopped.
+
+## Worked example
+This runs one batch of the loop above against a real broker, then aborts a second transaction on purpose, and
+shows what each kind of reader sees. Start a single-node broker with
+`docker run -d --name kafka -p 9092:9092 apache/kafka:4.4.0`, then save as `ExactlyOnceDemo.java`:
+
+```java
+import java.time.Duration;
+import java.util.*;
+import org.apache.kafka.clients.admin.*;
+import org.apache.kafka.clients.consumer.*;
+import org.apache.kafka.clients.producer.*;
+import org.apache.kafka.common.TopicPartition;
+import org.apache.kafka.common.serialization.*;
+
+public class ExactlyOnceDemo {
+    static final String BROKER = "localhost:9092";
+
+    public static void main(String[] args) throws Exception {
+        try (Admin admin = Admin.create(Map.of(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, BROKER))) {
+            admin.createTopics(List.of(new NewTopic("lesson-completed", 1, (short) 1),
+                                       new NewTopic("lesson-stats", 1, (short) 1))).all().get();
+        }
+
+        // 1. Three input events from an ordinary (idempotent) producer.
+        try (var input = new KafkaProducer<String, String>(producerProps(null))) {
+            for (String lesson : List.of("kafka-basics", "consumer-groups", "transactions")) {
+                input.send(new ProducerRecord<>("lesson-completed", "asha", lesson)).get();
+            }
+        }
+
+        try (var consumer = new KafkaConsumer<String, String>(consumerProps("stats", "read_committed"));
+             var producer = new KafkaProducer<String, String>(producerProps("stats-transformer-1"))) {
+            producer.initTransactions();
+            consumer.subscribe(List.of("lesson-completed"));
+
+            // 2. One batch: read, transform, write, and commit the input offsets in the same transaction.
+            List<ConsumerRecord<String, String>> batch = new ArrayList<>();
+            while (batch.size() < 3) consumer.poll(Duration.ofMillis(500)).forEach(batch::add);
+            producer.beginTransaction();
+            Map<TopicPartition, OffsetAndMetadata> next = new HashMap<>();
+            for (var r : batch) {
+                producer.send(new ProducerRecord<>("lesson-stats", r.key(), "completed " + r.value()));
+                next.put(new TopicPartition(r.topic(), r.partition()), new OffsetAndMetadata(r.offset() + 1));
+            }
+            producer.sendOffsetsToTransaction(next, consumer.groupMetadata());
+            producer.commitTransaction();
+            System.out.println("committed: " + batch.size() + " results, input offset " + next.values().iterator().next().offset());
+
+            // 3. A second transaction fails half-way: its result reaches the log, then the transaction is aborted.
+            producer.beginTransaction();
+            producer.send(new ProducerRecord<>("lesson-stats", "asha", "completed half-done")).get();
+            producer.abortTransaction();
+            System.out.println("aborted: 1 result");
+        }
+
+        // 4. What each kind of reader sees in lesson-stats.
+        for (String isolation : List.of("read_committed", "read_uncommitted")) {
+            System.out.println(isolation + ": " + readAll(new TopicPartition("lesson-stats", 0), isolation));
+        }
+    }
+
+    // Reads a partition from the start to its end offset. With read_committed, the end offset is the last stable
+    // offset, and records from aborted transactions are skipped.
+    static List<String> readAll(TopicPartition tp, String isolation) {
+        try (var reader = new KafkaConsumer<String, String>(consumerProps(null, isolation))) {
+            reader.assign(List.of(tp));
+            reader.seekToBeginning(List.of(tp));
+            long end = reader.endOffsets(List.of(tp)).get(tp);
+            List<String> values = new ArrayList<>();
+            while (reader.position(tp) < end) {
+                reader.poll(Duration.ofMillis(500)).forEach(r -> values.add(r.value()));
+            }
+            return values;
+        }
+    }
+
+    static Properties consumerProps(String group, String isolation) {
+        Properties c = new Properties();
+        c.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, BROKER);
+        if (group != null) {
+            c.put(ConsumerConfig.GROUP_ID_CONFIG, group);
+            c.put(ConsumerConfig.GROUP_PROTOCOL_CONFIG, "consumer");  // KIP-848 rebalance protocol
+        }
+        c.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false);       // offsets go in the transaction
+        c.put(ConsumerConfig.ISOLATION_LEVEL_CONFIG, isolation);
+        c.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
+        c.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
+        c.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
+        return c;
+    }
+
+    static Properties producerProps(String transactionalId) {
+        Properties p = new Properties();
+        p.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, BROKER);
+        if (transactionalId != null) p.put(ProducerConfig.TRANSACTIONAL_ID_CONFIG, transactionalId); // implies idempotence
+        p.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
+        p.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
+        return p;
+    }
+}
+```
+
+Compile and run it with `kafka-clients` 4.4 and its dependencies on the class path. Expected output:
+
+```text
+committed: 3 results, input offset 3
+aborted: 1 result
+read_committed: [completed kafka-basics, completed consumer-groups, completed transactions]
+read_uncommitted: [completed kafka-basics, completed consumer-groups, completed transactions, completed half-done]
+```
+
+The aborted result really is in the log: a `read_uncommitted` reader sees it. A `read_committed` reader skips it,
+and stops at the last stable offset, so it never sees output from a transaction that hasn't finished. The input
+offset committed with the transaction is 3, so after a restart the group starts after the three events it
+has already turned into results.
 
 ## Practice and self-review
 1. With `replication-factor 3` and `min.insync.replicas=2`, how many brokers can fail before writes stop? Before

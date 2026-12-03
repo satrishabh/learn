@@ -799,5 +799,22 @@
   "machine-learning/evaluation": {"pip":["scikit-learn==1.9.1","numpy==2.5.5","pandas==3.1.2"]},
   "machine-learning/features-pipelines": {"pip":["scikit-learn==1.9.1","numpy==2.5.5","pandas==3.1.2"]},
   "deep-learning/cnns-rnns": {"pip":["torch==2.15.0+cpu","scikit-learn==1.9.1","numpy==2.5.5"],"pipIndex":"https://download.pytorch.org/whl/cpu"},
-  "transformers/hugging-face": {"pip":["torch==2.15.0+cpu","transformers==5.25.1"],"pipIndex":"https://download.pytorch.org/whl/cpu","ignore":["'score': [0-9.]+"]}
+  "transformers/hugging-face": {"pip":["torch==2.15.0+cpu","transformers==5.25.1"],"pipIndex":"https://download.pytorch.org/whl/cpu","ignore":["'score': [0-9.]+"]},
+  "kafka/reliability": {
+    "project": {
+      "files": {
+        "1": "ExactlyOnceDemo.java"
+      },
+      "write": {
+        "pom.xml": "<project xmlns=\"http://maven.apache.org/POM/4.0.0\">\n  <modelVersion>4.0.0</modelVersion>\n  <groupId>com.example</groupId>\n  <artifactId>kafka-demo</artifactId>\n  <version>1.0.0</version>\n  <dependencies>\n    <dependency>\n      <groupId>org.apache.kafka</groupId>\n      <artifactId>kafka-clients</artifactId>\n      <version>4.4.0</version>\n    </dependency>\n  </dependencies>\n</project>\n"
+      },
+      "setup": [
+        "mvn -q -B dependency:copy-dependencies -DoutputDirectory=lib",
+        "javac --release 21 -proc:none -cp 'lib/*' -d out ExactlyOnceDemo.java",
+        "docker rm -f lesson-kafka >/dev/null 2>&1; docker run -d --name lesson-kafka -p 9092:9092 apache/kafka:4.4.0 >/dev/null",
+        "for i in $(seq 1 60); do docker exec lesson-kafka /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1 && exit 0; sleep 2; done; docker logs lesson-kafka | tail -20; exit 1"
+      ],
+      "run": "java -cp 'out:lib/*' ExactlyOnceDemo; status=$?; docker rm -f lesson-kafka >/dev/null; exit $status"
+    }
+  }
 }
