@@ -93,7 +93,7 @@ Summary: 2 resources found in 1 file - Valid: 2, Invalid: 0, Errors: 0, Skipped:
 
 Both objects are valid. The schema checks shape and types; it cannot know which tags exist in a registry, which Secrets exist in the cluster, or whether a selector matches anything. Those faults appear only at run time.
 
-On a cluster (a walkthrough; this machine has none), apply the file and follow the loop. The faults surface one at a time:
+On a cluster (a local kind or minikube cluster is enough), apply the file and follow the loop. The faults surface one at a time:
 
 1. `kubectl get pods` shows `ErrImagePull`, then `ImagePullBackOff`. `describe pod` reports that pulling `nginx:1.29-alpne` failed. Fix the tag and apply.
 2. The image now pulls, and the pods show `CreateContainerConfigError`. `describe pod` says the Secret `web-secrets` was not found. Create it with `kubectl create secret generic web-secrets --from-literal=API_TOKEN=dev`. The kubelet retries on its own.

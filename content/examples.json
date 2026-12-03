@@ -369,5 +369,59 @@
   "redis/data-structures": { "pip": ["fakeredis==2.41.0", "redis==8.2.0"] },
   "redis/caching-patterns": { "pip": ["fakeredis==2.41.0", "redis==8.2.0"] },
   "redis/rate-limiting-sessions": { "pip": ["fakeredis==2.41.0", "redis==8.2.0"] },
-  "typescript-nestjs/advanced-types": { "npm": ["zod@4.6"] }
+  "typescript-nestjs/advanced-types": { "npm": ["zod@4.6"] },
+  "docker/multi-stage-builds": {
+    "project": {
+      "files": {
+        "1": "main.go",
+        "2": "Dockerfile"
+      },
+      "write": {
+        "go.mod": "module example.com/hello\n\ngo 1.27\n"
+      },
+      "setup": [
+        "docker build -t lesson-hello:1.0 .",
+        "docker build --target build -t lesson-hello:build ."
+      ],
+      "run": "docker run --rm -d --name lesson-hello -p 8083:8083 lesson-hello:1.0 >/dev/null; for i in $(seq 1 30); do curl -fsS localhost:8083/healthz && echo HEALTHY && break; sleep 1; done; docker logs lesson-hello 2>&1; docker run --rm --entrypoint sh lesson-hello:1.0 >/dev/null 2>&1 || echo 'no shell in the image'; docker rm -f lesson-hello >/dev/null"
+    },
+    "contains": [
+      "HEALTHY",
+      "listening on :8083",
+      "no shell in the image"
+    ]
+  },
+  "docker/security-best-practices": {
+    "project": {
+      "files": {
+        "1": "Dockerfile"
+      },
+      "borrow": {
+        "server.js": "docker/dockerfile#1"
+      },
+      "write": {
+        "package.json": "{ \"name\": \"myapp\", \"version\": \"1.0.0\", \"private\": true }\n"
+      },
+      "setup": [
+        "npm install --package-lock-only --silent",
+        "docker build -t lesson-myapp:1.0 ."
+      ],
+      "run": "docker run -d --name lesson-myapp -p 127.0.0.1:3000:3000 --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges --memory 256m --cpus 0.5 --pids-limit 100 lesson-myapp:1.0 >/dev/null; for i in $(seq 1 30); do curl -fsS localhost:3000 && break; sleep 1; done; echo; docker exec lesson-myapp id; docker exec lesson-myapp touch /app/hacked 2>&1 || true; docker rm -f lesson-myapp >/dev/null"
+    },
+    "contains": [
+      "hello from a container",
+      "uid=1000(node)",
+      "Read-only file system"
+    ]
+  },
+  "docker/networking-volumes": {
+    "project": {
+      "run": "set -u; docker network create lesson-backend >/dev/null; docker volume create lesson-pgdata >/dev/null; start() { docker run -d --name lesson-db --network lesson-backend -e POSTGRES_PASSWORD=devpass --mount type=volume,src=lesson-pgdata,dst=/var/lib/postgresql/data postgres:16 >/dev/null; for i in $(seq 1 60); do docker exec lesson-db pg_isready -U postgres -h localhost >/dev/null 2>&1 && break; sleep 1; done; }; psql() { docker run --rm --network \"$1\" -e PGPASSWORD=devpass postgres:16 psql -h lesson-db -U postgres -c \"$2\" 2>&1; }; start; psql lesson-backend \"create table notes(t text); insert into notes values ('kept');\"; docker rm -f lesson-db >/dev/null; start; psql lesson-backend 'select * from notes;'; psql bridge 'select 1;' || true; docker rm -f lesson-db >/dev/null; docker volume rm lesson-pgdata >/dev/null; docker network rm lesson-backend >/dev/null"
+    },
+    "contains": [
+      " kept",
+      "(1 row)",
+      "could not translate host name \"lesson-db\""
+    ]
+  }
 }

@@ -36,7 +36,7 @@ Traps to know:
 - **Set resource requests.** The scheduler places pods by their CPU and memory requests. A memory **limit** stops one pod from taking the whole node.
 
 ## Worked example
-This machine has no cluster, so this is a walkthrough with no recorded output. The manifest passes `kubeconform -strict` against the Kubernetes schemas. Save as `web.yaml`:
+You need a cluster for this example; a local one from kind or minikube is enough. Save as `web.yaml`:
 
 ```yaml
 apiVersion: apps/v1

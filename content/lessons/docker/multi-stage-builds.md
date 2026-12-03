@@ -55,7 +55,7 @@ CMD ["node", "dist/main.js"]
 This project's `auth-service` and `progress-service` images are built this way.
 
 ## Worked example
-This machine has no Docker engine, so this is a walkthrough. The Go program was compiled and run, and the Dockerfile passes `hadolint` with no findings. A small health endpoint, like the one in `progress-service`. Save as `main.go`:
+A small health endpoint, like the one in `progress-service`. Save as `main.go`:
 
 ```go
 package main

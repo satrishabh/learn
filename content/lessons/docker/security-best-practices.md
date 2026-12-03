@@ -40,7 +40,7 @@ Never use `--privileged` for an application, and never mount `/var/run/docker.so
 - **Operate cleanly:** log to stdout and stderr, handle `SIGTERM`, run one main process per container. `HEALTHCHECK` is used by Docker and Compose; Kubernetes ignores it and uses probes instead.
 
 ## Worked example
-This machine has no Docker engine, so this is a walkthrough with no recorded output. The Dockerfile passes `hadolint` with no findings. It hardens the Node app from the Dockerfile lesson. Save as `Dockerfile` next to `server.js` and `package.json`:
+This example hardens the Node app from the Dockerfile lesson. Save as `Dockerfile` next to `server.js` and `package.json`:
 
 ```dockerfile
 # syntax=docker/dockerfile:1

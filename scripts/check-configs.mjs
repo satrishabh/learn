@@ -45,9 +45,31 @@ function classify(lang, code) {
   return null;
 }
 
+// KUBECTL set (CI starts a kind cluster): manifests also go to a real API server with --dry-run=server, which runs
+// the server's own validation and admission. Namespaces they name are created first. A kind the cluster doesn't
+// know (a CRD such as an Argo Rollout) is reported, not failed: kubeconform skips it too.
+const crdOnly = [];
+function serverDryRun(f) {
+  const kubectl = process.env.KUBECTL;
+  const yaml = readFileSync(f, "utf8");
+  for (const ns of new Set([...yaml.matchAll(/^\s*namespace:\s*["']?([a-z0-9-]+)/gm)].map((m) => m[1]))) {
+    spawnSync(kubectl, ["create", "namespace", ns], { encoding: "utf8" }); // AlreadyExists is fine
+  }
+  const r = spawnSync(kubectl, ["apply", "--dry-run=server", "-f", f], { encoding: "utf8", timeout: 60_000 });
+  const out = `${r.stdout ?? ""}${r.stderr ?? ""}`.trim();
+  if (r.status !== 0 && /no matches for kind|ensure CRDs are installed/.test(out) && !/Invalid|invalid|unknown field/.test(out)) {
+    crdOnly.push(f);
+    return { code: 0, out };
+  }
+  return { code: r.status, out };
+}
+
 const checks = {
   dockerfile: (f) => run(tool("HADOLINT", "hadolint --failure-threshold error"), f),
-  k8s: (f) => run(tool("KUBECONFORM", "kubeconform -strict -ignore-missing-schemas -summary"), f),
+  k8s: (f) => {
+    const offline = run(tool("KUBECONFORM", "kubeconform -strict -ignore-missing-schemas -summary"), f);
+    return offline.code !== 0 || !process.env.KUBECTL ? offline : serverDryRun(f);
+  },
   workflow: (f) => run(tool("ACTIONLINT", "actionlint"), f),
   hcl: (f) => run(tool("TERRAFORM", "terraform") + " fmt -check -diff", f),
   json: (f) => { try { JSON.parse(readFileSync(f, "utf8")); return { code: 0, out: "" }; } catch (e) { return { code: 1, out: e.message }; } },
@@ -80,6 +102,7 @@ for (const cat of catalog) for (const t of cat.topics) for (const l of t.lessons
   }
 }
 console.log(`\n${results.pass} config blocks valid, ${results.fail.length} invalid, ${results.skipped.length} skipped with a reason`);
+if (process.env.KUBECTL) console.log(`Kubernetes manifests were also applied with --dry-run=server; ${crdOnly.length} use a CRD the test cluster doesn't have`);
 for (const s of results.skipped) console.log(`  skip ${s}`);
 if (process.env.GITHUB_STEP_SUMMARY) {
   appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Lesson config\n\n${results.pass} valid, ${results.fail.length} invalid, ${results.skipped.length} skipped.\n\n` +

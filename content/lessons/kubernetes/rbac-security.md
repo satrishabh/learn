@@ -76,7 +76,7 @@ Namespace labels apply one of three **Pod Security Standards**: `privileged` (no
 Under `restricted`, a pod must set `runAsNonRoot: true` and a `RuntimeDefault` (or `Localhost`) seccomp profile, at pod or container level, and every container must set `allowPrivilegeEscalation: false` and drop `ALL` capabilities. `readOnlyRootFilesystem: true` is not required, but add it where the app allows. Enforcement applies when pods are created, so existing pods keep running. To preview the effect on a namespace first, run `kubectl label --dry-run=server --overwrite ns <name> pod-security.kubernetes.io/enforce=restricted`, which warns about current pods that would violate it.
 
 ## Worked example
-This machine has no cluster, so this is a walkthrough with no recorded output. The manifests in this lesson pass `kubeconform -strict`. Save as `secure-web.yaml`, along with the Role and RoleBinding above:
+You need a cluster for this example; a local one from kind or minikube is enough. Save as `secure-web.yaml`, along with the Role and RoleBinding above:
 
 ```yaml
 apiVersion: v1

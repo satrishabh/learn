@@ -62,7 +62,7 @@ Two traps:
 **Production advice:** run databases on a managed service (Amazon RDS, Azure Database for PostgreSQL, Cloud SQL) unless you have a strong reason not to. If you must run one in the cluster, use an operator such as CloudNativePG, which handles replication, failover and backups.
 
 ## Worked example
-This machine has no cluster, so this is a walkthrough with no recorded output. Every manifest in this lesson passes `kubeconform -strict`. It follows this project's `deploy/k8s/postgres.yaml`. Save as `postgres.yaml`:
+You need a cluster for this example; a local one from kind or minikube is enough. It follows this project's `deploy/k8s/postgres.yaml`. Save as `postgres.yaml`:
 
 ```yaml
 apiVersion: v1

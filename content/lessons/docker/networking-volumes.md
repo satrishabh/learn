@@ -46,7 +46,7 @@ Traps worth knowing:
 - **Back up databases with their own tools**, such as `pg_dump`. Copying the files of a running database can capture them half-written.
 
 ## Worked example
-This machine has no Docker engine, so this is a walkthrough with no recorded output. It proves two things: names resolve only on a user-defined network, and data in a named volume outlives its container.
+This example proves two things: names resolve only on a user-defined network, and data in a named volume outlives its container.
 
 ```bash
 docker network create backend

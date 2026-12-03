@@ -11,6 +11,7 @@
 //   npm        extra npm packages for the "nest" template
 //   files      { "<n>": "<path>" }: the n-th code block of the worked example (text blocks not counted) goes there
 //   write      { "<path>": "<content>" }: files the lesson describes in words, e.g. a module registration
+//   borrow     { "<path>": "<topic>/<lesson>#<n>" }: a code block from an earlier lesson the example builds on
 //   setup      shell commands that must succeed, in order (build, test)
 //   serve      { "cmd", "url", "secs" }: start a server and wait until the URL answers
 //   run        a shell command, or "block:<n>" to run the n-th code block (e.g. the lesson's curl commands);
@@ -120,6 +121,15 @@ export async function runProject(key, md, p, work) {
   for (const [n, path] of Object.entries(p.files ?? {})) {
     const block = code[Number(n) - 1];
     if (!block) return { ok: false, why: `examples.json: there is no code block ${n} in the worked example` };
+    mkdirSync(dirname(join(dir, path)), { recursive: true });
+    writeFileSync(join(dir, path), block.code);
+  }
+  // borrow: { "<path>": "<topic>/<lesson>#<n>" } for a file a lesson builds on from an earlier lesson.
+  for (const [path, ref] of Object.entries(p.borrow ?? {})) {
+    const [other, n] = ref.split("#");
+    const source = readFileSync(join(import.meta.dirname, "../content/lessons", `${other}.md`), "utf8");
+    const block = workedBlocks(source).filter((b) => b.lang !== "text")[Number(n) - 1];
+    if (!block) return { ok: false, why: `examples.json: ${ref} has no such code block` };
     mkdirSync(dirname(join(dir, path)), { recursive: true });
     writeFileSync(join(dir, path), block.code);
   }
