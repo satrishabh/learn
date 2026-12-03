@@ -1030,7 +1030,7 @@
         "python track.py >/dev/null"
       ],
       "serve": {
-        "cmd": "MLFLOW_TRACKING_URI=sqlite:///mlflow.db mlflow models serve -m \"models:/churn-model@champion\" -p 5001 --env-manager local",
+        "cmd": "env MLFLOW_TRACKING_URI=sqlite:///mlflow.db mlflow models serve -m \"models:/churn-model@champion\" -p 5001 --env-manager local",
         "url": "http://127.0.0.1:5001/ping",
         "secs": 300
       },
