@@ -75,11 +75,23 @@ export function compare(expectedText, actualText, ignore = []) {
 }
 
 const sha = (data, algo) => createHash(algo).update(data).digest("hex");
+
+/** fetch, retried on 429 (Maven Central rate-limits shared CI runners) and 5xx, with Retry-After or backoff. */
+async function fetchRetrying(url, attempts = 5) {
+  for (let i = 1; ; i++) {
+    const res = await fetch(url);
+    if (res.ok || i === attempts || !(res.status === 429 || res.status >= 500)) return res;
+    await res.body?.cancel();
+    const wait = Number(res.headers.get("retry-after")) || 2 ** i;
+    await new Promise((r) => setTimeout(r, Math.min(wait, 60) * 1000));
+  }
+}
+
 async function fetchVerified(url, checksumUrl, algo) {
-  const res = await fetch(url);
+  const res = await fetchRetrying(url);
   if (!res.ok) throw new Error(`download failed ${res.status}: ${url}`);
   const data = Buffer.from(await res.arrayBuffer());
-  const want = (await (await fetch(checksumUrl)).text()).trim().split(/\s+/)[0];
+  const want = (await (await fetchRetrying(checksumUrl)).text()).trim().split(/\s+/)[0];
   if (sha(data, algo) !== want) throw new Error(`checksum mismatch: ${url}`);
   return data;
 }
