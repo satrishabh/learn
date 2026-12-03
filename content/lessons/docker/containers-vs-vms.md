@@ -21,7 +21,7 @@ Linux containers also need a Linux kernel. On macOS and Windows, Docker Desktop 
 ## Worked example
 ```bash
 docker run --rm -d --name web -p 8080:80 nginx:1.27
-curl -s --retry 5 --retry-connrefused http://localhost:8080 | grep title
+curl -s --retry 10 --retry-delay 1 --retry-all-errors http://localhost:8080 | grep title
 docker top web
 docker stop web
 ```
