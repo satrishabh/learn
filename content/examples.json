@@ -847,5 +847,26 @@
       ],
       "run": "python produce_consume.py; status=$?; docker rm -f lesson-kafka >/dev/null; exit $status"
     }
+  },
+  "terraform/variables-outputs": {
+    "project": {
+      "files": {
+        "1": "main.tf"
+      },
+      "write": {
+        "terraform.tfvars": "env = \"staging\"\n"
+      },
+      "setup": [
+        "terraform init -input=false -no-color >/dev/null"
+      ],
+      "run": "export TF_VAR_env=qa && terraform apply -auto-approve -no-color && terraform state list"
+    },
+    "contains": [
+      "local_file.service_env[\"progress-service\"]: Creation complete after",
+      "[id=7aa5aa1f3f88569c844f92d61160403425e6b647]",
+      "[id=5b07cc8a258d38dd9760a6e854c60f07ef819033]",
+      "Apply complete! Resources: 2 added, 0 changed, 0 destroyed.",
+      "content_service_file = \"./out/sarvaikam-staging-content-service.env\"\nprefix = \"sarvaikam-staging\"\nlocal_file.service_env[\"content-service\"]\nlocal_file.service_env[\"progress-service\"]"
+    ]
   }
 }
