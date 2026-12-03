@@ -69,19 +69,19 @@ jobs:
           base=https://github.com
           curl -fsSLO "$base/hadolint/hadolint/releases/download/v2.15.1/hadolint-linux-x86_64"
           curl -fsSLO "$base/hadolint/hadolint/releases/download/v2.15.1/checksums.sha256"
-          grep ' hadolint-linux-x86_64$' checksums.sha256 | sha256sum -c -
+          grep -E ' \*?hadolint-linux-x86_64$' checksums.sha256 | sha256sum -c -
           mv hadolint-linux-x86_64 hadolint && chmod +x hadolint
           curl -fsSLO "$base/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz"
           curl -fsSLO "$base/yannh/kubeconform/releases/download/v0.8.0/CHECKSUMS"
-          grep ' kubeconform-linux-amd64.tar.gz$' CHECKSUMS | sha256sum -c -
+          grep -E ' \*?kubeconform-linux-amd64\.tar\.gz$' CHECKSUMS | sha256sum -c -
           tar -xzf kubeconform-linux-amd64.tar.gz kubeconform
           curl -fsSLO "$base/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz"
           curl -fsSLO "$base/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_checksums.txt"
-          grep ' actionlint_1.7.12_linux_amd64.tar.gz$' actionlint_1.7.12_checksums.txt | sha256sum -c -
+          grep -E ' \*?actionlint_1\.7\.12_linux_amd64\.tar\.gz$' actionlint_1.7.12_checksums.txt | sha256sum -c -
           tar -xzf actionlint_1.7.12_linux_amd64.tar.gz actionlint
           curl -fsSLO https://releases.hashicorp.com/terraform/1.17.3/terraform_1.17.3_linux_amd64.zip
           curl -fsSLO https://releases.hashicorp.com/terraform/1.17.3/terraform_1.17.3_SHA256SUMS
-          grep ' terraform_1.17.3_linux_amd64.zip$' terraform_1.17.3_SHA256SUMS | sha256sum -c -
+          grep -E ' \*?terraform_1\.17\.3_linux_amd64\.zip$' terraform_1.17.3_SHA256SUMS | sha256sum -c -
           unzip -q terraform_1.17.3_linux_amd64.zip terraform
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - run: node scripts/check-configs.mjs
