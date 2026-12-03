@@ -65,19 +65,22 @@ lag.enable();
 
 // 1. Order: synchronous code, then queued microtasks, then the loop's phases.
 console.log('A: synchronous code runs first');
-setTimeout(() => console.log('E: timer callback'), 0);
+setTimeout(() => {
+  console.log('E: timer callback');
+  // Start the file read here, not at the top level: a top-level timer and an I/O callback can finish in either
+  // order, depending on how fast the read completes.
+  readFile(import.meta.filename, () => {
+    // Inside an I/O callback, setImmediate always runs before a zero-delay timer.
+    setTimeout(() => console.log('G: timer set in I/O callback'), 0);
+    setImmediate(() => {
+      console.log('F: immediate set in I/O callback');
+      setTimeout(blockingDemo, 50); // let the lag monitor take a few samples first
+    });
+  });
+}, 0);
 Promise.resolve().then(() => console.log('C: promise callback'));
 process.nextTick(() => console.log('D: nextTick callback'));
 console.log('B: still synchronous');
-
-readFile(import.meta.filename, () => {
-  // Inside an I/O callback, setImmediate always runs before a zero-delay timer.
-  setTimeout(() => console.log('G: timer set in I/O callback'), 0);
-  setImmediate(() => {
-    console.log('F: immediate set in I/O callback');
-    setTimeout(blockingDemo, 50); // let the lag monitor take a few samples first
-  });
-});
 
 // 2. Blocking: a busy loop delays every other callback.
 function busyWait(ms) {
@@ -113,7 +116,8 @@ I: worst event-loop delay over 150 ms: true
 ```
 
 Both synchronous lines print before any callback. The promise callback runs before the `nextTick` callback
-because this is an ES module. The 10 ms timer waited for the whole 200 ms busy loop, and the lag monitor
+because this is an ES module. The file is read only after the timer has fired, so E always comes before F; if
+both were started at the top level, their order would depend on how quickly the read finished. The 10 ms timer waited for the whole 200 ms busy loop, and the lag monitor
 recorded the stall. `lag.max` is in nanoseconds, hence the division by `1e6`.
 
 ## Practice and self-review

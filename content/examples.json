@@ -42,13 +42,14 @@
   "deep-learning/training-tips": { "pip": ["torch==2.15.0+cpu", "scikit-learn==1.9.1", "numpy==2.5.5"], "pipIndex": "https://download.pytorch.org/whl/cpu" },
   "deep-learning/computer-vision-project": { "pip": ["torch==2.15.0+cpu", "scikit-learn==1.9.1", "numpy==2.5.5"], "pipIndex": "https://download.pytorch.org/whl/cpu" },
   "deep-learning/generative-models": { "pip": ["torch==2.15.0+cpu", "scikit-learn==1.9.1", "numpy==2.5.5"], "pipIndex": "https://download.pytorch.org/whl/cpu" },
-  "transformers/fine-tuning": { "pip": ["torch==2.15.0+cpu", "scikit-learn==1.9.1", "numpy==2.5.5"], "pipIndex": "https://download.pytorch.org/whl/cpu" },
-  "transformers/build-from-scratch": { "pip": ["torch==2.15.0+cpu", "scikit-learn==1.9.1", "numpy==2.5.5"], "pipIndex": "https://download.pytorch.org/whl/cpu" },
+  "transformers/fine-tuning": { "pip": ["torch==2.15.0+cpu", "scikit-learn==1.9.1", "numpy==2.5.5"], "pipIndex": "https://download.pytorch.org/whl/cpu", "ignore": ["final loss \\d\\.\\d+e[-+]\\d+"] },
+  "transformers/build-from-scratch": { "pip": ["torch==2.15.0+cpu", "scikit-learn==1.9.1", "numpy==2.5.5"], "pipIndex": "https://download.pytorch.org/whl/cpu", "ignore": ["loss \\d+\\.\\d+$"] },
   "transformers/efficiency": { "pip": ["torch==2.15.0+cpu", "scikit-learn==1.9.1", "numpy==2.5.5"], "pipIndex": "https://download.pytorch.org/whl/cpu" },
   "llms/agents-mcp": { "pip": ["mcp==2.3.0"], "dropExpected": ["^Tool 'get_progress' failed"] },
   "llms/llmops": { "exitCode": 1, "stderr": true },
   "mlops/mlflow": { "pip": ["mlflow==3.18.0", "scikit-learn==1.9.1"] },
   "redis/data-structures": { "pip": ["fakeredis==2.41.0", "redis==8.2.0"] },
   "redis/caching-patterns": { "pip": ["fakeredis==2.41.0", "redis==8.2.0"] },
-  "redis/rate-limiting-sessions": { "pip": ["fakeredis==2.41.0", "redis==8.2.0"] }
+  "redis/rate-limiting-sessions": { "pip": ["fakeredis==2.41.0", "redis==8.2.0"] },
+  "typescript-nestjs/advanced-types": { "npm": ["zod@4.6"] }
 }

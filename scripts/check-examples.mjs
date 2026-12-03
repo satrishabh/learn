@@ -129,7 +129,9 @@ async function check(key, ex, spec) {
   } else if (ex.runner === "node") {
     if (spec.npm?.length) {
       writeFileSync(join(dir, "package.json"), JSON.stringify({ private: true, type: ex.file.endsWith(".cjs") ? "commonjs" : "module" }));
-      const npm = run(isWin ? "npm.cmd" : "npm", ["install", "--no-audit", "--no-fund", "--silent", ...spec.npm], dir);
+      // Windows can only start npm.cmd through a shell.
+      const npmArgs = ["install", "--no-audit", "--no-fund", "--silent", ...spec.npm];
+      const npm = isWin ? run("cmd.exe", ["/d", "/s", "/c", "npm", ...npmArgs], dir) : run("npm", npmArgs, dir);
       if (npm.code !== 0) return { ok: false, why: `npm install failed: ${npm.stderr.slice(0, 400)}` };
     }
     result = run(bin.node, [...(spec.nodeArgs ?? []), ex.file, ...(spec.args ?? [])], dir);
