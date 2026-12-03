@@ -1,4 +1,4 @@
-**Prerequisites:** "Virtual environments and packaging". In an active environment, run `pip install mypy ruff pytest`.
+**Baseline:** Python 3.12 or later (tested with CPython 3.15), pytest 9.2, mypy 2.4, ruff 0.17. **Prerequisites:** "Virtual environments and packaging". In an active environment, run `pip install mypy ruff pytest`.
 
 ## What you will learn
 You will add type hints, model data with dataclasses, and catch mistakes with mypy for types, ruff for lint and pytest for tests.
@@ -60,10 +60,10 @@ Run `pytest -q`, then `mypy lessons.py` and `ruff check .`. Expected `pytest` ou
 3 passed in 0.03s
 ```
 
-Now save `bad.py` with `from lessons import Lesson` and `broken = Lesson("Intro", "one")`, and run `mypy bad.py`:
+Now save `bad.py` with `from lessons import Lesson` on line 1 and `broken = Lesson("Intro", "one")` on line 2, and run `mypy bad.py`:
 
 ```text
-bad.py:3: error: Argument 2 to "Lesson" has incompatible type "str"; expected "int"  [arg-type]
+bad.py:2: error: Argument 2 to "Lesson" has incompatible type "str"; expected "int"  [arg-type]
 Found 1 error in 1 file (checked 1 source file)
 ```
 

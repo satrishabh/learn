@@ -1,4 +1,4 @@
-**Prerequisites:** Containers vs VMs, and basic Node.js and npm. Docker installed.
+**Baseline:** Docker Engine 29 with BuildKit, `node:24-alpine`. **Prerequisites:** Containers vs VMs, and basic Node.js and npm. Docker installed.
 
 ## What you will learn
 What the common Dockerfile instructions do, and how to order them so rebuilds take seconds, not minutes.

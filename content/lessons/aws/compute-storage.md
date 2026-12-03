@@ -1,4 +1,4 @@
-**Prerequisites:** The *Accounts, regions and IAM* and *VPC networking* lessons.
+**Baseline:** AWS as documented in December 2026; AWS CLI v2. **Prerequisites:** The *Accounts, regions and IAM* and *VPC networking* lessons.
 
 ## What you will learn
 How to choose between EC2, Lambda, ECS on Fargate and EKS, how S3, EBS and EFS differ, and how to work with S3 from the command line.
@@ -14,7 +14,7 @@ Start with the most managed option that fits, and move down only when you need c
 ## Block, file and object storage
 - **EBS** is a block volume, like a disk, attached to one instance. It lives in one AZ and survives a stop. A root volume is deleted on terminate by default. Snapshots back it up.
 - **EFS** is a shared NFS file system. Many instances in several AZs mount it at once, and you pay for the GB stored.
-- **S3** stores objects in buckets over an HTTPS API. It is not a file system: `notes/` is a key prefix, not a folder. Bucket names are globally unique. Reads after writes are strongly consistent. New buckets block public access and encrypt objects by default.
+- **S3** stores objects in buckets over an HTTPS API. It is not a file system: `notes/` is a key prefix, not a folder. Bucket names are globally unique. To avoid clashes, you can create a bucket in your account regional namespace: its name ends in `-<account-id>-<region>-an`, which only your account can use. Reads after writes are strongly consistent. New buckets block public access and encrypt objects by default.
 
 ## Worked example
 ```bash

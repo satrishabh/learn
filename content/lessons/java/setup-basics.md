@@ -1,4 +1,4 @@
-**Prerequisites:** You can use a terminal and a text editor. No Java experience is needed.
+**Baseline:** Java 21 (Eclipse Temurin or any OpenJDK build). **Prerequisites:** You can use a terminal and a text editor. No Java experience is needed.
 
 ## What you will learn
 You will install a Java 21 JDK, check its tools, and run a small program two ways: straight from source, and compiled to bytecode first.
@@ -18,7 +18,7 @@ Both should report 21. If not, another JDK comes first on your `PATH`. Fix `PATH
 ## Static types and the main method
 Java is statically typed. The compiler checks every variable's type before the program runs, so many mistakes fail at compile time instead of in production. `var` infers a local variable's type, but that type is still fixed.
 
-A program starts at `public static void main(String[] args)` inside a class. Java 21 also has a shorter `void main()` form, but only as a preview feature behind `--enable-preview`, so this course uses the standard form.
+A program starts at `public static void main(String[] args)` inside a class. Java 21 also has a shorter `void main()` form, but only as a preview feature behind `--enable-preview`, so this course uses the standard form. (That shorter form became standard in Java 25.)
 
 ## Worked example
 Save as `Hello.java`:

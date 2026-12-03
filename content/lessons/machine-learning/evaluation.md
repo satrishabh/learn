@@ -1,4 +1,4 @@
-**Prerequisites:** "Train your first model" in this topic: splitting data and calling `fit` and `score`.
+**Baseline:** Python 3.15, scikit-learn 1.9. **Prerequisites:** "Train your first model" in this topic: splitting data and calling `fit` and `score`.
 
 ## What you will learn
 How to pick a metric that matches the cost of mistakes, how to estimate performance honestly, and how to spot overfitting.

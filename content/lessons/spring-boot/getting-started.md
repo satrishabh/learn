@@ -1,4 +1,4 @@
-**Prerequisites:** Java basics (classes, records, annotations) and JDK 17 or later.
+**Baseline:** Spring Boot 4.2.0 (Spring Framework 7.1), Java 21. **Prerequisites:** Java basics (classes, records, annotations) and JDK 17 or later.
 
 ## What you will learn
 How to generate a Spring Boot project, what auto-configuration does with your dependencies, and how `application.yml` and profiles change behaviour without code changes.
@@ -7,7 +7,7 @@ How to generate a Spring Boot project, what auto-configuration does with your de
 At start.spring.io, choose Maven, Java and the current Spring Boot version, and add only **Spring Web**. You get a `pom.xml` that inherits managed library versions from `spring-boot-starter-parent`, the `mvnw` Maven wrapper so every machine builds the same way, and a `DemoApplication` class with a `main` method.
 
 ## Auto-configuration
-A **starter** is one dependency that pulls in a tested set of libraries; the web starter brings Spring MVC, Jackson and embedded Tomcat. `@SpringBootApplication` turns on auto-configuration: at startup Spring Boot inspects the classpath and your properties and creates the beans you would otherwise write, here a server on port 8080 with JSON support.
+A **starter** is one dependency that pulls in a tested set of libraries; the web starter (`spring-boot-starter-webmvc` in Spring Boot 4) brings Spring MVC, Jackson and embedded Tomcat. `@SpringBootApplication` turns on auto-configuration: at startup Spring Boot inspects the classpath and your properties and creates the beans you would otherwise write, here a server on port 8080 with JSON support.
 
 Each auto-configuration is conditional and backs off when you define your own bean. This also explains a common first failure: add **Spring Data JPA** with no `spring.datasource.url` and no embedded database, and startup fails because there is nothing to connect to. Start with `--debug` to see which conditions matched.
 

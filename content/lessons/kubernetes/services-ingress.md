@@ -1,4 +1,4 @@
-**Prerequisites:** Pods, Deployments and ReplicaSets. A local cluster with the `web` Deployment from that lesson (label `app: web`, image `nginx:1.27`).
+**Baseline:** Kubernetes 1.37 and `kubectl` 1.37, on a local `kind` cluster; Gateway API as documented in December 2026. **Prerequisites:** Pods, Deployments and ReplicaSets. A local cluster with the `web` Deployment from that lesson (label `app: web`, image `nginx:1.27`).
 
 ## What you will learn
 How a Service gives a changing set of pods one stable address, which Service type to use, and how an Ingress routes outside HTTP traffic to Services.
@@ -17,14 +17,14 @@ A **Service** gives a stable virtual IP and DNS name: `web` in the same namespac
 ## Ingress routes HTTP by host and path
 One load balancer per service gets expensive. An **Ingress** lets one entry point route by host and path, for example `api.example.com` to the `api` Service, and can terminate TLS.
 
-An Ingress does nothing on its own. An **ingress controller** in the cluster, such as Traefik or a cloud provider's controller, reads it and configures a proxy. The Kubernetes project has announced the retirement of the community ingress-nginx controller, so check yours is maintained. For new work, look at the **Gateway API**, which is more expressive and splits duties between platform and app teams.
+An Ingress does nothing on its own. An **ingress controller** in the cluster, such as Traefik or a cloud provider's controller, reads it and configures a proxy. The Kubernetes project retired the community ingress-nginx controller in March 2026: it gets no more releases or security fixes, so check yours is maintained. For new work, look at the **Gateway API**, which is more expressive and splits duties between platform and app teams.
 
 ## Worked example
 ```bash
 kubectl expose deployment web --port=80 --target-port=80
 kubectl get service web
 kubectl get endpointslices -l kubernetes.io/service-name=web
-kubectl run tmp --rm -it --image=busybox:1.36 --restart=Never -- wget -qO- http://web
+kubectl run tmp --rm -it --image=busybox:1.37 --restart=Never -- wget -qO- http://web
 ```
 
 You should see type `ClusterIP`, an EndpointSlice with three pod IPs, and the nginx welcome page, found by the DNS name `web`. Then apply this `ingress.yaml` with `kubectl apply -f ingress.yaml`:

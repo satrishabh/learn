@@ -1,3 +1,5 @@
+**Baseline:** concepts only; no version-specific commands.
+
 The first version of a customer problem is rarely the real one. Discovery is the work of finding the problem worth solving, proving you can access what it needs, and agreeing on how success will be measured. Most failed deployments trace back to a weak discovery, not a weak build.
 
 ## Start with the workflow, not the wish

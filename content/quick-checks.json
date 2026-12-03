@@ -5144,7 +5144,7 @@
       "explain": "Archive is the coldest class: cheapest to store, dearest to read, with a 365-day minimum storage duration that suits yearly exports."
     },
     {
-      "question": "How are requests to Gemini models on Vertex AI authorised?",
+      "question": "How are requests to Gemini models on Gemini Enterprise Agent Platform (formerly Vertex AI) authorised?",
       "options": [
         "With IAM, for example the `roles/aiplatform.user` role",
         "With a shared API key in the URL",
@@ -5152,7 +5152,7 @@
         "They need no authorisation inside a project"
       ],
       "answer": 0,
-      "explain": "Vertex AI uses IAM. The example sends an access token from `gcloud auth print-access-token` for an identity with the right role."
+      "explain": "Agent Platform uses IAM. The example sends an access token from `gcloud auth print-access-token` for an identity with the right role, such as Agent Platform User (`roles/aiplatform.user`)."
     }
   ],
   "gcp/bigquery": [

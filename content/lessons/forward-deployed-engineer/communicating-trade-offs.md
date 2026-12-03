@@ -1,3 +1,5 @@
+**Baseline:** concepts only; no version-specific commands.
+
 FDEs make decisions in front of customers, often with incomplete information and tight deadlines. Clear communication keeps those decisions trusted and makes risks visible while they are still cheap to fix.
 
 ## Present options, not only an answer

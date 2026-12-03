@@ -1,4 +1,4 @@
-**Prerequisites:** Basic programming. To run the example you need PostgreSQL and `psql`.
+**Baseline:** PostgreSQL 19 with `psql`. **Prerequisites:** Basic programming. To run the example you need PostgreSQL and `psql`.
 
 ## What you will learn
 How to turn a domain into tables, keys and constraints, and how normalization keeps each fact in one place.

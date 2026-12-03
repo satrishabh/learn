@@ -1,4 +1,4 @@
-**Prerequisites:** "Transformations: Dynamic Tables, Streams and Tasks" in this topic, basic Python, and "How LLMs work" in the LLMs topic.
+**Baseline:** Snowflake as documented in December 2026; Snowpark for Python 1.59. **Prerequisites:** "Transformations: Dynamic Tables, Streams and Tasks" in this topic, basic Python, and "How LLMs work" in the LLMs topic.
 
 ## What you will learn
 How Snowpark runs Python inside Snowflake, and how Cortex AI functions call language models from SQL.

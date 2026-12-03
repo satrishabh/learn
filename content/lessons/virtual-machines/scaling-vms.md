@@ -1,4 +1,4 @@
-**Prerequisites:** Images, cloud-init and Packer, and what a load balancer does.
+**Baseline:** Google Compute Engine managed instance groups with the current gcloud CLI, the `debian-13` image family; as documented in December 2026. **Prerequisites:** Images, cloud-init and Packer, and what a load balancer does.
 
 ## What you will learn
 How groups of identical VMs scale and heal themselves, and when VMs still beat containers.
@@ -15,7 +15,7 @@ A group does three jobs:
 Scaling in deletes VMs, so each VM must be stateless. Keep sessions and data elsewhere.
 
 ## Set targets for slow starts
-A new VM must boot, run its startup steps and warm up. That often takes one to three minutes. At a 90% CPU target, users feel the overload long before help arrives. Around 60% leaves headroom, and a baked image shortens the wait. A cool-down period stops the autoscaler from reading metrics of VMs that are still starting.
+A new VM must boot, run its startup steps and warm up. That often takes one to three minutes. At a 90% CPU target, users feel the overload long before help arrives. Around 60% leaves headroom, and a baked image shortens the wait. A cool-down period (Google now calls it the initialization period) stops the autoscaler from reading metrics of VMs that are still starting.
 
 ## When VMs are the right choice
 Choose VMs for a custom kernel or kernel modules, legacy software tied to one OS, per-host licensing, GPUs with special drivers, or a hard isolation boundary between tenants. Otherwise containers are usually cheaper and faster to ship. They still run on VMs: Kubernetes nodes are VMs in a group like this.
@@ -32,7 +32,7 @@ Then run:
 
 ```bash
 gcloud compute instance-templates create web-tmpl \
-  --machine-type=e2-small --image-family=debian-12 --image-project=debian-cloud \
+  --machine-type=e2-small --image-family=debian-13 --image-project=debian-cloud \
   --metadata-from-file=startup-script=startup.sh
 
 gcloud compute instance-groups managed create web-mig \

@@ -1,3 +1,5 @@
+**Baseline:** concepts only; no version-specific commands.
+
 A forward deployed engineer (FDE) is a software engineer who works inside a customer's environment to build, deploy, and operate technical solutions. The role sits between product engineering, solutions engineering, implementation, and customer success, and it is still defined differently from company to company. Some teams call it forward deployed software engineer (FDSE) or customer-embedded engineer.
 
 ## Where the role came from

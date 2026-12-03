@@ -1,3 +1,5 @@
+**Baseline:** concepts only; no version-specific commands.
+
 FDEs often touch data they do not own, in systems they did not design, under rules they must follow exactly. Most production work runs through the customer's security review, network policy, and change process. Planning for those early is what makes a deployment possible at all.
 
 ## Start with the smallest access that works

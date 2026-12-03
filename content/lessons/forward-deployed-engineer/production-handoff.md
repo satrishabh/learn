@@ -1,3 +1,5 @@
+**Baseline:** concepts only; no version-specific commands.
+
 Going live is the start of operating the solution. Many engagements fail at handoff, not at launch: the FDE stays attached, ownership stays unclear, and the customer cannot run what was built. Plan the handoff from the first week.
 
 ## Split the work clearly

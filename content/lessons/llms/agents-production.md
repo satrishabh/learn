@@ -1,4 +1,4 @@
-**Prerequisites:** "Prompt engineering" and "Embeddings and RAG" in this topic.
+**Baseline:** Python 3.10 or later, standard library only. **Prerequisites:** "Prompt engineering" and "Embeddings and RAG" in this topic.
 
 ## What you will learn
 What an agent is, how agents fail, and the controls to add before one runs in production.

@@ -1,7 +1,7 @@
-**Prerequisites:** The *Projects and IAM* and *Global VPC networking* lessons.
+**Baseline:** Google Cloud as documented in December 2026, including Gemini Enterprise Agent Platform (formerly Vertex AI) API `v1`; the current gcloud CLI. **Prerequisites:** The *Projects and IAM* and *Global VPC networking* lessons.
 
 ## What you will learn
-How to choose between Cloud SQL, Spanner, Firestore and Cloud Storage, where BigQuery fits, and how to call a Gemini model through Vertex AI.
+How to choose between Cloud SQL, Spanner, Firestore and Cloud Storage, where BigQuery fits, and how to call a Gemini model through Gemini Enterprise Agent Platform.
 
 ## Operational databases
 - **Cloud SQL** runs managed PostgreSQL, MySQL or SQL Server. The high-availability setting keeps a standby in another zone of the same region and fails over automatically. Give it a private IP through Private Service Access, and connect with the Cloud SQL Auth Proxy or IAM database authentication.
@@ -15,8 +15,8 @@ How to choose between Cloud SQL, Spanner, Firestore and Cloud Storage, where Big
 
 **BigQuery** is a serverless data warehouse. You query with SQL and pay per data scanned or for reserved capacity. The *BigQuery hands-on* lesson covers it.
 
-## Vertex AI
-**Vertex AI** is the platform for machine learning. Use it to call Google models such as Gemini, pick open models from **Model Garden**, train and deploy your own models, and evaluate results. Requests are authorized with IAM, for example `roles/aiplatform.user`. You choose a location, which keeps processing where your data rules require. Model names change often, so check the current list before you pick one.
+## Gemini Enterprise Agent Platform
+**Gemini Enterprise Agent Platform**, called Vertex AI until April 2026, is the platform for machine learning and agents. Use it to call Google models such as Gemini, pick open models from **Model Garden**, train and deploy your own models, and evaluate results. Its API keeps the old service name, `aiplatform.googleapis.com`. Requests are authorized with IAM, for example `roles/aiplatform.user` (Agent Platform User). You choose an endpoint: a region such as `us-central1`, or `global` for higher availability. The global endpoint does not support data residency, so when your data rules require it, use a regional endpoint and check the data residency guide. Model names change often, so check the current list before you pick one.
 
 ## Worked example
 ```bash
@@ -30,7 +30,7 @@ curl -s -X POST \
   -d '{"contents":[{"role":"user","parts":[{"text":"Explain a database index in one sentence."}]}]}'
 ```
 
-The response is JSON. Your answer is in `candidates[0].content.parts[0].text`, and `usageMetadata` shows the input and output token counts you are billed for. Re-run it and the wording will usually differ. A single short request costs a fraction of a cent. Nothing persistent is created.
+If your model is not offered in `us-central1`, use the global endpoint instead: `https://aiplatform.googleapis.com/v1/projects/$PROJECT/locations/global/publishers/google/models/$MODEL:generateContent`. The response is JSON. Your answer is in `candidates[0].content.parts[0].text`, and `usageMetadata` shows the input and output token counts you are billed for. Re-run it and the wording will usually differ. A single short request costs a fraction of a cent. Nothing persistent is created.
 
 ## Practice and self-review
 1. Choose a store: a product catalog for a mobile app with offline sync; an orders database for one region; a ledger that must accept writes in three continents.
@@ -40,4 +40,4 @@ The response is JSON. Your answer is in `candidates[0].content.parts[0].text`, a
 ## References
 - [Cloud SQL documentation](https://cloud.google.com/sql/docs)
 - [Cloud Storage classes](https://cloud.google.com/storage/docs/storage-classes)
-- [Vertex AI documentation](https://cloud.google.com/vertex-ai/docs)
+- [Gemini Enterprise Agent Platform documentation](https://docs.cloud.google.com/gemini-enterprise-agent-platform)

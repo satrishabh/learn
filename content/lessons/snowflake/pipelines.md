@@ -1,4 +1,4 @@
-**Prerequisites:** "Databases, stages and loading data" in this topic. The examples use its `events_raw` table.
+**Baseline:** Snowflake as documented in December 2026. **Prerequisites:** "Databases, stages and loading data" in this topic. The examples use its `events_raw` table.
 
 ## What you will learn
 When to use Dynamic Tables or Streams with Tasks, and how Time Travel and cloning make changes safe.
@@ -32,7 +32,7 @@ CREATE OR REPLACE TABLE completions (user_id STRING, topic STRING, loaded_at TIM
 
 CREATE OR REPLACE TASK load_completions
   WAREHOUSE = learn_wh
-  SCHEDULE = '5 MINUTE'
+  SCHEDULE = '5 MINUTES'
   WHEN SYSTEM$STREAM_HAS_DATA('events_stream')
 AS
   INSERT INTO completions
@@ -46,7 +46,7 @@ SHOW DYNAMIC TABLES LIKE 'topic_stats';
 CREATE TABLE completions_dev CLONE completions;
 ```
 
-`SHOW DYNAMIC TABLES` reports the target lag and the refresh mode (`INCREMENTAL` or `FULL`). After new files load, the task's next run copies only new completion events, leaving the stream empty.
+`SHOW DYNAMIC TABLES` reports the target lag and the refresh mode Snowflake chose, with `refresh_mode_reason` explaining it: `ADAPTIVE` or `INCREMENTAL` when refreshes process only changed rows, `FULL` when they recompute the whole table. After new files load, the task's next run copies only new completion events, leaving the stream empty.
 
 ## Practice and self-review
 1. Insert a test event, run `EXECUTE TASK load_completions`, then check that `events_stream` returns no rows.

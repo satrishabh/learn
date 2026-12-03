@@ -1,4 +1,4 @@
-**Prerequisites:** steps 1 to 4, especially scoping the requirements.
+**Baseline:** a 45 to 60 minute system design round; concepts only, no version-specific commands. **Prerequisites:** steps 1 to 4, especially scoping the requirements.
 
 Interviewers rarely care whether your estimate is exactly right. They care whether you can turn a vague product
 ("a photo-sharing app for 50 million people") into numbers that **change a design decision**: one database or
@@ -20,7 +20,7 @@ shortcuts and the traps.
 |---|---|---|
 | Seconds in a day | 86,400 | About 10^5 (rounds up by about 16%) |
 | Seconds in a 365-day year | 31,536,000 | About 3 × 10^7 |
-| 1 million requests per day | About 11.6 per second | Divide by 10^5 for a quick upper-bound guess: 10 per second |
+| 1 million requests per day | About 11.6 per second | Divide by 10^5 for a quick, slightly low guess: 10 per second |
 | 1 Gbit/s | 125 MB/s | Divide bits by 8 to get bytes |
 
 Decide whether you use **decimal** (10^3) or **binary** (2^10) units, and say so. This lesson uses decimal: 1 KB

@@ -1,4 +1,4 @@
-**Prerequisites:** Python 3 and a terminal. You know what a variable and a loop are in some language.
+**Baseline:** Python 3.12 or later (tested with CPython 3.15), standard library only. **Prerequisites:** Python 3 and a terminal. You know what a variable and a loop are in some language.
 
 ## What you will learn
 You will use Python's four built-in collections, build new collections with comprehensions, and format output with f-strings.

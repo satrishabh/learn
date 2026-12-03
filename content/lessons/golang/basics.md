@@ -1,4 +1,4 @@
-**Prerequisites:** Go installed from go.dev and a terminal. Some experience in another language helps.
+**Baseline:** Go 1.24 or later (examples tested with Go 1.27). **Prerequisites:** Go installed from go.dev and a terminal. Some experience in another language helps.
 
 ## What you will learn
 You will create a Go module, run a program, and use Go's core building blocks: slices, maps, multiple return values and the `for` loop.

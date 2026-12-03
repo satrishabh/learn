@@ -1,4 +1,4 @@
-**Prerequisites:** A terminal, the gcloud CLI installed, and a Google Cloud project with billing enabled.
+**Baseline:** Google Cloud as documented in December 2026; the current gcloud CLI. **Prerequisites:** A terminal, the gcloud CLI installed, and a Google Cloud project with billing enabled.
 
 ## What you will learn
 How organizations, folders and projects nest, how IAM allow policies bind principals to roles, and why workloads should use service accounts without key files.

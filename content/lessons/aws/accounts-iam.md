@@ -1,4 +1,4 @@
-**Prerequisites:** A terminal, the AWS CLI v2 installed, and access to an AWS account.
+**Baseline:** AWS as documented in December 2026; AWS CLI v2 with IAM Identity Center. **Prerequisites:** A terminal, the AWS CLI v2 installed, and access to an AWS account.
 
 ## What you will learn
 How accounts, regions and availability zones fit together, how IAM decides whether a request is allowed, and how to sign in to the CLI without long-lived keys.

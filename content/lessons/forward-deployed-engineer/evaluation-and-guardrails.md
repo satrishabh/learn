@@ -1,3 +1,5 @@
+**Baseline:** concepts only; no version-specific commands.
+
 When a solution uses a language model or another probabilistic component, you need evidence that it is good enough for the task, and a plan for when it is not. Evaluation is what turns a promising demo into something a customer can depend on. One skills framework for FDE work groups evals and guardrails as core skills alongside software engineering, which reflects how much AI deployments depend on them.
 
 ## Build the evaluation set

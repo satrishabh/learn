@@ -1,4 +1,4 @@
-**Prerequisites:** *Bootstrap a project*, with the **Validation** dependency added.
+**Baseline:** Spring Boot 4.2.0 (Spring Framework 7.1), Java 21. **Prerequisites:** *Bootstrap a project*, with the **Validation** dependency added.
 
 ## What you will learn
 How to map HTTP requests to Java methods, return correct status codes, and reject invalid input before it reaches business logic.

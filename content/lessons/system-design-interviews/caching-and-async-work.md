@@ -1,4 +1,4 @@
-**Prerequisites:** steps 1 to 5.
+**Baseline:** a 45 to 60 minute system design round; Redis, Amazon SQS, Apache Kafka 4.4 and Stripe (API v1) behaviour as documented in December 2026. **Prerequisites:** steps 1 to 5.
 
 "Add a cache" and "put it on a queue" are the two most common moves in a design interview, and the two most
 often made without thought. A strong candidate says what the cache costs (stale data, invalidation, a new
@@ -68,8 +68,8 @@ request (charge a card, create an order) safe to retry with an **idempotency key
 2. The server stores the key with a hash of the request and, when done, the response, under a unique constraint.
 3. A repeat with the same key and the same request returns the stored response; the same key with a different
    request is an error.
-4. Keys expire after a retention window. Stripe, for example, documents that keys can be pruned once they are at
-   least 24 hours old.
+4. Keys expire after a retention window. Stripe, for example, documents that API v1 keys can be pruned once they are
+   at least 24 hours old.
 
 Consumers use the same idea: record each processed message id in the same transaction as the effect, and skip
 ids already seen.

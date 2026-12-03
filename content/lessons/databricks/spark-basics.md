@@ -1,4 +1,4 @@
-**Prerequisites:** "The lakehouse concept" in this topic, basic Python, and SQL `WHERE` and `GROUP BY`.
+**Baseline:** Databricks with Unity Catalog and Apache Spark 4 (classic or serverless compute), as documented in December 2026. **Prerequisites:** "The lakehouse concept" in this topic, basic Python, and SQL `WHERE` and `GROUP BY`.
 
 ## What you will learn
 How a Spark DataFrame is spread across a cluster, why Spark waits for an action before running anything, and how to read the plan it builds.

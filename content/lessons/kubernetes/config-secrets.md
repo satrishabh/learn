@@ -1,4 +1,4 @@
-**Prerequisites:** Pods, Deployments and ReplicaSets, and Services and Ingress.
+**Baseline:** Kubernetes 1.37 and `kubectl` 1.37, on a local `kind` cluster. **Prerequisites:** Pods, Deployments and ReplicaSets, and Services and Ingress.
 
 ## What you will learn
 How to keep configuration and secrets out of images, and how probes decide whether a pod gets traffic or a restart.

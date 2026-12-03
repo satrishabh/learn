@@ -1,4 +1,4 @@
-**Prerequisites:** The *Resource hierarchy and Entra ID* and *VNets and network security* lessons.
+**Baseline:** Azure as documented in December 2026; Azure CLI 2.x. **Prerequisites:** The *Resource hierarchy and Entra ID* and *VNets and network security* lessons.
 
 ## What you will learn
 How to choose between PostgreSQL, Cosmos DB and Blob Storage, and how Azure Monitor, Log Analytics and Application Insights fit together.

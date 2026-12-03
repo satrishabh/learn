@@ -1,4 +1,4 @@
-**Prerequisites:** "JDK setup and basics". You can compile and run one Java file.
+**Baseline:** Java 21, Maven 3.9, JUnit 6.1. **Prerequisites:** "JDK setup and basics". You can compile and run one Java file.
 
 ## What you will learn
 You will learn what a build tool does, set up a small Maven project with a JUnit test, and run it with one command.
@@ -41,7 +41,7 @@ slugs/
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
-      <version>6.0.3</version>
+      <version>6.1.3</version>
       <scope>test</scope>
     </dependency>
   </dependencies>

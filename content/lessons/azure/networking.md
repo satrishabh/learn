@@ -1,4 +1,4 @@
-**Prerequisites:** The *Resource hierarchy and Entra ID* lesson, and CIDR notation.
+**Baseline:** Azure as documented in December 2026; Azure CLI 2.x. **Prerequisites:** The *Resource hierarchy and Entra ID* lesson, and CIDR notation.
 
 ## What you will learn
 How to lay out a VNet, how NSG rules are evaluated, and how to reach platform services privately.
@@ -6,7 +6,7 @@ How to lay out a VNet, how NSG rules are evaluated, and how to reach platform se
 ## Virtual networks and subnets
 A **virtual network** (VNet) is a private network in one region. Unlike AWS, an Azure subnet is regional: it spans all availability zones in the region. Azure reserves five addresses per subnet, so a `/24` gives 251 usable addresses.
 
-Do not rely on implicit outbound internet access for VMs; Microsoft is retiring it. Use a **NAT gateway** for outbound traffic.
+Do not rely on default outbound access, the implicit internet access Azure gives VMs. In VNets created with API versions released after 31 March 2026, and in the portal, subnets are private by default, so VMs there cannot reach the internet until you add an explicit method. Use a **NAT gateway** for outbound traffic.
 
 ## Network security groups
 A **network security group** (NSG) attaches to a subnet, a network interface, or both. With both, traffic must pass both. Rules have a priority from 100 to 4096. Lower numbers are checked first, and the first match wins. NSGs are stateful, so replies to allowed traffic pass.

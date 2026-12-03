@@ -1,4 +1,4 @@
-**Prerequisites:** "Goroutines and channels". The routing patterns here need `go 1.22` or later in `go.mod`.
+**Baseline:** Go 1.24 or later (examples tested with Go 1.27). **Prerequisites:** "Goroutines and channels". The routing patterns here need `go 1.22` or later in `go.mod`.
 
 ## What you will learn
 You will build a JSON HTTP service with the standard library, set server timeouts, and test handlers without a network port.

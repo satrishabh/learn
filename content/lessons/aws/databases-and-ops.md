@@ -1,4 +1,4 @@
-**Prerequisites:** The *VPC networking* and *Compute and storage* lessons.
+**Baseline:** AWS as documented in December 2026; AWS CLI v2. **Prerequisites:** The *VPC networking* and *Compute and storage* lessons.
 
 ## What you will learn
 How to choose a managed database, and how CloudWatch, CloudTrail and billing tools show what your system does, who changed it, and what it costs.

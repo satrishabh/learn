@@ -1,4 +1,4 @@
-**Prerequisites:** "Evaluation and overfitting" in this topic, and basic pandas.
+**Baseline:** Python 3.15, scikit-learn 1.9, pandas 3.1, NumPy 2.5. **Prerequisites:** "Evaluation and overfitting" in this topic, and basic pandas.
 
 ## What you will learn
 How to turn raw columns into useful features, and how a scikit-learn pipeline keeps preprocessing free of data leakage.

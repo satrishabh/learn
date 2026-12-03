@@ -1,4 +1,4 @@
-**Prerequisites:** "Neurons, layers and activations" and "PyTorch training loop" in this topic.
+**Baseline:** Python 3.15, PyTorch 2.15. **Prerequisites:** "Neurons, layers and activations" and "PyTorch training loop" in this topic.
 
 ## What you will learn
 Why convolutional networks suit images, how recurrent networks handle sequences, and the limits that led to transformers.

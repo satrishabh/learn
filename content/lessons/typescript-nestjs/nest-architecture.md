@@ -1,4 +1,4 @@
-**Prerequisites:** *TypeScript essentials*, and *Building an HTTP API* in the Node.js course.
+**Baseline:** NestJS 12.6 with TypeScript 6.0, Node.js 24. **Prerequisites:** *TypeScript essentials*, and *Building an HTTP API* in the Node.js course.
 
 ## What you will learn
 How a NestJS application is built from modules, controllers and providers, and how dependency injection wires them together.

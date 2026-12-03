@@ -1,4 +1,4 @@
-**Prerequisites:** How virtualization works (from the Virtual Machines topic) and basic Linux processes. Docker installed.
+**Baseline:** Docker Engine 29 on Linux with cgroup v2 (Docker Desktop behaves the same unless noted), `nginx:1.27`, `alpine`. **Prerequisites:** How virtualization works (from the Virtual Machines topic) and basic Linux processes. Docker installed.
 
 ## What you will learn
 What a container really is, why it starts so much faster than a VM, and what you give up in exchange.

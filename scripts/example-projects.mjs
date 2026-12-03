@@ -152,7 +152,7 @@ export async function runProject(key, md, p, work) {
     if (r.code !== 0) return { ok: false, why: `\`${p.run}\` failed (exit ${r.code}):\n${(r.stdout + r.stderr).slice(-2000)}${server ? `\nserver log:\n${server.log().slice(-1500)}` : ""}` };
     if (p.expect === false) return { ok: true };
     const expected = texts[(p.expect ?? texts.length) - 1]?.code;
-    if (expected === undefined) return { ok: false, why: "no text block to compare with" };
+    // With no text block, the manifest must say what to look for ("contains"); check-examples.mjs decides.
     return { ok: null, expected, actual: r.stdout };
   } catch (e) {
     return { ok: false, why: String(e.message ?? e) };

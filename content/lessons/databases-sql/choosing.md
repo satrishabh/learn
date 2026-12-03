@@ -1,4 +1,4 @@
-**Prerequisites:** *Relational modelling* and *Indexes and transactions*.
+**Baseline:** PostgreSQL 19 with `psql` for the worked example; the other stores are compared by concept, not by version. **Prerequisites:** *Relational modelling* and *Indexes and transactions*.
 
 ## What you will learn
 How to describe a workload by its access pattern, and how that pattern points to a transactional database, a warehouse or a NoSQL store.

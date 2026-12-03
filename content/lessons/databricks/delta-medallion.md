@@ -1,4 +1,4 @@
-**Prerequisites:** "Apache Spark DataFrames" in this topic, and SQL window functions.
+**Baseline:** Databricks with Unity Catalog, as documented in December 2026; Delta Lake as the default table format, liquid clustering on Databricks Runtime 13.3 LTS or later. **Prerequisites:** "Apache Spark DataFrames" in this topic, and SQL window functions.
 
 ## What you will learn
 What Delta Lake adds to Parquet files, how to organize Bronze, Silver and Gold tables, and how to use MERGE, history and time travel.
@@ -48,7 +48,7 @@ DESCRIBE HISTORY main.silver.events;
 SELECT COUNT(*) FROM main.silver.events VERSION AS OF 0;
 ```
 
-`DESCRIBE HISTORY` lists one row per commit, newest first: `OPTIMIZE`, `MERGE`, `CREATE TABLE`. Version 0 is the empty table, so the last query returns 0. Run the MERGE again and the row count does not change, because matching events are updated, not inserted twice. A failed job is therefore safe to retry.
+`DESCRIBE HISTORY` lists one row per commit, newest first: `OPTIMIZE`, `MERGE`, `CREATE TABLE`. On a Unity Catalog managed table, predictive optimization (on by default) may add its own maintenance commits between them. Version 0 is the empty table, so the last query returns 0. Run the MERGE again and the row count does not change, because matching events are updated, not inserted twice. A failed job is therefore safe to retry.
 
 `CLUSTER BY` turns on **liquid clustering**, grouping rows by `user_id` so filters on it read fewer files. `OPTIMIZE` compacts small files and applies the clustering. Older tables use `ZORDER BY` instead; a table uses one or the other.
 

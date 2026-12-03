@@ -212,6 +212,8 @@ async function main() {
           const out = r.actual.replace(/\r\n/g, "\n");
           const missing = spec.contains.filter((s) => !out.includes(s));
           r = missing.length ? { ok: false, why: `output lacks: ${missing.join(" | ")}` } : { ok: true };
+        } else if (r.expected === undefined) {
+          r = { ok: false, why: "no text block to compare with: add one to the lesson, or \"contains\" to examples.json" };
         } else {
           const cmp = compare(r.expected, r.actual, spec.ignore);
           const at = cmp.exp.findIndex((l, i) => l !== cmp.act[i]);

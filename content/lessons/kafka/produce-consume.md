@@ -1,3 +1,5 @@
+**Baseline:** Apache Kafka 4.4 (the `apache/kafka:4.4.0` image, in KRaft mode) and the Python client `confluent-kafka` 2.16.
+
 ## Produce and consume
 
 ```bash

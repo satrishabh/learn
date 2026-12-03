@@ -1,4 +1,4 @@
-**Prerequisites:** Modern JavaScript (`const`, arrow functions, objects, arrays) and Node.js installed.
+**Baseline:** TypeScript 7.0 (the example also passes on 6.0), Node.js 24. **Prerequisites:** Modern JavaScript (`const`, arrow functions, objects, arrays) and Node.js installed.
 
 ## What you will learn
 How TypeScript checks code before it runs, and the types you will use daily in NestJS: object shapes, unions, narrowing, generics and utility types.

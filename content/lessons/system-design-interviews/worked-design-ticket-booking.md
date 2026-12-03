@@ -1,4 +1,4 @@
-**Prerequisites:** steps 1 to 7.
+**Baseline:** a 45 to 60 minute system design round; the SQL assumes PostgreSQL 19 at its default Read Committed isolation level. **Prerequisites:** steps 1 to 7.
 
 This lesson runs one design from start to finish, in the order you'd use in a 45-minute interview: requirements,
 estimates, API, data model, high-level design, deep dives, bottlenecks and trade-offs. Each step ends with what

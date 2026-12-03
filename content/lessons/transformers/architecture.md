@@ -1,4 +1,4 @@
-**Prerequisites:** "Self-attention explained" in this topic.
+**Baseline:** Python 3.15, NumPy 2.5. **Prerequisites:** "Self-attention explained" in this topic.
 
 ## What you will learn
 How the three transformer families differ, and why transformers need position information.

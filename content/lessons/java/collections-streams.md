@@ -1,4 +1,4 @@
-**Prerequisites:** Java syntax, generics and lambdas, as in "JDK setup and basics" and "Classes, interfaces and records".
+**Baseline:** Java 21. **Prerequisites:** Java syntax, generics and lambdas, as in "JDK setup and basics" and "Classes, interfaces and records".
 
 ## What you will learn
 You will pick a collection by the operations you need, and write stream pipelines that build new results without changing their source.

@@ -1,4 +1,4 @@
-**Prerequisites:** "Type hints, dataclasses and pytest". In an active environment, run `pip install fastapi uvicorn`.
+**Baseline:** Python 3.12 or later (tested with CPython 3.15), FastAPI 0.165, uvicorn 0.55. **Prerequisites:** "Type hints, dataclasses and pytest". In an active environment, run `pip install fastapi uvicorn`.
 
 ## What you will learn
 You will learn what `async` and `await` do, then build a small FastAPI service that returns JSON and runs several waits at once.

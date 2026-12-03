@@ -1,3 +1,5 @@
+**Baseline:** concepts only; no version-specific commands.
+
 An FDE project succeeds when the customer's measure moves and stays moved. Plan the measurement before the build, so the result is evidence rather than opinion.
 
 ## Set the baseline first

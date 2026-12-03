@@ -1,4 +1,4 @@
-**Prerequisites:** Basic operating system ideas (processes, the kernel, memory) and a Linux command line.
+**Baseline:** x86-64 Linux with systemd and the KVM kernel modules; hypervisor products as of December 2026. **Prerequisites:** Basic operating system ideas (processes, the kernel, memory) and a Linux command line.
 
 ## What you will learn
 How a hypervisor runs several full operating systems on one physical machine, the difference between type 1 and type 2 hypervisors, and what that design costs you.

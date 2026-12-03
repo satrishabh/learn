@@ -1,4 +1,4 @@
-**Prerequisites:** Pods, Deployments and ReplicaSets, Services and Ingress, and ConfigMaps, Secrets and probes. A local `kind` cluster.
+**Baseline:** Kubernetes 1.37 and `kubectl` 1.37, on a local `kind` cluster; metrics-server 0.9. **Prerequisites:** Pods, Deployments and ReplicaSets, Services and Ingress, and ConfigMaps, Secrets and probes. A local `kind` cluster.
 
 ## What you will learn
 How the Horizontal Pod Autoscaler decides how many replicas to run, and where Helm, Kustomize and GitOps fit when you manage many manifests.
@@ -59,7 +59,7 @@ spec:
 Generate load, then watch:
 
 ```bash
-kubectl run load --image=busybox:1.36 --restart=Never -- \
+kubectl run load --image=busybox:1.37 --restart=Never -- \
   sh -c 'while true; do wget -q -O- http://web > /dev/null; done'
 kubectl get hpa web --watch
 ```

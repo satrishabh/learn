@@ -1,4 +1,4 @@
-**Prerequisites:** A terminal, the Azure CLI installed, and an Azure subscription where you are Owner.
+**Baseline:** Azure as documented in December 2026; Azure CLI 2.x. **Prerequisites:** A terminal, the Azure CLI installed, and an Azure subscription where you are Owner.
 
 ## What you will learn
 How management groups, subscriptions, resource groups and resources nest, how Microsoft Entra ID and Azure RBAC grant access, and why apps should use managed identities.

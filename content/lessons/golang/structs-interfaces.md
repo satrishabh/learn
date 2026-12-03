@@ -1,4 +1,4 @@
-**Prerequisites:** "Go basics and modules": modules, slices and maps.
+**Baseline:** Go 1.24 or later (examples tested with Go 1.27). **Prerequisites:** "Go basics and modules": modules, slices and maps.
 
 ## What you will learn
 You will define structs with methods, satisfy interfaces implicitly, and return, wrap and inspect errors.

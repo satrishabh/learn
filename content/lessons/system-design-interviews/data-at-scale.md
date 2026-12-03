@@ -1,4 +1,4 @@
-**Prerequisites:** steps 1 to 6.
+**Baseline:** a 45 to 60 minute system design round; PostgreSQL 19, Amazon DynamoDB, MongoDB 9.0 and Apache Cassandra behaviour as documented in December 2026. **Prerequisites:** steps 1 to 6.
 
 Most deep dives end up at the data layer: "What happens when this table doesn't fit on one machine?" or "The
 user just posted, but the post isn't there. Why?" This lesson covers replication, partitioning, choosing a store

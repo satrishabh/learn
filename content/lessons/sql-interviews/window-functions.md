@@ -1,3 +1,5 @@
+**Baseline:** PostgreSQL 19.0 (run through PGlite 0.6.1); the window functions are standard SQL.
+
 ## Window functions
 
 A window function calculates across related rows while keeping each row in the result. `PARTITION BY` defines the group, and `ORDER BY` defines its sequence.

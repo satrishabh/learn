@@ -1,4 +1,4 @@
-**Prerequisites:** *Promises and async/await*, and HTTP basics: methods, status codes, headers.
+**Baseline:** Node.js 24. **Prerequisites:** *Promises and async/await*, and HTTP basics: methods, status codes, headers.
 
 ## What you will learn
 How a Node.js server handles requests, by building a small JSON API with the built-in `node:http` module.

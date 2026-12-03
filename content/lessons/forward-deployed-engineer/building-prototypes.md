@@ -1,3 +1,5 @@
+**Baseline:** concepts only; no version-specific commands.
+
 A prototype answers one question: does this approach work on this customer's real data? It is meant to be looked at, tested, and often thrown away. Treating it as production code too early wastes time and hides the decisions you still need to make.
 
 ## Use real data as early as the policies allow

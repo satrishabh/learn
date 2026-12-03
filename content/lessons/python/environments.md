@@ -1,4 +1,4 @@
-**Prerequisites:** "Syntax and data structures". You can run a Python script from a terminal.
+**Baseline:** Python 3.12 or later (tested with CPython 3.15), `venv` and pip, uv 0.13, requests 2.34. **Prerequisites:** "Syntax and data structures". You can run a Python script from a terminal.
 
 ## What you will learn
 You will isolate each project's packages in its own virtual environment and describe the project in `pyproject.toml`.

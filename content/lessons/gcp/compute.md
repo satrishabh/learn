@@ -1,4 +1,4 @@
-**Prerequisites:** The *Projects and IAM* and *Global VPC networking* lessons, plus Docker basics.
+**Baseline:** Google Cloud as documented in December 2026; the current gcloud CLI. **Prerequisites:** The *Projects and IAM* and *Global VPC networking* lessons, plus Docker basics.
 
 ## What you will learn
 How to choose between Compute Engine, Cloud Run and GKE, and how to deploy to Cloud Run.
@@ -9,7 +9,7 @@ How to choose between Compute Engine, Cloud Run and GKE, and how to deploy to Cl
 ## Cloud Run
 **Cloud Run** runs a container image and gives it an HTTPS URL. Your container must listen on the port in the `PORT` environment variable, which defaults to 8080. Each deployment creates an immutable **revision**, and you can split traffic between revisions.
 
-One instance handles up to 80 concurrent requests by default. With the default of zero minimum instances, an idle service scales to zero and costs nothing, but the next request waits for a cold start. Set a minimum instance count when latency matters more than cost. **Cloud Run jobs** run containers to completion, for batch tasks.
+By default, one instance handles up to 80 concurrent requests per vCPU, so 80 with the default single vCPU. With the default of zero minimum instances, an idle service scales to zero and costs nothing, but the next request waits for a cold start. Set a minimum instance count when latency matters more than cost. **Cloud Run jobs** run containers to completion, for batch tasks.
 
 ## GKE
 **GKE** gives you the Kubernetes API. It has two modes:

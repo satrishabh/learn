@@ -1,4 +1,4 @@
-**Prerequisites:** Matrix multiplication, and "CNNs and sequence models" in the Deep Learning topic.
+**Baseline:** Python 3.15, NumPy 2.5. **Prerequisites:** Matrix multiplication, and "CNNs and sequence models" in the Deep Learning topic.
 
 ## What you will learn
 How self-attention lets tokens share information, what `softmax(QK^T / sqrt(d))` computes, and why models use several heads.

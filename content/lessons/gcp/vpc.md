@@ -1,4 +1,4 @@
-**Prerequisites:** The *Projects and IAM* lesson, and CIDR notation.
+**Baseline:** Google Cloud as documented in December 2026; the current gcloud CLI. **Prerequisites:** The *Projects and IAM* lesson, and CIDR notation.
 
 ## What you will learn
 How a global VPC works, how firewall rules pick targets, and how private VMs reach the internet and managed services.

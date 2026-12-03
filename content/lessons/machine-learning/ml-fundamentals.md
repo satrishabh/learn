@@ -1,4 +1,4 @@
-**Prerequisites:** Basic Python: variables, lists and functions.
+**Baseline:** Python 3.15, NumPy 2.5. **Prerequisites:** Basic Python: variables, lists and functions.
 
 ## What you will learn
 What it means for a program to learn from data, the main kinds of learning, and the workflow every later lesson in this topic follows.

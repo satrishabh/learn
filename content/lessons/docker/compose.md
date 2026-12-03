@@ -1,4 +1,4 @@
-**Prerequisites:** Writing a Dockerfile, and running single containers with `docker run`.
+**Baseline:** Docker Engine 29 with Docker Compose v5, `postgres:16`, `adminer`. **Prerequisites:** Writing a Dockerfile, and running single containers with `docker run`.
 
 ## What you will learn
 How to describe several containers, their network, volumes and start order in one file, and run the whole stack with one command.
@@ -12,7 +12,7 @@ Compose also:
 - creates named volumes that survive `docker compose down`;
 - prefixes containers, networks and volumes with the project name, by default the folder name.
 
-Use `docker compose` (Compose v2). The top-level `version:` key is obsolete.
+Use `docker compose`, the Compose plugin (v2 or later; the current release is v5), not the retired `docker-compose` v1. The top-level `version:` key is obsolete.
 
 ## Start order is not readiness
 `depends_on` starts the database container first, but a started container is not a ready database. Postgres needs a few seconds to accept connections, so an API that connects at startup crashes. Add a `healthcheck` to the database and use `condition: service_healthy`, so the dependent service waits until the check passes.

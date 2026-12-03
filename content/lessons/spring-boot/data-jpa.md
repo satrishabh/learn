@@ -1,4 +1,4 @@
-**Prerequisites:** *REST controllers and validation* and *Relational modelling* (Databases & SQL).
+**Baseline:** Spring Boot 4.2.0 (Spring Data JPA 4.2, Hibernate ORM 7.4, Flyway 12), Java 21, H2 for the example. **Prerequisites:** *REST controllers and validation* and *Relational modelling* (Databases & SQL).
 
 ## What you will learn
 How Spring Data JPA turns a repository interface into queries, and why Flyway migrations, not Hibernate, should own your schema.

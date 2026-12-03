@@ -1,4 +1,4 @@
-**Prerequisites:** The *Resource hierarchy and Entra ID* and *VNets and network security* lessons, plus Docker and `kubectl` basics.
+**Baseline:** Azure as documented in December 2026; Azure CLI 2.x with the `containerapp` extension. **Prerequisites:** The *Resource hierarchy and Entra ID* and *VNets and network security* lessons, plus Docker and `kubectl` basics.
 
 ## What you will learn
 How to choose between VMs, App Service, Functions, Container Apps and AKS, how they pull images, and how to run a container on Container Apps.

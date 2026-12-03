@@ -1,4 +1,4 @@
-**Prerequisites:** Containers vs VMs and Writing a Dockerfile (Docker topic), and basic YAML. Docker, `kubectl` and `kind` installed.
+**Baseline:** Kubernetes 1.37 and `kubectl` 1.37, on a local `kind` cluster (kind 0.33). **Prerequisites:** Containers vs VMs and Writing a Dockerfile (Docker topic), and basic YAML. Docker, `kubectl` and `kind` installed.
 
 ## What you will learn
 What runs inside a Kubernetes cluster, what each part does, and how they turn the state you declare into running containers.

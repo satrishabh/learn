@@ -1,4 +1,4 @@
-**Prerequisites:** Launch and connect to a cloud VM, and basic YAML.
+**Baseline:** cloud-init 26, Multipass 1.17 and Packer 1.16; AWS CLI v2 and the current gcloud CLI. **Prerequisites:** Launch and connect to a cloud VM, and basic YAML.
 
 ## What you will learn
 Why you build VMs from code instead of configuring them by hand, and when to use cloud-init, Packer or Ansible.

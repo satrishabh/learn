@@ -1,4 +1,4 @@
-**Prerequisites:** "Structs, interfaces and errors".
+**Baseline:** Go 1.24 or later (examples tested with Go 1.27). **Prerequisites:** "Structs, interfaces and errors".
 
 ## What you will learn
 You will start goroutines, collect results through a channel, wait with `sync.WaitGroup`, and stop slow work with `context.Context`.
@@ -9,7 +9,7 @@ The `go` keyword starts a goroutine: a function that runs concurrently with the 
 A channel is a typed pipe between goroutines. On an unbuffered channel a send waits for a receiver, so the hand-off also synchronises them. The sender closes a channel to say no more values will come, and `for r := range ch` ends after the close. Prefer sending results to one owner over sharing a map. When you must share memory, use `sync.Mutex`, and find data races with `go test -race`.
 
 ## Waiting and cancelling
-`sync.WaitGroup` counts goroutines: `Add(1)` before starting one, `Done()` when it finishes, `Wait()` to block until all are done. Closing the results channel from a separate goroutine after `Wait` lets the receiving loop end.
+`sync.WaitGroup` counts goroutines: `Add(1)` before starting one, `Done()` when it finishes, `Wait()` to block until all are done. Since Go 1.25, `wg.Go(f)` does the `Add` and `Done` for you; the example uses the explicit form, which works on every version. Closing the results channel from a separate goroutine after `Wait` lets the receiving loop end.
 
 `context.WithTimeout` returns a context that is cancelled after a duration; always `defer cancel()`. Slow work uses `select` to take whichever comes first: its result or `ctx.Done()`. Pass the context as the first argument of functions that do I/O.
 

@@ -1,4 +1,4 @@
-**Prerequisites:** "Collections and streams", lambdas and exceptions.
+**Baseline:** Java 21. **Prerequisites:** "Collections and streams", lambdas and exceptions.
 
 ## What you will learn
 You will run tasks through an executor and learn when Java 21 virtual threads help.
@@ -11,7 +11,7 @@ An `ExecutorService` separates what to run from how it runs, so you do not track
 ## Platform threads and virtual threads
 A platform thread wraps an operating-system thread and costs real memory, so servers pool a few hundred. When every pooled thread is blocked on a database call, new requests queue while the CPU sits idle.
 
-A virtual thread is a `Thread` that the JVM schedules on a few carrier platform threads. When it blocks on `sleep` or supported I/O, the JVM unmounts it and the carrier runs another. Virtual threads are final in Java 21. They help when tasks mostly wait, not with CPU-heavy work. Create one per task; do not pool them.
+A virtual thread is a `Thread` that the JVM schedules on a few carrier platform threads. When it blocks on `sleep` or supported I/O, the JVM unmounts it and the carrier runs another. Virtual threads are final in Java 21. In Java 21, though, a virtual thread that blocks inside a `synchronized` block stays pinned to its carrier; use a `ReentrantLock` around blocking calls. Java 24 removed that limit. They help when tasks mostly wait, not with CPU-heavy work. Create one per task; do not pool them.
 
 They change the cost of a thread, not the rules of correctness. Tasks that update the same `HashMap` still need a lock or a concurrent collection. Prefer tasks that return values, combined by one thread.
 

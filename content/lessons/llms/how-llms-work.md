@@ -1,4 +1,4 @@
-**Prerequisites:** "Encoder, decoder and positional encoding" in the Transformers topic.
+**Baseline:** Python 3.15 and NumPy 2.5 for the worked example; Transformers 5.25 for the tokenizer exercise. **Prerequisites:** "Encoder, decoder and positional encoding" in the Transformers topic.
 
 ## What you will learn
 How a large language model (LLM) is trained and generates text, and four key terms: tokens, context window, temperature and hallucination.
@@ -8,7 +8,7 @@ LLMs are decoder-only transformers trained to predict the next token. In **pre-t
 
 A pre-trained model continues text; it does not reliably follow requests. **Instruction tuning** fine-tunes it on example prompts with good responses. **RLHF** (reinforcement learning from human feedback) then rewards the answers people prefer. Together they teach the model to follow requests.
 
-Families include GPT, Claude, Gemini, Llama, Mistral and Qwen.
+Families include GPT, Claude, Gemini, Llama, Mistral and Qwen. Model names and versions change often, so check the provider's documentation for current ones.
 
 ## Tokens and the context window
 A **tokenizer** splits text into **tokens**, usually subword pieces. A common word is often one token; a rare word or code identifier may be several. Price, speed and limits are all counted in tokens.
@@ -45,7 +45,7 @@ print([vocab[i] for i in rng.choice(len(vocab), size=8, p=p)])
 At 0.2, "Paris" gets almost all the probability; at 1.0 about 0.90; at 2.0 about 0.64. Samples at 2.0 are mostly, not always, "Paris".
 
 ## Practice and self-review
-1. Try temperature 0.01. Why do APIs treat temperature 0 as "pick the top token"?
+1. Try temperature 0.01. Why do many APIs treat temperature 0 as "pick the top token"?
 2. With `AutoTokenizer.from_pretrained("gpt2")`, count tokens for an English sentence and a JSON object of similar length.
 3. Using pre-training and context window, explain why a model may be wrong about a recent event.
 

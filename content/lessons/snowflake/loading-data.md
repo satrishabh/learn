@@ -1,4 +1,4 @@
-**Prerequisites:** "Snowflake architecture" in this topic: virtual warehouses and separate storage and compute.
+**Baseline:** Snowflake as documented in December 2026; Snowflake CLI for `PUT`. **Prerequisites:** "Snowflake architecture" in this topic: virtual warehouses and separate storage and compute.
 
 ## What you will learn
 How Snowflake organizes objects, how stages and file formats work, and how `COPY INTO` loads files safely, including JSON into a `VARIANT` column.
@@ -8,7 +8,7 @@ How Snowflake organizes objects, how stages and file formats work, and how `COPY
 
 Before loading, files sit in a **stage**:
 
-- **Internal stages** keep files inside Snowflake. Upload with `PUT` from the Snowflake CLI, SnowSQL or a driver. Each table also has a table stage (`@%table_name`) and each user a user stage (`@~`).
+- **Internal stages** keep files inside Snowflake. Upload with `PUT` from the Snowflake CLI (`snow sql`) or a driver. Each table also has a table stage (`@%table_name`) and each user a user stage (`@~`).
 - **External stages** point to your cloud storage (S3, Azure Blob Storage or Google Cloud Storage), usually through a storage integration so no keys appear in SQL.
 
 A **file format** object records how to parse files, such as CSV delimiters or JSON options.
@@ -31,7 +31,7 @@ CREATE STAGE IF NOT EXISTS raw FILE_FORMAT = json_fmt;
 CREATE TABLE IF NOT EXISTS events_raw (
   payload VARIANT, file_name STRING, loaded_at TIMESTAMP_LTZ);
 
--- from the Snowflake CLI or SnowSQL:
+-- from the Snowflake CLI (snow sql):
 -- PUT file://./events/*.json @raw;
 
 COPY INTO events_raw

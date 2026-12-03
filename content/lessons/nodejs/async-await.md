@@ -1,4 +1,4 @@
-**Prerequisites:** JavaScript functions, and the previous lesson, *The event loop*.
+**Baseline:** Node.js 24. **Prerequisites:** JavaScript functions, and the previous lesson, *The event loop*.
 
 ## What you will learn
 How promises represent work that finishes later, and how to use `async`/`await` to run work in sequence or in parallel without losing errors.

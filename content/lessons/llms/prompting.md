@@ -1,4 +1,4 @@
-**Prerequisites:** "How LLMs work" in this topic.
+**Baseline:** Python 3.10 or later, standard library only. **Prerequisites:** "How LLMs work" in this topic.
 
 ## What you will learn
 How to write reliable prompts, use structured output safely, and reduce prompt injection.
