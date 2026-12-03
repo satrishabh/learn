@@ -186,7 +186,7 @@
         "Weight, bias and gradient"
       ],
       "answer": 0,
-      "explain": "Each token creates a query, key and value."
+      "explain": "Each token's embedding is multiplied by three learned matrices. Its query is compared with every key to score how relevant each token is, and the values are what gets mixed into the output."
     },
     {
       "question": "In `softmax(QK^T / sqrt(d))`, what are the resulting weights used for?",
@@ -208,7 +208,7 @@
         "To remove the need for positions"
       ],
       "answer": 0,
-      "explain": "Multi-head attention lets the model learn different relationships."
+      "explain": "Each head has its own query, key and value projections, so one head can track, say, word order while another links a pronoun to its noun. The heads' outputs are concatenated and projected back to the model size."
     }
   ],
   "transformers/architecture": [
@@ -243,7 +243,7 @@
         "They compress the model"
       ],
       "answer": 0,
-      "explain": "Without them the model cannot tell token order."
+      "explain": "Attention scores every pair of tokens the same way wherever they sit, so without position information \"dog bites man\" and \"man bites dog\" look identical, as the worked example shows. RoPE rotates queries and keys by position so scores reflect relative distance."
     }
   ],
   "transformers/hugging-face": [
@@ -256,7 +256,7 @@
         "A tokenizer only"
       ],
       "answer": 0,
-      "explain": "pipeline wraps a pretrained model for a task."
+      "explain": "pipeline() loads a pretrained model and its tokenizer for the task, then handles tokenising, running the model and turning outputs into labels and scores. Name the model explicitly in real code, because the task's default can change."
     },
     {
       "question": "Where does the lesson point you to find models?",
@@ -267,7 +267,7 @@
         "The tokenizers library"
       ],
       "answer": 0,
-      "explain": "Models are on the Hub; tokenizers and datasets are companion libraries."
+      "explain": "The Hugging Face Hub hosts models and datasets with their model cards. The transformers library downloads a model from it by name, for example with AutoModelForSequenceClassification.from_pretrained(name)."
     }
   ],
   "transformers/fine-tuning": [
