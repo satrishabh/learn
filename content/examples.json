@@ -1,24 +1,340 @@
 {
   "java/setup-basics": { "args": ["Asha"] },
-  "java/build-tools": { "skip": "a Maven project with JUnit tests; run with `mvn test`" },
+  "java/build-tools": {
+    "project": {
+      "files": {
+        "1": "pom.xml",
+        "2": "src/main/java/com/example/Slug.java",
+        "3": "src/test/java/com/example/SlugTest.java"
+      },
+      "run": "mvn -B test"
+    },
+    "contains": [
+      "Tests run: 2, Failures: 0, Errors: 0, Skipped: 0",
+      "BUILD SUCCESS"
+    ]
+  },
   "java/full-stack-jdbc-transactions": { "maven": ["com.h2database:h2:2.5.252"] },
   "java/full-stack-hibernate-loading": { "maven": ["com.h2database:h2:2.5.252"] },
-  "java/full-stack-spring-service": { "skip": "a Spring Boot 4 project built with Maven" },
-  "spring-boot/getting-started": { "skip": "a Spring Boot 4 project built with Maven" },
-  "spring-boot/rest-controllers": { "skip": "a Spring Boot 4 project built with Maven" },
-  "spring-boot/data-jpa": { "skip": "a Spring Boot 4 project built with Maven" },
-  "spring-boot/security-testing": { "skip": "a Spring Boot 4 project built with Maven" },
-  "spring-boot/exception-handling": { "skip": "a Spring Boot 4 project built with Maven" },
-  "spring-boot/caching-messaging": { "skip": "a Spring Boot 4 project built with Maven" },
-  "typescript-nestjs/nest-architecture": { "skip": "a NestJS project created with `nest new`" },
-  "typescript-nestjs/validation-persistence": { "skip": "a NestJS project created with `nest new`" },
-  "typescript-nestjs/auth-testing": { "skip": "a NestJS project created with `nest new`" },
-  "typescript-nestjs/microservices-nest": { "skip": "a NestJS project created with `nest new`" },
-  "nodejs/http-server": { "skip": "starts an HTTP server that runs until stopped" },
-  "golang/http-services": { "skip": "starts an HTTP server that runs until stopped" },
-  "python/apis-async": { "skip": "starts a FastAPI server and calls it with curl" },
+  "java/full-stack-spring-service": {
+    "project": {
+      "template": "spring-boot",
+      "name": "tasks",
+      "appAnnotations": ["org.springframework.boot.context.properties.ConfigurationPropertiesScan"],
+      "starters": [
+        "webmvc",
+        "validation",
+        "security",
+        "actuator"
+      ],
+      "files": {
+        "1": "src/main/java/com/example/tasks/TaskService.java",
+        "2": "src/main/resources/application.properties",
+        "3": "src/test/java/com/example/tasks/TaskServiceTest.java"
+      },
+      "run": "mvn -B test"
+    },
+    "contains": [
+      "Tests run: 7, Failures: 0, Errors: 0, Skipped: 0",
+      "BUILD SUCCESS"
+    ]
+  },
+  "spring-boot/getting-started": {
+    "project": {
+      "template": "spring-boot",
+      "name": "demo",
+      "app": false,
+      "starters": [
+        "webmvc"
+      ],
+      "files": {
+        "1": "src/main/java/com/example/demo/DemoApplication.java",
+        "2": "src/main/resources/application.yml",
+        "3": "src/main/resources/application-dev.yml"
+      },
+      "setup": [
+        "mvn -q -B package -DskipTests"
+      ],
+      "serve": {
+        "cmd": "java -jar target/demo-0.0.1-SNAPSHOT.jar",
+        "url": "http://localhost:8080/hello"
+      },
+      "run": "curl -s localhost:8080/hello; echo"
+    }
+  },
+  "spring-boot/rest-controllers": {
+    "project": {
+      "template": "spring-boot",
+      "name": "demo",
+      "starters": [
+        "webmvc",
+        "validation"
+      ],
+      "files": {
+        "1": "src/main/java/com/example/demo/Books.java"
+      },
+      "setup": [
+        "mvn -q -B package -DskipTests"
+      ],
+      "serve": {
+        "cmd": "java -jar target/demo-0.0.1-SNAPSHOT.jar",
+        "url": "http://localhost:8080/books/1"
+      },
+      "run": "block:2"
+    },
+    "contains": [
+      "HTTP/1.1 201",
+      "Location: /books/1",
+      "{\"id\":1,\"title\":\"Effective Java\",\"author\":\"Joshua Bloch\"}",
+      "HTTP/1.1 404",
+      "HTTP/1.1 400"
+    ]
+  },
+  "spring-boot/data-jpa": {
+    "project": {
+      "template": "spring-boot",
+      "name": "books",
+      "app": false,
+      "starters": [
+        "data-jpa",
+        "flyway"
+      ],
+      "testStarters": [],
+      "deps": [
+        "com.h2database:h2"
+      ],
+      "files": {
+        "1": "src/main/resources/application.yml",
+        "2": "src/main/resources/db/migration/V1__create_book.sql",
+        "3": "src/main/java/com/example/books/BooksApplication.java"
+      },
+      "setup": [
+        "mvn -q -B package -DskipTests"
+      ],
+      "run": "java -jar target/books-0.0.1-SNAPSHOT.jar --spring.main.banner-mode=off --logging.level.root=warn"
+    },
+    "contains": [
+      "Effective Java\nJava Concurrency in Practice\nModern Java in Action\ntotal=3"
+    ]
+  },
+  "spring-boot/security-testing": {
+    "project": {
+      "template": "spring-boot",
+      "name": "sec",
+      "starters": [
+        "webmvc",
+        "validation",
+        "security",
+        "actuator"
+      ],
+      "files": {
+        "1": "src/main/java/com/example/sec/Lessons.java",
+        "2": "src/test/java/com/example/sec/LessonSecurityTest.java"
+      },
+      "setup": [
+        "mvn -q -B test",
+        "mvn -q -B package -DskipTests"
+      ],
+      "serve": {
+        "cmd": "java -jar target/sec-0.0.1-SNAPSHOT.jar",
+        "url": "http://localhost:8080/lessons"
+      },
+      "run": "block:3"
+    }
+  },
+  "spring-boot/exception-handling": {
+    "project": {
+      "template": "spring-boot",
+      "name": "errors",
+      "starters": [
+        "webmvc",
+        "validation"
+      ],
+      "files": {
+        "1": "src/main/java/com/example/errors/Lessons.java"
+      },
+      "setup": [
+        "mvn -q -B package -DskipTests"
+      ],
+      "serve": {
+        "cmd": "java -jar target/errors-0.0.1-SNAPSHOT.jar",
+        "url": "http://localhost:8080/lessons/kafka"
+      },
+      "run": "block:2"
+    }
+  },
+  "spring-boot/caching-messaging": {
+    "project": {
+      "template": "spring-boot",
+      "name": "cache",
+      "starters": [
+        "cache",
+        "data-redis",
+        "kafka",
+        "aspectj"
+      ],
+      "testStarters": ["cache", "data-redis", "kafka"],
+      "deps": [
+        "io.github.resilience4j:resilience4j-spring-boot4:2.4.0"
+      ],
+      "files": {
+        "1": "src/main/resources/application.properties",
+        "2": "src/main/java/com/example/cache/Demo.java"
+      },
+      "setup": [
+        "mvn -q -B package -DskipTests"
+      ],
+      "run": "block:3"
+    }
+  },
+  "typescript-nestjs/nest-architecture": {
+    "project": {
+      "template": "nest",
+      "files": {
+        "1": "src/lessons.module.ts"
+      },
+      "write": {
+        "src/app.module.ts": "import { Module } from '@nestjs/common';\nimport { LessonsModule } from './lessons.module';\n\n@Module({ imports: [LessonsModule] })\nexport class AppModule {}\n",
+        "src/main.ts": "import { NestFactory } from '@nestjs/core';\nimport { AppModule } from './app.module';\n\nasync function bootstrap() {\n  const app = await NestFactory.create(AppModule, { logger: false });\n  await app.listen(process.env.PORT ?? 3000);\n}\nbootstrap();\n"
+      },
+      "setup": [
+        "npm install --no-audit --no-fund --silent",
+        "npx tsc -p tsconfig.build.json"
+      ],
+      "serve": {
+        "cmd": "node dist/main.js",
+        "url": "http://localhost:3000/lessons/1"
+      },
+      "run": "block:2"
+    }
+  },
+  "typescript-nestjs/validation-persistence": {
+    "project": {
+      "template": "nest",
+      "npm": [
+        "@nestjs/typeorm@^12.0.3",
+        "typeorm@^1.1.3",
+        "sql.js@^1.17.0",
+        "class-validator@^0.15.1",
+        "class-transformer@^0.5.1"
+      ],
+      "files": {
+        "1": "src/demo.ts"
+      },
+      "setup": [
+        "npm install --no-audit --no-fund --silent",
+        "npx tsc -p tsconfig.build.json"
+      ],
+      "run": "node dist/demo.js"
+    }
+  },
+  "typescript-nestjs/auth-testing": {
+    "project": {
+      "template": "nest",
+      "npm": [
+        "@nestjs/jwt@^12.0.5",
+        "class-validator@^0.15.1",
+        "class-transformer@^0.5.1",
+        "supertest@^7.3.2",
+        "@types/supertest@^7.2.1"
+      ],
+      "files": {
+        "1": "src/lessons.ts",
+        "2": "test/lessons.e2e-spec.ts"
+      },
+      "setup": [
+        "npm install --no-audit --no-fund --silent"
+      ],
+      "run": "block:3"
+    },
+    "ignore": [
+      "\\(\\d+(\\.\\d+)?ms\\)",
+      "duration_ms \\d+(\\.\\d+)?"
+    ]
+  },
+  "typescript-nestjs/microservices-nest": {
+    "project": {
+      "template": "nest",
+      "npm": [
+        "@nestjs/microservices@^12.6.3"
+      ],
+      "files": {
+        "1": "src/progress.ts"
+      },
+      "setup": [
+        "npm install --no-audit --no-fund --silent",
+        "npx tsc -p tsconfig.build.json"
+      ],
+      "run": "node dist/progress.js"
+    }
+  },
+  "nodejs/http-server": {
+    "project": {
+      "files": {
+        "1": "server.mjs"
+      },
+      "serve": {
+        "cmd": "node server.mjs",
+        "url": "http://localhost:3000/notes/1"
+      },
+      "run": "block:2"
+    }
+  },
+  "golang/http-services": {
+    "project": {
+      "files": {
+        "1": "main.go",
+        "2": "main_test.go"
+      },
+      "setup": [
+        "go mod init example.com/lessons",
+        "go vet ./...",
+        "go test ./..."
+      ],
+      "serve": {
+        "cmd": "go run .",
+        "url": "http://localhost:8080/lessons/1"
+      },
+      "run": "block:3"
+    },
+    "contains": [
+      "{\"id\":\"42\",\"title\":\"Lesson 42\"}",
+      "HTTP/1.1 405 Method Not Allowed"
+    ]
+  },
+  "python/apis-async": {
+    "project": {
+      "files": {
+        "1": "main.py"
+      },
+      "setup": [
+        "${PYTHON:-python3} -m venv .venv",
+        ".venv/bin/pip install --quiet fastapi==0.165.0 uvicorn==0.55.0"
+      ],
+      "serve": {
+        "cmd": ".venv/bin/uvicorn main:app --port 8000",
+        "url": "http://127.0.0.1:8000/health"
+      },
+      "run": "block:2"
+    }
+  },
   "python/environments": { "skip": "its output depends on whether a virtual environment is active" },
-  "python/typing-testing": { "skip": "a pytest run over two files" },
+  "python/typing-testing": {
+    "project": {
+      "files": {
+        "1": "lessons.py",
+        "2": "test_lessons.py"
+      },
+      "setup": [
+        "${PYTHON:-python3} -m venv .venv",
+        ".venv/bin/pip install --quiet pytest==9.2.0"
+      ],
+      "run": ".venv/bin/python -m pytest -q"
+    },
+    "contains": [
+      "3 passed in"
+    ]
+  },
 
   "nodejs/testing-security": { "ignore": ["\\(\\d+(\\.\\d+)?ms\\)", "duration_ms \\d+(\\.\\d+)?"] },
   "golang/generics-testing": { "goModule": "example.com/catalog", "ignore": ["\\(\\d+\\.\\d+s\\)", "\\d+\\.\\d+s$"] },

@@ -67,10 +67,10 @@ createServer((req, res) => {
 In a second terminal:
 
 ```bash
-curl -X POST localhost:3000/notes -d '{"text":"learn node:http"}'
-curl localhost:3000/notes/1
-curl localhost:3000/notes/7
-curl -X POST localhost:3000/notes -d '{}'
+curl -w '\n' -X POST localhost:3000/notes -d '{"text":"learn node:http"}'
+curl -w '\n' localhost:3000/notes/1
+curl -w '\n' localhost:3000/notes/7
+curl -w '\n' -X POST localhost:3000/notes -d '{}'
 ```
 
 Expected output:

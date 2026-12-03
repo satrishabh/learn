@@ -14,6 +14,7 @@ import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { runProject } from "./example-projects.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const catalog = JSON.parse(readFileSync(join(root, "content/catalog.json"), "utf8"));
@@ -163,7 +164,8 @@ async function check(key, ex, spec) {
   // "contains": [...] for training runs whose numbers move with the CPU (the lesson says so): the example must run
   // and print each of these, but its numbers aren't compared.
   if (spec.contains) {
-    const missing = spec.contains.filter((s) => !actual.includes(s));
+    const out = actual.replace(/\r\n/g, "\n");
+    const missing = spec.contains.filter((s) => !out.includes(s));
     return missing.length ? { ok: false, why: `output lacks: ${missing.join(" | ")}` } : { ok: true };
   }
   const cmp = compare(expected, actual, spec.ignore);
@@ -183,7 +185,7 @@ async function main() {
     let diff = null;
     if (!/^0+$/.test(arg("--changed"))) {
       try {
-        diff = execFileSync("git", ["diff", "--name-only", arg("--changed"), "HEAD", "--", "content/lessons", "content/examples.json", "scripts/check-examples.mjs"], { cwd: root, encoding: "utf8" });
+        diff = execFileSync("git", ["diff", "--name-only", arg("--changed"), "HEAD", "--", "content/lessons", "content/examples.json", "scripts/check-examples.mjs", "scripts/example-projects.mjs", "scripts/example-projects"], { cwd: root, encoding: "utf8" });
       } catch { diff = null; }
     }
     if (diff !== null) {
@@ -197,10 +199,31 @@ async function main() {
 
   const results = { pass: [], fail: [], skip: [], none: [] };
   for (const key of selected) {
-    const ex = extract(readFileSync(join(root, "content/lessons", `${key}.md`), "utf8"));
+    const md = readFileSync(join(root, "content/lessons", `${key}.md`), "utf8");
+    const ex = extract(md);
     const spec = manifest[key] ?? {};
-    if (!ex) { results.none.push(key); continue; }
     if (spec.skip) { results.skip.push(`${key}: ${spec.skip}`); continue; }
+    if (spec.project) {
+      if (args.includes("--list")) { console.log(`${key}\tproject\t${spec.project.template ?? "files"}`); continue; }
+      const t0 = Date.now();
+      let r = await runProject(key, md, spec.project, work);
+      if (r.ok === null) {
+        if (spec.contains) {
+          const out = r.actual.replace(/\r\n/g, "\n");
+          const missing = spec.contains.filter((s) => !out.includes(s));
+          r = missing.length ? { ok: false, why: `output lacks: ${missing.join(" | ")}` } : { ok: true };
+        } else {
+          const cmp = compare(r.expected, r.actual, spec.ignore);
+          const at = cmp.exp.findIndex((l, i) => l !== cmp.act[i]);
+          r = cmp.ok ? { ok: true } : { ok: false, why: `output differs at line ${at + 1}\n  expected: ${cmp.exp[at] ?? "(end)"}\n  actual:   ${cmp.act[at] ?? "(end)"}\n  (${cmp.exp.length} expected lines, ${cmp.act.length} actual)` };
+        }
+      }
+      const secs = ((Date.now() - t0) / 1000).toFixed(1);
+      if (r.ok) { results.pass.push(key); console.log(`PASS ${key} (project, ${secs}s)`); }
+      else { results.fail.push(`${key}: ${r.why}`); console.log(`FAIL ${key} (project, ${secs}s)\n  ${r.why.replace(/\n/g, "\n  ")}`); }
+      continue;
+    }
+    if (!ex) { results.none.push(key); continue; }
     if (args.includes("--list")) { console.log(`${key}\t${ex.lang}\t${ex.file}`); continue; }
     // Code with no output block is a walkthrough (it needs a service, a cluster or an account): nothing to compare.
     if (ex.expected === undefined) { results.none.push(key); continue; }

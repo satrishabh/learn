@@ -43,8 +43,8 @@ async def scores(name: str, repeat: int = 3):
 Start the server with `uvicorn main:app --reload`. In a second terminal:
 
 ```bash
-curl http://127.0.0.1:8000/health
-curl "http://127.0.0.1:8000/scores/ada?repeat=3"
+curl -w '\n' http://127.0.0.1:8000/health
+curl -w '\n' "http://127.0.0.1:8000/scores/ada?repeat=3"
 ```
 
 Expected output:

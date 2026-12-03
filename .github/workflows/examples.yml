@@ -7,9 +7,9 @@ name: Lesson examples and links
 on:
   push:
     branches: [main]
-    paths: ["content/lessons/**", "content/examples.json", "scripts/check-examples.mjs", "scripts/check-links.mjs"]
+    paths: ["content/lessons/**", "content/examples.json", "scripts/check-examples.mjs", "scripts/check-links.mjs", "scripts/example-projects.mjs", "scripts/example-projects/**"]
   pull_request:
-    paths: ["content/lessons/**", "content/examples.json", "scripts/check-examples.mjs", "scripts/check-links.mjs"]
+    paths: ["content/lessons/**", "content/examples.json", "scripts/check-examples.mjs", "scripts/check-links.mjs", "scripts/example-projects.mjs", "scripts/example-projects/**"]
   schedule:
     - cron: "17 5 * * 1"
   workflow_dispatch:

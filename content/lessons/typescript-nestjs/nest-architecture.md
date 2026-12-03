@@ -62,9 +62,9 @@ export class LessonsModule {}
 Run `npm run start:dev`, then:
 
 ```bash
-curl localhost:3000/lessons/1
-curl localhost:3000/lessons/9
-curl localhost:3000/lessons/abc
+curl -w '\n' localhost:3000/lessons/1
+curl -w '\n' localhost:3000/lessons/9
+curl -w '\n' localhost:3000/lessons/abc
 ```
 
 Expected output:
