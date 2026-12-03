@@ -51,8 +51,9 @@ left off.
 - When consumers join or leave, the group **rebalances** the partitions. "Delivery guarantees and schemas" covers
   what that means for processing.
 
-Kafka 4.2 also added **share groups**, which let several consumers read one partition, queue style, with
-per-event acknowledgement. Use them only when the order of events doesn't matter.
+**Share groups** (KIP-932, "queues for Kafka") let several consumers read one partition, queue style, with
+per-event acknowledgement. They arrived as early access in Kafka 4.0, were a preview in 4.1, and became
+production-ready in 4.2. Use them only when the order of events doesn't matter.
 
 ## Worked example
 A tour with the command-line tools in the official Docker image. Each tool runs inside the container through
