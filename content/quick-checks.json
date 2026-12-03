@@ -33,7 +33,7 @@
         "To avoid writing a pyproject.toml"
       ],
       "answer": 0,
-      "explain": "The lesson's rule is to isolate each project."
+      "explain": "Each virtual environment has its own installed packages, so two projects can need different versions of the same library without breaking each other or the system Python."
     },
     {
       "question": "Which command creates a virtual environment in `.venv`?",
@@ -44,7 +44,7 @@
         "python .venv/bin/activate"
       ],
       "answer": 0,
-      "explain": "`python -m venv .venv` creates it; activate is a separate step."
+      "explain": "`python -m venv .venv` creates the folder with its own interpreter and pip. Activating it, or running `.venv/bin/python` directly, is a separate step that makes that interpreter the one you use."
     },
     {
       "question": "Which file do modern tools such as uv and poetry use to describe a project?",
@@ -55,7 +55,7 @@
         "venv.json"
       ],
       "answer": 0,
-      "explain": "The lesson names `pyproject.toml` with uv or poetry."
+      "explain": "`pyproject.toml` is the standard file for a project's name, dependencies and tool settings (PEP 621). uv and Poetry read it, and each records exact versions in its own lock file (`uv.lock`, `poetry.lock`)."
     }
   ],
   "python/typing-testing": [
