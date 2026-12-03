@@ -145,15 +145,15 @@ terraform init
 terraform test
 ```
 
-Expected output (on Linux and macOS the path shows `/`):
+Expected output (on Windows the path shows `\` instead of `/`):
 
 ```text
-tests\settings.tftest.hcl... in progress
+tests/settings.tftest.hcl... in progress
   run "prod_gets_at_least_two_replicas"... pass
   run "rejects_unknown_env"... pass
   run "writes_the_file"... pass
-tests\settings.tftest.hcl... tearing down
-tests\settings.tftest.hcl... pass
+tests/settings.tftest.hcl... tearing down
+tests/settings.tftest.hcl... pass
 
 Success! 3 passed, 0 failed.
 ```

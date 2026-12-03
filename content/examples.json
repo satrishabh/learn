@@ -902,5 +902,17 @@
       ],
       "run": "terraform plan -no-color"
     }
+  },
+  "terraform/testing-and-policy": {
+    "project": {
+      "files": {
+        "1": "main.tf",
+        "2": "tests/settings.tftest.hcl"
+      },
+      "setup": [
+        "terraform init -input=false -no-color >/dev/null"
+      ],
+      "run": "set -o pipefail; terraform test -no-color | sed 's|tests.settings|tests/settings|g'"
+    }
   }
 }
