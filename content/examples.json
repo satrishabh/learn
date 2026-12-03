@@ -1036,5 +1036,23 @@
       },
       "run": "block:1"
     }
+  },
+  "spring-boot/native-and-deploy": {
+    "project": {
+      "template": "spring-boot",
+      "name": "sec",
+      "starters": [
+        "webmvc",
+        "validation",
+        "security",
+        "actuator"
+      ],
+      "borrow": {
+        "src/main/java/com/example/sec/Lessons.java": "spring-boot/security-testing#1",
+        "src/test/java/com/example/sec/LessonSecurityTest.java": "spring-boot/security-testing#2"
+      },
+      "run": "mvn -q -B package -DskipTests && java -Djarmode=tools -jar target/sec-0.0.1-SNAPSHOT.jar list-layers",
+      "expect": 1
+    }
   }
 }
