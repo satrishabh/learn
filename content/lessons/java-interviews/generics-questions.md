@@ -8,8 +8,12 @@ are type erasure, invariance and wildcards.
 Generics are checked by the compiler and then **erased**: at run time a `List<String>` and a `List<Integer>` are
 both just `List`. The compiler inserts casts where needed. Consequences you should be able to list:
 
-- You can't write `new T()`, `new T[10]` or `x instanceof List<String>`. Pass a `Class<T>` or a `Supplier<T>`
-  when you need to create instances.
+- You can't write `new T()` or `new T[10]`. Pass a `Class<T>` or a `Supplier<T>` when you need to create
+  instances.
+- `x instanceof List<String>` compiles only when the compiler can prove the type argument from `x`'s static type
+  (Java 16+, JEP 394). It's allowed for a `Collection<String> x`, because the run-time check is just "is it a
+  `List`". For an `Object x` it's an error ("Object cannot be safely cast to List<String>"), because the `String`
+  part can't be checked at run time. Test against `List<?>` instead.
 - You can't use primitives as type arguments: `List<int>` is not allowed, so values are boxed to `Integer`.
 - Two methods that differ only in type arguments, such as `f(List<String>)` and `f(List<Integer>)`, clash after
   erasure and don't compile.
