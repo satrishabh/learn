@@ -914,5 +914,29 @@
       ],
       "run": "set -o pipefail; terraform test -no-color | sed 's|tests.settings|tests/settings|g'"
     }
+  },
+  "terraform/advanced-hcl": {
+    "project": {
+      "files": {
+        "1": "main.tf"
+      },
+      "setup": [
+        "terraform init -input=false -no-color >/dev/null"
+      ],
+      "run": "terraform plan -no-color -var env=prod 2>&1; test $? -eq 1 && terraform apply -auto-approve -no-color -var env=prod -var replicas=2 && terraform plan -no-color -var env=prod -var replicas=2"
+    },
+    "contains": [
+      "Planning failed. Terraform encountered an error while generating this plan.",
+      "Error: Invalid value for variable",
+      "var.env is \"prod\"",
+      "var.replicas is 1",
+      "prod needs at least 2 replicas.",
+      "This was checked by the validation rule at main.tf:25,3-13.",
+      "terraform_data.release: Creating...",
+      "Apply complete! Resources: 1 added, 0 changed, 0 destroyed.",
+      "\"bundle\" = \"72964fea7701af38012e302db4468393be7e8e4ea7c4fc9fcaab42085022cc72\"",
+      "\"public\" = [\n    \"content-service\",\n  ]",
+      "No changes. Your infrastructure matches the configuration."
+    ]
   }
 }
