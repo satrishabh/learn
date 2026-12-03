@@ -938,5 +938,19 @@
       "\"public\" = [\n    \"content-service\",\n  ]",
       "No changes. Your infrastructure matches the configuration."
     ]
+  },
+  "terraform/project-multi-env": {
+    "project": {
+      "files": {
+        "1": "infra/modules/service/main.tf",
+        "2": "infra/envs/dev/main.tf",
+        "3": "prod-module.txt"
+      },
+      "setup": [
+        "mkdir -p infra/envs/prod && awk 'FNR==NR { block = block $0 ORS; next } /^module \"content_service\"/ { skip = 1; printf \"%s\", block; next } skip && /^}/ { skip = 0; next } !skip' prod-module.txt infra/envs/dev/main.tf > infra/envs/prod/main.tf",
+        "cd infra && terraform -chdir=envs/dev init -input=false -no-color >/dev/null && terraform -chdir=envs/prod init -input=false -no-color >/dev/null"
+      ],
+      "run": "cd infra && for env in dev prod; do terraform -chdir=envs/$env apply -auto-approve -no-color | sed -n '/: Creating/,$p' | sed 's/after [0-9]*s /after 0s /' || exit 1; done"
+    }
   }
 }
