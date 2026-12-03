@@ -834,5 +834,18 @@
   },
   "databricks/spark-basics": {"pip":["pyspark==4.3.0"]},
   "databricks/structured-streaming": {"pip":["pyspark==4.3.0"]},
-  "databricks/performance-cost": {"pip":["pyspark==4.3.0"]}
+  "databricks/performance-cost": {"pip":["pyspark==4.3.0"]},
+  "kafka/produce-consume": {
+    "project": {
+      "files": {
+        "1": "produce_consume.py"
+      },
+      "setup": [
+        "python -m pip install --quiet --disable-pip-version-check confluent-kafka==2.16.2",
+        "docker rm -f lesson-kafka >/dev/null 2>&1; docker run -d --name lesson-kafka -p 9092:9092 apache/kafka:4.4.0 >/dev/null",
+        "for i in $(seq 1 60); do docker exec lesson-kafka /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1 && exit 0; sleep 2; done; docker logs lesson-kafka | tail -20; exit 1"
+      ],
+      "run": "python produce_consume.py; status=$?; docker rm -f lesson-kafka >/dev/null; exit $status"
+    }
+  }
 }
