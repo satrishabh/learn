@@ -24,12 +24,21 @@ There's no server, the same as Beltaly. GitHub Actions builds the site and GitHu
 
 ### Publishing and the custom domain
 
-1. Until a domain is set, the site is at `https://satrishabh.github.io/learn/`.
-2. At the DNS provider for sarvaikam.com, replace the `learn` record (today an A record to the AKS ingress) with
-   **CNAME `learn` → `satrishabh.github.io`**.
-3. GitHub → Settings → Secrets and variables → Actions → Variables: add `CUSTOM_DOMAIN` = `learn.sarvaikam.com`.
-4. Settings → Pages → Custom domain: `learn.sarvaikam.com`. Wait for the DNS check, then tick **Enforce HTTPS**.
-5. Re-run the workflow. With `CUSTOM_DOMAIN` set, the build uses `https://learn.sarvaikam.com` and base path `/`.
+The site is live at **https://learn.sarvaikam.com** (HTTPS enforced). DNS for sarvaikam.com is at Hostinger: `learn`
+has A records to GitHub Pages (`185.199.108.153`, `.109`, `.110`, `.111`). The repository variable `CUSTOM_DOMAIN`
+(`learn.sarvaikam.com`) makes the build use that URL and base path `/`; without it the site would build for
+`https://satrishabh.github.io/learn/`.
+
+### What CI checks
+
+| Workflow | Runs on | Checks |
+|---|---|---|
+| [Build and publish Learn](.github/workflows/pages.yml) | every push to `main` | content, tests, the static build, then **every page rendered in a browser** (`scripts/smoke-site.mjs`) before deploying |
+| [Lesson examples and links](.github/workflows/examples.yml) | lesson changes; all lessons every Monday | **every worked example** re-run and compared with the lesson (`scripts/check-examples.mjs`, Spring Boot and NestJS projects, servers, Docker); config linted and Kubernetes manifests deployed to a kind cluster (`scripts/check-configs.mjs`, `scripts/check-kube-apply.mjs`); every reference link (Mondays) |
+| [Quarterly version review](.github/workflows/version-review.yml) | the first day of each quarter | opens an issue listing every lesson's baseline and every version CI pins (`scripts/list-baselines.mjs`) |
+| [ci](.github/workflows/ci.yml) | every push | the server build (still kept, not deployed) and a secret scan |
+
+How to make a new lesson's example pass these checks: [content/README.md](content/README.md#worked-examples-are-checked).
 
 ### What the static site leaves out
 
@@ -40,14 +49,14 @@ describes that server build.
 
 Lesson and practice bodies now use the private GCP bucket when configured; metadata stays in PostgreSQL. Reels have a dedicated database, backend feed, and Reel studio with course, step, heading, content, and source attribution. See [backend content storage and rollout](docs/backend-content.md).
 
-Engineering paths load from the backend in this order: Gen AI, AI / ML, Cloud Platform, Full Stack, Backend, and Forward Deployed. See the [visual database and bucket map](docs/content-storage-map.html) and [direct-authoring guide](docs/content-storage-structure.md).
+Learning paths, in order: Crack the Java AI Interview, Gen AI Engineering, AI / ML Engineering, Cloud Platform Engineering, Backend Engineering, Full-stack Foundations, Forward Deployed Engineering. (The server build loaded them from the backend.) See the [visual database and bucket map](docs/content-storage-map.html) and [direct-authoring guide](docs/content-storage-structure.md).
 
 A full-stack learning platform with step-by-step roadmaps for trending technology and interview preparation:
 Terraform, VMs, Docker, Kubernetes, AWS / Azure / GCP, Java, Node.js, Python, Go, ML, Deep Learning,
 Transformers, LLMs, MLOps, vector databases, Spring Boot, TypeScript/NestJS, microservices, Redis,
 Kafka, SQL, Databricks, Snowflake, CI/CD, Helm/GitOps and observability.
 
-**33 topics, 194 lessons** ship as seed content, including guided behavioral, coding, system design, SQL, and DevOps/cloud interview prep. Admins can add or edit lessons in the built-in CMS.
+**42 topics, 294 lessons and 133 practice exercises**, including interview tracks for behavioral, coding, system design, SQL, DevOps/cloud, Java, Java 8 to 25, Spring, Spring AI, Python, Node.js and Go, and the Crack the Java AI Interview roadmap. Every lesson has quick checks.
 
 Every topic groups lessons into **Starter → Intermediate → Advanced → optional Deep Dive** levels. Content studio lets authors assign levels as new material arrives. See [learning levels](docs/learning-levels.md).
 
