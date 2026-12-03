@@ -52,8 +52,9 @@ jobs:
           cache-dependency-path: |
             scripts/example-projects/spring-boot/pom.xml
             content/examples.json
-      # Terraform lessons that use the local provider are applied for real (no cloud account needed).
-      - name: Install Terraform (checked against its published checksum)
+      # Terraform lessons that use the local provider are applied for real (no cloud account needed), and
+      # Prometheus recording rules are unit-tested with promtool.
+      - name: Install Terraform and promtool (checked against their published checksums)
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/bin" && cd "$RUNNER_TEMP/bin"
@@ -61,6 +62,11 @@ jobs:
           curl -fsSLO https://releases.hashicorp.com/terraform/1.17.3/terraform_1.17.3_SHA256SUMS
           grep -E ' \*?terraform_1\.17\.3_linux_amd64\.zip$' terraform_1.17.3_SHA256SUMS | sha256sum -c -
           unzip -q terraform_1.17.3_linux_amd64.zip terraform
+          base=https://github.com/prometheus/prometheus/releases/download/v3.16.0
+          curl -fsSLO "$base/prometheus-3.16.0.linux-amd64.tar.gz"
+          curl -fsSLO "$base/sha256sums.txt"
+          grep -E ' \*?prometheus-3\.16\.0\.linux-amd64\.tar\.gz$' sha256sums.txt | sha256sum -c -
+          tar -xzf prometheus-3.16.0.linux-amd64.tar.gz --strip-components=1 prometheus-3.16.0.linux-amd64/promtool
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - name: Changed lessons only
         if: github.event_name == 'push' || github.event_name == 'pull_request'
