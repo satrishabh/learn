@@ -21,7 +21,7 @@ Java 11 was the first LTS after Java 8, so "what changed between 8 and 11" is on
 | 11 | Flight Recorder in OpenJDK, TLS 1.3, Epsilon GC, experimental ZGC | 328, 332, 318, 333 |
 | 11 | Java EE and CORBA modules removed; Nashorn deprecated | 320, 335 |
 
-Smaller APIs you'll be asked about: `Stream.takeWhile`, `dropWhile`, `ofNullable` and three-argument `iterate` (9); `Optional.or`, `ifPresentOrElse`, `stream` (9); `List.copyOf` and `Collectors.toUnmodifiableList` (10); `String.isBlank`, `lines`, `strip`, `repeat`, `Files.readString`/`writeString` and `Predicate.not` (11).
+Smaller APIs you'll be asked about: `Stream.takeWhile`, `dropWhile`, `ofNullable` and three-argument `iterate` (9); `Optional.or`, `ifPresentOrElse`, `stream` (9); `List.copyOf`, `Collectors.toUnmodifiableList` and the no-argument `Optional.orElseThrow()`, a clearer name for `get()` (10); `String.isBlank`, `lines`, `strip`, `repeat`, `Files.readString`/`writeString`, `Predicate.not`, `Optional.isEmpty` and `Collection.toArray(String[]::new)` (11).
 
 ## The module system in five lines
 
