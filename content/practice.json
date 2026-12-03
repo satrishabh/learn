@@ -921,7 +921,7 @@
     ],
     "outline": [
       "Configure a remote backend such as GCS or S3.",
-      "Use the backend's locking, for example a DynamoDB table or native GCS locking.",
+      "Use the backend's locking: use_lockfile = true on S3 (DynamoDB-based locking is deprecated) or GCS's built-in locking.",
       "Restrict access to the bucket and enable versioning.",
       "Run plan on pull requests and apply after merge from CI.",
       "Migrate with terraform init -migrate-state and import any orphans."
