@@ -999,5 +999,25 @@
       },
       "run": "bash overlay-demo.sh"
     }
+  },
+  "docker/containers-vs-vms": {
+    "project": {
+      "files": {
+        "1": "web.sh",
+        "2": "isolation.sh"
+      },
+      "setup": [
+        "docker rm -f web >/dev/null 2>&1; true"
+      ],
+      "run": "bash web.sh && bash isolation.sh && test \"$(docker run --rm alpine uname -r)\" = \"$(uname -r)\" && echo \"same kernel as the host\" && test \"$(docker run --rm alpine ps | wc -l)\" -eq 2 && echo \"ps lists one process\""
+    },
+    "contains": [
+      "<title>Welcome to nginx!</title>",
+      "nginx: master process",
+      "nginx: worker process",
+      "67108864",
+      "same kernel as the host",
+      "ps lists one process"
+    ]
   }
 }
