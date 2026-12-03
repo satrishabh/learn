@@ -1,0 +1,29 @@
+name: Quarterly version review
+
+# Lessons are written against specific versions (each lesson's Baseline line, and the versions CI runs examples on).
+# At the start of each quarter this opens an issue listing them all, so outdated ones get updated on purpose.
+on:
+  schedule:
+    - cron: "0 6 1 1,4,7,10 *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  open-issue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: node scripts/list-baselines.mjs > "$RUNNER_TEMP/review.md"
+      - name: Open the review issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          quarter="$(date -u +%Y)-Q$(( ($(date -u +%-m) - 1) / 3 + 1 ))"
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "Version review $quarter" --body-file "$RUNNER_TEMP/review.md"

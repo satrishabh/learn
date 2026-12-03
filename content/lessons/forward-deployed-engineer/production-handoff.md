@@ -46,4 +46,4 @@ If the FDE team keeps rescuing troubled deployments, the cause is usually upstre
 
 ## Further reading
 
-- [Umbrex: delivery playbooks by engagement type](https://umbrex.com/resources/the-forward-deployed-engineer-playbook/delivery-playbooks-by-engagement-type/)
+- [Google SRE book: reliable product launches at scale (launch checklists and readiness reviews)](https://sre.google/sre-book/reliable-product-launches/)

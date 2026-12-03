@@ -38,4 +38,3 @@ Working directly with customers is the top duty in most job descriptions, and th
 
 - [Bloomberry: analysis of forward deployed engineer job postings](https://bloomberry.com/blog/?p=2502)
 - [FullStack: the seven skills that define a forward-deployed engineer](https://www.fullstack.com/blog/the-seven-skills-that-define-a-forward-deployed-engineer)
-- [Umbrex: the forward deployed engineer playbook](https://umbrex.com/resources/the-forward-deployed-engineer-playbook/delivery-playbooks-by-engagement-type/)

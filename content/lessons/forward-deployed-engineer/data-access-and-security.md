@@ -34,4 +34,5 @@ Ask early how changes reach production in the customer's environment: which appr
 
 ## Further reading
 
-- [Leanware: forward deployed engineer role, responsibilities, and use cases](https://leanware.co/insights/forward-deployed-engineer-role-use-cases)
+- [OWASP Authorization Cheat Sheet: least privilege and deny by default](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
+- [OWASP Secrets Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)
