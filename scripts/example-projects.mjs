@@ -148,7 +148,7 @@ export async function runProject(key, md, p, work) {
     if (!p.run) return { ok: true };
     const cmd = p.run.startsWith("block:") ? code[Number(p.run.slice(6)) - 1]?.code : p.run;
     if (!cmd) return { ok: false, why: `examples.json: no code block for ${p.run}` };
-    const r = sh(cmd, dir, 300_000);
+    const r = sh(cmd, dir, 600_000); // a first Maven or npm download can be slow
     if (r.code !== 0) return { ok: false, why: `\`${p.run}\` failed (exit ${r.code}):\n${(r.stdout + r.stderr).slice(-2000)}${server ? `\nserver log:\n${server.log().slice(-1500)}` : ""}` };
     if (p.expect === false) return { ok: true };
     const expected = texts[(p.expect ?? texts.length) - 1]?.code;

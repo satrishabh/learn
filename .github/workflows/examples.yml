@@ -47,6 +47,11 @@ jobs:
           java-version: |
             25
             21
+          # Keep downloaded Maven dependencies between runs: Spring projects in lessons need many.
+          cache: maven
+          cache-dependency-path: |
+            scripts/example-projects/spring-boot/pom.xml
+            content/examples.json
       - name: Changed lessons only
         if: github.event_name == 'push' || github.event_name == 'pull_request'
         env:
