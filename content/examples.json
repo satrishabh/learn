@@ -868,5 +868,23 @@
       "Apply complete! Resources: 2 added, 0 changed, 0 destroyed.",
       "content_service_file = \"./out/sarvaikam-staging-content-service.env\"\nprefix = \"sarvaikam-staging\"\nlocal_file.service_env[\"content-service\"]\nlocal_file.service_env[\"progress-service\"]"
     ]
+  },
+  "terraform/first-configuration": {
+    "project": {
+      "files": {
+        "1": "main.tf"
+      },
+      "setup": [
+        "terraform init -input=false -no-color >/dev/null"
+      ],
+      "run": "terraform plan -out tfplan -no-color >/dev/null && terraform apply -no-color tfplan && terraform state list && terraform plan -no-color"
+    },
+    "contains": [
+      "random_pet.suffix: Creating...\nrandom_pet.suffix: Creation complete after",
+      "local_file.notes: Creating...\nlocal_file.notes: Creation complete after",
+      "[id=77588fb1ce0fd5340eeff702c0b652ab5ff22d83]",
+      "Apply complete! Resources: 2 added, 0 changed, 0 destroyed.\nlocal_file.notes\nrandom_pet.suffix",
+      "No changes. Your infrastructure matches the configuration."
+    ]
   }
 }
