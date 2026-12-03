@@ -26,6 +26,30 @@ const details: Record<
     question: "java-hashmap-lost-key",
     outcome: "Explain core Java, concurrency, the JVM and Spring with precise examples.",
   },
+  "java-versions-interviews": {
+    icon: "clock",
+    area: "JAVA 8 TO 25",
+    question: "jver-validator-composition",
+    outcome: "Answer what changed in each Java release, from functional interfaces to virtual threads.",
+  },
+  "spring-interviews": {
+    icon: "layers",
+    area: "SPRING, BATCH & CLOUD",
+    question: "spring-iv-config-record",
+    outcome: "Explain core Spring, Boot, data, security, Batch and Cloud at every interview level.",
+  },
+  "spring-ai-interviews": {
+    icon: "spark",
+    area: "SPRING AI & GENAI",
+    question: "sai-structured-triage",
+    outcome: "Build and defend RAG, retrieval, evaluation and agents with Spring AI.",
+  },
+  "crack-java-ai-interview": {
+    icon: "target",
+    area: "ROADMAP & CAPSTONE",
+    question: "jai-rag-service-design",
+    outcome: "Follow a 12-week plan, design a RAG service, and ship a tested capstone.",
+  },
   "python-interviews": {
     icon: "code",
     area: "PYTHON",
@@ -192,7 +216,7 @@ export default function InterviewPrepPage() {
       </section>
       <section id="tracks">
         <SectionHeading
-          kicker="NINE WAYS TO GET SHARPER"
+          kicker="THIRTEEN WAYS TO GET SHARPER"
           title="Choose the conversation you’re preparing for."
           description="Study the foundations in each track, then try a related exercise in the practice room."
         />

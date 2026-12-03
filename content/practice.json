@@ -3891,5 +3891,424 @@
       "Run @DataJpaTest and integration tests against a PostgreSQL container declared once with @ServiceConnection.",
       "Compare suite time and context count before and after, and keep a CI check on the number of contexts."
     ]
+  },
+  {
+    "id": "sai-structured-triage",
+    "category": "AI engineering",
+    "title": "Triage tickets into a typed result",
+    "difficulty": "Foundation",
+    "minutes": 15,
+    "topic": "spring-ai-interviews",
+    "prompt": "A Spring Boot 4.2 service must turn each incoming support ticket into a record with a category (an enum), a priority from 1 to 4 and a one-line summary, using Spring AI 2.1's ChatClient. Describe the code you would write and how you would test it without calling a paid model.",
+    "constraints": [
+      "The model sometimes returns a category the enum does not have, or text around the JSON.",
+      "Tests must run in CI with no API key.",
+      "A parse failure must never surface to the user as a server error."
+    ],
+    "hints": [
+      "Look at what .entity(...) does with a record, and what its spec options add.",
+      "A ChatModel has one abstract method, so a stub that records prompts is a few lines."
+    ],
+    "criteria": [
+      "I built the ChatClient once from the injected ChatClient.Builder.",
+      "I used a template parameter for the ticket instead of string concatenation.",
+      "I used .entity(...) with validateSchema() or provider-native structured output, and a safe fallback.",
+      "I tested with a stub ChatModel, asserting on the prompt sent and on valid and invalid replies.",
+      "I kept model-quality checks out of unit tests and in an evaluation suite."
+    ],
+    "outline": [
+      "Define an enum Category and a record Triage(Category category, int priority, String summary).",
+      "Build a ChatClient from the injected builder with a default system prompt, and call .user(u -> u.text(\"Triage this ticket: {ticket}\").param(\"ticket\", ticket)).",
+      "Convert with .entity(Triage.class, spec -> spec.useProviderStructuredOutput().validateSchema()) where the provider supports it.",
+      "Catch conversion failures and return category OTHER flagged for human review, logging the raw reply without personal data.",
+      "Unit-test with a stub ChatModel returning valid JSON, an unknown enum value and extra text; run quality checks separately against the real model."
+    ]
+  },
+  {
+    "id": "sai-tenant-rag",
+    "category": "AI engineering",
+    "title": "Add RAG without leaking other tenants' documents",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "spring-ai-interviews",
+    "prompt": "A multi-tenant SaaS product stores every customer's help articles in one PGvector table. Design question answering over them with Spring AI 2.1 so that a user only ever sees answers grounded in their own tenant's documents.",
+    "constraints": [
+      "All tenants share one vector table.",
+      "Users ask follow-up questions in a conversation.",
+      "When nothing relevant is found, the assistant must say so instead of guessing."
+    ],
+    "hints": [
+      "Where in the pipeline can the tenant restriction be enforced so the model cannot change it?",
+      "Look at what ContextualQueryAugmenter does with an empty context by default."
+    ],
+    "criteria": [
+      "I stored the tenant in document metadata at ingestion.",
+      "I applied the tenant filter at retrieval time from the authenticated user, never from the prompt.",
+      "I handled follow-up questions with a query transformer that uses conversation history.",
+      "I kept the default refusal for empty context and set a similarity threshold.",
+      "I proposed tests that prove one tenant can't retrieve another's chunks."
+    ],
+    "outline": [
+      "At ingestion, write tenant and source into each Document's metadata, with stable ids per chunk.",
+      "Use RetrievalAugmentationAdvisor with a VectorStoreDocumentRetriever whose filterExpression is a Supplier reading the tenant from the security context.",
+      "Add CompressionQueryTransformer so follow-ups become standalone queries, with session memory for history.",
+      "Set a similarity threshold and keep ContextualQueryAugmenter's default, so an empty context produces a polite refusal.",
+      "Write an integration test with two tenants' documents and assert that retrieval for tenant A never returns tenant B's ids."
+    ]
+  },
+  {
+    "id": "sai-hybrid-retrieval",
+    "category": "AI engineering",
+    "title": "Fix retrieval that misses error codes",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "spring-ai-interviews",
+    "prompt": "Your RAG assistant answers natural-language questions well, but questions that contain exact error codes such as ERR_TOKEN_EXPIRED retrieve unrelated pages. Explain the cause and design a fix in a Spring AI application, including how you would prove it worked.",
+    "constraints": [
+      "The current system uses dense vector search only.",
+      "p95 retrieval latency must stay under 300 ms.",
+      "You can add one search engine, but not replace the vector store."
+    ],
+    "hints": [
+      "Which kind of retrieval matches rare exact tokens, and why do embeddings struggle with them?",
+      "How do you merge two ranked lists whose scores are on different scales?"
+    ],
+    "criteria": [
+      "I explained why embeddings miss rare exact tokens and why BM25 finds them.",
+      "I proposed hybrid retrieval with Reciprocal Rank Fusion rather than adding raw scores.",
+      "I kept identifiers intact in the keyword analyser.",
+      "I measured recall@k before and after on a golden set that includes error-code questions.",
+      "I checked the latency budget, running both retrievers concurrently."
+    ],
+    "outline": [
+      "Explain that an embedding of a rare code is dominated by surrounding words, while BM25 gives the rare token a high IDF.",
+      "Index the same chunks, with the same ids and metadata, in OpenSearch or Elasticsearch, using an analyser that keeps codes as single tokens.",
+      "Implement a BM25 DocumentRetriever and an RRF DocumentJoiner (k = 60), and plug both retrievers into RetrievalAugmentationAdvisor.",
+      "Run the two retrievers concurrently and optionally re-rank the fused top candidates.",
+      "Compare recall@5 and p95 latency before and after on a golden set with error-code and paraphrase questions."
+    ]
+  },
+  {
+    "id": "sai-rag-eval-gate",
+    "category": "AI engineering",
+    "title": "Gate releases on RAG quality",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "spring-ai-interviews",
+    "prompt": "Your team changes chunk size, prompts and models every few weeks, and each change has broken answers in production at least once. Design an evaluation suite for the Spring AI RAG service that runs in CI and blocks bad releases.",
+    "constraints": [
+      "A full run against the real model must finish in under 20 minutes.",
+      "Some questions have no answer in the documents.",
+      "The team does not fully trust LLM judges."
+    ],
+    "hints": [
+      "Measure retrieval and generation separately, so a failure points at its cause.",
+      "How would you find out whether a judge agrees with people?"
+    ],
+    "criteria": [
+      "I built a golden set from real questions with relevant chunk ids, must-have facts and unanswerable cases.",
+      "I computed retrieval metrics (recall@k, MRR or nDCG) by code.",
+      "I measured faithfulness with a judge from a different model family, calibrated against human labels.",
+      "I defined gates on regressions, not just on averages.",
+      "I stored results per prompt, model and index version."
+    ],
+    "outline": [
+      "Collect 100 to 200 real questions with relevant chunk ids, must-have facts and a refusal flag, versioned with the code.",
+      "Run the RAG service on each, recording retrieved ids from DOCUMENT_CONTEXT and the answer.",
+      "Compute recall@5 and nDCG@5 by code, check facts and citations by code, and score faithfulness with a calibrated judge such as FactCheckingEvaluator or a rubric prompt.",
+      "Fail the build if any metric drops below its threshold or a previously passing case fails; run a smaller subset on every pull request.",
+      "Store results per version and add every production failure to the golden set."
+    ]
+  },
+  {
+    "id": "sai-classify-at-scale",
+    "category": "AI engineering",
+    "title": "Classify two million tickets a day",
+    "difficulty": "Advanced",
+    "minutes": 25,
+    "topic": "spring-ai-interviews",
+    "prompt": "Product wants every incoming ticket (about two million a day) routed to one of 40 queues using an LLM. Propose a design that meets quality, latency and cost goals, and explain how you would evaluate it against the LLM-only proposal.",
+    "constraints": [
+      "Routing must add under 50 ms at p95 for most tickets.",
+      "Queues change every quarter.",
+      "Security incidents must almost never be missed."
+    ],
+    "hints": [
+      "Not every ticket needs the most expensive classifier.",
+      "Which metric shows that a rare, important class is being missed?"
+    ],
+    "criteria": [
+      "I proposed a tiered design with a cheap model for the bulk and an LLM or human for low-confidence cases.",
+      "I evaluated with a confusion matrix, per-class recall and macro-F1, not accuracy alone.",
+      "I treated the security class specially, with a recall target.",
+      "I compared cost per thousand tickets and latency for each design.",
+      "I planned retraining and drift monitoring for changing queues."
+    ],
+    "outline": [
+      "Use embeddings or TF-IDF with logistic regression in-process for most tickets, returning probabilities.",
+      "Send tickets below a confidence threshold to an LLM with label definitions and few-shot examples, or a decision model's ChoiceQuestion, and the rest to a human queue.",
+      "Evaluate both designs on the same labelled test set: confusion matrix, per-queue recall, macro-F1, cost per thousand and p95 latency.",
+      "Add a rule and a lower threshold for security keywords, with a recall target agreed with the security team.",
+      "Retrain monthly with human-corrected labels, and monitor predicted-label distributions for drift."
+    ]
+  },
+  {
+    "id": "sai-safe-refund-agent",
+    "category": "AI engineering",
+    "title": "Design a refund agent that can't be talked into fraud",
+    "difficulty": "Advanced",
+    "minutes": 25,
+    "topic": "spring-ai-interviews",
+    "prompt": "Build a Spring AI 2.1 support agent that can look up orders and issue refunds. Explain the tool design, the controls that stop prompt injection and runaway loops, and how you would test it.",
+    "constraints": [
+      "Ticket text and order notes are written by customers and may contain instructions.",
+      "Refunds above a limit need a human.",
+      "Every refund must be auditable."
+    ],
+    "hints": [
+      "Which values should come from the model, and which from your own systems?",
+      "Look at ToolContext, tool-call limits and tool call confirmation in Spring AI 2.1."
+    ],
+    "criteria": [
+      "I made read-only tools separate from the refund tool, with least privilege.",
+      "I took the user and tenant from ToolContext and the amount from the order record, not from model arguments.",
+      "I required confirmation for refunds and made the tool idempotent.",
+      "I relied on tool-call limits and budgets to stop loops.",
+      "I tested injection attempts and denial paths with a scripted stub model."
+    ],
+    "outline": [
+      "Define @Tool methods findOrder and refundPolicy (read-only) and issueRefund(orderId), each with a clear description.",
+      "Pass the authenticated user through ToolContext; in issueRefund, load the order, check ownership and compute the amount from the record.",
+      "Mark issueRefund with requiresConfirmation = true, make it idempotent by order id, and write an audit record.",
+      "Keep the default tool-call limits (or tighten them) and enforce a token budget in an advisor.",
+      "Test with a scripted ChatModel that issues injected tool calls, asserting the confirmation, ownership and limit paths."
+    ]
+  },
+  {
+    "id": "sai-model-switch",
+    "category": "AI engineering",
+    "title": "Switch models before a retirement date",
+    "difficulty": "Intermediate",
+    "minutes": 15,
+    "topic": "spring-ai-interviews",
+    "prompt": "The provider will retire the chat model behind your Spring AI summarisation feature in six weeks. Plan the switch so that quality, cost and latency are known before users see the new model.",
+    "constraints": [
+      "The feature handles personal data and must stay in the EU.",
+      "There is no downtime window.",
+      "The new model's output style differs from the old one."
+    ],
+    "hints": [
+      "What should be in configuration rather than code?",
+      "What evidence do you need before switching, and how do you switch back?"
+    ],
+    "criteria": [
+      "I shortlisted candidates from the providers' official model pages, including region constraints.",
+      "I ran the golden set on each candidate and compared quality, cost and latency.",
+      "I adjusted prompts where behaviour differed, and re-ran the evaluation.",
+      "I switched through configuration behind a feature flag with a rollback path.",
+      "I monitored quality and error metrics after the switch."
+    ],
+    "outline": [
+      "List candidate models available in an EU region from the providers' model pages, noting context, tool and structured-output support.",
+      "Run the summarisation golden set on each, recording judge scores, token usage and latency.",
+      "Tune the prompt for the best candidate and re-run until it meets the old model's scores.",
+      "Change the model ID in configuration behind a flag, roll out gradually, and keep the old ID for rollback until retirement.",
+      "Watch token-usage metrics, error rates and sampled human reviews for two weeks."
+    ]
+  },
+  {
+    "id": "jai-rag-service-design",
+    "category": "System design",
+    "title": "Design a production RAG service in Java",
+    "difficulty": "Advanced",
+    "minutes": 45,
+    "topic": "crack-java-ai-interview",
+    "prompt": "Design an assistant that answers 30,000 employees' questions from 1.5 million internal documents (policies, wiki pages and closed support tickets), with citations. Documents change all day, and many are restricted to particular teams. The company runs Spring Boot on Kubernetes and PostgreSQL, and calls a hosted model through an API. Walk through requirements, estimates, API, architecture, failure modes and how you'd know it works.",
+    "constraints": [
+      "A user must never see an answer drawn from a document they can't open.",
+      "Changed documents must be searchable within 15 minutes, and deleted ones gone.",
+      "Time to first token must stay under 2 seconds at p95.",
+      "Every answer must be auditable: question, retrieved chunks, model and prompt version."
+    ],
+    "hints": [
+      "Where exactly do you apply the permission filter, and what goes wrong if you apply it after retrieval?",
+      "Which numbers drive cost and latency here: requests per second, or tokens per request?"
+    ],
+    "criteria": [
+      "I clarified users, scale, data, permissions, latency targets and how answer quality would be measured before drawing anything.",
+      "I estimated questions per day, peak QPS, tokens per request and index size from stated assumptions, and said which number dominates cost.",
+      "I designed an idempotent, event-driven ingestion pipeline that handles updates and deletes, with ACLs stored on every chunk.",
+      "I used hybrid retrieval with the permission filter inside the query, rank fusion and re-ranking, and a generation step with citations and a refusal path.",
+      "I covered provider failure, index lag, ACL changes and embedding-model changes, plus an evaluation loop and the traces needed to debug a bad answer."
+    ],
+    "outline": [
+      "Requirements: ask with streamed, cited answers; feedback; 15-minute freshness; per-user permissions; p95 time to first token under 2 s; audit; out of scope: actions and fine-tuning.",
+      "Estimates: about 30,000 questions a day at 20% activity and 5 each, a few QPS at peak; about 3,000 input tokens per question; about 7.5 million chunks at 5 per document, around 31 GB of raw 1,024-dimension float32 vectors before index overhead. Tokens, not QPS, drive cost.",
+      "Ingestion: consume change events, parse, split, embed in batches, upsert keyed by document id, chunk number and content hash, store ACL groups and version as metadata, delete all chunks on a delete event.",
+      "Query path: authenticate, run keyword (PostgreSQL full-text) and vector (pgvector HNSW) search in parallel with the user's groups as a filter in both, fuse with RRF (k = 60), re-rank the top 50, keep 6, prompt with numbered sources, call the model through a gateway with timeouts and rate limits, verify citations, stream.",
+      "Operations: exact-match cache keyed by question, ACL groups and index version; Micrometer metrics and traces tagged with prompt and model version; golden-set evaluation in CI for recall@k and faithfulness; alerts on index lag, refusal rate and provider errors.",
+      "Failures and scale: fallback model and bulkhead per provider, priority ACL events, re-embedding into a new index version on model change, stateless answer service scaled horizontally, read replicas for retrieval."
+    ]
+  },
+  {
+    "id": "jai-defend-java-over-python",
+    "category": "System design",
+    "title": "Defend Java over Python for an AI service",
+    "difficulty": "Intermediate",
+    "minutes": 15,
+    "topic": "crack-java-ai-interview",
+    "prompt": "Your team runs 40 Spring Boot services on Kubernetes. A data scientist has built a working document Q&A prototype in Python and proposes running it in production as is. Your manager asks you to recommend Java or Python for the production service, in five minutes, to an audience that includes the data scientist. Prepare and deliver the recommendation.",
+    "constraints": [
+      "Every claim about a Java or Python feature must name its release and status as of December 2026.",
+      "No benchmark numbers unless you measured them on this workload.",
+      "The data-science team must keep a fast way to experiment."
+    ],
+    "hints": [
+      "Is the workload model training, or I/O-bound orchestration around a hosted model?",
+      "What would you concede to Python, and where does the boundary between the two languages sit?"
+    ],
+    "criteria": [
+      "I named the workload first, and showed that the production service mostly waits on retrieval and model calls.",
+      "I gave Java reasons that matter here: virtual threads (final since Java 21), the team's Spring, security and observability, and one platform to run.",
+      "I conceded where Python wins, such as evaluation experiments and new SDKs, and kept that work in Python behind an HTTP contract.",
+      "I stated statuses correctly, for example that Python's free-threaded build is supported but optional and that structured concurrency is not final in any GA JDK.",
+      "I named the risks of my choice, such as start-up time and SDK lag, with a mitigation for each, and proposed measuring both versions on the same golden set."
+    ],
+    "outline": [
+      "Frame the decision: the model runs behind an API, so the service is retrieval, prompt assembly, auth, audit and streaming. Training is out of scope.",
+      "Recommend Java for the serving path: virtual threads for many concurrent model calls with plain blocking code, Spring Security and existing observability, the same deployment and on-call model as the other 40 services.",
+      "Keep Python for evaluation and experiments, with a shared golden set and a stable HTTP contract between the two.",
+      "Address risks: start-up with an AOT cache on Java 25 or a native image if it matters; SDK lag with a thin model adapter behind a port.",
+      "Propose a decision test: port the serving path, run both on the golden set and a load test, and switch only if quality is equal and latency and operating cost are acceptable."
+    ]
+  },
+  {
+    "id": "jai-migrate-python-rag",
+    "category": "System design",
+    "title": "Migrate a Python RAG prototype to Spring",
+    "difficulty": "Advanced",
+    "minutes": 30,
+    "topic": "crack-java-ai-interview",
+    "prompt": "A Python RAG prototype answers questions about product manuals. It uses a notebook-built index, prompt strings scattered through the code, and no tests. Usage is growing and it must move to a Spring Boot service owned by your team. Plan the migration so users see no drop in answer quality, and so the data-science team can still change prompts.",
+    "constraints": [
+      "No big-bang cut-over: you must be able to switch back within minutes.",
+      "Answer quality must be shown to be equal before any user is moved.",
+      "The existing index can't be rebuilt more than once."
+    ],
+    "hints": [
+      "What must be identical between the two systems for a fair comparison?",
+      "Which parts are behaviour (chunking, prompts, model settings), and which are plumbing?"
+    ],
+    "criteria": [
+      "I captured the prototype's behaviour first: chunking settings, embedding model, prompts, model parameters and a golden set from real questions.",
+      "I designed the Spring service with the model behind a port, prompts as versioned configuration and a deterministic fake for tests.",
+      "I reused or rebuilt the index once, with the same embedding model, and kept ingestion idempotent.",
+      "I compared both systems on the same golden set and in shadow mode before moving users.",
+      "I rolled out gradually behind a flag, with metrics, a rollback path and an owner for prompt changes."
+    ],
+    "outline": [
+      "Freeze a baseline: record the prototype's chunk size and overlap, embedding model, top-k, prompt text and model settings, and build a golden set of 50 to 100 real questions with expected sources.",
+      "Build the Spring Boot service: ingestion with idempotent upserts, retrieval through a vector store, an AnswerModel port with a ChatClient adapter and a fake for tests, prompts loaded as versioned configuration.",
+      "Load the index once with the same embedding model; verify chunk counts and spot-check retrieval against the prototype for golden questions.",
+      "Run the golden set against both systems and compare recall@k, faithfulness and refusal behaviour; then shadow live traffic and compare answers without showing the new ones.",
+      "Move users gradually behind a feature flag, with traces tagged by system and prompt version, and keep the prototype warm until the new service has run cleanly for an agreed period."
+    ]
+  },
+  {
+    "id": "jai-evaluation-plan",
+    "category": "System design",
+    "title": "Write the evaluation plan for a RAG launch",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "crack-java-ai-interview",
+    "prompt": "A Spring AI service answers HR policy questions for 8,000 employees. Leadership wants to launch next month and asks: \"How will we know it's good enough, and how will we know if it gets worse?\" Write the evaluation plan: what you measure before launch, the launch criteria, and what you monitor afterwards.",
+    "constraints": [
+      "A wrong answer about leave or pay causes real harm, so refusing is better than guessing.",
+      "HR experts can spare four hours in total for labelling.",
+      "The plan must run automatically on every prompt or model change."
+    ],
+    "hints": [
+      "Which stage failed when an answer is wrong: retrieval or generation? Measure each one separately.",
+      "How do you get the most from four hours of expert time?"
+    ],
+    "criteria": [
+      "I built a golden set from real questions, including hard cases and questions the documents can't answer, with expected sources.",
+      "I measured retrieval (recall@k, MRR) separately from generation (faithfulness, relevance, correct refusals).",
+      "I combined expert labels on a sample with an automated judge, and checked the judge against the experts.",
+      "I set launch criteria with numbers agreed in advance, including a ceiling on harmful wrong answers.",
+      "I defined monitoring after launch: feedback, refusal rate, citation clicks and a regression gate in CI."
+    ],
+    "outline": [
+      "Collect 80 to 120 real or realistic questions with HR: common ones, edge cases and 15 to 20 the documents can't answer. Experts mark the expected source and a reference answer; this uses most of the four hours.",
+      "Retrieval metrics: recall@5 and MRR against the expected sources. Generation metrics: faithfulness to the retrieved text, relevance, and the share of unanswerable questions correctly refused.",
+      "Automate generation scoring with a judge model (for example Spring AI's FactCheckingEvaluator and RelevancyEvaluator) and check its agreement with the experts' labels on 30 questions before trusting it.",
+      "Launch criteria agreed with HR: for example recall@5 of at least 0.9, no unsupported answer on a pay or leave question, and at least 90% correct refusals; a pilot group first.",
+      "After launch: run the golden set in CI on every prompt or model change and block regressions; monitor thumbs-down rate, refusal rate and citation clicks weekly; add every reported failure to the golden set."
+    ]
+  },
+  {
+    "id": "jai-cut-llm-cost",
+    "category": "System design",
+    "title": "Cut a RAG service's model bill in half",
+    "difficulty": "Advanced",
+    "minutes": 25,
+    "topic": "crack-java-ai-interview",
+    "prompt": "Your Spring Boot RAG service's monthly model bill has doubled in three months while traffic grew by 30%. Finance wants it halved within six weeks. Each request sends ten 500-token chunks, a 1,200-token system prompt and the last ten conversation turns. Find where the money goes and plan the reduction without hurting answer quality.",
+    "constraints": [
+      "Answer quality on the golden set must not drop.",
+      "You can't change the model provider contract this quarter.",
+      "Each change must be reversible on its own."
+    ],
+    "hints": [
+      "Why did cost grow faster than traffic? Look at tokens per request over time.",
+      "Which tokens are needed for a good answer, and which are only habit?"
+    ],
+    "criteria": [
+      "I measured tokens by component (system prompt, chunks, history, output) and per feature before changing anything.",
+      "I explained why cost outgrew traffic, for example longer conversations carrying more history.",
+      "I cut input tokens with fewer, better chunks via re-ranking, summarised or truncated history, and a shorter system prompt.",
+      "I used caching (exact-match answers and the provider's prompt caching for the stable prefix) and routed easy requests to a smaller model only after proving it on the golden set.",
+      "I gated every change on the golden set, rolled changes out one at a time, and tracked cost per answered question."
+    ],
+    "outline": [
+      "Instrument: export token usage per call (Spring AI records gen_ai.client.token.usage) and tag it with feature and component; compute cost per answered question.",
+      "Diagnose: history grows with conversation length and is resent every turn, so tokens per request rose faster than traffic.",
+      "Reduce input: re-rank the top 30 and send 4 chunks instead of 10; keep the last 3 turns plus a short summary; cut the system prompt to what the golden set proves necessary; cap output length.",
+      "Reuse work: an exact-match answer cache keyed by question, permissions and index version; put stable instructions first to benefit from provider prompt caching.",
+      "Route: classify requests and send simple ones to a smaller model of the same provider, after it passes the golden set.",
+      "Roll out one change at a time behind flags, compare golden-set scores and cost per answer, and keep any change that holds quality."
+    ]
+  },
+  {
+    "id": "jai-bad-answers-incident",
+    "category": "System design",
+    "title": "Bad answers in production since Tuesday",
+    "difficulty": "Advanced",
+    "minutes": 25,
+    "topic": "crack-java-ai-interview",
+    "prompt": "Since Tuesday, users of your Spring AI support assistant report confident but wrong answers, mostly about the new pricing plans. Error rates and latency are normal. On Tuesday the team deployed a prompt change and a new chunking setting, and the pricing documents were updated. You are on call. Investigate, mitigate and prevent a repeat.",
+    "constraints": [
+      "Users are seeing wrong prices now, so mitigation comes before a full diagnosis.",
+      "Three changes landed on the same day.",
+      "You must show the cause with evidence, not a guess."
+    ],
+    "hints": [
+      "For a reported bad answer, was the right chunk retrieved at all?",
+      "Which of the three changes can you reverse fastest and most safely?"
+    ],
+    "criteria": [
+      "I mitigated first, for example by rolling back the prompt and chunking changes or routing pricing questions to a safe fallback.",
+      "I used traces of the reported answers to separate retrieval failures from generation failures.",
+      "I tested each change in isolation against the reported cases instead of guessing.",
+      "I fixed the cause and added the reported cases to the golden set with a CI gate.",
+      "I wrote a blameless review with detection gaps, such as missing alerts on answer-quality signals."
+    ],
+    "outline": [
+      "Mitigate: roll back the prompt and chunking changes, which are configuration and fast to revert, or route pricing questions to a refusal with a link to the pricing page; tell support.",
+      "Gather evidence: pull traces for the reported answers with retrieved chunk ids, prompt version and model; check whether the new pricing chunks were retrieved and whether old pricing chunks are still in the index.",
+      "Isolate: replay the reported questions against each combination of old and new prompt, old and new chunking, and old and new documents; typical findings are stale chunks from the old pricing page or a chunk size that split prices from plan names.",
+      "Fix: delete stale chunks by document version, re-ingest the pricing documents with the corrected chunking, and confirm on the reported cases.",
+      "Prevent: add the cases to the golden set and gate deploys on it, change one thing per release, alert on thumbs-down rate and refusal rate by topic, and record the findings in a blameless review."
+    ]
   }
 ]

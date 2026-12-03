@@ -671,5 +671,113 @@
       ],
       "run": "java -jar target/mock-0.0.1-SNAPSHOT.jar --spring.main.banner-mode=off --logging.level.root=off"
     }
+  },
+  "spring-ai-interviews/spring-ai-chatclient": {
+    "project": {
+      "template": "spring-boot",
+      "name": "triage",
+      "app": false,
+      "starters": [],
+      "deps": [
+        "org.springframework.ai:spring-ai-client-chat:2.1.0",
+        "org.springframework.boot:spring-boot-starter-test"
+      ],
+      "files": {
+        "1": "src/main/java/com/example/triage/TriageService.java",
+        "2": "src/test/java/com/example/triage/TriageServiceTest.java"
+      },
+      "run": "mvn -q -B test"
+    }
+  },
+  "spring-ai-interviews/embeddings-vector-stores": {
+    "project": {
+      "template": "spring-boot",
+      "name": "docs",
+      "app": false,
+      "starters": [],
+      "deps": [
+        "org.springframework.ai:spring-ai-vector-store:2.1.0",
+        "org.springframework.boot:spring-boot-starter-test"
+      ],
+      "files": {
+        "1": "src/main/java/com/example/docs/ConceptEmbeddingModel.java",
+        "2": "src/test/java/com/example/docs/IngestAndSearchTest.java"
+      },
+      "write": {
+        "src/test/resources/logback-test.xml": "<configuration>\n  <root level=\"WARN\"/>\n</configuration>\n"
+      },
+      "run": "mvn -q -B test"
+    }
+  },
+  "spring-ai-interviews/rag-with-spring-ai": {
+    "project": {
+      "template": "spring-boot",
+      "name": "docs",
+      "app": false,
+      "starters": [],
+      "deps": [
+        "org.springframework.ai:spring-ai-rag:2.1.0",
+        "org.springframework.boot:spring-boot-starter-test"
+      ],
+      "borrow": {
+        "src/main/java/com/example/docs/ConceptEmbeddingModel.java": "spring-ai-interviews/embeddings-vector-stores#1"
+      },
+      "files": {
+        "1": "src/test/java/com/example/docs/RagAdvisorTest.java"
+      },
+      "write": {
+        "src/test/resources/logback-test.xml": "<configuration>\n  <root level=\"WARN\"/>\n</configuration>\n"
+      },
+      "run": "mvn -q -B test"
+    }
+  },
+  "spring-ai-interviews/tools-mcp-agents": {
+    "project": {
+      "template": "spring-boot",
+      "name": "agent",
+      "app": false,
+      "starters": [],
+      "deps": [
+        "org.springframework.ai:spring-ai-client-chat:2.1.0",
+        "org.springframework.boot:spring-boot-starter-test"
+      ],
+      "files": {
+        "1": "src/main/java/com/example/agent/ProgressTools.java",
+        "2": "src/test/java/com/example/agent/ToolLoopTest.java"
+      },
+      "run": "mvn -q -B test"
+    }
+  },
+  "spring-ai-interviews/java-vs-python-genai": {
+    "jdk": 25,
+    "javaArgs": [
+      "--enable-native-access=ALL-UNNAMED"
+    ]
+  },
+  "crack-java-ai-interview/capstone-build-test-deploy": {
+    "project": {
+      "template": "spring-boot",
+      "name": "docqa",
+      "starters": [
+        "webmvc",
+        "validation",
+        "actuator"
+      ],
+      "files": {
+        "1": "src/main/java/com/example/docqa/DocQa.java",
+        "2": "src/test/java/com/example/docqa/DocQaTest.java",
+        "3": "src/test/java/com/example/docqa/AskApiTest.java",
+        "4": "src/main/resources/application.properties"
+      },
+      "setup": [
+        "mvn -q -B test",
+        "mvn -q -B package -DskipTests"
+      ],
+      "serve": {
+        "cmd": "java -jar target/docqa-0.0.1-SNAPSHOT.jar",
+        "url": "http://localhost:8080/actuator/health"
+      },
+      "run": "block:7"
+    }
   }
 }

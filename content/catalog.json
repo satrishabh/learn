@@ -1751,6 +1751,301 @@
         ]
       },
       {
+        "id": 39,
+        "slug": "java-versions-interviews",
+        "name": "Java 8 to 25: Version and Functional Interviews",
+        "summary": "Tiered interview questions on Java 8 functional interfaces and on what changed in every release from Java 8 to the Java 25 LTS, with migrations and a mock interview.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 258,
+            "slug": "how-version-questions-work",
+            "title": "How Java version questions are asked: LTS releases and the release cadence",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 259,
+            "slug": "java8-functional-interfaces",
+            "title": "Java 8 functional interfaces: Predicate, Function, Consumer, Supplier and more",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 260,
+            "slug": "java8-beyond-lambdas",
+            "title": "Java 8 beyond lambdas: default methods, Optional, java.time and collectors",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 261,
+            "slug": "java9-to-11-questions",
+            "title": "Java 9 to 11: modules, var, collection factories and HttpClient",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 262,
+            "slug": "java12-to-15-questions",
+            "title": "Java 12 to 15: switch expressions, text blocks and helpful NPEs",
+            "step": 5,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 263,
+            "slug": "java16-17-questions",
+            "title": "Java 16 and 17 LTS: records, sealed classes and strong encapsulation",
+            "step": 6,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 264,
+            "slug": "java18-to-21-questions",
+            "title": "Java 18 to 21 LTS: virtual threads, pattern matching and sequenced collections",
+            "step": 7,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 265,
+            "slug": "java22-to-25-questions",
+            "title": "Java 22 to 25 LTS: FFM, gatherers, scoped values and compact source files",
+            "step": 8,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 266,
+            "slug": "version-migration-questions",
+            "title": "Migration questions: from Java 8 to 11, 17, 21 and 25",
+            "step": 9,
+            "stage": "DEEP_DIVE"
+          },
+          {
+            "id": 267,
+            "slug": "versions-mock-interview",
+            "title": "A tiered mock interview across Java versions",
+            "step": 10,
+            "stage": "DEEP_DIVE"
+          }
+        ]
+      },
+      {
+        "id": 40,
+        "slug": "spring-interviews",
+        "name": "Spring Interviews: Core, Boot, Batch and Cloud",
+        "summary": "Answer Spring Framework, Spring Boot 4, Spring Batch 6 and Spring Cloud interview questions at four levels, with the mechanism, the trap and a runnable example.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 268,
+            "slug": "core-spring-questions",
+            "title": "Core Spring: the container, beans, events and proxies",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 269,
+            "slug": "spring-boot-questions",
+            "title": "Spring Boot 4: auto-configuration, configuration and what changed",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 270,
+            "slug": "spring-mvc-rest-questions",
+            "title": "Spring MVC and REST: request lifecycle, errors, clients and versioning",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 271,
+            "slug": "data-jpa-transactions-questions",
+            "title": "Spring Data JPA and transactions under pressure",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 272,
+            "slug": "spring-security-questions",
+            "title": "Spring Security: filter chain, JWT and method security",
+            "step": 5,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 273,
+            "slug": "testing-spring-questions",
+            "title": "Testing Spring apps: slices, mocks and real dependencies",
+            "step": 6,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 274,
+            "slug": "spring-batch-questions",
+            "title": "Spring Batch 6: jobs, chunks, restarts and scaling",
+            "step": 7,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 275,
+            "slug": "spring-cloud-questions",
+            "title": "Spring Cloud: config, gateway, load balancing and resilience",
+            "step": 8,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 276,
+            "slug": "production-spring-questions",
+            "title": "Production Spring: observability, virtual threads and fast startup",
+            "step": 9,
+            "stage": "DEEP_DIVE"
+          },
+          {
+            "id": 277,
+            "slug": "spring-mock-interview",
+            "title": "A tiered Spring mock interview with a scoring rubric",
+            "step": 10,
+            "stage": "DEEP_DIVE"
+          }
+        ]
+      },
+      {
+        "id": 41,
+        "slug": "spring-ai-interviews",
+        "name": "Spring AI and GenAI Interviews for Java Engineers",
+        "summary": "Interview preparation for Java roles that build with large language models: Spring AI, RAG, retrieval and evaluation, classification, tools and agents, model choice and production practice, with every example runnable without an API key.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 278,
+            "slug": "genai-java-landscape",
+            "title": "GenAI for Java engineers: the landscape and the interview",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 279,
+            "slug": "spring-ai-chatclient",
+            "title": "Spring AI core: ChatClient, advisors and structured output",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 280,
+            "slug": "embeddings-vector-stores",
+            "title": "Embeddings, vector stores and the ETL pipeline",
+            "step": 3,
+            "stage": "STARTER"
+          },
+          {
+            "id": 281,
+            "slug": "rag-with-spring-ai",
+            "title": "RAG with Spring AI: naive, modular and agentic",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 282,
+            "slug": "retrieval-bm25-hybrid",
+            "title": "Retrieval quality: BM25, hybrid search and re-ranking",
+            "step": 5,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 283,
+            "slug": "rag-evaluation",
+            "title": "Evaluating RAG: retrieval metrics, faithfulness and LLM judges",
+            "step": 6,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 284,
+            "slug": "llm-classification",
+            "title": "Classification: LLMs versus classic machine learning",
+            "step": 7,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 285,
+            "slug": "tools-mcp-agents",
+            "title": "Tool calling, MCP and agentic patterns",
+            "step": 8,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 286,
+            "slug": "model-landscape",
+            "title": "Choosing models: the landscape in December 2026",
+            "step": 9,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 287,
+            "slug": "production-genai",
+            "title": "Production GenAI in Java: observability, cost and guardrails",
+            "step": 10,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 288,
+            "slug": "java-vs-python-genai",
+            "title": "Java versus Python for GenAI",
+            "step": 11,
+            "stage": "DEEP_DIVE"
+          },
+          {
+            "id": 289,
+            "slug": "spring-ai-mock-interview",
+            "title": "Mock interview: Java GenAI engineer",
+            "step": 12,
+            "stage": "DEEP_DIVE"
+          }
+        ]
+      },
+      {
+        "id": 42,
+        "slug": "crack-java-ai-interview",
+        "name": "Crack the Java AI Interview: Roadmap and Capstone",
+        "summary": "A 12-week plan across every Java, Spring and generative AI track, why Java in 2026, a production RAG design, a tested and deployable capstone, and a full mock loop.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 290,
+            "slug": "roadmap-12-weeks",
+            "title": "The Java AI interview roadmap: rounds, skills and 12 weeks",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 291,
+            "slug": "why-java-in-2026",
+            "title": "Why Java in 2026, and how it compares",
+            "step": 2,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 292,
+            "slug": "design-production-rag-service",
+            "title": "System design: a production RAG service in Java",
+            "step": 3,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 293,
+            "slug": "capstone-build-test-deploy",
+            "title": "Capstone: build, test and deploy a document Q&A service",
+            "step": 4,
+            "stage": "DEEP_DIVE"
+          },
+          {
+            "id": 294,
+            "slug": "final-mock-loop",
+            "title": "The final mock loop: five rounds, a rubric and your next two weeks",
+            "step": 5,
+            "stage": "DEEP_DIVE"
+          }
+        ]
+      },
+      {
         "id": 36,
         "slug": "python-interviews",
         "name": "Python Interviews",
@@ -1988,85 +2283,6 @@
         ]
       },
       {
-        "id": 39,
-        "slug": "java-versions-interviews",
-        "name": "Java 8 to 25: Version and Functional Interviews",
-        "summary": "Tiered interview questions on Java 8 functional interfaces and on what changed in every release from Java 8 to the Java 25 LTS, with migrations and a mock interview.",
-        "level": "INTERMEDIATE",
-        "lessons": [
-          {
-            "id": 258,
-            "slug": "how-version-questions-work",
-            "title": "How Java version questions are asked: LTS releases and the release cadence",
-            "step": 1,
-            "stage": "STARTER"
-          },
-          {
-            "id": 259,
-            "slug": "java8-functional-interfaces",
-            "title": "Java 8 functional interfaces: Predicate, Function, Consumer, Supplier and more",
-            "step": 2,
-            "stage": "STARTER"
-          },
-          {
-            "id": 260,
-            "slug": "java8-beyond-lambdas",
-            "title": "Java 8 beyond lambdas: default methods, Optional, java.time and collectors",
-            "step": 3,
-            "stage": "INTERMEDIATE"
-          },
-          {
-            "id": 261,
-            "slug": "java9-to-11-questions",
-            "title": "Java 9 to 11: modules, var, collection factories and HttpClient",
-            "step": 4,
-            "stage": "INTERMEDIATE"
-          },
-          {
-            "id": 262,
-            "slug": "java12-to-15-questions",
-            "title": "Java 12 to 15: switch expressions, text blocks and helpful NPEs",
-            "step": 5,
-            "stage": "INTERMEDIATE"
-          },
-          {
-            "id": 263,
-            "slug": "java16-17-questions",
-            "title": "Java 16 and 17 LTS: records, sealed classes and strong encapsulation",
-            "step": 6,
-            "stage": "ADVANCED"
-          },
-          {
-            "id": 264,
-            "slug": "java18-to-21-questions",
-            "title": "Java 18 to 21 LTS: virtual threads, pattern matching and sequenced collections",
-            "step": 7,
-            "stage": "ADVANCED"
-          },
-          {
-            "id": 265,
-            "slug": "java22-to-25-questions",
-            "title": "Java 22 to 25 LTS: FFM, gatherers, scoped values and compact source files",
-            "step": 8,
-            "stage": "ADVANCED"
-          },
-          {
-            "id": 266,
-            "slug": "version-migration-questions",
-            "title": "Migration questions: from Java 8 to 11, 17, 21 and 25",
-            "step": 9,
-            "stage": "DEEP_DIVE"
-          },
-          {
-            "id": 267,
-            "slug": "versions-mock-interview",
-            "title": "A tiered mock interview across Java versions",
-            "step": 10,
-            "stage": "DEEP_DIVE"
-          }
-        ]
-      },
-      {
         "id": 31,
         "slug": "system-design-interviews",
         "name": "System Design Interviews",
@@ -2230,85 +2446,6 @@
             "title": "Discuss reliability and incident learning",
             "step": 4,
             "stage": "INTERMEDIATE"
-          }
-        ]
-      },
-      {
-        "id": 40,
-        "slug": "spring-interviews",
-        "name": "Spring Interviews: Core, Boot, Batch and Cloud",
-        "summary": "Answer Spring Framework, Spring Boot 4, Spring Batch 6 and Spring Cloud interview questions at four levels, with the mechanism, the trap and a runnable example.",
-        "level": "INTERMEDIATE",
-        "lessons": [
-          {
-            "id": 268,
-            "slug": "core-spring-questions",
-            "title": "Core Spring: the container, beans, events and proxies",
-            "step": 1,
-            "stage": "STARTER"
-          },
-          {
-            "id": 269,
-            "slug": "spring-boot-questions",
-            "title": "Spring Boot 4: auto-configuration, configuration and what changed",
-            "step": 2,
-            "stage": "STARTER"
-          },
-          {
-            "id": 270,
-            "slug": "spring-mvc-rest-questions",
-            "title": "Spring MVC and REST: request lifecycle, errors, clients and versioning",
-            "step": 3,
-            "stage": "INTERMEDIATE"
-          },
-          {
-            "id": 271,
-            "slug": "data-jpa-transactions-questions",
-            "title": "Spring Data JPA and transactions under pressure",
-            "step": 4,
-            "stage": "INTERMEDIATE"
-          },
-          {
-            "id": 272,
-            "slug": "spring-security-questions",
-            "title": "Spring Security: filter chain, JWT and method security",
-            "step": 5,
-            "stage": "INTERMEDIATE"
-          },
-          {
-            "id": 273,
-            "slug": "testing-spring-questions",
-            "title": "Testing Spring apps: slices, mocks and real dependencies",
-            "step": 6,
-            "stage": "ADVANCED"
-          },
-          {
-            "id": 274,
-            "slug": "spring-batch-questions",
-            "title": "Spring Batch 6: jobs, chunks, restarts and scaling",
-            "step": 7,
-            "stage": "ADVANCED"
-          },
-          {
-            "id": 275,
-            "slug": "spring-cloud-questions",
-            "title": "Spring Cloud: config, gateway, load balancing and resilience",
-            "step": 8,
-            "stage": "ADVANCED"
-          },
-          {
-            "id": 276,
-            "slug": "production-spring-questions",
-            "title": "Production Spring: observability, virtual threads and fast startup",
-            "step": 9,
-            "stage": "DEEP_DIVE"
-          },
-          {
-            "id": 277,
-            "slug": "spring-mock-interview",
-            "title": "A tiered Spring mock interview with a scoring rubric",
-            "step": 10,
-            "stage": "DEEP_DIVE"
           }
         ]
       }

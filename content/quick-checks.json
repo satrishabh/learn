@@ -9439,5 +9439,600 @@
       "answer": 0,
       "explain": "The default phase is `AFTER_COMMIT`, so a rolled-back transaction never triggers it."
     }
+  ],
+  "spring-ai-interviews/genai-java-landscape": [
+    {
+      "question": "Which Spring Boot line does Spring AI 2.1.0 require?",
+      "options": [
+        "Spring Boot 3.5.x",
+        "Spring Boot 4.0.x or 4.1.x",
+        "Spring Boot 4.2.x",
+        "Any Spring Boot from 3.0"
+      ],
+      "answer": 2,
+      "explain": "Spring AI 2.1.x requires Spring Boot 4.2.x; the 2.0.x line supports Boot 4.0.x and 4.1.x."
+    },
+    {
+      "question": "What is LangChain4j's signature way of calling a model?",
+      "options": [
+        "A Python bridge to LangChain",
+        "AI Services: an annotated interface that the library implements",
+        "A Spring advisor chain",
+        "Generated REST clients"
+      ],
+      "answer": 1,
+      "explain": "AiServices generates an implementation of an interface annotated with @SystemMessage and @UserMessage."
+    },
+    {
+      "question": "In the worked example, why does summarise() not change when the fallback is added?",
+      "options": [
+        "It catches the exception itself",
+        "It depends only on the ChatModel port, and the decorator wraps that port",
+        "It calls the local model directly",
+        "Fallbacks are configured in the JVM"
+      ],
+      "answer": 1,
+      "explain": "Retry and fallback live in a decorator that implements the same interface, so business code is unaware of them."
+    }
+  ],
+  "spring-ai-interviews/spring-ai-chatclient": [
+    {
+      "question": "When does `chatClient.prompt().user(q).call()` actually invoke the model?",
+      "options": [
+        "Immediately, inside call()",
+        "When content(), chatResponse() or entity(...) is called",
+        "When the ChatClient bean is created",
+        "Only when streaming"
+      ],
+      "answer": 1,
+      "explain": "call() only chooses synchronous mode; the model runs when a result method is called."
+    },
+    {
+      "question": "Two advisors have orders 0 and 100. Which sees the response last?",
+      "options": [
+        "The one with order 100",
+        "The one with order 0",
+        "They see it at the same time",
+        "It depends on registration order only"
+      ],
+      "answer": 1,
+      "explain": "The lowest order runs first on the way in and last on the way out, like a stack."
+    },
+    {
+      "question": "What replaces MessageChatMemoryAdvisor, deprecated in Spring AI 2.1?",
+      "options": [
+        "Session memory advisors over a SessionService",
+        "VectorStoreChatMemoryAdvisor only",
+        "Nothing: memory was removed",
+        "ToolCallingAdvisor"
+      ],
+      "answer": 0,
+      "explain": "Chat memory classes are deprecated for removal in 3.0.0 in favour of session memory, with compaction."
+    }
+  ],
+  "spring-ai-interviews/embeddings-vector-stores": [
+    {
+      "question": "What is the default similarity threshold in a Spring AI SearchRequest?",
+      "options": [
+        "0.5",
+        "0.7",
+        "0.0, which accepts everything",
+        "1.0"
+      ],
+      "answer": 2,
+      "explain": "The default accepts all results, so an unanswerable question still gets top-k chunks unless you set a threshold."
+    },
+    {
+      "question": "What must happen when you switch to a different embedding model?",
+      "options": [
+        "Nothing, vectors are portable",
+        "Only new documents use the new model",
+        "Re-embed every document, because vectors from different models can't be compared",
+        "Lower the similarity threshold"
+      ],
+      "answer": 2,
+      "explain": "Different models produce vectors in different spaces, possibly with different dimensions."
+    },
+    {
+      "question": "In the worked example, why did the staff search return only the runbook chunk?",
+      "options": [
+        "The runbook scored highest overall",
+        "The metadata filter excluded every learner chunk",
+        "topK was 1",
+        "The splitter dropped the billing chunks"
+      ],
+      "answer": 1,
+      "explain": "Filters apply whatever the score: audience == 'staff' left only the runbook."
+    }
+  ],
+  "spring-ai-interviews/rag-with-spring-ai": [
+    {
+      "question": "By default, what does RetrievalAugmentationAdvisor do when no document passes the threshold?",
+      "options": [
+        "Sends the question unchanged",
+        "Throws an exception",
+        "Tells the model the query is outside its knowledge base",
+        "Retries with a lower threshold"
+      ],
+      "answer": 2,
+      "explain": "ContextualQueryAugmenter refuses empty context unless allowEmptyContext(true) is set, as the second question in the example shows."
+    },
+    {
+      "question": "Which module turns a follow-up like \"and how long does that take?\" into a standalone query?",
+      "options": [
+        "MultiQueryExpander",
+        "CompressionQueryTransformer",
+        "ConcatenationDocumentJoiner",
+        "TranslationQueryTransformer"
+      ],
+      "answer": 1,
+      "explain": "It uses the conversation history and the follow-up to write a standalone query before retrieval."
+    },
+    {
+      "question": "In agentic RAG, where should the tenant restriction be applied?",
+      "options": [
+        "In a tool argument the model fills in",
+        "In the system prompt",
+        "Inside the retrieval tool, from the authenticated user",
+        "Nowhere; the model decides"
+      ],
+      "answer": 2,
+      "explain": "The model, or injected text, could choose a tool argument; the tool must use the authenticated user."
+    }
+  ],
+  "spring-ai-interviews/retrieval-bm25-hybrid": [
+    {
+      "question": "What do Lucene's BM25 defaults k1 = 1.2 and b = 0.75 control?",
+      "options": [
+        "Embedding size and index type",
+        "Term-frequency saturation and document-length normalisation",
+        "Top-k and similarity threshold",
+        "Stemming and stop words"
+      ],
+      "answer": 1,
+      "explain": "k1 sets how quickly repeats stop adding score; b sets how strongly long documents are penalised."
+    },
+    {
+      "question": "Why is Reciprocal Rank Fusion preferred to adding BM25 and cosine scores?",
+      "options": [
+        "It is faster to compute",
+        "It uses ranks only, so the different score scales don't matter",
+        "It needs no retrieval",
+        "It always returns fewer documents"
+      ],
+      "answer": 1,
+      "explain": "BM25 scores are unbounded and collection-dependent; RRF sums 1 / (k + rank) and needs no tuning."
+    },
+    {
+      "question": "In the worked example, why did BM25 not match \"payments\" for the query \"payment service\"?",
+      "options": [
+        "The term was too common",
+        "There is no stemming, so payment and payments are different tokens",
+        "b was set to 0",
+        "The documents were too long"
+      ],
+      "answer": 1,
+      "explain": "BM25 sees only tokens; the analyser decides whether variants match."
+    }
+  ],
+  "spring-ai-interviews/rag-evaluation": [
+    {
+      "question": "Recall@5 is high but users say answers are wrong. What should you measure next?",
+      "options": [
+        "Embedding dimensions",
+        "Faithfulness and correctness of the generated answer",
+        "Index build time",
+        "Chunk overlap only"
+      ],
+      "answer": 1,
+      "explain": "Retrieval found the chunks, so the problem is likely in generation."
+    },
+    {
+      "question": "Which is a documented bias of LLM judges?",
+      "options": [
+        "Preferring shorter answers",
+        "Preferring answers from their own model family",
+        "Ignoring the rubric entirely",
+        "Always choosing the second answer"
+      ],
+      "answer": 1,
+      "explain": "Self-enhancement bias, with position and verbosity bias; mitigate with a judge from another family and human calibration."
+    },
+    {
+      "question": "In the worked example, why is case 3 marked correct but given faithfulness 0.00?",
+      "options": [
+        "The judge was wrong",
+        "It contains the must-have phrase, but retrieval missed the chunk and the answer invented an exam",
+        "Its recall was 1.00",
+        "The answer had no sentences"
+      ],
+      "answer": 1,
+      "explain": "A keyword check passed, but no claim was supported by the retrieved context."
+    }
+  ],
+  "spring-ai-interviews/llm-classification": [
+    {
+      "question": "Why report macro-F1 rather than accuracy?",
+      "options": [
+        "It is easier to compute",
+        "It weights every class equally, so a failing rare class shows up",
+        "It ignores false positives",
+        "It only counts the largest class"
+      ],
+      "answer": 1,
+      "explain": "Accuracy can look high while a rare class is never predicted correctly."
+    },
+    {
+      "question": "Which situation favours a classic model over an LLM call per item?",
+      "options": [
+        "Labels change weekly and there is no labelled data",
+        "Millions of items a day, stable labels and plenty of labelled data",
+        "Each decision needs reading sarcasm",
+        "A one-off analysis of 50 tickets"
+      ],
+      "answer": 1,
+      "explain": "High volume and stable, well-labelled classes make a cheap in-process model the better fit."
+    },
+    {
+      "question": "In the worked example, what did one misrouted billing ticket do to the metrics?",
+      "options": [
+        "Lowered BILLING recall and TECHNICAL precision",
+        "Lowered ACCOUNT precision",
+        "Changed nothing",
+        "Lowered every class's recall"
+      ],
+      "answer": 0,
+      "explain": "One off-diagonal cell is a false negative for BILLING and a false positive for TECHNICAL."
+    }
+  ],
+  "spring-ai-interviews/tools-mcp-agents": [
+    {
+      "question": "Since Spring AI 2.0, who runs the tool-calling loop?",
+      "options": [
+        "ChatModel.call()",
+        "The ToolCallingAdvisor that ChatClient registers",
+        "The model provider",
+        "An MCP server"
+      ],
+      "answer": 1,
+      "explain": "ChatModel.call() returns raw tool calls; ChatClient's ToolCallingAdvisor executes them through ToolCallingManager."
+    },
+    {
+      "question": "What happens by default when a @Tool method throws a RuntimeException?",
+      "options": [
+        "The application crashes",
+        "Its message goes back to the model as the tool result",
+        "The call is retried three times",
+        "The tool is removed"
+      ],
+      "answer": 1,
+      "explain": "The default processor sends RuntimeException messages to the model, so it can correct itself, as in the worked example."
+    },
+    {
+      "question": "How should a tool learn the current user's tenant id?",
+      "options": [
+        "As a tool argument",
+        "Through ToolContext, which is not sent to the model",
+        "From the system prompt",
+        "From the model's reply"
+      ],
+      "answer": 1,
+      "explain": "ToolContext values reach the tool but not the model, so neither the model nor injected text can change them."
+    }
+  ],
+  "spring-ai-interviews/model-landscape": [
+    {
+      "question": "What is the strongest way to answer \"Which model is best?\" in an interview?",
+      "options": [
+        "Name the newest flagship",
+        "Quote a public leaderboard",
+        "Say when you last checked, keep IDs in configuration, and choose with your own evaluation set",
+        "Always pick the largest context window"
+      ],
+      "answer": 2,
+      "explain": "Model lists change every few months; your task's golden set decides."
+    },
+    {
+      "question": "What do open-weight models give you, and what do they cost?",
+      "options": [
+        "Free tokens and no operations",
+        "Control over data and upgrades, paid for with GPUs and operations work",
+        "Always better quality than hosted models",
+        "An OSI open-source licence by definition"
+      ],
+      "answer": 1,
+      "explain": "You run them yourself; read each licence, because open weights don't always mean open source."
+    },
+    {
+      "question": "In the worked example, why did no model qualify for the on-prem long report?",
+      "options": [
+        "Its eval score was too low",
+        "The only on-prem model's context window is too small",
+        "It needed tools",
+        "Its cost was too high"
+      ],
+      "answer": 1,
+      "explain": "104,000 tokens exceed the local model's 32,000-token context: change the design, not just the model."
+    }
+  ],
+  "spring-ai-interviews/production-genai": [
+    {
+      "question": "What is the default for Spring AI's prompt and completion content logging in observations?",
+      "options": [
+        "On",
+        "Off, because content can contain personal data",
+        "On in development only",
+        "Only for errors"
+      ],
+      "answer": 1,
+      "explain": "The log-prompt and log-completion properties default to false."
+    },
+    {
+      "question": "Which risk is first in the OWASP Top 10 for LLM Applications 2025?",
+      "options": [
+        "Supply chain",
+        "Prompt injection",
+        "Unbounded consumption",
+        "Misinformation"
+      ],
+      "answer": 1,
+      "explain": "LLM01:2025 is prompt injection, direct or indirect."
+    },
+    {
+      "question": "Which errors should a model client retry?",
+      "options": [
+        "400 bad request",
+        "Authentication failures",
+        "429 rate limits and 5xx server errors, with backoff",
+        "Content-filter refusals"
+      ],
+      "answer": 2,
+      "explain": "Only transient errors are worth retrying; the others fail the same way again."
+    }
+  ],
+  "spring-ai-interviews/java-vs-python-genai": [
+    {
+      "question": "What is the status of the Vector API in JDK 27 and the JEP targeted to JDK 28?",
+      "options": [
+        "Final since JDK 21",
+        "Preview",
+        "Still incubating",
+        "Removed"
+      ],
+      "answer": 2,
+      "explain": "JEP 537 (JDK 27) and JEP 548 (targeted to JDK 28) are the twelfth and thirteenth incubators."
+    },
+    {
+      "question": "Which JDK release made the Foreign Function and Memory API final?",
+      "options": [
+        "JDK 17",
+        "JDK 21",
+        "JDK 22",
+        "JDK 25"
+      ],
+      "answer": 2,
+      "explain": "JEP 454 delivered the FFM API as final in JDK 22."
+    },
+    {
+      "question": "Why do virtual threads suit LLM calls?",
+      "options": [
+        "They make the model compute faster",
+        "A call mostly waits on the network, and a blocked virtual thread frees its carrier",
+        "They avoid rate limits",
+        "They replace HTTP clients"
+      ],
+      "answer": 1,
+      "explain": "Thousands of waiting calls cost little, as the 1,000-call example shows; rate limits still need a cap."
+    }
+  ],
+  "spring-ai-interviews/spring-ai-mock-interview": [
+    {
+      "question": "According to the rubric, what does a 1 in any dimension mean?",
+      "options": [
+        "A small deduction",
+        "A red flag, whatever the total",
+        "It is ignored if the total is above 80",
+        "Repeat that question only"
+      ],
+      "answer": 1,
+      "explain": "An invented API or relying on the prompt for security ends most loops."
+    },
+    {
+      "question": "Which answer to \"Recall@5 is 0.6, recall@50 is 0.95\" is strongest?",
+      "options": [
+        "Switch to a bigger chat model",
+        "Increase chunk overlap",
+        "Re-rank the top 50, then confirm recall@5 and latency",
+        "Lower the temperature"
+      ],
+      "answer": 2,
+      "explain": "The right chunk is found but ranked low, which is what re-ranking fixes."
+    },
+    {
+      "question": "In the scorecard, how was the tie for weakest dimension broken?",
+      "options": [
+        "Alphabetically",
+        "By the dimension with the larger weight",
+        "By the first round it appeared in",
+        "At random"
+      ],
+      "answer": 1,
+      "explain": "Retrieval and evaluation (weight 25) beat production judgement (weight 20)."
+    }
+  ],
+  "crack-java-ai-interview/roadmap-12-weeks": [
+    {
+      "question": "What does a Java AI engineer mostly build?",
+      "options": [
+        "The services around models: retrieval, orchestration, evaluation and guardrails",
+        "New foundation models trained from scratch",
+        "GPU drivers for inference servers",
+        "Only front-end chat widgets"
+      ],
+      "answer": 0,
+      "explain": "Most roles integrate hosted or self-served models into reliable services; the loop expects literacy in training, not practice."
+    },
+    {
+      "question": "How should you score a self-assessment at weeks 4, 8 and 12?",
+      "options": [
+        "By the hours you studied that month",
+        "By re-reading each lesson and rating how familiar it feels",
+        "By answering random questions aloud without notes and scoring the answers",
+        "By the number of practice exercises opened"
+      ],
+      "answer": 2,
+      "explain": "Familiarity isn't recall. Score what you can actually say under interview conditions."
+    },
+    {
+      "question": "A skills-map area scores 2 at the week 8 self-assessment. What does the plan do with it?",
+      "options": [
+        "Skips it, since there isn't time left",
+        "Waits for the final mock loop to see if it improves",
+        "Replaces it with an easier area",
+        "Moves it into the next week's work before new material"
+      ],
+      "answer": 3,
+      "explain": "Anything at 2 or below goes back into the next week, so gaps are closed before the mock loops."
+    }
+  ],
+  "crack-java-ai-interview/why-java-in-2026": [
+    {
+      "question": "What is the status of structured concurrency as of December 2026?",
+      "options": [
+        "Final since Java 21",
+        "A preview API through JDK 27, with JEP 543 targeting it as final in JDK 28",
+        "Removed from the JDK",
+        "Final in JDK 25 as part of the LTS"
+      ],
+      "answer": 1,
+      "explain": "It previewed from JDK 21 to 27 (JEP 533 in 27). JEP 543 proposes finalising it in JDK 28, due in March 2027."
+    },
+    {
+      "question": "What did Python 3.14 change about the GIL?",
+      "options": [
+        "It made the free-threaded build officially supported but still optional",
+        "It removed the GIL from the standard build",
+        "It made the free-threaded build the default on every platform",
+        "Nothing; free-threading is still experimental"
+      ],
+      "answer": 0,
+      "explain": "PEP 779 moved free-threading to phase II: supported, not default. The standard build still has the GIL."
+    },
+    {
+      "question": "Thousands of virtual threads call a model provider that allows 100 concurrent requests. How do you respect the limit?",
+      "options": [
+        "Put the virtual threads in a fixed pool of 100",
+        "Call Thread.yield() before each request",
+        "Guard the call with a Semaphore of 100 permits, or a client pool of that size",
+        "Use parallel streams instead"
+      ],
+      "answer": 2,
+      "explain": "Virtual threads are cheap and shouldn't be pooled; limit the scarce resource itself, with a timeout."
+    }
+  ],
+  "crack-java-ai-interview/design-production-rag-service": [
+    {
+      "question": "Where should a RAG service enforce document permissions?",
+      "options": [
+        "In the prompt, by telling the model which documents the user may see",
+        "After the model answers, by scanning for restricted words",
+        "Only in the user interface",
+        "As a filter inside the retrieval query, on ACL metadata stored with each chunk"
+      ],
+      "answer": 3,
+      "explain": "Filtering in the query means unauthorised chunks never leave the store. Filtering later can leak and returns too few results."
+    },
+    {
+      "question": "Why fuse keyword and vector results with Reciprocal Rank Fusion rather than adding their scores?",
+      "options": [
+        "RRF is the only method Spring AI supports",
+        "The scores are on different, incomparable scales, and RRF uses only ranks",
+        "Adding scores is slower",
+        "RRF removes the need for a vector index"
+      ],
+      "answer": 1,
+      "explain": "BM25 scores are unbounded and corpus-dependent; cosine similarity is bounded. Rank fusion needs no tuning."
+    },
+    {
+      "question": "In the capacity estimate for a RAG assistant with a few questions per second, what usually dominates cost and latency?",
+      "options": [
+        "Model tokens per request",
+        "Web-tier requests per second",
+        "DNS lookups",
+        "Log volume"
+      ],
+      "answer": 0,
+      "explain": "Thousands of input tokens per question, times every question, is where the bill and the latency come from."
+    }
+  ],
+  "crack-java-ai-interview/capstone-build-test-deploy": [
+    {
+      "question": "Why does the capstone put the model behind its own AnswerModel interface?",
+      "options": [
+        "Spring requires an interface for every bean",
+        "To make the model run faster",
+        "So that tests can use a deterministic fake and the provider can change in one class",
+        "Because ChatClient can't be injected"
+      ],
+      "answer": 2,
+      "explain": "A port in your own types keeps retrieval and guardrails testable without a network, and isolates the provider."
+    },
+    {
+      "question": "Which environment variable overrides the property docqa.min-score through Spring Boot's relaxed binding?",
+      "options": [
+        "DOCQA_MIN_SCORE",
+        "docqa-min-score",
+        "DocqaMinScore",
+        "DOCQA_MINSCORE"
+      ],
+      "answer": 3,
+      "explain": "Dots become underscores, dashes are removed and letters are upper-cased. DOCQA_MIN_SCORE maps to docqa.min.score instead."
+    },
+    {
+      "question": "Which probe may check the model provider's health?",
+      "options": [
+        "Liveness, so a broken provider restarts the pod",
+        "Readiness, because failing it only stops traffic to the pod",
+        "The startup probe only",
+        "No probe may make any network call"
+      ],
+      "answer": 1,
+      "explain": "A failing liveness probe restarts containers, which can't fix a provider outage and makes things worse."
+    }
+  ],
+  "crack-java-ai-interview/final-mock-loop": [
+    {
+      "question": "In the rubric, what happens to a round with a correctness score of 1 and a high average?",
+      "options": [
+        "It is no hire, because a confident wrong mechanism outweighs good delivery",
+        "It counts as hire, because the average is high",
+        "It is ignored",
+        "It counts as strong hire if structure scored 4"
+      ],
+      "answer": 0,
+      "explain": "A wrong mechanism is the strongest negative signal, whatever the other dimensions say."
+    },
+    {
+      "question": "A round's structure score is low but correctness and depth are good. What should the next week contain?",
+      "options": [
+        "More reading on the topic",
+        "Nothing; structure doesn't matter",
+        "Answering ten questions aloud, recorded, to practise structure",
+        "A new capstone"
+      ],
+      "answer": 2,
+      "explain": "Low structure is a delivery problem, fixed by practice. Low correctness or depth needs study."
+    },
+    {
+      "question": "When should you re-run the full mock loop after building the two-week plan?",
+      "options": [
+        "The next morning",
+        "Only after the real interview",
+        "Every day for two weeks",
+        "After re-running the two weakest rounds on day 14"
+      ],
+      "answer": 3,
+      "explain": "Re-test the weak rounds with new questions first, so the full loop measures change rather than memory."
+    }
   ]
 }

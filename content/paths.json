@@ -138,5 +138,33 @@
       "Build and evaluate integrated solutions",
       "Deploy, operate, and hand off customer projects"
     ]
+  },
+  {
+    "slug": "java-ai-interview",
+    "name": "Crack the Java AI Interview",
+    "subtitle": "Java, Spring and generative AI, interview-ready.",
+    "description": "Prepare for loops that mix Java, Spring and language models. Revise Java from 8 to 25 and Spring in depth, learn retrieval, evaluation and Spring AI, design an AI system, build a tested capstone, and finish with a full mock loop.",
+    "icon": "spark",
+    "tone": "teal",
+    "priority": 7,
+    "topics": [
+      "java",
+      "java-versions-interviews",
+      "java-interviews",
+      "spring-boot",
+      "spring-interviews",
+      "llms",
+      "vector-databases",
+      "spring-ai-interviews",
+      "system-design-interviews",
+      "coding-interviews",
+      "behavioral-interviews",
+      "crack-java-ai-interview"
+    ],
+    "outcomes": [
+      "Answer Java, Spring and GenAI questions in depth",
+      "Design, build and deploy a tested RAG service in Java",
+      "Run a full mock loop and plan from its score"
+    ]
   }
 ]
