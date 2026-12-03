@@ -21,12 +21,12 @@ Linux containers also need a Linux kernel. On macOS and Windows, Docker Desktop 
 ## Worked example
 ```bash
 docker run --rm -d --name web -p 8080:80 nginx:1.27
-curl -s http://localhost:8080 | grep title
+curl -s --retry 10 --retry-delay 1 --retry-all-errors http://localhost:8080 | grep title
 docker top web
 docker stop web
 ```
 
-`curl` prints `<title>Welcome to nginx!</title>`. `docker top` lists the nginx master and worker processes: real processes on the host. `--rm` deletes the container when it stops.
+`curl` retries while nginx starts, then prints `<title>Welcome to nginx!</title>`. `docker top` lists the nginx master and worker processes: real processes on the host. `--rm` deletes the container when it stops.
 
 Now look at the isolation:
 
