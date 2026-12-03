@@ -63,9 +63,11 @@ More checks guard what readers see:
   they become ready, or fail the way a troubleshooting lesson says they should (`"expect": "image-pull-error"`).
 - `scripts/check-references.mjs` checks that references to other lessons by step ("the Java Interviews track,
   step 9") name a topic and steps that exist; the Pages build fails otherwise.
-- `scripts/check-sql.mjs` runs the SQL worked examples of lessons whose Baseline says "run through PGlite" (the SQL
-  Interviews track) in PGlite, the PostgreSQL build pinned in `package.json`, and compares each result table with
-  the lesson; planner estimates in `EXPLAIN` plans are not compared. `--print` shows the actual output.
+- `scripts/check-sql.mjs` runs SQL worked examples in PGlite, the PostgreSQL build pinned in `package.json`, and
+  compares the results with the lesson; planner estimates in `EXPLAIN` plans are not compared. It takes lessons
+  whose Baseline says "run through PGlite" (SQL Interviews, compact tables) and lessons whose expected output is
+  psql's, recognised by the "(N rows)" footer (Databases and SQL; statements run one at a time and errors print as
+  psql prints them). `--print` shows the actual output.
 - `scripts/smoke-site.mjs` opens every page of the built site in a browser before each deploy; lesson and topic
   pages must show their catalog title.
 
