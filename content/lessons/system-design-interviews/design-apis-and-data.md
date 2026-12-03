@@ -58,6 +58,8 @@ protects the "a link never changes" requirement.
 The model as PostgreSQL DDL, a collision on create, and page 2 of "my links".
 
 ```sql
+SET TimeZone = 'UTC';
+
 CREATE TABLE links (
   code       text PRIMARY KEY,                 -- the short code: the main read is by this key
   long_url   text NOT NULL,
@@ -94,13 +96,15 @@ ORDER BY created_at DESC, code DESC
 LIMIT 2;
 ```
 
-Expected result, with the session time zone set to UTC:
+Expected output in `psql`:
 
 ```text
-ERROR: duplicate key value violates unique constraint "links_pkey"
- code    | created_at
+ERROR:  duplicate key value violates unique constraint "links_pkey"
+DETAIL:  Key (code)=(aZ3kP9q) already exists.
+  code   |       created_at
 ---------+------------------------
  aZ3kP9q | 2026-11-01 09:00:00+00
+(1 row)
 ```
 
 - The second insert reuses a code, and the primary key rejects it. The service catches this, generates a new
