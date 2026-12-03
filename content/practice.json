@@ -1473,6 +1473,134 @@
     ]
   },
   {
+    "id": "java-pecs-copy",
+    "category": "Coding",
+    "title": "Write a generic copy method with the right wildcards",
+    "difficulty": "Intermediate",
+    "minutes": 15,
+    "topic": "java-interviews",
+    "prompt": "Write a static method that copies every element of one list into another, so that both copy(integers, numbers) and copy(integers, objects) compile, where integers is a List<Integer>, numbers a List<Number> and objects a List<Object>. Then explain why a List<Integer> cannot be passed where a List<Number> is expected.",
+    "constraints": [
+      "One generic method, no casts and no @SuppressWarnings.",
+      "The destination may be a list of a supertype of the source's elements.",
+      "Explain what the compiler would have to allow for List<Integer> to be a List<Number>."
+    ],
+    "hints": [
+      "Which list do you only read from, and which do you only write to?",
+      "Producer extends, consumer super: what does each wildcard let you do?"
+    ],
+    "criteria": [
+      "My signature is <T> void copy(List<? extends T> src, List<? super T> dest) or equivalent.",
+      "I explained that ? extends T lets me read T but not add, and ? super T lets me add T but only read Object.",
+      "I explained invariance: if List<Integer> were a List<Number>, code could add a Double to a list of integers.",
+      "I compared my method with java.util.Collections.copy, which uses the same wildcards.",
+      "I mentioned that generics are erased, so the check happens only at compile time."
+    ],
+    "outline": [
+      "static <T> void copy(List<? extends T> src, List<? super T> dest) { for (T t : src) dest.add(t); }",
+      "src is a producer of T, so ? extends T; dest is a consumer of T, so ? super T (PECS).",
+      "Generic types are invariant: List<Integer> is not a List<Number>, otherwise numbers.add(1.5) would corrupt the integer list.",
+      "Collections.copy has the signature <T> void copy(List<? super T> dest, List<? extends T> src).",
+      "After erasure both lists are plain List at run time, which is why the compiler must enforce this."
+    ]
+  },
+  {
+    "id": "java-close-hides-error",
+    "category": "Coding",
+    "title": "Find the exception that close() swallowed",
+    "difficulty": "Foundation",
+    "minutes": 10,
+    "topic": "java-interviews",
+    "prompt": "A report job opens a database connection and a statement, runs a query in a try block and closes both in a finally block. In production the logs only ever show \"connection is closed\" errors from close(), never the real cause of the failure. Explain why, and rewrite it so the real error is reported and nothing leaks.",
+    "constraints": [
+      "Both resources must be closed, even when the query fails.",
+      "The original exception must reach the caller.",
+      "Explain what happens to an exception thrown by close()."
+    ],
+    "hints": [
+      "If the try block throws and then finally throws too, which exception does the caller see?",
+      "What does try-with-resources do with an exception from close() when one is already in flight?"
+    ],
+    "criteria": [
+      "I explained that an exception thrown in finally replaces the one from the try block.",
+      "I rewrote it with try-with-resources, declaring both resources in its header.",
+      "I explained that resources close in reverse order of declaration.",
+      "I explained that close() failures are attached to the original with addSuppressed and can be read with getSuppressed.",
+      "I did not catch and ignore exceptions to make the logs quiet."
+    ],
+    "outline": [
+      "In try { ... } finally { stmt.close(); conn.close(); } an exception from close() replaces the query's exception.",
+      "try (Connection c = ds.getConnection(); PreparedStatement s = c.prepareStatement(sql)) { ... }",
+      "Resources close in reverse order: the statement first, then the connection.",
+      "If the body threw, close() exceptions are added to it as suppressed exceptions; the caller sees the real cause.",
+      "Log the exception with its stack trace, which includes the suppressed ones."
+    ]
+  },
+  {
+    "id": "java-virtual-threads-pool",
+    "category": "Coding",
+    "title": "Explain why virtual threads exhausted the database",
+    "difficulty": "Advanced",
+    "minutes": 20,
+    "topic": "java-interviews",
+    "prompt": "A Spring Boot service moved request handling to virtual threads. Throughput was fine in testing, but under real load many requests now fail after about 30 seconds with an SQLException from HikariCP saying no connection was available, and the database's CPU is low. Before the change, Tomcat had 200 platform threads. Explain what changed and design the fix.",
+    "constraints": [
+      "The pool uses HikariCP's defaults.",
+      "The database cannot accept more than 50 connections in total, shared by 3 instances.",
+      "Do not go back to platform threads."
+    ],
+    "hints": [
+      "What limited concurrent database work before the change, without anyone configuring it?",
+      "What are HikariCP's default maximumPoolSize and connectionTimeout?"
+    ],
+    "criteria": [
+      "I explained that the old thread pool capped concurrency, and virtual threads removed that cap.",
+      "I named HikariCP's defaults: maximumPoolSize 10 and connectionTimeout 30 seconds, which matches the failures.",
+      "I sized the pool from the database's limit (for example about 15 per instance) rather than raising it without bound.",
+      "I limited concurrent work explicitly, for example with a Semaphore or a bounded queue, and returned 503 when it is full.",
+      "I checked for long transactions or slow queries holding connections, and for pinning in Java 21."
+    ],
+    "outline": [
+      "200 Tomcat threads used to queue requests; at most 200 could wait for the 10 connections. Now thousands of virtual threads wait at once.",
+      "HikariCP blocks getConnection() for connectionTimeout (30 s by default), then throws an SQLException: the 30-second failures.",
+      "Low database CPU means the bottleneck is the pool, not the database: requests wait, they don't work.",
+      "Fix: size maximumPoolSize to the database budget (50 / 3 instances, minus headroom), add a Semaphore or admission limit at the edge, fail fast with 503.",
+      "Then shorten transactions, add query timeouts, and in Java 21 avoid blocking inside synchronized (fixed in JDK 24)."
+    ]
+  },
+  {
+    "id": "java-gc-pause-incident",
+    "category": "Coding",
+    "title": "Diagnose p99 spikes from a GC log",
+    "difficulty": "Advanced",
+    "minutes": 20,
+    "topic": "java-interviews",
+    "prompt": "A Java 21 service on G1 with -Xmx4g has p99 latency spikes of about 2 seconds every few minutes. The GC log shows young collections of 20 to 40 ms, and occasionally \"Pause Full (G1 Compaction Pause)\" lasting about 1.8 seconds. Each request builds a 40 MB byte array for a report. Explain what is happening and what you would check and change, in order.",
+    "constraints": [
+      "Start from evidence in the GC log, not from changing flags.",
+      "Say what each change should do to the log, so you can confirm it worked.",
+      "Changing the collector is allowed only with a reason."
+    ],
+    "hints": [
+      "How does G1 store an object that is half a region or larger?",
+      "What does a full GC in G1 usually mean about free regions?"
+    ],
+    "criteria": [
+      "I identified the 40 MB arrays as humongous objects, which G1 allocates in contiguous regions outside the young generation.",
+      "I explained that a Full GC in G1 means it could not reclaim or evacuate in time, and that it pauses every thread.",
+      "I proposed reducing the allocation first: stream the report instead of building one large array.",
+      "I mentioned the evidence to collect: the GC log with -Xlog:gc*, allocation profiling with JFR, and the live set after collections.",
+      "I treated heap size, region size or a different collector as later options, each with the log line it should change."
+    ],
+    "outline": [
+      "With a 4 GB heap, G1's region size is 2 MB, so any object of 1 MB or more is humongous: each 40 MB array takes 20 contiguous regions.",
+      "Many concurrent reports fragment and fill the heap with humongous regions; G1 cannot find space, and falls back to a stop-the-world full collection.",
+      "First fix the allocation: write the report to the response as it is produced, or reuse buffers.",
+      "Confirm with the GC log (fewer humongous allocations, no Pause Full) and JFR allocation samples by class and stack.",
+      "Only then consider a larger heap, -XX:G1HeapRegionSize, or ZGC, and verify each against p99, not averages."
+    ]
+  },
+  {
     "id": "node-this-closure-bugs",
     "category": "Coding",
     "title": "Fix the lost this and the loop closure",
