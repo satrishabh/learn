@@ -11,6 +11,7 @@ publishes it. There is no admin studio: a commit is the edit, and reverting the 
 | `practice.json` | Practice-room exercises |
 | `quick-checks.json` | `"<topic>/<lesson>": [{ "question", "options": [...], "answer": <index of the right option>, "explain" }]`. Options are shown in a stable shuffled order |
 | `reels.json` (optional) | Reels. Missing means none |
+| `examples.json` | How CI runs the worked examples that need more than a standard library, and why the others can't run (see below) |
 
 ## Add a lesson
 
@@ -26,6 +27,33 @@ publishes it. There is no admin studio: a commit is the edit, and reverting the 
 Topics and categories work the same way: they need a unique `id` and `slug`, plus `name` and `summary`/`description`.
 `npm run content` checks everything (unique ids and slugs, every lesson file present, quick-check answers in
 range, paths naming real topics). It fails naming the file and the field, so a broken edit never publishes.
+
+## Worked examples are checked
+
+A lesson's `## Worked example` promises real output. `scripts/check-examples.mjs` takes the first runnable block
+there (`python`, `js`/`javascript`, `ts`/`typescript`, `go` or `java`), runs it, and compares its output with the
+first ```` ```text ```` block after it, line by line. The *Lesson examples and links* workflow runs it for the
+lessons a push changes, and for every lesson each Monday, on the versions the lessons name (Node 24, Python
+3.15, Go 1.27, Java 21). The Monday run also checks every reference link.
+
+- Name the file before the block (`` Save as `stats.py` ``); the check uses that name.
+- Write the output you actually got. If a line can't be predicted, show it as `<varies: what it is>`; the text
+  before the placeholder must still match.
+- Code with no `text` block after it is a walkthrough (it needs a service or an account), and isn't run.
+- Anything else goes in `examples.json`, keyed `"<topic>/<lesson>"`:
+
+| Key | Use |
+|---|---|
+| `pip`, `pipIndex` | Python packages, pinned (`"numpy==2.5.5"`), and an extra index (PyTorch CPU wheels) |
+| `npm` | npm packages, installed next to the file |
+| `goGet`, `goModule` | Go modules to fetch, and the module name the lesson's output shows |
+| `maven` | Jars from Maven Central (`"group:artifact:version"`), checked against their `.sha1` |
+| `args`, `exitCode`, `stderr` | Command-line arguments; an expected non-zero exit; compare stderr too |
+| `ignore` | Regexes for text that differs between runs (timings, IDs); masked on both sides |
+| `contains` | For training runs whose numbers move with the CPU: must run and print each string |
+| `skip` | Why it can't run in CI (a server, a Maven or Nest project). Required: nothing is skipped silently |
+
+Run it locally with `node scripts/check-examples.mjs --only <topic>/<lesson>`.
 
 ## Where this came from
 
