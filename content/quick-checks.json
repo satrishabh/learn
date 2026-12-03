@@ -6043,15 +6043,15 @@
       "explain": "Records are only shallowly immutable. `List.copyOf` makes an unmodifiable copy, though it does not deep-copy the elements."
     },
     {
-      "question": "Why does `switch (result)` in `describe` need no `default` branch?",
+      "question": "Why does `switch (payment)` in `fee` need no `default` branch?",
       "options": [
         "Pattern switches ignore values that match no case",
-        "`Result` is sealed and permits only `Found` and `Missing`, so the cases are exhaustive",
+        "`Payment` is sealed and permits only `Card`, `Upi` and `Wallet`, so the cases are exhaustive",
         "Records always match the first case",
         "The compiler adds a `default` that returns `null`"
       ],
       "answer": 1,
-      "explain": "A sealed type lists its alternatives, so the compiler can check that the switch handles all of them."
+      "explain": "A sealed type lists its alternatives, so the compiler can check that the switch handles all of them. A `default` would hide a newly added type."
     },
     {
       "question": "A lookup method returns `Optional<Book>`, and the database is down. What should it do?",
