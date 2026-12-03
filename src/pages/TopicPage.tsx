@@ -5,10 +5,17 @@ import { useAuth } from "../auth";
 import Icon from "../components/Icon";
 import { LoadState, ProgressBar } from "../components/LearningUI";
 import { groupedLessons, orderedLessons, lessonStage } from "../learning";
+import { usePracticeQuestions } from "../usePracticeQuestions";
 
 export default function TopicPage() {
   const { topicSlug = "" } = useParams();
   const { user, ready } = useAuth();
+  // This topic's exercises: the practice links open the first one, not the whole room.
+  const { questions } = usePracticeQuestions();
+  const exercises = questions.filter((q) => q.topic === topicSlug);
+  const practiceLink = exercises.length
+    ? `/practice?question=${encodeURIComponent(exercises[0].id)}`
+    : "/practice";
   const [topic, setTopic] = useState<Topic | null>(null);
   const [done, setDone] = useState<Set<number>>(new Set());
   const [error, setError] = useState("");
@@ -210,7 +217,7 @@ export default function TopicPage() {
               </Link>
             )}
             {!next && topic.lessons.length > 0 && (
-              <Link className="btn mt-6 w-full" to="/practice">
+              <Link className="btn mt-6 w-full" to={practiceLink}>
                 Put it into practice
               </Link>
             )}
@@ -229,12 +236,14 @@ export default function TopicPage() {
             <p className="mt-2 text-sm text-muted">
               After a lesson, close your notes and explain one concept. Use
               practice to find what needs another pass.
+              {exercises.length > 0 &&
+                ` This topic has ${exercises.length} practice ${exercises.length === 1 ? "exercise" : "exercises"}.`}
             </p>
             <Link
               className="link mt-4 inline-flex min-h-11 items-center gap-2 text-sm"
-              to="/practice"
+              to={practiceLink}
             >
-              Open practice room
+              {exercises.length > 0 ? "Practise this topic" : "Open practice room"}
               <Icon name="arrow" className="h-4 w-4" />
             </Link>
           </div>
