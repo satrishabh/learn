@@ -3027,7 +3027,7 @@
       "options": [
         "Digests are shorter and easier to type",
         "A tag can be moved; a digest identifies fixed content",
-        "Registries delete tagged images after a week",
+        "Registries delete tagged images after a week by default",
         "Kubernetes can't pull images by tag"
       ],
       "answer": 1,
@@ -3047,7 +3047,7 @@
     {
       "question": "With Flux or Argo CD managing a cluster, how should you roll back?",
       "options": [
-        "Run kubectl rollout undo and leave it",
+        "Run `kubectl rollout undo` on the cluster and leave Git as it is",
         "Delete the Deployment and recreate it by hand",
         "Push the old image under the current tag",
         "Revert the commit in Git and let the controller apply it"
@@ -3060,7 +3060,7 @@
     {
       "question": "A container's last state shows OOMKilled with exit code 137. What happened?",
       "options": [
-        "The image could not be pulled",
+        "The image could not be pulled from the registry",
         "Its readiness probe failed",
         "It exceeded its memory limit and was killed",
         "No node had room to schedule it"
@@ -3071,7 +3071,7 @@
     {
       "question": "What does a failing readiness probe do?",
       "options": [
-        "Restarts the container",
+        "Restarts the container after three failures",
         "Deletes the pod and its logs",
         "Moves the pod to another node",
         "Removes the pod from Service traffic"
@@ -5370,7 +5370,7 @@
       "question": "You installed a chart with `--set ui.message=hello`, then upgrade with only `--set replicaCount=2`. What happens to `ui.message`?",
       "options": [
         "It is kept, because Helm always merges the previous release's values",
-        "It is dropped back to the chart default, because the upgrade starts from the chart's defaults",
+        "It returns to the chart default, since an upgrade starts from the defaults",
         "The upgrade fails until you repeat every earlier `--set` flag",
         "It is kept only if the chart version did not change between the two commands"
       ],
@@ -5417,8 +5417,8 @@
       "options": [
         "It removes every existing label from the pods before adding the new ones",
         "It only works with Helm charts, so plain manifests fail to render",
-        "It adds the label to the namespace, which restarts every pod in it",
-        "It also changes the selector, and a Deployment's selector can't be changed after creation"
+        "It adds the label to the namespace as well, which restarts every pod in it",
+        "It also edits the selector, which a Deployment can't change after creation"
       ],
       "answer": 3,
       "explain": "commonLabels is deprecated and also edits selectors. labels leaves selectors alone unless includeSelectors is true."
@@ -5439,8 +5439,8 @@
     {
       "question": "In a GitOps setup with Argo CD, how does a new image reach production?",
       "options": [
-        "CI commits the new tag to the deploy repository, and Argo CD in the cluster pulls and applies it",
-        "CI runs kubectl against the cluster with credentials stored as secrets",
+        "CI commits the new tag to the deploy repo; Argo CD in the cluster applies it",
+        "CI runs kubectl against the cluster with credentials stored as pipeline secrets",
         "Argo CD builds the image from source and pushes it to the cluster",
         "An engineer runs argocd app sync after every build finishes"
       ],
@@ -5450,7 +5450,7 @@
     {
       "question": "With `automated` sync but `prune` left at its default, what happens when you delete a manifest from Git?",
       "options": [
-        "Argo CD deletes the object from the cluster on the next sync",
+        "Argo CD deletes the matching object from the cluster on the next automated sync",
         "Argo CD refuses to sync until the manifest is restored",
         "The object keeps running in the cluster, because pruning is off by default",
         "The whole application is deleted together with its namespace"
@@ -6431,7 +6431,7 @@
       "question": "Which work does libuv run on its thread pool rather than through the operating system's socket notifications?",
       "options": [
         "setTimeout and setImmediate callbacks",
-        "Incoming HTTP requests and outgoing TCP connections",
+        "Incoming HTTP requests, outgoing TCP connections and other socket reads",
         "Promise callbacks and process.nextTick callbacks",
         "File system calls, dns.lookup, and async crypto.pbkdf2 or zlib work"
       ],
@@ -6465,7 +6465,7 @@
     {
       "question": "You change `Promise.allSettled([fetchUser(5), fetchUser(-2)])` to `Promise.all`. What happens?",
       "options": [
-        "It resolves and prints `fulfilled,rejected` just as before",
+        "It resolves and prints `fulfilled,rejected`, exactly as `allSettled` did before",
         "It rejects with the `bad id -2` error, so the `settled` line is not printed",
         "It resolves with only the result for user 5, dropping -2",
         "It waits forever for the rejected promise to settle"
@@ -6500,8 +6500,8 @@
     {
       "question": "Why is `handle(req, res)` followed by `.catch(...)` in the server callback?",
       "options": [
-        "The server never sees a rejected promise, so the handler must catch and answer it",
-        "`createServer` would otherwise retry the handler in a loop",
+        "A rejected promise isn't handled by the server, so the handler must answer it",
+        "`createServer` would otherwise call the handler again in a loop until it succeeds",
         "It makes the server include the stack trace in the response",
         "Without it, Node routes the error to the `404` branch"
       ],
@@ -6511,7 +6511,7 @@
     {
       "question": "A bug throws a plain `Error` with no `status` inside `handle`. What does the client receive?",
       "options": [
-        "`400` with the error message",
+        "`400` with the error message and its stack trace",
         "`500` with `internal error` and no stack trace",
         "No response; the connection hangs",
         "`404` with `not found`"
