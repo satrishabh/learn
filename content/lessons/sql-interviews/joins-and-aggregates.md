@@ -118,6 +118,43 @@ Expected result:
 - **"Fixing" duplicates with `DISTINCT`** without finding which join caused them.
 - **`SUM` of nothing is `NULL`**, not 0. Decide what the prompt wants.
 
+## Interview questions
+
+These answers were run on PostgreSQL 19.0 through PGlite 0.6.1, using the worked example's tables plus a small
+`ratings (product, stars)` table.
+
+**Q: How do you count several conditions in one pass?**
+Add a `FILTER` clause to each aggregate: `count(*) FILTER (WHERE amount > 20)` gave 2 of the 3 orders, and
+`sum(amount) FILTER (WHERE customer_id = 1)` gave Asha's 65.00, in the same query. `FILTER` is standard SQL;
+databases without it use `SUM(CASE WHEN ... THEN 1 ELSE 0 END)`, which gives the same result.
+
+**Q: A product has ratings 10, `NULL` and 20. What is its average?**
+`avg(stars)` returned 15, because aggregates skip nulls: it divided 30 by the 2 non-null ratings. Dividing the sum
+by `count(*)` gave 10, counting the missing rating as a zero. Neither is wrong; say which one the question means,
+and use `coalesce(stars, 0)` inside `avg` if a missing rating should count as 0.
+
+**Q: An aggregate query matches no rows. How many rows does it return?**
+It depends on `GROUP BY`. Without it, `SELECT count(*), sum(amount) ... WHERE amount > 1000` returned **one** row,
+`0` and `NULL`, because the whole input is one group, even when empty. With `GROUP BY customer_id`, the same filter
+returned **no** rows, because there are no groups. Code that reads "the first row" must handle both.
+
+**Q: Can you use a `SELECT` alias in `WHERE`, `GROUP BY` or `HAVING`?**
+Only in `GROUP BY` and `ORDER BY` in PostgreSQL. `WHERE doubled > 50` failed with `column "doubled" does not exist`,
+because `WHERE` runs before the `SELECT` list is computed, and `HAVING n > 1` failed the same way. `GROUP BY parity`
+worked. Repeat the expression (`HAVING count(*) > 1`), or compute it in a subquery or CTE. MySQL also accepts
+aliases in `HAVING`, so don't rely on it if the query must be portable.
+
+**Q: How does `GROUP BY` treat null keys?**
+All nulls form **one** group, although `NULL = NULL` isn't true: ratings with no product came back as a single row
+with a count of 2. `GROUP BY` and `DISTINCT` compare values as "not distinct", like set operations do. Label that
+group (`coalesce(product, 'unknown')`) so the result doesn't look like a missing value.
+
+**Q: How do you add subtotals and a grand total to an aggregate?**
+`GROUP BY ROLLUP (c.name, o.order_id)` returned each order, a subtotal row per customer (Asha 65.00, Chen 15.00)
+with `NULL` in `order_id`, and a grand total of 80.00 with `NULL` in both. Use `GROUPING(c.name)`, which was 1 on
+the total row, to tell a subtotal's `NULL` from a real null and label it `TOTAL`. `CUBE` and `GROUPING SETS` give
+other combinations.
+
 ## Practise it
 
 **Practice:** Using the tables above, return every customer with their number of orders over 20.00, including
