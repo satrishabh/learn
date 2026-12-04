@@ -127,6 +127,42 @@ same cases, not that they return the same pair, because several pairs may be val
 - **Breaking an edge case while optimising.** Here, inserting a value before checking it would let one item pair
   with itself.
 
+## Interview questions
+
+These answers were run on Python 3.15.2 on a laptop, and each faster solution was checked against its brute force
+on 1,000 random inputs. Times will differ on your machine; the ratios are what matter.
+
+**Q: How fast is "millions of steps per second", really?**
+A plain loop of 10,000,000 additions took 1.27 s here, about 8 million simple steps a second. So an O(n²) answer
+with n = 10^5 (about 5 × 10^9 steps) would take roughly ten minutes, while O(n log n) for the same n is well under
+a second. Doing this arithmetic aloud is how you decide whether the baseline is good enough.
+
+**Q: 1,000 range-sum queries over 100,000 numbers. What's the better approach?**
+Prefix sums: build `pre = [0, *accumulate(nums)]` once in O(n), then each sum `nums[a:b]` is `pre[b] - pre[a]`,
+O(1). Summing slices of 50,000 items per query took 557 ms; prefix sums took 3.6 ms, including building the array,
+with identical results. The trade is O(n) extra memory, and the array must not change between queries.
+
+**Q: How do you find the longest run of consecutive integers in an unsorted list in O(n)?**
+Put the numbers in a set, and start counting only at an `x` whose `x - 1` is **not** in the set, so each run is
+walked once from its start. `[100, 4, 200, 1, 3, 2]` gave 4 (`1, 2, 3, 4`). On 100,000 shuffled numbers forming one
+run, the inner loop took 99,999 steps in total. Counting from every `x` would be O(n²). Sorting first is O(n log n)
+and also fine; say which you chose and why.
+
+**Q: How do you compute the product of every element except itself, without division?**
+Two passes: fill each slot with the product of everything to its left, then multiply in the product of everything
+to its right. `[1, 2, 3, 4]` gave `[24, 12, 8, 6]`. Zeros are the reason not to divide: `[0, 2, 3]` gave
+`[6, 0, 0]` and `[0, 0, 3]` gave `[0, 0, 0]`, where "total product ÷ element" divides by zero.
+
+**Q: What is the largest sum of a contiguous subarray?**
+Kadane's algorithm: keep the best sum ending here, `cur = max(x, cur + x)`, and the best seen so far. O(n) instead
+of O(n²). `[-2, 1, -3, 4, -1, 2, 1, -5, 4]` gave 6 (`4, -1, 2, 1`). With all negatives, `[-3, -1, -2]` gave -1:
+start `best` from the first element, not from 0, unless the problem allows an empty subarray.
+
+**Q: How much does caching save in a recursive solution?**
+Plain recursive `fib(30)` made 2,692,537 calls for the answer 832,040, because it solves the same subproblems again
+and again. With `@functools.cache` it made 31 calls, one per distinct `n`. That's the memoisation row of the table
+above: memory for one stored answer per subproblem buys an exponential-to-linear drop in time (step 8).
+
 ## Practise it
 
 **Practice:** Solve "does any value appear twice within the list?" twice: first by comparing every pair, then with a
