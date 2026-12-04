@@ -119,6 +119,44 @@ Run `python patterns.py`. Expected output:
 - **A stack with no invariant**, so you can't say why a pop is safe.
 - **Forgetting the leftovers:** unclosed brackets, or days still waiting when the loop ends.
 
+## Interview questions
+
+Each answer was run in Python 3.15.2. Every solution matched a brute force on 1,000 random inputs, except the min
+stack, which was checked against a plain list over 300 random sequences of pushes and pops.
+
+**Q: Count subarrays that sum to `k` when the numbers can be negative.**
+Use prefix sums and a hash map, not a sliding window. A subarray `i..j` sums to `k` when `prefix[j] - prefix[i] ==
+k`. Keep a count of every prefix sum seen so far, starting with `{0: 1}`, and add `seen[s - k]` at each step: O(n)
+time and space. On `[1, -1, 1, 1]` with `k = 2`, it gave 2, as the brute force did. A shrink-when-too-big window
+gave 1, because with negative numbers, shrinking the window doesn't always lower the sum. On
+`[3, 4, -7, 1, 3, 3, 1, -4]` with `k = 7`, it gave 2 against the correct 4.
+
+**Q: Two-sum with a hash map: why check before you insert?**
+So an element can't pair with itself. Checking `target - x` against the indices seen **so far** gave `(1, 2)` for
+`[3, 2, 4]` and target 6, and `(0, 1)` for `[3, 3]`. Filling the map with every element first and then scanning
+returned `(0, 0)` for `[3, 2, 4]`: the 3 paired with itself.
+
+**Q: Largest rectangle in a histogram. What does the stack hold, and when do you compute an area?**
+Indices of bars with heights that never fall from bottom to top. When a lower bar arrives, each taller bar popped has
+found its right edge, and the new top of the stack is its left edge, so its widest rectangle is known at that
+moment. Appending a height-0 sentinel flushes the stack at the end. `[2, 1, 5, 6, 2, 3]` gives 10 (heights 5 and 6,
+width 2). Each index is pushed and popped once, so it's O(n), against the O(n²) brute force over every range.
+
+**Q: Next greater element when the array is circular?**
+Run the monotonic stack over the array twice (`i` from 0 to `2n - 1`, reading `a[i % n]`), but push indices only on
+the first pass. The second pass resolves elements whose greater value wraps around. `[1, 2, 1]` gives `[2, -1, 2]`:
+the last 1 finds the 2 at the start. It stays O(n).
+
+**Q: Design a stack with `push`, `pop` and `min`, all O(1).**
+Store each element with the minimum of the stack up to and including it: push `(x, min(x, previous_min))`. The top
+pair always holds the current minimum, and popping restores the previous one for free. It costs O(n) extra space; a
+second stack that only records new minimums saves space when minimums change rarely.
+
+**Q: Longest run of consecutive integers in O(n), without sorting?**
+Put the numbers in a set, and start counting only from a number whose predecessor `x - 1` isn't in the set. Then
+each run is walked once, from its start. `[100, 4, 200, 1, 3, 2]` gives 4. On `0..9,999`, the walk took 9,999 steps;
+without the start check, starting a walk from every number took 49,995,000, which is O(n²).
+
 ## Practise it
 
 **Practice:** For each prompt, name the signal, the technique and the invariant in one sentence each, without
