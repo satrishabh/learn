@@ -79,6 +79,52 @@ the next bottleneck, and what you'd do with more time. It shows you can hand ove
 - **Defending a choice after it's been shown wrong.** Updating calmly is a strong signal.
 - **Running out of time** before any deep dive or summary.
 
+## Interview questions
+
+The numbers come from Python 3.15.2 simulations of the URL shortener from steps 1 to 4: 3,900 redirects a second
+over a million links with Zipf-distributed popularity, and latencies drawn from assumed distributions. The
+uniqueness answer was run on PostgreSQL 19 in PGlite 0.6.1. The status code rules are from RFC 9110.
+
+**Q: "Why `302` and not `301`?" How do you answer precisely?**
+By caching and by method. RFC 9110 makes `301` and `308` *heuristically cacheable*: a browser may reuse them without
+asking again. `302` and `307` aren't, unless the response says so. And `307` and `308` require the client to repeat
+the same method, while `301` and `302` let clients change a `POST` to `GET`. For click counting and deletable links,
+`302` (or `307`) keeps every click coming to you. If you did want caching, you could send `302` with an explicit
+`Cache-Control: max-age`, which limits how long a stale redirect can live.
+
+**Q: "What TTL would you put on the redirect cache?" Turn it into a trade-off.**
+A longer TTL takes more load off the database but serves deleted or changed links for longer. In a 10-minute
+simulation starting with an empty cache, a 1-second TTL gave a 43% hit rate (2,225 database reads a second), 10
+seconds gave 59% (1,605), 60 seconds 71% (1,134) and 600 seconds 84% (628). Long TTLs come out low here, because the
+run starts cold. Then decide: "60 seconds. Destinations never change, and a deleted link that keeps working for up
+to a minute is acceptable. If we needed deletion to take effect instantly, I'd delete the cache entry along with the
+link."
+
+**Q: "Why not record the click synchronously, in the redirect?" Answer with numbers.**
+It puts analytics on the core path. In a simulation, the redirect alone had a p50 of 4.5 ms and a p99 of 11.4 ms.
+Adding a synchronous analytics call took them to 7.7 ms and 22.9 ms, which spends half of a 50 ms p99 budget on
+something users don't need. Availability multiplies too: 99.9% × 99.5% is 99.4%. Since click counts may lag a minute,
+emit an event and count asynchronously. Say what you give up: a crash can lose a few unsent events.
+
+**Q: "Two users ask for the same custom alias at the same moment. How do you keep it unique?"**
+Let the database enforce it, rather than checking and then inserting. With `code` as the primary key,
+`INSERT ... ON CONFLICT (code) DO NOTHING RETURNING code` returned one row for the first request and zero rows for
+the second, and the stored URL stayed the first one. A plain second insert failed with `duplicate key value violates
+unique constraint "links_pkey"`. PGlite has one connection, so this shows the constraint, not the race. But it's
+the constraint that closes the race, so a separate "check, then insert" isn't needed.
+
+**Q: The interviewer asks: "What if the cache goes down?"**
+It's a probe, so answer it with numbers. With a 60-second TTL, the database sees about 1,100 reads a second; with no
+cache, it sees all 3,900, more than three times as many, and every cold key arrives at once after a restart. Say what
+you'd do: size the database (or its replicas) to survive the full load for a while, coalesce concurrent misses for
+the same key, and shed analytics before redirects. Then return to your plan.
+
+**Q: How do you leave a record of the decisions, not just the diagram?**
+Keep the short "decisions" list during the interview. In real work, write architecture decision records. Michael
+Nygard's widely used format has a title, a status, the context, the decision and its consequences. The consequences
+section is the trade-off sentence from this lesson ("we accept that a deleted link may work for up to 60 seconds").
+It lets the next engineer see what would justify changing the decision.
+
 ## Practise it
 
 **Practice:** With a partner, run a 30-minute URL-shortener design using the plan above. Ask them to challenge two
