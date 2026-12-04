@@ -211,6 +211,43 @@ runs last on the way out and sees every final status, including the ones the err
 two entries in `compose` and run it again: only the successful request is logged, because the errors skip the
 rest of `requestLog`.
 
+## Interview questions
+
+These answers were run on Node.js 24.22.3 with `node:http` and plain JavaScript.
+
+**Q: How does a JSON body cause prototype pollution?**
+`JSON.parse('{"__proto__": {"isAdmin": true}}')` creates an ordinary own property called `__proto__`, which is
+harmless on its own. A naive recursive merge then does `target["__proto__"]`, which is `Object.prototype`, and
+copies `isAdmin` onto it: afterwards `({}).isAdmin` was `true` for **every** object in the process. Merging into
+`Object.create(null)` left it `undefined`. Validate the shape first, skip `__proto__`, `constructor` and
+`prototype` keys in merges, and use `Map` for user-keyed data.
+
+**Q: What does "Cannot set headers after they are sent to the client" mean?**
+The response has already started (here, `res.end('first')`), and something then tried to change it:
+`ERR_HTTP_HEADERS_SENT`. In Express it usually means a handler sent a response and then called `next()`, or sent
+twice, for example a missing `return` after `res.status(400).json(...)`. Return right after sending.
+
+**Q: What timeouts does Node's HTTP server have by default?**
+On Node 24, `requestTimeout` is 300,000 ms (the whole request must arrive within 5 minutes), `headersTimeout` is
+60,000 ms, and `keepAliveTimeout` is 5,000 ms. Behind a load balancer, set `keepAliveTimeout` **longer** than the
+balancer's idle timeout, or the balancer can reuse a connection Node has just closed and the client sees a 502.
+
+**Q: How do you put a deadline on an outgoing `fetch`?**
+Pass `signal: AbortSignal.timeout(ms)`. Against a server that never answered, the call rejected after 200 ms with
+`TimeoutError: The operation was aborted due to timeout`. Check `err.name === 'TimeoutError'` to tell a timeout
+from a client disconnect (`AbortError`), and combine both with `AbortSignal.any`.
+
+**Q: `?tag=a&tag=b&limit=10`: what does `searchParams.get('tag')` return, and what type is `limit`?**
+`get` returns the **first** value, `'a'`; `getAll('tag')` returns `['a', 'b']`; and `Object.fromEntries` keeps the
+**last**, `'b'`. Every value is a string (`'10'`), and a missing key is `null`. A `+` decodes to a space. Parse and
+validate query parameters like any other input.
+
+**Q: Should an API handler catch every error itself?**
+No. Catch only what you can handle (a missing record becomes a 404, a validation error a 400), and let everything
+else reach the central error handler, which logs it with the request ID and returns a generic 500. Catching
+everywhere duplicates logging and tends to turn bugs into misleading 4xx responses. The worked example shows the
+central handler.
+
 ## Practise it
 
 **Practice:** Add two things to the example. First, a request-ID middleware that reads `x-request-id` or creates
