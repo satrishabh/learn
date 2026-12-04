@@ -2511,7 +2511,7 @@
     {
       "question": "How does Snowflake avoid reading every micro-partition for `WHERE order_date = '2026-11-03'`?",
       "options": [
-        "It builds a B-tree index on every column automatically",
+        "It builds a B-tree index on every column automatically while it loads data",
         "It keeps the whole table in the warehouse's memory",
         "It uses each micro-partition's value ranges to skip ones that can't match",
         "It reads only the most recently loaded micro-partition"
@@ -2522,9 +2522,9 @@
     {
       "question": "How is a running virtual warehouse billed?",
       "options": [
-        "Per query, by the number of rows returned",
+        "Per query, by the number of rows that each query returns",
         "Per second, with a 60-second minimum each time it starts",
-        "Per hour, rounded up to the next full hour",
+        "Per hour, rounded up to the next full hour of running time",
         "Per gigabyte of data stored in the account"
       ],
       "answer": 1,
@@ -2546,9 +2546,9 @@
     {
       "question": "You rerun the same `COPY INTO` on the same staged files. What happens?",
       "options": [
-        "Every row is loaded again, doubling the table",
+        "Every row is loaded again, so the table holds each row twice",
         "Snowflake skips files it already loaded, so no rows are duplicated",
-        "The command fails because the files were already loaded",
+        "The command fails with an error because the files were already loaded",
         "The table is truncated and reloaded from scratch"
       ],
       "answer": 1,
@@ -2558,7 +2558,7 @@
       "question": "Where does the data live when a virtual warehouse runs a load?",
       "options": [
         "In Snowflake storage; the warehouse only supplies compute",
-        "Inside the warehouse, until it is suspended",
+        "Inside the warehouse's own disks, until the warehouse is suspended",
         "In the stage, permanently, even after loading",
         "In the file format object"
       ],
@@ -2604,8 +2604,8 @@
       "question": "Why is a zero-copy clone fast and cheap to create?",
       "options": [
         "It copies only the table's schema, with no rows",
-        "It is stored in the warehouse cache rather than in storage",
-        "It shares the original's storage, and you pay only for data that later changes",
+        "It is kept in the warehouse cache rather than in table storage, so it's free",
+        "It shares storage with the original until either side changes data",
         "It is deleted automatically after one day"
       ],
       "answer": 2,
@@ -2627,9 +2627,9 @@
     {
       "question": "What happens when you call `low.show(5)` on a Snowpark DataFrame?",
       "options": [
-        "Snowpark downloads the table and filters it in Python",
+        "Snowpark downloads the whole table and then filters it locally in Python",
         "Nothing runs until you call `explain()`",
-        "Snowpark sends the generated SQL to a virtual warehouse and runs it there",
+        "Snowpark sends the generated SQL to a warehouse and runs it there",
         "The query runs inside the Cortex model service"
       ],
       "answer": 2,
@@ -2686,10 +2686,10 @@
     {
       "question": "A query's profile shows a large amount of bytes spilled to remote storage. What does it suggest?",
       "options": [
-        "The warehouse ran out of memory, so try a larger size or less data per step",
+        "The warehouse lacked memory; use a larger size or process less per step",
         "The table needs a masking policy before it can be queried",
         "The result cache was used instead of running the query",
-        "The warehouse is multi-cluster and started a second cluster"
+        "The warehouse is multi-cluster and had to start a second cluster to finish"
       ],
       "answer": 0,
       "explain": "Spilling means intermediate data didn't fit in memory; remote spilling is the most expensive kind."
@@ -2697,10 +2697,10 @@
     {
       "question": "Why can't a resource monitor cap the cost of Automatic Clustering?",
       "options": [
-        "Automatic Clustering is free of charge",
+        "Automatic Clustering is free of charge, so there is nothing to cap",
         "Resource monitors track warehouses only; serverless features need a budget",
-        "Resource monitors only send notifications and never suspend",
-        "Automatic Clustering runs inside every user warehouse"
+        "Resource monitors only ever send notifications and never suspend anything",
+        "Automatic Clustering runs inside every user's warehouse, so it's already capped"
       ],
       "answer": 1,
       "explain": "Resource monitors cover warehouse credits; budgets are used for serverless features and AI services."
@@ -3724,10 +3724,10 @@
     {
       "question": "What does `.terraform.lock.hcl` record, and should you commit it?",
       "options": [
-        "The state of each resource; never commit it",
-        "The saved plan from the last run; commit it",
+        "The state of each resource, so you should never commit it",
+        "The saved plan from the last run, which you should commit",
         "The exact provider versions and checksums; commit it",
-        "The provider credentials; never commit it"
+        "The provider credentials, which you should never commit"
       ],
       "answer": 2,
       "explain": "The lock file records the provider versions `init` chose and their checksums, so teammates and CI install the same builds. Commit it."
@@ -3781,9 +3781,9 @@
     {
       "question": "A variable has `sensitive = true`. What does that do?",
       "options": [
-        "Encrypts the value inside the state file",
+        "Encrypts the value inside the state file with the backend's key",
         "Hides the value in plan and apply output, but state still holds it",
-        "Prevents the value from being passed with `-var`",
+        "Prevents the value from being passed on the command line with `-var`",
         "Removes the value from state after each apply"
       ],
       "answer": 1,
@@ -3805,7 +3805,7 @@
     {
       "question": "In new S3 backend code, what should provide state locking?",
       "options": [
-        "A DynamoDB table set with `dynamodb_table`",
+        "A DynamoDB table set with `dynamodb_table`, as in older guides",
         "Bucket versioning on its own",
         "`use_lockfile = true`, a lock file in the same bucket",
         "The `encrypt = true` argument"
@@ -3816,10 +3816,10 @@
     {
       "question": "Your backend block needs a different bucket per environment. Why can't you write `bucket = var.state_bucket`?",
       "options": [
-        "Backend blocks cannot use variables; pass values with `-backend-config` at init",
+        "Backends can't use variables; pass values with `-backend-config` at init",
         "Bucket names must be hard-coded for security reasons",
         "Variables only work inside `resource` blocks",
-        "The S3 backend reads its bucket only from environment variables"
+        "The S3 backend reads its bucket name only from environment variables at init"
       ],
       "answer": 0,
       "explain": "The backend is configured before variables are evaluated. Leave the values out and supply them with partial configuration, such as `-backend-config=prod.s3.tfbackend`."
@@ -3831,8 +3831,8 @@
       "options": [
         "Through a `local` value declared inside the child module",
         "By referencing the child's resources directly by address",
-        "Through an environment variable that the child module sets",
-        "Through an `output` block in the child, read as `module.service.<name>`"
+        "Through an environment variable that the child module sets while it is applied",
+        "Through an `output` in the child, read as `module.service.<name>`"
       ],
       "answer": 3,
       "explain": "A module's outputs are its return values. The caller cannot see the child's resources or locals, only its outputs."
@@ -3851,7 +3851,7 @@
     {
       "question": "In the team workflow, what do reviewers read before approving an infrastructure pull request?",
       "options": [
-        "Only the code diff, because the plan repeats it",
+        "Only the code diff, because the plan just repeats what it shows",
         "The state file from the last apply",
         "The `terraform plan` output posted by CI, as well as the code",
         "The provider's changelog for every version"
@@ -3900,9 +3900,9 @@
       "question": "What does `expect_failures = [var.env]` do in a `run` block?",
       "options": [
         "Skips the run whenever `var.env` is set",
-        "Retries the run until `var.env` passes validation",
+        "Retries the run until the validation of `var.env` finally passes",
         "Makes the run pass when the validation of `var.env` fails, as intended",
-        "Marks the whole test file as failed if `var.env` is used"
+        "Marks the whole test file as failed whenever `var.env` is used at all"
       ],
       "answer": 2,
       "explain": "It turns an expected error into a pass, so you can test that a validation rule rejects bad input."
@@ -3934,10 +3934,10 @@
     {
       "question": "Why does each environment get its own root folder and its own state?",
       "options": [
-        "Because a module can be called only once per repository",
-        "Because providers can run in only one folder at a time",
-        "So CI can skip the plan step for dev",
-        "So a bad apply in dev cannot touch prod, whose state is never loaded"
+        "Because a module can be called only once in each repository",
+        "Because providers can only run in one folder at a time on a machine",
+        "So CI can skip the plan step for dev and apply straight away",
+        "So a bad dev apply can't touch prod, whose state is never loaded"
       ],
       "answer": 3,
       "explain": "Separate state means separate blast radius. An apply in `envs/dev` loads only dev's state, so prod resources are out of reach."
@@ -9501,7 +9501,7 @@
     {
       "question": "What replaces MessageChatMemoryAdvisor, deprecated in Spring AI 2.1?",
       "options": [
-        "VectorStoreChatMemoryAdvisor only",
+        "VectorStoreChatMemoryAdvisor only, for every conversation",
         "Nothing: memory was removed",
         "ToolCallingAdvisor",
         "Session memory advisors over a SessionService"
@@ -9526,8 +9526,8 @@
       "question": "What must happen when you switch to a different embedding model?",
       "options": [
         "Nothing, because vectors of the same dimension are portable",
-        "Re-embed every document: vectors from different models can't be compared",
-        "Only new documents use the new model; old vectors stay valid",
+        "Re-embed every document: other models' vectors can't be compared",
+        "Only new documents use the new model, and the old vectors stay valid",
         "Lower the similarity threshold to absorb the difference"
       ],
       "answer": 1,
@@ -9537,9 +9537,9 @@
       "question": "In the worked example, why did the staff search return only the runbook chunk?",
       "options": [
         "The metadata filter excluded every learner chunk",
-        "The runbook scored highest overall",
-        "topK was 1",
-        "The splitter dropped the billing chunks"
+        "The runbook scored highest overall across all the chunks",
+        "topK was set to 1 for staff searches",
+        "The splitter dropped the billing chunks while indexing"
       ],
       "answer": 0,
       "explain": "Filters apply whatever the score: audience == 'staff' left only the runbook."
@@ -9630,10 +9630,10 @@
     {
       "question": "Which is a documented bias of LLM judges?",
       "options": [
-        "Preferring shorter answers",
+        "Preferring shorter answers over longer ones",
         "Preferring answers from their own model family",
-        "Ignoring the rubric entirely",
-        "Always choosing the second answer"
+        "Ignoring the rubric entirely in every case",
+        "Refusing to score any answer that cites sources"
       ],
       "answer": 1,
       "explain": "Self-enhancement bias, with position and verbosity bias; mitigate with a judge from another family and human calibration."
@@ -9643,7 +9643,7 @@
       "options": [
         "The judge was given the wrong context, so it scored a correct answer 0.00",
         "Its recall was 1.00, and faithfulness is only scored when recall is below 1",
-        "It has the must-have phrase, but retrieval missed the chunk and the answer invented an exam",
+        "It has the must-have phrase, but retrieval missed and the answer invented an exam",
         "The answer had no sentences the judge could split into claims"
       ],
       "answer": 2,
@@ -9665,8 +9665,8 @@
     {
       "question": "Which situation favours a classic model over an LLM call per item?",
       "options": [
-        "Labels change weekly and there is no labelled data",
-        "Each decision needs reading sarcasm",
+        "Labels change every week and there is no labelled data at all",
+        "Each decision needs reading sarcasm and subtle context in the text",
         "Millions of items a day, stable labels and plenty of labelled data",
         "A one-off analysis of 50 tickets"
       ],
@@ -9725,9 +9725,9 @@
       "question": "What is the strongest way to answer \"Which model is best?\" in an interview?",
       "options": [
         "Name the newest flagship, since it leads most benchmarks",
-        "Quote the current public leaderboard and pick its top entry",
+        "Quote the current public leaderboard and pick whichever model is at the top",
         "Pick whichever model has the largest context window",
-        "Say when you last checked, keep model IDs in config, and pick with your own evals"
+        "Say when you last checked, keep IDs in config, and pick with your own evals"
       ],
       "answer": 3,
       "explain": "Model lists change every few months; your task's golden set decides."
@@ -9816,10 +9816,10 @@
     {
       "question": "Why do virtual threads suit LLM calls?",
       "options": [
-        "They make model inference faster by using more CPU cores",
+        "They make model inference faster by spreading it over more CPU cores",
         "They avoid provider rate limits by spreading calls out",
         "They swap the HTTP client for a non-blocking one",
-        "A call mostly waits on I/O, and a blocked virtual thread frees its carrier"
+        "Calls mostly wait on I/O, and a blocked virtual thread frees its carrier"
       ],
       "answer": 3,
       "explain": "Thousands of waiting calls cost little, as the 1,000-call example shows; rate limits still need a cap."
