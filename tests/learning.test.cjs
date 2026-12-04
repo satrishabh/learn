@@ -207,6 +207,42 @@ test("practice opens the topic's own exercise when there is one", () => {
   assert.equal(practiceForTopic("no-such-topic", practiceQuestions), undefined);
 });
 
+const { timerOptions } = require("../.cache/learning-tests/practice.js");
+
+test("the timer offers each exercise's own suggested length", () => {
+  assert.deepEqual(timerOptions(15), [5, 10, 15, 20, 30]);
+  assert.deepEqual(timerOptions(25), [5, 10, 15, 20, 25, 30]);
+  assert.deepEqual(timerOptions(45), [5, 10, 15, 20, 30, 45]);
+  assert.deepEqual(timerOptions(0), [5, 10, 15, 20, 30]);
+});
+
+test("the site's practice exercises are complete and point at real topics", () => {
+  const exercises = require("../content/practice.json");
+  const catalog = require("../content/catalog.json");
+  const lessonsByTopic = new Map();
+  for (const category of catalog)
+    for (const topic of category.topics) lessonsByTopic.set(topic.slug, topic.lessons.length);
+  const categories = new Set(["Coding", "System design", "SQL", "Behavioral", "Cloud & DevOps", "AI engineering"]);
+  const levels = new Set(["Foundation", "Beginner", "Intermediate", "Advanced"]);
+  assert.equal(new Set(exercises.map((q) => q.id)).size, exercises.length, "exercise ids are unique");
+  for (const q of exercises) {
+    assert.match(q.id, /^[a-z0-9]+(-[a-z0-9]+)*$/, `${q.id}: id is a lower-case slug`);
+    assert.ok(lessonsByTopic.get(q.topic) > 0, `${q.id}: topic ${q.topic} has lessons`);
+    assert.ok(categories.has(q.category), `${q.id}: category ${q.category}`);
+    assert.ok(levels.has(q.difficulty), `${q.id}: difficulty ${q.difficulty}`);
+    assert.ok(Number.isInteger(q.minutes) && q.minutes > 0 && q.minutes <= 60, `${q.id}: minutes ${q.minutes}`);
+    assert.ok(timerOptions(q.minutes).includes(q.minutes), `${q.id}: the timer offers ${q.minutes} minutes`);
+    assert.ok(q.title.length > 0 && q.prompt.length > 50, `${q.id}: title and prompt`);
+    assert.ok(q.constraints.length >= 2 && q.hints.length >= 1 && q.criteria.length >= 3 && q.outline.length >= 3,
+      `${q.id}: constraints, hints, criteria and outline`);
+    for (const list of [q.constraints, q.hints, q.criteria, q.outline])
+      for (const item of list) assert.ok(typeof item === "string" && item.trim().length > 0, `${q.id}: empty list item`);
+  }
+  for (const [topic, count] of lessonsByTopic)
+    if (count > 0)
+      assert.ok(exercises.filter((q) => q.topic === topic).length >= 3, `${topic} has at least three exercises`);
+});
+
 const { snippetParts } = require("../.cache/learning-tests/search.js");
 
 test("search snippets split into plain and matched text without HTML", () => {

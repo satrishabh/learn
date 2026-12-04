@@ -2,7 +2,7 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth";
 import Icon from "../components/Icon";
-import { PracticeQuestion } from "../practice";
+import { PracticeQuestion, timerOptions } from "../practice";
 import { usePracticeQuestions } from "../usePracticeQuestions";
 import { LoadState } from "../components/LearningUI";
 
@@ -189,7 +189,7 @@ function Session({
                     setRemaining(Number(e.target.value) * 60);
                   }}
                 >
-                  {[5, 10, 15, 20, 30].map((n) => (
+                  {timerOptions(question.minutes).map((n) => (
                     <option key={n} value={n}>
                       {n} min
                     </option>
