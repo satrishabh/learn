@@ -8,7 +8,8 @@ A function app runs functions that start from a **trigger**: HTTP, a timer, a qu
 
 - **Flex Consumption** is the plan Microsoft recommends for new serverless apps. It scales to zero, scales out per function, supports virtual network integration, and can keep "always ready" instances to cut cold starts.
 - **Premium** keeps warm instances and suits apps that run nearly all the time.
-- The old **Consumption** plan is legacy, and its Linux option is being retired. Don't start new apps on it.
+- The old **Consumption** plan is legacy. Its Linux option gets no new features or language versions and retires on
+  30 September 2028. Don't start new apps on it.
 
 Two limits catch people. An HTTP-triggered function must respond within 230 seconds, whatever the timeout setting, so long work belongs behind a queue. And Python apps run only on Linux.
 
