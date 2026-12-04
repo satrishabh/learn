@@ -3863,6 +3863,38 @@
     ]
   },
   {
+    "id": "dl-resume-after-preemption",
+    "category": "AI engineering",
+    "title": "Resume training after a spot VM is reclaimed",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "deep-learning",
+    "prompt": "A PyTorch model trains for 12 epochs on a cheap spot VM, using AdamW and OneCycleLR stepped once per batch. The script saves only `torch.save(model.state_dict(), \"ckpt.pt\")` after each epoch. The VM was reclaimed after epoch 6. On restart the script loads those weights, builds a new optimizer and scheduler, and trains 6 more epochs. Its training loss jumped and finished at more than twice that of a run that wasn't interrupted. Explain why, and design checkpointing that resumes exactly.",
+    "constraints": [
+      "PyTorch 2.15 on CPU or one GPU; the VM can disappear at any moment, with a short warning at best.",
+      "A resumed run should match an uninterrupted run as closely as the hardware allows.",
+      "Keep the best checkpoint for early stopping as well as the latest one for resuming."
+    ],
+    "hints": [
+      "What state does AdamW keep besides the weights, and where does a new OneCycleLR start?",
+      "What decides the order of batches in the next epoch?"
+    ],
+    "criteria": [
+      "I explained that a weights-only checkpoint loses AdamW's moment estimates and restarts the OneCycleLR schedule from its warm-up.",
+      "I saved and restored the epoch, model, optimizer and scheduler state_dicts, plus the random number generator states that drive shuffling and dropout.",
+      "I wrote checkpoints atomically (save to a temporary file, then rename) and to storage that outlives the VM.",
+      "I kept a separate best-on-validation checkpoint for early stopping and for release.",
+      "I proved that the resumed run matches an uninterrupted one."
+    ],
+    "outline": [
+      "What was lost: AdamW keeps per-parameter moving averages of gradients and squared gradients, and OneCycleLR keeps its step count. A new scheduler restarts warm-up at max_lr / 25 (0.0012 for max_lr 0.03), then follows a 12-epoch shape over the 6 remaining epochs, so the run ended near the peak learning rate (0.0242) instead of annealing to about 1e-6.",
+      "Measured on PyTorch 2.15 (CPU) with a small classifier: the uninterrupted run's training loss over epochs 7 to 12 was 0.0331, 0.0239, 0.0223, 0.0144, 0.0156, 0.0149. The weights-only resume gave 0.0298, 0.0257, 0.0323, 0.0642, 0.0537, 0.0389.",
+      "Full checkpoint: `torch.save({\"epoch\": e, \"model\": model.state_dict(), \"optimizer\": opt.state_dict(), \"scheduler\": sched.state_dict(), \"torch_rng\": torch.get_rng_state(), \"data_rng\": g.get_state()}, tmp)`, where g is the generator that shuffles batches; add CUDA and other RNG states if you use them. Load with `torch.load(path, weights_only=True)`, call each `load_state_dict`, restore the RNG states and continue from epoch + 1. In the test, the resumed run's losses and final weights were identical to the uninterrupted run (torch.equal on every tensor).",
+      "Write to a temporary file and rename it, so a kill during the save can't leave a corrupt checkpoint; copy it to object storage or a persistent disk. Save every epoch, or every N steps for long epochs, and on the VM's shutdown warning if it gives one.",
+      "Keep best.pt (best validation score, for early stopping and release) separate from last.pt (latest state, for resuming). On a GPU, expect small differences unless deterministic algorithms are enabled."
+    ]
+  },
+  {
     "id": "transformer-causal-mask-bug",
     "category": "AI engineering",
     "title": "Debug a mini GPT that learns too fast",
