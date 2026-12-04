@@ -25,7 +25,8 @@ There is no best store. For the sarvaikam content-service, lessons already live 
 
 ## pgvector limits worth knowing
 - The `vector` type stores up to 16,000 dimensions, but HNSW and IVFFlat indexes accept at most 2,000.
-- `halfvec` (16-bit floats) can be indexed up to 4,000 dimensions at half the memory. A 3,072-dimension model therefore needs `halfvec` or a smaller output size, if the model supports one.
+- `halfvec` (16-bit floats) can be indexed up to 4,000 dimensions at half the memory. A 3,072-dimension model therefore needs `halfvec`, binary quantization or a smaller output size, if the model supports one.
+- **Binary quantization** keeps one bit per dimension and can be indexed up to 64,000 dimensions: an expression index such as `USING hnsw ((binary_quantize(embedding)::bit(3072)) bit_hamming_ops)`. Hamming distance (`<~>`) on bits is coarse, so take more candidates than you need (say 20) by bits, then re-rank them by `embedding <=> query` on the full vectors.
 - Distances are operators: `<->` (L2), `<=>` (cosine distance) and `<#>` (**negative** inner product, because Postgres index scans only sort ascending).
 
 ```sql
