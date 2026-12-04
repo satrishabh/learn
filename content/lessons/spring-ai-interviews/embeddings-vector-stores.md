@@ -36,7 +36,7 @@ Ingestion is three functional interfaces:
 
 So a pipeline is `vectorStore.accept(splitter.apply(reader.get()))`.
 
-`TokenTextSplitter` is configured with `TokenTextSplitter.builder()` (the constructors are deprecated). Defaults: 800-token chunks, no overlap, `CL100K_BASE` encoding, and chunks ended at punctuation where possible.
+`TokenTextSplitter` is configured with `TokenTextSplitter.builder()` (the constructors are deprecated). Defaults: 800-token chunks, no overlap (`withChunkOverlap(n)` sets one), `CL100K_BASE` encoding, and chunks ended at punctuation where possible.
 
 Embedding calls are batched by `TokenCountBatchingStrategy`: an 8191-token limit with a 10% reserve by default. It throws if one document alone exceeds the limit.
 
