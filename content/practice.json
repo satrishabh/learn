@@ -2779,6 +2779,39 @@
     ]
   },
   {
+    "id": "redis-login-limiter-review",
+    "category": "Coding",
+    "title": "Review a login rate limiter",
+    "difficulty": "Intermediate",
+    "minutes": 15,
+    "topic": "redis",
+    "prompt": "A teammate's login limiter allows 5 attempts a minute: `n = r.incr(f\"login:{ip}\")`, then `if n == 1: r.expire(key, 60)`, and it answers `403 Forbidden` when `n > 5`. Support tickets say some users are locked out for good, and a whole office behind one NAT address gets blocked during a morning sign-in rush. Review the code, explain each problem, and write a fixed version.",
+    "constraints": [
+      "Redis 7 or later, accessed with redis-py.",
+      "Stop password guessing against one account, even from many IP addresses.",
+      "Don't block other users who share an address with one bad client."
+    ],
+    "hints": [
+      "What happens to the key if the process dies between `INCR` and `EXPIRE`?",
+      "Who else shares one IP address, and what should a client be told about when to retry?"
+    ],
+    "criteria": [
+      "I explained the permanent lock-out: a crash between `INCR` and `EXPIRE` leaves a key with no TTL (`TTL` returns -1).",
+      "I made the update atomic, with `INCR` and `EXPIRE ... NX` in one `MULTI`/`EXEC` transaction or a Lua script.",
+      "I keyed the limit by account (and kept a looser per-IP limit), so one NAT address no longer blocks an office.",
+      "I returned `429 Too Many Requests` with a `Retry-After` header instead of 403.",
+      "I named the fixed-window weakness (up to twice the limit across a window boundary) and when to use a sliding window or token bucket instead."
+    ],
+    "outline": [
+      "Lock-out: if the process stops after `INCR` but before `EXPIRE`, the key never expires. Once the count passes 5, that user is refused for ever.",
+      "Fix: key by account and window, `rl:login:{account}:{minute}`, and in a pipeline with `transaction=True` run `INCR` and `EXPIRE key 60 NX`, so both happen together and the expiry is set only once.",
+      "Run on fakeredis 2.41 (behaving as Redis 8.4): the buggy key reports TTL -1; the fixed limiter allows 5 attempts and refuses the sixth in a window (`[True, True, True, True, True, False]`), the key's TTL is 60, and the next window allows again.",
+      "Limit per account for password guessing, plus a looser per-IP limit for floods; IP alone blocks shared offices and is easy to rotate.",
+      "Answer `429 Too Many Requests` with `Retry-After` set to the seconds left in the window. 403 means the client is not allowed at all.",
+      "A fixed window allows up to twice the limit across a boundary. For login that's usually acceptable; for smooth rates use a sliding-window log or a token bucket in Lua."
+    ]
+  },
+  {
     "id": "sql-lost-update",
     "category": "SQL",
     "title": "Stop two purchases overspending credits",
