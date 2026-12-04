@@ -2415,6 +2415,39 @@
     ]
   },
   {
+    "id": "java-order-report",
+    "category": "Coding",
+    "title": "Summarise orders with streams",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "java",
+    "prompt": "Given a `List<Order>` where `record Order(String customer, String category, BigDecimal amount)`, print each category's total spend, largest first, then the customer who spent most in each category. Use streams and collectors, and make the output the same on every run.",
+    "constraints": [
+      "Amounts are money: no `double` anywhere.",
+      "Ties must be broken by a rule you state, not by map iteration order.",
+      "Test data: asha/books 12.50, ravi/books 30.00, asha/games 59.99, meera/books 30.00, ravi/games 0.01, asha/books 17.50."
+    ],
+    "hints": [
+      "`Collectors.summingDouble` exists; why shouldn't you use it here? Look at `Collectors.reducing` with `BigDecimal::add`.",
+      "A `groupingBy` result is a `HashMap`. What does that say about its order?"
+    ],
+    "criteria": [
+      "I summed with `BigDecimal` and explained why `double` is wrong for money.",
+      "I sorted the totals explicitly (by value descending, then by name) instead of relying on the map's order.",
+      "I used a downstream collector for the per-category winner and stated the tie rule.",
+      "My output matches: books 90.00, games 60.00, then {books=asha, games=asha}.",
+      "I explained why `Collectors.toMap(Order::customer, Order::amount)` throws on this data, and how a merge function fixes it."
+    ],
+    "outline": [
+      "Totals: `groupingBy(Order::category, reducing(BigDecimal.ZERO, Order::amount, BigDecimal::add))`, then stream the entries sorted by `comparingByValue().reversed().thenComparing(comparingByKey())`.",
+      "Winners: `groupingBy(Order::category, TreeMap::new, collectingAndThen(groupingBy(Order::customer, reducing(...)), spend -> ...))`, picking the first entry after the same sort. In books, asha, ravi and meera each spent 30.00, so the tie rule (name first) picks asha.",
+      "Why not `double`: on JDK 21, `0.1 + 0.2` prints `0.30000000000000004`, while `new BigDecimal(\"0.1\").add(new BigDecimal(\"0.2\"))` prints `0.3`. Build amounts from strings, not from doubles.",
+      "Compare money with `compareTo`, not `equals`: `new BigDecimal(\"30.0\").equals(new BigDecimal(\"30.00\"))` is false, because `equals` also compares the scale.",
+      "`toMap` without a merge function throws `IllegalStateException: Duplicate key asha (attempted merging values 12.50 and 59.99)`; pass `BigDecimal::add` as the third argument.",
+      "Expected output, as run on JDK 21: `books 90.00`, `games 60.00`, `{books=asha, games=asha}`."
+    ]
+  },
+  {
     "id": "node-graceful-shutdown",
     "category": "Coding",
     "title": "Stop deploys from dropping requests",
