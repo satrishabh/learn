@@ -3112,6 +3112,39 @@
     ]
   },
   {
+    "id": "aws-nat-gateway-bill",
+    "category": "Cloud & DevOps",
+    "title": "Cut a NAT Gateway bill without opening the subnets",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "aws",
+    "prompt": "ECS tasks on Fargate run in private subnets in three AZs and reach the internet through one NAT Gateway in AZ a. NAT data processing is now the largest line on the VPC bill. The tasks pull images from ECR, read and write S3 heavily, send logs to CloudWatch, and call one external payment API. Find where the traffic goes and cut the cost without giving the tasks public IP addresses.",
+    "constraints": [
+      "The tasks must stay in private subnets.",
+      "The payment API is on the internet and must keep working.",
+      "Show how you would measure the saving."
+    ],
+    "hints": [
+      "Which AWS services can you reach without going through the NAT Gateway, and which of those endpoints cost nothing?",
+      "Tasks in AZs b and c send their traffic to a NAT Gateway in AZ a. What does that add?"
+    ],
+    "criteria": [
+      "I measured first, for example with VPC flow logs or the NAT Gateway's byte metrics, to see which destinations carry the bytes.",
+      "I added the S3 gateway endpoint (no extra charge) and explained that ECR image layers are served from S3.",
+      "I weighed interface endpoints (ECR, CloudWatch Logs) against NAT processing, since they also cost per hour and per GB.",
+      "I fixed the cross-AZ path: one NAT Gateway per AZ, or a regional one, with each subnet routed accordingly.",
+      "I kept a NAT path for the payment API and compared the bill before and after."
+    ],
+    "outline": [
+      "A NAT Gateway is billed for every hour it is available and for every GB it processes, so S3 and ECR traffic through it is paid twice: once as processing, and again as cross-AZ transfer for tasks outside AZ a.",
+      "Measure: turn on VPC flow logs for the private subnets, or compare the NAT Gateway's CloudWatch byte metrics, and group bytes by destination. S3 and ECR usually dominate.",
+      "Add an S3 gateway endpoint to the private route tables. Gateway endpoints have no additional charge, and ECR stores image layers in S3, so image pulls shrink too.",
+      "Fargate tasks on platform version 1.4.0 or later need the `ecr.api` and `ecr.dkr` interface endpoints plus the S3 gateway endpoint to pull images privately; add a CloudWatch Logs endpoint for logs. Interface endpoints are billed per hour in each AZ and per GB, so add them where the traffic justifies it.",
+      "Put a NAT Gateway in each AZ (or use a regional NAT Gateway) and route each private subnet to it, so no task crosses AZs to reach the internet. This also removes a single-AZ point of failure.",
+      "The payment API still goes through NAT; that traffic is small. Compare a week of NAT processing bytes and the Cost Explorer line before and after."
+    ]
+  },
+  {
     "id": "azure-deploy-without-secrets",
     "category": "Cloud & DevOps",
     "title": "Deploy a service to Azure without secrets",
