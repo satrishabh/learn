@@ -154,6 +154,38 @@ A
 - **Last line:** `[*batch for batch in batches]` needs Python 3.15. On older versions, write
   `[x for batch in batches for x in batch]`.
 
+## Interview questions
+
+These answers were run on CPython 3.15.2.
+
+**Q: Why does `gen.send(10)` fail on a generator you just created?**
+`TypeError: can't send non-None value to a just-started generator`. The body hasn't reached a `yield` yet, so there
+is nowhere for the value to arrive. Prime it with `next(gen)` (or `gen.send(None)`) first; a running-average
+generator then returned `10.0` and `15.0` for `send(10)` and `send(20)`.
+
+**Q: What does `zip([1, 2, 3], "ab")` do with the extra item?**
+It drops it silently: `[(1, 'a'), (2, 'b')]`. Since 3.10, `zip(..., strict=True)` raises
+`ValueError: zip() argument 2 is shorter than argument 1`, which catches mismatched inputs. `itertools.zip_longest`
+pads instead.
+
+**Q: How do you read a file in fixed-size chunks without a `while True` loop?**
+`iter(callable, sentinel)` calls the function until it returns the sentinel: `iter(lambda: f.read(3), b"")` gave
+`[b'abc', b'def', b'gh']` for 8 bytes. It's the standard idiom for "call until empty".
+
+**Q: `itertools.batched("abcde", 2)` leaves a short last batch. How do you make that an error?**
+By default you get `[('a', 'b'), ('c', 'd'), ('e',)]`. Since 3.13, `batched(..., strict=True)` raises
+`ValueError: batched(): incomplete batch`, for when every batch must be full, such as fixed-size records.
+
+**Q: Is a `range` an iterator?**
+No. `next(range(3))` raises `TypeError: 'range' object is not an iterator`. A range is a lazy **sequence**: you can
+loop over it any number of times, and it supports `len`, indexing and an O(1) `in` for integers.
+`10**11 in range(10**12)` took a few microseconds, and `len(range(0, 10**12, 7))` is computed, not counted.
+
+**Q: A class's `__iter__` returns `self`. What breaks?**
+The object becomes single-pass: a `Batch` with `__next__` gave `[1, 2]` the first time and `[]` the second. A
+container should return a **new** iterator from `__iter__` each time; writing it as a generator
+(`def __iter__(self): yield from self.items`) does that, and the second pass gave `[1, 2]` again.
+
 ## Practise it
 
 **Practice:** Write a generator pipeline over a log file: `read_lines(path)` yields stripped lines,
