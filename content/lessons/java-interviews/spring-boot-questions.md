@@ -41,8 +41,11 @@ profile-specific files (`application-prod.yml`), then `application.yml`. Bind re
 ## Proxies, AOP and `@Transactional`
 
 `@Transactional`, `@Cacheable`, `@Async` and `@PreAuthorize` work through **proxies**. Spring injects a proxy
-that wraps your bean. The proxy starts the transaction, calls your method, then commits or rolls back. Interfaces
-get a JDK dynamic proxy, and classes get a CGLIB subclass.
+that wraps your bean. The proxy starts the transaction, calls your method, then commits or rolls back. Plain Spring
+Framework gives a bean that implements an interface a JDK dynamic proxy, and other beans a CGLIB subclass.
+**Spring Boot** sets `spring.aop.proxy-target-class=true` by default, so it uses a CGLIB subclass even when the
+bean has an interface (the class name contains `$$SpringCGLIB$$`). That's why injecting the concrete class works
+in Boot but fails with JDK proxies, and why `final` classes and methods can't be advised there.
 
 The interview favourites follow from this:
 - **Self-invocation bypasses the proxy.** If `placeOrder()` calls `this.saveAudit()` in the same class,
@@ -82,8 +85,9 @@ The interview favourites follow from this:
 
 ## Worked example: why self-invocation skips the proxy
 
-This plain-Java program builds a proxy the way Spring does for an interface, and shows exactly which calls get
-the "transaction".
+This plain-Java program builds a JDK dynamic proxy, the kind plain Spring uses for an interface, and shows exactly
+which calls get the "transaction". A CGLIB subclass behaves the same way here: the self-call inside the target
+still never reaches the proxy.
 
 Save as `ProxyDemo.java`.
 
