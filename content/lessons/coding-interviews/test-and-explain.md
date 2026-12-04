@@ -125,6 +125,43 @@ For `[9, 9, 7]`:
 - **Forgetting hidden costs:** `sorted`, slicing and `in` on a list inside a loop.
 - **Mixing up auxiliary space and input space.** Say which one you mean.
 
+## Interview questions
+
+Each answer was run in Python 3.15.2; the timings come from one Windows laptop.
+
+**Q: How do you test beyond hand-picked cases, if you have a few minutes?**
+Write a brute force that is obviously correct, run both on many small random inputs, and stop at the first
+disagreement. Start with the smallest sizes, so the failure is easy to read. A `second_largest` missing the
+`x != first` check passed the lesson's ordinary case, but the random test failed on `[3, 3]` after 404 inputs: it
+returned 3, and the brute force returned `None`. Small value ranges (here 0 to 3) produce duplicates and ties
+quickly, which is where the bugs are.
+
+**Q: Your loop is O(n), so why does the solution time out?**
+Look for a hidden loop inside it. Checking 10,000 numbers with `q in data` against a 20,000-item list took 3,469 ms;
+the same checks against a set took 0.68 ms. `in` on a list scans it, so the "O(n)" loop was O(n × m). Build the set
+once before the loop, and say so when you give the complexity.
+
+**Q: A recursive solution works on the examples. What can still fail?**
+The depth. `sys.getrecursionlimit()` is 1,000 by default. A function recursing once per item ran with 999 nested
+calls and raised `RecursionError` at 1,000, because the calling frames count too. If the input can be long, say
+so, then use a loop or an explicit stack, rather than raising the limit and hoping the native stack holds.
+
+**Q: What's the space cost of recursing on `nums[1:]`?**
+More than it looks. Each slice copies the rest of the list. For 900 items, the slices copied 404,550 elements in
+total (899 + 898 + … + 1), so the time is O(n²), not O(n). Pass an index instead (`rsum(nums, i + 1)`), and the
+copying disappears. The recursion depth stays O(n) either way.
+
+**Q: Your test asserts `total == 0.3` and fails. Is the code wrong?**
+Probably not. `0.1 + 0.2` is `0.30000000000000004` in binary floating point, so `0.1 + 0.2 == 0.3` is `False`.
+Compare floats with a tolerance: `math.isclose(0.1 + 0.2, 0.3)` is `True`. For money, ask whether to use integers
+of the smallest unit, or `decimal.Decimal`.
+
+**Q: Each test passes alone, but the second fails when they run together. What do you suspect?**
+State shared between calls. A mutable default argument is the classic case: with `def add_tag(tag, tags=[])`,
+`add_tag("a")` and then `add_tag("b")` both returned the same list, holding `['a', 'b']`. Python evaluates the
+default once, when the function is defined. Use `tags=None` and create the list inside, and the calls returned
+`['a']` and `['b']`. Caches and module-level variables cause the same symptom.
+
 ## Practise it
 
 **Practice:** Write a function that merges two sorted lists into one sorted list. Before running it, write five
