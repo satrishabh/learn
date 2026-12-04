@@ -9105,10 +9105,10 @@
     {
       "question": "What does `@Configuration(proxyBeanMethods = false)` change?",
       "options": [
-        "Its beans become prototypes",
+        "Its beans become prototypes, so each injection gets a new one",
         "Calls between `@Bean` methods become plain Java calls that create new objects",
-        "The class is no longer scanned",
-        "Its `@Bean` methods run lazily"
+        "The class is no longer picked up by component scanning",
+        "Its `@Bean` methods run lazily, on first injection only"
       ],
       "answer": 1,
       "explain": "Without the CGLIB subclass nothing intercepts the call, so `liteClock()` called twice built two objects. Use method parameters for collaborators in lite mode."
@@ -9130,9 +9130,9 @@
       "question": "In the second run of the worked example, why was `shop.timeout` 5 seconds?",
       "options": [
         "The `SHOP_TIMEOUT` environment variable outranks both properties files",
-        "Command-line arguments are read last",
-        "`Duration` properties default to 5 seconds",
-        "The `prod` profile file set it"
+        "A command-line argument set it, and arguments are read last",
+        "`Duration` properties default to 5 seconds when unset",
+        "The `prod` profile file set it, and profile files always win"
       ],
       "answer": 0,
       "explain": "OS environment variables beat config data files, and relaxed binding maps `SHOP_TIMEOUT` to `shop.timeout`."
@@ -9140,10 +9140,10 @@
     {
       "question": "Where does Spring Boot 3 and later look for auto-configuration classes?",
       "options": [
-        "Classes annotated with `@SpringBootApplication`",
-        "`META-INF/spring.factories` under `EnableAutoConfiguration`",
+        "Classes annotated with `@SpringBootApplication` on the classpath",
+        "`META-INF/spring.factories` entries under `EnableAutoConfiguration`",
         "`META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` files",
-        "Every class in the main application's package"
+        "Every `@Configuration` class in the main application's package"
       ],
       "answer": 2,
       "explain": "Boot 3.0 stopped reading auto-configurations from `spring.factories`; the `.imports` file lists them."
@@ -9164,10 +9164,10 @@
     {
       "question": "In the worked example, what happened to the request with `API-Version: 3.0`?",
       "options": [
-        "It fell back to version `2.0`",
-        "It fell back to the default version `1.0`",
-        "It was parsed as `3.0.0`, rejected as unsupported, and answered with a 400 problem detail",
-        "It returned 404 because no mapping matched"
+        "It fell back to `2.0`, the highest supported version below it",
+        "It fell back to the default version `1.0` and returned 200",
+        "It was parsed as `3.0.0`, rejected as unsupported, and got a 400 problem detail",
+        "It returned 404, because no mapping declared version `3.0`"
       ],
       "answer": 2,
       "explain": "Unsupported versions raise `InvalidApiVersionException`, which becomes a 400 response; ProblemDetails were enabled."
@@ -9210,9 +9210,9 @@
     {
       "question": "An inner `@Transactional` method (default propagation) throws a runtime exception, and the outer method catches it and returns. What happens at commit?",
       "options": [
-        "The outer work commits and the inner work rolls back",
-        "Everything commits, because the exception was caught",
-        "The inner method's work commits in its own transaction",
+        "The outer work commits and only the inner method's work rolls back",
+        "Everything commits, because the exception was caught in time",
+        "The inner method's work commits in its own new transaction",
         "`UnexpectedRollbackException`: the shared transaction was marked rollback-only"
       ],
       "answer": 3,
@@ -9234,10 +9234,10 @@
     {
       "question": "In the worked example, why did the reader's `DELETE` get 403 rather than 401?",
       "options": [
-        "CSRF protection rejected the request",
-        "The token had expired",
+        "CSRF protection rejected it, because it carried no CSRF token",
+        "The token had expired, so the resource server refused it",
         "The token was valid, but `@PreAuthorize` required `SCOPE_reports.admin`",
-        "The URL rule blocked all DELETE requests"
+        "A URL rule in the filter chain blocked every DELETE request"
       ],
       "answer": 2,
       "explain": "Authentication succeeded, so it isn't 401; the method rule then denied the authenticated caller."
@@ -9245,9 +9245,9 @@
     {
       "question": "Which of these did Spring Security 7 remove?",
       "options": [
-        "`authorizeHttpRequests`",
-        "`SecurityFilterChain` beans",
-        "`@EnableMethodSecurity`",
+        "The `authorizeHttpRequests` method for URL authorization",
+        "Defining the filter chain as `SecurityFilterChain` beans",
+        "The `@EnableMethodSecurity` annotation for `@PreAuthorize`",
         "The `and()` chaining style in the `HttpSecurity` DSL"
       ],
       "answer": 3,
@@ -9256,10 +9256,10 @@
     {
       "question": "Why can a stateless API that reads bearer tokens from the `Authorization` header disable CSRF protection?",
       "options": [
-        "A forged cross-site request can't add that header, so no credential is sent automatically",
-        "Tokens are encrypted, so they can't be forged",
-        "CSRF only applies to GET requests",
-        "Spring Security disables CSRF for JSON automatically"
+        "A forged cross-site request can't set that header, so no credential rides along",
+        "Bearer tokens are encrypted, so an attacker can't forge them",
+        "CSRF attacks only work against GET requests, not POST or DELETE",
+        "Spring Security turns CSRF off automatically for JSON requests"
       ],
       "answer": 0,
       "explain": "CSRF exploits credentials the browser sends by itself, such as session cookies."
@@ -9270,9 +9270,9 @@
       "question": "What does `@WebMvcTest(CatalogController.class)` start?",
       "options": [
         "The MVC infrastructure and that controller, with no services or database",
-        "JPA repositories with an embedded database",
-        "Only the controller object, with no Spring context",
-        "The whole application on a random port"
+        "JPA repositories with an embedded database, but no controllers",
+        "Only the controller object, with no Spring context at all",
+        "The whole application on a random port, with services mocked"
       ],
       "answer": 0,
       "explain": "That is why the example replaced `CatalogService` with a `@MockitoBean`."
@@ -9280,9 +9280,9 @@
     {
       "question": "Why did `CatalogApiTest` delete its own data instead of relying on rollback?",
       "options": [
-        "`RestTestClient` commits the test's transaction",
-        "`@SpringBootTest` disables transactions",
-        "H2 doesn't support rollback",
+        "`RestTestClient` commits the test method's transaction on exit",
+        "`@SpringBootTest` turns test-managed transactions off entirely",
+        "H2 in-memory databases don't support transaction rollback",
         "The request ran on a server thread in a separate, committed transaction"
       ],
       "answer": 3,
@@ -9291,10 +9291,10 @@
     {
       "question": "What makes a Spring test suite build many application contexts?",
       "options": [
-        "Using `@Test` methods in more than one class",
-        "Using AssertJ instead of Hamcrest",
-        "Different combinations of mocks, properties, profiles or imports between test classes",
-        "Running tests in alphabetical order"
+        "Spreading `@Test` methods across more than one test class",
+        "Using AssertJ assertions instead of Hamcrest matchers",
+        "Test classes that differ in mocks, properties, profiles or imports",
+        "Running the test classes in alphabetical order"
       ],
       "answer": 2,
       "explain": "Contexts are cached by configuration; every distinct configuration needs a new one."
@@ -9304,10 +9304,10 @@
     {
       "question": "In the worked example, why did run 2 read only four items?",
       "options": [
-        "Items 1 to 6 had been deleted from the file",
-        "The skip policy skipped six items",
+        "Items 1 to 6 had been deleted from the input file before run 2",
+        "The skip policy skipped six items that failed validation",
         "The reader resumed from the position saved after the last committed chunk",
-        "The job ran with new parameters"
+        "Run 2 used new job parameters, so it was a fresh job instance"
       ],
       "answer": 2,
       "explain": "`FlatFileItemReader` stores its read count in the step's `ExecutionContext`, and a restart reopens it there."
@@ -9326,9 +9326,9 @@
     {
       "question": "Why was run 3 refused?",
       "options": [
-        "Run 2 was still running",
-        "The job repository was full",
-        "The reader had reached the end of the file",
+        "Run 2 was still marked as running in the job repository",
+        "The job repository had no room left for another execution",
+        "The reader had already reached the end of the input file",
         "The job instance for those identifying parameters had already completed"
       ],
       "answer": 3,
@@ -9339,10 +9339,10 @@
     {
       "question": "In the worked example, why did call 5 not reach the downstream service?",
       "options": [
-        "The load balancer had no instances",
-        "The circuit was open, so the call failed fast with `CallNotPermittedException` and the fallback ran",
-        "The time limiter cancelled it",
-        "The supplier was cached after four calls"
+        "The load balancer had removed every instance after four failures",
+        "The circuit was open, so it failed fast with `CallNotPermittedException` and fell back",
+        "The time limiter cancelled it, because calls 1 to 4 had timed out",
+        "The supplier cached its result after four calls and served that"
       ],
       "answer": 1,
       "explain": "Four failures out of four calls reached the 50% threshold and opened the breaker."
@@ -9350,10 +9350,10 @@
     {
       "question": "What does the Spring Cloud OpenFeign documentation recommend for new code?",
       "options": [
-        "Upgrading to a newer Feign major version",
-        "`RestTemplate` with `@LoadBalanced`",
+        "Upgrading to the next Feign major version for new clients",
+        "`RestTemplate` beans annotated with `@LoadBalanced`",
         "Spring HTTP service clients (`@HttpExchange` interfaces)",
-        "Writing clients with `WebClient` only"
+        "Hand-written clients built on `WebClient` only"
       ],
       "answer": 2,
       "explain": "The project is feature-complete and suggests migrating to HTTP service clients."
@@ -9374,10 +9374,10 @@
     {
       "question": "In the worked example, why was the most concurrent calls inside `check()` 2?",
       "options": [
-        "H2 allowed only two connections",
-        "Only two virtual threads were created",
+        "H2 allowed only two open connections at a time",
+        "Only two virtual threads were created for the calls",
         "`@ConcurrencyLimit(2)` let only two callers in at a time",
-        "The JVM had two carrier threads"
+        "The JVM had two carrier threads for virtual threads"
       ],
       "answer": 2,
       "explain": "Ten virtual threads called at once; the limit made the other callers wait."
@@ -9409,10 +9409,10 @@
     {
       "question": "In the worked example's Q1, why was the row kept and the mail sent?",
       "options": [
-        "The listener sent the mail before the insert",
-        "A checked exception doesn't roll back by default, so the transaction committed and the after-commit listener ran",
-        "Q1's method wasn't transactional",
-        "`PaymentDeclined` was caught inside the method"
+        "The listener sent the mail before the insert, which was never undone",
+        "A checked exception doesn't roll back by default, so it committed and the after-commit listener ran",
+        "Q1's method wasn't `@Transactional`, so each statement committed alone",
+        "`PaymentDeclined` was caught inside the method, so nothing was rethrown"
       ],
       "answer": 1,
       "explain": "Default rollback rules cover unchecked exceptions and errors only; `rollbackFor` changes that, as Q2 shows."
@@ -9420,10 +9420,10 @@
     {
       "question": "Under the rubric, what earns an answer a score of 3?",
       "options": [
-        "Any answer that mentions a production incident",
-        "A correct definition given quickly",
-        "Naming the right annotation",
-        "The mechanism and an example, plus the trap or trade-off and how you would verify it"
+        "Any answer that mentions a real production incident you handled",
+        "A correct textbook definition, given quickly and confidently",
+        "Naming the right annotation and the module it comes from",
+        "Mechanism and example, plus the trap or trade-off and how you'd verify it"
       ],
       "answer": 3,
       "explain": "A 2 has definition, mechanism and example; a 3 adds the trap or trade-off and the evidence."
