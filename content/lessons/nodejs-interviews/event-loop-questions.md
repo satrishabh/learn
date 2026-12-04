@@ -114,6 +114,39 @@ Run `node event-loop.js`. Expected output:
 Every line in this output is guaranteed. The example deliberately puts the `setTimeout` and `setImmediate` inside
 the I/O callback. Move them to the top level of the script and their order can change from run to run.
 
+## Interview questions
+
+These answers were run on Node.js 24.22.3.
+
+**Q: `async function f() { log(1); await null; log(3); }` is called, then `log(2)` runs. What's the order?**
+`1, 2, 3`. An `async` function runs synchronously up to its first `await`, even when the awaited value isn't a
+promise; the rest is queued as a microtask, so the caller's `log(2)` runs first.
+
+**Q: Can a `try`/`catch` around `g()` catch an error thrown inside `async function g`?**
+Not without `await`. An `async` function never throws to its caller; a `throw` inside it becomes a rejected
+promise. The `try`/`catch` stayed silent and `.catch` received the error (`inside async`). Write
+`try { await g(); } catch ...` instead.
+
+**Q: What happens to a promise rejection that nobody handles?**
+Since Node 15, the process crashes: an unhandled `Promise.reject(new Error(...))` printed the error and exited with
+code 1, before a 50 ms timer could run. The default is `--unhandled-rejections=throw`. Attach a `.catch` to every
+promise you don't `await`, and log `process.on('unhandledRejection')` as a last resort, not a fix.
+
+**Q: What does `setTimeout(fn, 2 ** 31)` do?**
+It fires almost immediately. Delays above 2^31 − 1 ms (about 24.8 days) don't fit in a 32-bit integer, so Node
+printed `TimeoutOverflowWarning: 2147483648 does not fit into a 32-bit signed integer. Timeout duration was set to
+1.`, and the callback ran after 3 ms. Schedule long waits with a job scheduler, or chain shorter timers.
+
+**Q: Why doesn't a script with a `setInterval` ever exit, and how do you change that?**
+An active timer keeps the event loop alive. Calling `.unref()` on it tells Node not to wait for it: a script with an
+unref'd one-second interval printed `main done` and exited with code 0 before the first tick. Use it for background
+housekeeping, such as metrics flushes, that shouldn't hold the process open.
+
+**Q: In an ES module, `await` waits on a promise that never settles. What happens?**
+Nothing is left to keep the loop alive, so Node exits with code 13 and prints `Warning: Detected unsettled top-level
+await`, pointing at the line. In CommonJS, the same pending promise just lets the process exit with code 0, because
+a pending promise alone doesn't keep the loop running.
+
 ## Practise it
 
 **Practice:** Before running it, write down what this prints, then check: a top-level `setTimeout` of 0, a
