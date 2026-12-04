@@ -146,6 +146,39 @@ cached
 - **Ninth line:** the tuple assignment failed, but the list inside it was already extended.
 - **Last line:** `frozendict` exists only in 3.15 and later. The two keys are equal, in a different order.
 
+## Interview questions
+
+These answers were run on CPython 3.15.2.
+
+**Q: `[]` is falsy. Is `[] == False` true?**
+No. Truthiness and equality are different questions: `bool([])` is `False` and `not []` is `True`, but `[] == False`
+is `False`. `if x:` calls `__bool__`, or `__len__` if there's no `__bool__`, so a class with `__len__` returning `0`
+is falsy. Write `if not items:` for "empty", never `== False`.
+
+**Q: What do `round(2.5)` and `round(3.5)` return?**
+`2` and `4`. `round` uses round-half-to-even (banker's rounding), so `round(-2.5)` is `-2`. With digits it works on the
+binary value: `round(0.125, 2)` is `0.12` and `round(0.375, 2)` is `0.38`, ties both resolved to the even digit. For
+half-up rounding of money, use `Decimal("2.5").quantize(Decimal("1"), rounding=ROUND_HALF_UP)`, which gives `3`.
+
+**Q: What is `{1: "a", True: "b", 1.0: "c"}`?**
+`{1: 'c'}`. `bool` is a subclass of `int`, so `True == 1 == 1.0` and they hash the same: they're one key. The dict keeps
+the first key object it saw and the last value. That's also why `True + True` is `2`.
+
+**Q: `x = float("nan")`. Why is `x == x` false but `x in [x]` true?**
+NaN is not equal to anything, itself included. But containment checks identity before equality (`is`, then `==`), so
+the same NaN object is found. A different NaN isn't: `float("nan") in [float("nan")]` is `False`. Use `math.isnan` to
+test for NaN.
+
+**Q: What does `False == False in [False]` evaluate to?**
+`True`, but not for the reason it looks. `==` and `in` are both comparison operators, so they chain:
+`False == False and False in [False]`. With brackets, `(False == False) in [False]` is `True in [False]`, which is
+`False`. The same chaining makes `1 < 3 > 2` true.
+
+**Q: What does `__slots__` do, and what does it cost?**
+It replaces the per-instance `__dict__` with fixed slots, which saves memory for many small objects. Instances can't
+gain new attributes: `p.z = 3` raised `AttributeError: 'P' object has no attribute 'z' and no __dict__ for setting new
+attributes`. Every class in the hierarchy must declare `__slots__` for the saving to hold.
+
 ## Practise it
 
 **Practice:** Explain each line of the output aloud. Then write a `Point` class with `x` and `y` that defines only
