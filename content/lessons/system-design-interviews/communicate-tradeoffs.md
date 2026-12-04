@@ -87,8 +87,9 @@ uniqueness answer was run on PostgreSQL 19 in PGlite 0.6.1. The status code rule
 
 **Q: "Why `302` and not `301`?" How do you answer precisely?**
 By caching and by method. RFC 9110 makes `301` and `308` *heuristically cacheable*: a browser may reuse them without
-asking again. `302` and `307` aren't, unless the response says so. And `307` and `308` require the client to repeat
-the same method, while `301` and `302` let clients change a `POST` to `GET`. For click counting and deletable links,
+asking again. `302` and `307` aren't, unless the response says so. On method: a client following a `307` must not change
+the request method, while `301` and `302` let it change a `POST` to `GET`; the RFC names `308` as the permanent
+code to use when that change is unwanted. For click counting and deletable links,
 `302` (or `307`) keeps every click coming to you. If you did want caching, you could send `302` with an explicit
 `Cache-Control: max-age`, which limits how long a stale redirect can live.
 
