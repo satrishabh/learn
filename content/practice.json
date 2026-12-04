@@ -3173,6 +3173,38 @@
     ]
   },
   {
+    "id": "snowflake-recover-bad-change",
+    "category": "SQL",
+    "title": "Recover from a bad UPDATE and a dropped table",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "snowflake",
+    "prompt": "On a Snowflake Standard Edition account with default retention, three things went wrong. At 10:00 an engineer ran `UPDATE completions SET status = 'void'` without a WHERE clause; someone noticed at 15:00. At 11:00 the permanent table lesson_events_stage was dropped, and at 11:05 a script recreated an empty table with the same name. And last Friday a transient table, daily_rollup, was overwritten by a bad load; it's now Monday. Say what can be recovered, how, and what you would change so the next mistake is cheaper.",
+    "constraints": [
+      "Standard Edition; DATA_RETENTION_TIME_IN_DAYS has never been changed.",
+      "Downstream jobs read completions every hour, so the fix must be quick and atomic.",
+      "Nobody may lose writes made to completions after 15:00."
+    ],
+    "hints": [
+      "How long does Time Travel keep history by default, and what happens to data after that?",
+      "Why would `UNDROP TABLE lesson_events_stage` fail right now?"
+    ],
+    "criteria": [
+      "I found the UPDATE's query ID and restored the table as it was before that statement, using a clone and an atomic swap.",
+      "I accounted for writes made after the UPDATE instead of overwriting them.",
+      "I renamed the new empty table before running UNDROP, because UNDROP fails while a table with that name exists.",
+      "I explained that the transient table's old data is gone: past its retention, with no Fail-safe for transient tables.",
+      "I proposed changes: longer retention on Enterprise or Snowflake Backups for critical tables, MIN_DATA_RETENTION_TIME_IN_DAYS, and least-privilege roles."
+    ],
+    "outline": [
+      "Find the statement: query INFORMATION_SCHEMA.QUERY_HISTORY (it covers the last 7 days) for the UPDATE on completions and note its query_id.",
+      "Restore within Time Travel (1 day by default, so 10:00 is still covered at 15:00): `CREATE TABLE completions_restored CLONE completions BEFORE(STATEMENT => '<query_id>');`, apply any legitimate changes made since 10:00, then `ALTER TABLE completions SWAP WITH completions_restored;`, which renames both in one transaction. Keep the swapped-out table until downstream checks pass.",
+      "Dropped table: `ALTER TABLE lesson_events_stage RENAME TO lesson_events_stage_empty; UNDROP TABLE lesson_events_stage;` UNDROP fails while an object with the same name exists, and recreating a table doesn't restore the dropped one.",
+      "Transient table: transient tables have 0 or 1 day of Time Travel and no Fail-safe, so Friday's data is gone; rebuild it from its sources. For permanent tables past retention, data spends 7 more days in Fail-safe, but only Snowflake Support can recover it, best effort, taking hours to days. Don't plan on it.",
+      "Prevent: on Enterprise Edition, set longer retention (up to 90 days) on critical permanent tables, or use Snowflake Backups; set MIN_DATA_RETENTION_TIME_IN_DAYS at the account level, so no object can go below it; keep transient tables for data you can rebuild; and give humans read-only roles in production, with changes run through reviewed jobs."
+    ]
+  },
+  {
     "id": "kafka-consumer-lag",
     "category": "System design",
     "title": "Fix a consumer group that keeps falling behind",
