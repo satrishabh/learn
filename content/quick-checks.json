@@ -8790,10 +8790,10 @@
     {
       "question": "Why does a lambda refuse to compile when it increments a local int declared outside it?",
       "options": [
-        "Lambdas cannot read local variables at all",
+        "Lambdas can't read local variables declared outside them at all",
         "The local variable is not effectively final, and lambdas capture its value",
-        "int is a primitive, and lambdas only accept objects",
-        "Local variables are stored on the heap"
+        "int is a primitive, and lambdas only capture object references",
+        "Local variables move to the heap and become read-only there"
       ],
       "answer": 1,
       "explain": "A lambda may only use local variables that are effectively final, because it captures a copy of the value and may run later or on another thread."
@@ -8814,10 +8814,10 @@
     {
       "question": "A class implements two unrelated interfaces that both declare default String move(). What happens?",
       "options": [
-        "The first interface listed wins",
-        "The JVM picks one at random at run time",
+        "The interface listed first in the implements clause wins",
+        "The JVM picks one of the two at random at run time",
         "The compiler reports an error until the class overrides move()",
-        "Both methods run in order"
+        "Both default methods run, in declaration order"
       ],
       "answer": 2,
       "explain": "With no class method and no more specific interface, the conflict must be resolved by overriding, optionally calling Walker.super.move()."
@@ -8930,9 +8930,9 @@
     {
       "question": "On Java 17, what happens when class-path code calls setAccessible(true) on a private field of java.util.ArrayList?",
       "options": [
-        "It works with a warning",
-        "It returns false",
-        "It works only with --illegal-access=permit",
+        "It works, but prints an illegal reflective access warning",
+        "It leaves the field inaccessible and carries on silently",
+        "It works only when started with --illegal-access=permit",
         "It throws InaccessibleObjectException unless the package is opened"
       ],
       "answer": 3,
@@ -8942,9 +8942,9 @@
       "question": "Why is record Team(String name, List<String> members) not fully immutable?",
       "options": [
         "The list passed in can still be modified unless it is copied",
-        "Records are mutable by default",
-        "String is mutable",
-        "The accessor methods are setters"
+        "Records are mutable by default unless fields are marked final",
+        "String is mutable, so the name can change after creation",
+        "The generated accessor methods also act as setters"
       ],
       "answer": 0,
       "explain": "Records are shallowly immutable. Copy the list in a compact constructor with List.copyOf."
@@ -8965,10 +8965,10 @@
     {
       "question": "In Java 21, what pinned a virtual thread to its carrier platform thread?",
       "options": [
-        "Any call to Thread.sleep",
+        "Any call to Thread.sleep on the virtual thread",
         "Blocking inside a synchronized block or method",
-        "Using a ReentrantLock",
-        "Reading a ThreadLocal"
+        "Waiting on a ReentrantLock held by another thread",
+        "Reading or writing a ThreadLocal variable"
       ],
       "answer": 1,
       "explain": "In 21, blocking inside synchronized pinned the carrier. JEP 491 removed that pinning in Java 24."
@@ -9024,9 +9024,9 @@
     {
       "question": "Why does an application fail on Java 11 with ClassNotFoundException: javax.xml.bind.JAXBContext?",
       "options": [
-        "JAXB was renamed to jakarta in the JDK",
-        "Strong encapsulation hides JAXB",
-        "JAXB needs --enable-preview",
+        "JAXB was renamed to jakarta.xml.bind inside the JDK",
+        "Strong encapsulation hides JAXB unless its module is opened",
+        "JAXB became a preview API that needs --enable-preview",
         "JEP 320 removed the Java EE modules, including JAXB, from the JDK"
       ],
       "answer": 3,
@@ -9035,10 +9035,10 @@
     {
       "question": "Which change is part of Jakarta EE, not the JDK?",
       "options": [
-        "Removal of Nashorn",
+        "The removal of the Nashorn JavaScript engine",
         "The javax.persistence to jakarta.persistence package rename",
-        "UTF-8 as the default charset",
-        "Strong encapsulation of JDK internals"
+        "UTF-8 becoming the default charset (JEP 400)",
+        "Strong encapsulation of the JDK's internal APIs"
       ],
       "answer": 1,
       "explain": "Jakarta EE 9 renamed its packages to jakarta.*; Java SE packages such as javax.sql and javax.crypto were not renamed."
@@ -9047,9 +9047,9 @@
       "question": "Which tool lists a JAR's uses of APIs that are deprecated for removal?",
       "options": [
         "jdeprscan --for-removal",
-        "jlink",
-        "jpackage",
-        "jshell"
+        "jdeps --jdk-internals",
+        "jar --describe-module",
+        "jlink --list-plugins"
       ],
       "answer": 0,
       "explain": "jdeprscan scans class files for deprecated APIs; --for-removal limits the report to those marked for removal."
@@ -9070,10 +9070,10 @@
     {
       "question": "Why does (x, y) -> x == y print false for apply(1000, 1000) on a BiFunction<Integer, Integer, Boolean>?",
       "options": [
-        "Lambdas cannot compare numbers",
-        "1000 overflows an Integer",
-        "The lambda compares Integer references, and 1000 is outside the default Integer cache",
-        "The arguments are evaluated lazily"
+        "Lambdas can't compare numbers, so == always yields false",
+        "1000 overflows the boxed Integer, so both sides wrap",
+        "It compares Integer references, and 1000 is outside the default Integer cache",
+        "The arguments are evaluated lazily, after the comparison"
       ],
       "answer": 2,
       "explain": "Autoboxing uses Integer.valueOf, which caches -128 to 127 by default, so two boxed 1000s are different objects. Use equals."
@@ -9081,9 +9081,9 @@
     {
       "question": "According to the rubric, what turns a 2-point answer into a 3?",
       "options": [
-        "Speaking for longer",
-        "Naming more JEP numbers",
-        "Mentioning every release from 8 to 25",
+        "Speaking for longer and covering more of the background",
+        "Naming more JEP numbers for each feature mentioned",
+        "Mentioning every release from Java 8 to Java 25",
         "Adding the mechanism or a trap, and when you would or would not use it"
       ],
       "answer": 3,
