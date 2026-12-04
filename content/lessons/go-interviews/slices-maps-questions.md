@@ -161,6 +161,42 @@ abe=40 bo=25 cara=31
 The first line shows both appends writing the same slot, so `x` changed after it was created. The second line
 shows the sub-slice overwriting `nums[2]`, and the third shows the full slice expression preventing it.
 
+## Interview questions
+
+These answers were run with go1.27.4.
+
+**Q: How does a slice's capacity grow as you append?**
+Appending 2,000 ints one at a time gave capacities `4 8 16 32 64 128 256 512 848 1280 1792 2560`: doubling up to
+256 elements, then growing by a smaller factor that tends towards 1.25. Byte slices started at 32. The runtime also
+rounds up to its memory size classes, so the numbers vary by element size and Go version. When you know the final
+size, `make([]T, 0, n)` avoids every reallocation.
+
+**Q: You delete every key from a map of 1,000,000 entries. Is the memory freed?**
+No. The map used 287 MiB, and after deleting every key it still used 287 MiB with `len` 0. `clear(m)` didn't
+release it either, and the map stayed at 287 MiB after inserting one key. Only replacing it with a new map dropped
+the heap to 0 MiB. A map never shrinks, so rebuild long-lived maps that were once large.
+
+**Q: You change an element inside `for i, v := range x`. Does `v` see the change?**
+It depends on whether `x` is an array or a slice. Ranging over an **array** copies the array first, so setting
+`arr[2] = 100` in the first iteration still printed `1 2 3`. Ranging over a **slice** copies only the header, so the
+same change printed `1 2 100`.
+
+**Q: What happens when you use `NaN` as a map key?**
+`NaN != NaN`, so every `m[math.NaN()] = ...` adds a **new** entry: two assignments gave `len(m)` 2, and looking
+`NaN` up returned `ok == false`. Deleting each key in a range loop left both entries. `clear(m)`, added in Go 1.21,
+removed them.
+
+**Q: What does `slices.Delete(s, 1, 2)` do to `s` itself?**
+It shifts the elements down in the same backing array and, since Go 1.22, zeroes the elements left at the end. With
+`s := []int{1, 2, 3, 4}`, the result was `[1 3 4]` and `s` became `[1 3 4 0]`. Use the returned slice and treat the
+old one as invalid; the zeroing lets the garbage collector free pointers in the removed slots.
+
+**Q: Can you convert a slice to an array?**
+Yes, since Go 1.20: `[3]int(s)` copies the elements, so changing the array left `s` unchanged, while
+`(*[3]int)(s)` (allowed since Go 1.17) points into the slice's backing array, so writes through it changed `s`.
+If the slice is too short, the conversion panics: `cannot convert slice with length 3 to array or pointer to array
+with length 4`. Arrays, unlike slices, support `==` and can be map keys.
+
 ## Practise it
 
 **Practice:** Write `func removeAt(s []int, i int) []int` that removes element `i` and preserves order. Then call it
