@@ -2746,6 +2746,39 @@
     ]
   },
   {
+    "id": "ms-enrolment-events-review",
+    "category": "Coding",
+    "title": "Review how enrolments publish events",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "microservices",
+    "prompt": "In enrolment-service, `enrol()` opens a database transaction, publishes `EnrolmentCreated` to the broker, inserts the enrolment row, then commits. In course-access-service, the consumer grants access, then inserts the event's ID into `processed_event` in a separate step, and skips events whose ID is already there. Support reports learners who were never enrolled but got access, and access granted twice for one enrolment. Review both sides, explain each problem, and describe a fixed design.",
+    "constraints": [
+      "Each service keeps its own database; there is no transaction that spans the database and the broker.",
+      "The broker delivers at least once, so any event can arrive again.",
+      "A learner can't enrol on the same course twice: `UNIQUE (learner, course)` rejects a repeat."
+    ],
+    "hints": [
+      "What do consumers see if the insert fails after the event was published?",
+      "If you simply publish after the commit instead, what happens when the process dies between the two?",
+      "What happens to the consumer if it crashes after granting access but before recording the ID?"
+    ],
+    "criteria": [
+      "I explained the phantom event: publishing before the commit means a rejected insert (such as a duplicate enrolment) still announces an enrolment.",
+      "I explained why publishing after the commit doesn't fix it: a crash between the two loses the event.",
+      "I used a transactional outbox: the enrolment and an outbox row in one local transaction, sent by a relay.",
+      "I accepted that the relay can send an event twice, and gave every event a stable ID.",
+      "I made the consumer record the event ID and apply the effect in one transaction, with a unique key on the ID."
+    ],
+    "outline": [
+      "Publish, then insert: when the insert fails, for example on `UNIQUE (learner, course)`, the transaction rolls back but the event is already out. Simulated with Node 24's node:sqlite, two enrolment attempts for the same learner and course left 1 row and 2 events.",
+      "Commit, then publish is the other half of the dual-write problem: a crash after the commit leaves the row with no event (1 row, 0 events in the simulation).",
+      "Outbox: in one transaction, insert the enrolment and an outbox row with the event's ID and payload. A relay, either a polling loop or change data capture such as Debezium, sends unsent rows and marks them sent. A relay that crashes after sending but before marking sends the row again on restart: in the simulation the event was delivered twice and no rows were left unsent. That's at-least-once, by design.",
+      "Consumer: in one transaction, insert the event ID into `processed_event` (primary key on the ID) and grant access. A duplicate fails the insert and rolls back, so the effect happens once. Recording the ID in a separate step after the effect granted access twice in the simulation when the consumer crashed in between; doing both in one transaction granted it once.",
+      "Effects outside the database, such as a welcome email, can't join that transaction. Make them idempotent too, for example by recording a pending email in the same transaction and passing the event ID as an idempotency key, or accept an occasional duplicate."
+    ]
+  },
+  {
     "id": "redis-nightly-lock",
     "category": "System design",
     "title": "Make the nightly certificate job run once",
