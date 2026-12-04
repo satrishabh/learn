@@ -115,7 +115,8 @@ spec:
 ```
 
 **Running but not ready.** The readiness probe looks for a file that never appears. The pod shows `Running` and
-`0/1` ready, and never restarts, because only a liveness probe restarts a container.
+`0/1` ready, and never restarts: a failing readiness probe only takes the Pod out of Service endpoints. Liveness and
+startup probe failures are what restart a container.
 
 ```yaml
 apiVersion: v1
@@ -211,7 +212,7 @@ exits 143 was asked to stop and did, which is normal during a rollout or scale-d
 
 **Q: A pod shows `Running` and `0/1` ready, with no restarts. Is something wrong?**
 Its readiness probe is failing, so it gets no Service traffic, but nothing restarts it: CI saw `running=true`,
-`ready=false` and 0 restarts, and the same 20 seconds later. Only a **liveness** probe restarts a container. Check
+`ready=false` and 0 restarts, and the same 20 seconds later. Only **liveness** and **startup** probe failures restart a container. Check
 the probe's events in `kubectl describe pod`, and whether the pod is missing from the EndpointSlices.
 
 **Q: A pod is `Pending` with `CreateContainerConfigError`. Where do you look?**

@@ -4441,7 +4441,7 @@
         "Nothing happens until the startup probe also fails"
       ],
       "answer": 1,
-      "explain": "Readiness decides whether a pod gets traffic. Only a failing liveness probe makes the kubelet restart the container."
+      "explain": "Readiness decides whether a pod gets traffic. A failing readiness probe never restarts the container; only liveness and startup probe failures do."
     },
     {
       "question": "Why should a liveness probe not check the database?",
