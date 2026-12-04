@@ -144,6 +144,39 @@ total 100
 Run it a few times. The unsafe count changes because updates are lost in the race. A test that passes once proves
 little about thread safety.
 
+## Interview questions
+
+**Q: What happens if you call `thread.run()` instead of `thread.start()`?**
+The `Runnable` runs on the calling thread, like any method call. A thread named `worker` printed `run on main` for
+`run()` and `run on worker` for `start()`. No new thread exists until `start()` is called.
+
+**Q: Can a worker loop `while (!stop) {}` miss `stop = true` if the field isn't `volatile`?**
+Yes. With a plain `static boolean stop`, the worker was still spinning three seconds after `main` set the flag, in
+three out of three runs on JDK 21: the JIT compiler may read the field once and hoist it out of the loop, which the
+memory model allows because nothing orders the two threads. With `volatile`, the worker stopped at once. The
+behaviour without `volatile` isn't guaranteed either way, so a test that happens to pass proves nothing.
+
+**Q: A `ThreadPoolExecutor` has core 2, max 4 and a queue of 2. When does the third thread start?**
+Not on the third task. Tasks 1 and 2 started core threads, tasks 3 and 4 went into the queue, and only tasks 5 and 6
+started extra threads, because the pool grows past core size only when the queue is full. Task 7 got
+`RejectedExecutionException` from the default `AbortPolicy`. With an unbounded queue, the pool never grows past its
+core size at all.
+
+**Q: In `supplyAsync(...).thenApply(...).exceptionally(e -> ...)`, what is `e`?**
+A `CompletionException` whose cause is the original `IllegalArgumentException`: a failure passed down from an
+earlier stage arrives wrapped. Unwrap with `e.getCause()` before checking the type. `join()` throws that same
+`CompletionException`, while `get()` throws a checked `ExecutionException`.
+
+**Q: `main` starts a virtual thread and returns. Does the virtual thread finish?**
+Not necessarily. Virtual threads are always daemon threads (`isDaemon()` is `true`), and the JVM doesn't wait for
+daemon threads: a virtual thread that slept for 500 ms never printed its message. Wait with `join()`, or use
+`try (var executor = Executors.newVirtualThreadPerTaskExecutor())`, whose `close()` waits for its tasks.
+
+**Q: What's wrong with `static Integer count;` and `synchronized (count) { count++; }`?**
+`count++` assigns a new `Integer` object, so threads soon lock different objects and nothing is mutually excluded.
+Eight threads doing 100,000 increments each ended with 441,679 to 491,088. javac warns "attempt to synchronize on an
+instance of a value-based class". Lock on a dedicated `private final Object`, or use `AtomicInteger`.
+
 ## Practise it
 
 **Practice:** Write a `transfer(from, to, amount)` method for two `Account` objects that each have their own
