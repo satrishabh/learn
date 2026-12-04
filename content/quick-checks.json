@@ -3711,10 +3711,10 @@
     {
       "question": "Which component knows how to talk to a cloud's API?",
       "options": [
-        "The `terraform.tfstate` file",
+        "The `terraform.tfstate` state file",
         "A provider plugin, such as `hashicorp/aws`",
-        "The HCL language itself",
-        "The `output` block"
+        "The HCL language runtime itself",
+        "The `output` block of the root module"
       ],
       "answer": 1,
       "explain": "Terraform itself knows no cloud. Providers are plugins that call an API, and `terraform init` downloads the ones your files ask for."
@@ -3770,10 +3770,10 @@
     {
       "question": "Why is `for_each` usually safer than `count` for named resources?",
       "options": [
-        "`for_each` creates resources faster than `count`",
-        "`count` cannot be combined with variables",
+        "`for_each` creates its resources in parallel, faster than `count`",
+        "`count` can't take its value from a variable or expression",
         "Instances are keyed by name, so removing one does not shift the others",
-        "`for_each` stores no state for its instances"
+        "`for_each` keeps no state for its instances, so nothing drifts"
       ],
       "answer": 2,
       "explain": "With `count`, removing an early list item shifts every later index, so Terraform recreates those instances. `for_each` keys instances by name."
@@ -3829,9 +3829,9 @@
     {
       "question": "How does a root module read a value from a child module called `service`?",
       "options": [
-        "Through a `local` value inside the child",
-        "By referencing the child's resources directly",
-        "Through an environment variable the child sets",
+        "Through a `local` value declared inside the child module",
+        "By referencing the child's resources directly by address",
+        "Through an environment variable that the child module sets",
         "Through an `output` block in the child, read as `module.service.<name>`"
       ],
       "answer": 3,
@@ -3840,10 +3840,10 @@
     {
       "question": "Where should a reusable child module get its provider configuration?",
       "options": [
-        "From its own `provider` block with credentials",
+        "From its own `provider` block, with credentials in the module",
         "From the root module, which configures providers and passes them down",
-        "From the Terraform Registry at plan time",
-        "From the lock file in the module's folder"
+        "From the Terraform Registry, which supplies it at plan time",
+        "From the dependency lock file in the module's own folder"
       ],
       "answer": 1,
       "explain": "Configure providers in the root module only. The child lists `required_providers` and inherits the configuration. A module with its own provider block cannot be used with `for_each` or `count`."
@@ -3910,9 +3910,9 @@
     {
       "question": "A `run` block has no `command` line. What happens when `terraform test` runs it?",
       "options": [
-        "It only plans, because plan is the default",
-        "It runs `terraform validate` and nothing else",
-        "It fails, because `command` is required",
+        "It only plans, because plan is the default for run blocks",
+        "It runs `terraform validate` on the module and nothing else",
+        "It fails, because every run block must set `command`",
         "It applies real resources, asserts, and destroys them at the end"
       ],
       "answer": 3,
@@ -3921,10 +3921,10 @@
     {
       "question": "A nightly `terraform plan -detailed-exitcode` exits with code 2. What does that mean?",
       "options": [
-        "The configuration has a syntax error",
+        "The configuration has a syntax error and can't be planned",
         "The plan succeeded and there are changes: the real world has drifted",
-        "The plan succeeded and nothing changed",
-        "The state lock could not be acquired"
+        "The plan succeeded and nothing changed since the last apply",
+        "Another run holds the state lock, so the plan was skipped"
       ],
       "answer": 1,
       "explain": "Exit code 0 means no changes, 1 an error, and 2 a successful plan with changes, often drift from manual edits."
@@ -3945,10 +3945,10 @@
     {
       "question": "Why does the lesson prefer folders per environment over CLI workspaces for dev, staging and prod?",
       "options": [
-        "Workspaces cannot use modules",
-        "Workspaces share one backend and credentials, and the active one is invisible in code",
-        "Workspaces only work with the local backend",
-        "Folders make Terraform plan faster"
+        "Workspaces can't call modules, so every environment repeats code",
+        "Workspaces share one backend and credentials, and the active one isn't in code",
+        "Workspaces only work with the local backend, never with S3",
+        "Separate folders make terraform plan run faster in each environment"
       ],
       "answer": 1,
       "explain": "Workspaces give weak isolation and make it easy to apply to the wrong one. HashiCorp says they are not suited to deployments needing separate credentials."
@@ -4190,10 +4190,10 @@
     {
       "question": "A Go binary copied into `distroless/static` fails at start with `no such file or directory`. What is the likely cause?",
       "options": [
-        "The binary was built with cgo enabled, so it needs a C library the image lacks",
-        "Distroless images cannot run on amd64",
-        "The `EXPOSE` port is missing",
-        "The image runs as the `nonroot` user"
+        "It was built with cgo, so it needs a C library the image lacks",
+        "Distroless images can't run binaries built for amd64",
+        "The `EXPOSE` line is missing, so the process can't start",
+        "The image runs as `nonroot`, which can't execute files"
       ],
       "answer": 0,
       "explain": "A cgo-enabled binary is dynamically linked, and the static image has no dynamic loader or C library. Build with `CGO_ENABLED=0`."
@@ -4201,10 +4201,10 @@
     {
       "question": "What does `docker build --target build` do?",
       "options": [
-        "Builds every stage but tags only the last",
+        "Builds every stage but tags only the last one as the image",
         "Stops at the stage named `build` and tags that as the image",
-        "Pushes the `build` stage to a registry",
-        "Skips the `build` stage and uses the cache"
+        "Pushes the `build` stage to the registry after building",
+        "Skips the `build` stage and takes it from the cache instead"
       ],
       "answer": 1,
       "explain": "`--target` stops at a named stage. That is useful for a toolchain image or a test stage in CI."
@@ -4249,10 +4249,10 @@
     {
       "question": "Two containers run on the default bridge network. Why can't one reach the other by container name?",
       "options": [
-        "Container names are only valid inside Compose",
-        "The default bridge has no DNS for container names; a user-defined network does",
-        "The other container must publish its port with `-p`",
-        "Names resolve only with the `host` network driver"
+        "Container names only resolve inside Docker Compose projects",
+        "The default bridge has no name DNS; a user-defined network does",
+        "The other container must publish its port with `-p` first",
+        "Names resolve only when both use the `host` network driver"
       ],
       "answer": 1,
       "explain": "On the default bridge, containers reach each other only by IP. A network made with `docker network create` adds an embedded DNS server."
@@ -4271,10 +4271,10 @@
     {
       "question": "You run `postgres:16` with a named volume mounted at `/var/lib/postgresql`. After recreating the container, the data is gone. Why?",
       "options": [
-        "For Postgres 17 and below, the data lives in `/var/lib/postgresql/data`, which your volume did not cover",
-        "Named volumes are deleted with their container",
-        "Postgres needs a bind mount, not a volume",
-        "The volume was mounted read-only"
+        "Up to version 17, data lives in `/var/lib/postgresql/data`, which the volume missed",
+        "Named volumes are deleted along with the container that used them",
+        "Postgres needs a bind mount; named volumes aren't supported for it",
+        "The volume was mounted read-only, so nothing was ever written"
       ],
       "answer": 0,
       "explain": "The image keeps data in `/var/lib/postgresql/data` for version 17 and below, and declares a volume there. Mount at the wrong path and the data goes to an anonymous volume instead."
@@ -4285,9 +4285,9 @@
       "question": "A build step needs an npm token. Which approach keeps it out of every image layer?",
       "options": [
         "Mount it for one step with `RUN --mount=type=secret,id=npmrc,target=/root/.npmrc`",
-        "Set it with `ENV`, then unset it in a later step",
-        "Copy `.npmrc` in, then delete it in the next `RUN`",
-        "Pass it with `--build-arg NPM_TOKEN`"
+        "Set it with `ENV NPM_TOKEN`, then unset it in a later step",
+        "Copy `.npmrc` in, then delete it in the next `RUN` step",
+        "Pass it with `--build-arg NPM_TOKEN` and use it in one `RUN`"
       ],
       "answer": 0,
       "explain": "A BuildKit secret mount exists only during that `RUN` step and is never stored. `ENV`, build args and copied files stay in the image."
@@ -4295,10 +4295,10 @@
     {
       "question": "Why does the hardened Dockerfile use `USER 1000:1000` instead of `USER node`?",
       "options": [
-        "Alpine images do not support user names",
+        "Alpine-based images don't support named users at all",
         "Kubernetes can verify `runAsNonRoot` only for a numeric user",
-        "Numeric users start faster",
-        "The `node` user has root privileges"
+        "A numeric user starts faster than a named one",
+        "The `node` user in the image has root privileges"
       ],
       "answer": 1,
       "explain": "With a named user and no `runAsUser` in the pod, the kubelet cannot prove the user is not root, and refuses to start the container."
