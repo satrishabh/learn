@@ -157,6 +157,41 @@ true true function
 avoids the `TypeError` that `this.owner` would throw. The last line shows that `#secret` is not an ordinary
 property.
 
+## Interview questions
+
+These answers were run on Node.js 24.22.3.
+
+**Q: What does `[10, 1, 3].sort()` return?**
+`[1, 10, 3]`. With no comparator, `sort` converts elements to strings and compares them as text. Pass
+`(a, b) => a - b` for numbers. `sort` also mutates the array; `toSorted` (ES2023) returns a sorted copy and leaves
+the original as `[10, 1, 3]`.
+
+**Q: What is `['1', '2', '3'].map(parseInt)`?**
+`[1, NaN, NaN]`. `map` passes `(value, index, array)`, so the calls are `parseInt('1', 0)`, `parseInt('2', 1)` and
+`parseInt('3', 2)`: radix 1 is invalid, and `3` isn't a binary digit. Use `.map(Number)` or
+`.map((s) => parseInt(s, 10))`.
+
+**Q: What is `Number.MAX_SAFE_INTEGER + 2`?**
+`9007199254740992`, not `...993`. Numbers are 64-bit floats, exact only up to 2^53 − 1, and
+`Number.isSafeInteger(2 ** 53)` is `false`. Use `BigInt` for larger integers (`2n ** 53n + 1n` is
+`9007199254740993n`), and keep 64-bit database ids as strings in JSON.
+
+**Q: What does `JSON.stringify` do with `undefined`, functions, dates, `Map`s, `NaN` and `BigInt`?**
+Properties holding `undefined` or a function are dropped, but inside an array they become `null`. A `Date` becomes
+its ISO string, a `Map` becomes `{}`, and `NaN` becomes `null`. A `BigInt` throws
+`TypeError: Do not know how to serialize a BigInt`. Convert those types yourself before serialising.
+
+**Q: How do you deep-copy an object?**
+`{ ...obj }` and `Object.assign` copy only the top level: after changing a nested item in the original, the spread
+copy showed `changed`. `structuredClone(obj)` copies deeply and keeps types such as `Date` and `Map` (the clone kept
+`a` and a real `Date`). It can't copy functions: `DataCloneError: f() {} could not be cloned.`
+`JSON.parse(JSON.stringify(obj))` is the old trick, with all the losses above.
+
+**Q: `for...in` or `for...of` over an array?**
+`for...of` gives the values, `['a', 'b']`. `for...in` gives the **keys as strings**, including inherited
+enumerable properties: with a property added to `Array.prototype`, it gave `['0', '1', 'extra']`. Use `for...of`
+(or `entries()` when you need the index) for arrays, and `for...in` only for plain objects, if at all.
+
 ## Practise it
 
 **Practice:** Explain each line of the output aloud. Then write a `Timer` class with a `start` method that calls
