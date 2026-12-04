@@ -203,6 +203,43 @@ True False
 - **Fourth line:** `FrozenInstanceError` is a subclass of `AttributeError`.
 - **Sixth line:** `Base.save` ran once, after both mixins, because each `super()` followed the MRO.
 
+## Interview questions
+
+These answers were run on CPython 3.15.2.
+
+**Q: A class has `count = 0`. After `a.count += 1`, what are `a.count`, `b.count` and `Counter.count`?**
+`1`, `0` and `0`. `a.count += 1` reads the class attribute, then **assigns** the result on the instance, creating
+an instance attribute that shadows the class one (`"count" in vars(a)` is `True`). To change shared state, assign
+`Counter.count += 1` or `type(self).count += 1`.
+
+**Q: How can a base class register every subclass automatically?**
+With `__init_subclass__`, which runs when a subclass is created. Class keyword arguments are passed to it, so
+`class Csv(Plugin, name="csv")` let `Plugin` build `{'csv': <class 'Csv'>, 'json': <class 'Json'>}` with no
+decorator or metaclass. Call `super().__init_subclass__(**kw)` so it stays cooperative.
+
+**Q: What's the difference between `__getattr__` and `__getattribute__`?**
+`__getattribute__` runs on **every** attribute access; `__getattr__` runs only when normal lookup fails. A class
+defining `__getattr__` returned its real attribute `1` for `l.real` and `computed missing` for `l.missing`.
+Override `__getattr__` for fallbacks and proxies; overriding `__getattribute__` is easy to get wrong, because any
+`self.x` inside it recurses.
+
+**Q: Is a dataclass `Point(1, 2)` equal to a subclass instance `Point3(1, 2)`?**
+No, it's `False`. The generated `__eq__` compares fields only when both objects have exactly the same class;
+otherwise it returns `NotImplemented` (`Point(1, 2).__eq__(Point3(1, 2))` showed this), and Python falls back to
+identity. This avoids the asymmetric-equality bugs of `isinstance` checks.
+
+**Q: Why write an alternative constructor as a `classmethod` rather than a `staticmethod`?**
+A `classmethod` receives the class it was called on, so `cls(...)` builds the right type:
+`Fee.from_rupees(2.5)` returned a `Fee`. The `staticmethod` version hard-codes `Money(...)` and returned a `Money`,
+even when called on `Fee`.
+
+**Q: Why is `s.f is s.f` false?**
+Each access to a method on an instance creates a new **bound method** object, which pairs the function with `s`
+(`s.f.__self__ is s`). They compare equal (`s.f == s.f` is `True`), but they aren't the same object, while the
+plain function `S.f` is. It matters when you register a bound method as a callback and later try to remove it by
+identity. A bound method added to a `WeakSet` vanished at once (`len` was `0`), because nothing else held it; use
+`weakref.WeakMethod` for weak callbacks.
+
 ## Practise it
 
 **Practice:** Write a `Money` frozen dataclass with `amount` (a `Decimal`) and `currency`, an `__add__` that
