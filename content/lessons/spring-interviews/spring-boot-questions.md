@@ -8,7 +8,7 @@ notes and migration guide:
 | Area | Spring Boot 4 |
 |---|---|
 | Platform | Spring Framework 7, Jakarta EE 11 (Servlet 6.1), Java 17 or later; Boot 4.2 uses Framework 7.1 |
-| Modules | The auto-configure jar is split into focused modules, and starters match them: `spring-boot-starter-webmvc` replaces `spring-boot-starter-web`, and `spring-boot-starter-aop` became `spring-boot-starter-aspectj` |
+| Modules | The auto-configure jar is split into focused modules, and starters match them: `spring-boot-starter-webmvc` replaces `spring-boot-starter-web` (still published in 4.2, but deprecated), and `spring-boot-starter-aop` became `spring-boot-starter-aspectj` |
 | Tests | Each starter has a `-test` companion, such as `spring-boot-starter-webmvc-test`; `@MockBean` and `@SpyBean` are removed in favour of `@MockitoBean` and `@MockitoSpyBean` |
 | JSON | Jackson 3 (packages under `tools.jackson`) is preferred; Jackson 2 support is deprecated |
 | Null safety | JSpecify nullability annotations across the Boot and Framework APIs |
