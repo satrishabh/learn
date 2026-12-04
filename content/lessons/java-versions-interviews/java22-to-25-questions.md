@@ -50,7 +50,7 @@ An unnamed variable or pattern (Java 22, JEP 456): a variable you must declare b
 A custom intermediate operation (Java 24, JEP 485), applied with `stream.gather(...)`, the way `collect` applies a custom terminal operation. `Gatherers` provides `windowFixed`, `windowSliding`, `fold`, `scan` and `mapConcurrent`.
 
 **Q: What does `import module java.base;` do?**
-It imports, on demand, all public top-level types in every package the module exports (Java 25, JEP 511). For `java.base`, that is 54 packages in one line. A single-type import still wins over a module import if two modules export the same simple name.
+It imports, on demand, all public top-level types in every package the module exports (Java 25, JEP 511). For `java.base` in JDK 25, that is 58 packages in one line (54 in JDK 21, before the Class-File API's four `java.lang.classfile` packages). If two imported modules export the same simple name, such as `List` from `java.base` and `java.desktop`, using it is ambiguous, and an ordinary import settles it: both `import java.util.List;` and `import java.util.*;` win over module imports.
 
 ## Beginner questions
 
