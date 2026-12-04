@@ -170,6 +170,45 @@ Returning `&point{}` forces a heap allocation; returning the struct by value doe
 several times, while `make` with the final capacity allocates once. `+=` allocates a new string for almost every
 part. The exact numbers depend on the Go version and the compiler's choices, which is why you measure them.
 
+## Interview questions
+
+These answers were run with go1.27.4 on windows/amd64, with 12 logical CPUs.
+
+**Q: What do `GOGC` and `GOMEMLIMIT` change in practice?**
+A program that allocated 200,000 buffers of 4 KiB, keeping about 4 MiB live, ran 140 GC cycles with the default
+`GOGC=100`, and the heap took 79 MiB from the OS. `GOGC=400` ran 45 cycles and took 143 MiB. `GOGC=off` ran none
+and took 783 MiB. `GOGC=off GOMEMLIMIT=64MiB` ran only 14 cycles and stayed at 59 MiB: the GC ran only as the limit
+came near. You trade CPU for memory; measure both before you change them.
+
+**Q: How do you watch the GC without a profiler?**
+Run with `GODEBUG=gctrace=1`. Each cycle prints a line such as `gc 1 @0.001s 2%: ... 3->4->0 MB, 4 MB goal, 0 MB
+stacks, 0 MB globals, 12 P`: the cycle number, the time since start, the share of CPU spent in GC so far, the heap
+size at the start and end of the cycle and the live heap after it, the next target, and the number of Ps. A
+percentage that keeps rising, or a live heap that only grows, is where to start.
+
+**Q: Does looking up `m[string(b)]` with a `[]byte` key allocate?**
+No: the compiler recognises the conversion inside a map index and doesn't copy, so it measured `0` allocations with
+a 36-byte key. Converting first, `k := string(b); m[k]`, measured `1`. The same optimisation applies to comparisons
+such as `string(b) == "x"` and to `for range []byte(s)`, so you rarely need `unsafe` to avoid these copies.
+
+**Q: Does storing an `int` in an `any` allocate?**
+Sometimes. With values known only at run time, `any(7)` measured `0` allocations, `any(70000)` measured `1`, and a
+one-byte string measured `1`. The runtime keeps a table of the values 0 to 255 (`staticuint64s` in the runtime
+source) and points the interface at it; bigger values are copied to the heap. Beware a measurement where the value
+is a constant: the compiler can then avoid the allocation entirely, which hides the cost you meant to measure.
+
+**Q: Can a goroutine in a tight loop with no function calls block the others?**
+Not since Go 1.14. With `GOMAXPROCS(1)` and a goroutine spinning in `for {}`, `main` still woke from a 10 ms sleep
+and printed, because the runtime preempts the loop asynchronously. With `GODEBUG=asyncpreemptoff=1`, the same
+program never printed and was killed by a 5-second timeout. That's why old advice to add `runtime.Gosched()` to
+hot loops is no longer needed.
+
+**Q: Is `runtime.NumGoroutine` or a heap profile the better first check for a memory leak?**
+Check both, because they point at different leaks. Leaked goroutines show as a goroutine count that keeps rising,
+and each one holds at least its stack (8 KiB each on this machine, see step 6) plus everything it references. A
+growing cache shows in the heap profile's `inuse_space` instead. Comparing two profiles taken minutes apart with
+`go tool pprof -diff_base old.pb.gz new.pb.gz` shows what changed between them.
+
 ## Practise it
 
 **Practice:** Take a function from your own code that builds a response. Write a benchmark with `b.Loop` and
