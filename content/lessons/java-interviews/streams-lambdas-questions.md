@@ -48,7 +48,9 @@ constructor (`ArrayList::new`).
   state. They hurt with small inputs, blocking I/O (which starves the shared pool), shared mutable state, or
   order-dependent operations. Measure before using them.
 - **Side effects:** `forEach` that adds to an outside list, or `peek` used for logic, makes the result depend on
-  laziness and ordering. Collect instead.
+  laziness and ordering. Collect instead. A sharp example: since Java 9, `count()` may skip the pipeline when it
+  can compute the size from the source, so `List.of(1, 2, 3).stream().peek(System.out::println).count()` returns
+  3 and prints nothing. Add a `filter` and the elements flow again. The `Stream.count` Javadoc allows this.
 
 ## `Optional`
 
