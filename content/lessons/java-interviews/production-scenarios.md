@@ -33,7 +33,8 @@ tools.
 - If it's application code: find the hottest threads with `top -H -p <pid>`, convert their thread ids to hex,
   and match them to `nid=0x...` in a thread dump. Take three dumps a few seconds apart: a thread in the same
   stack every time is your loop. A JFR recording gives the same answer with less guesswork.
-- Typical causes: an infinite loop, often over a `HashMap` corrupted by concurrent writes in old Java versions; a
+- Typical causes: an infinite loop, for example over a `HashMap` corrupted by concurrent writes (Java 8 removed
+  the classic resize loop, but `HashMap` is still not thread-safe; use `ConcurrentHashMap`); a
   catastrophic regular expression; an inefficient algorithm meeting a larger input; a retry storm.
 
 ## Scenario 2: memory grows until `OutOfMemoryError`
@@ -65,7 +66,9 @@ same thing, such as a full bounded queue or an exhausted pool.
 ## Scenario 5: slow after every deploy
 
 The first minutes after start-up are slow because of class loading and JIT warm-up. Options: warm-up traffic
-before the instance joins the load balancer (readiness probes), class data sharing (CDS) for start-up time, and
+before the instance joins the load balancer (readiness probes), class data sharing (CDS) for start-up time, or
+on Java 25 the AOT cache from a training run (`-XX:AOTCacheOutput=app.aot`, JEPs 483, 514 and 515), which also
+stores method profiles so hot code is compiled sooner, and
 enough CPU during start-up, since the JIT competes with requests for it.
 
 ## Worked example: detect a deadlock from inside the JVM
