@@ -2947,6 +2947,39 @@
     ]
   },
   {
+    "id": "tf-validate-and-test",
+    "category": "Cloud & DevOps",
+    "title": "Reject bad module inputs, and prove it with tests",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "terraform",
+    "prompt": "A shared logs-bucket module takes `env`, `bucket_name` and `retention_days` (default 7). Last month someone deployed production with 7-day retention, and an audit needed 30 days of logs. Add rules that stop bad inputs at plan time, and write `terraform test` runs that prove each rule works.",
+    "constraints": [
+      "Production must keep logs for at least 30 days; other environments may keep fewer.",
+      "Bucket names: 3 to 63 lowercase letters, digits or hyphens, starting and ending with a letter or digit.",
+      "The tests must run with `command = plan`, so they create nothing."
+    ],
+    "hints": [
+      "Can a validation rule on `retention_days` look at `var.env`? From which Terraform version?",
+      "How does a test say \"this run should fail, and that's a pass\"?"
+    ],
+    "criteria": [
+      "I wrote a validation block for each rule, with an error message that tells the caller how to fix it.",
+      "I put the 30-day rule on `retention_days` and referred to `var.env` (allowed since Terraform 1.9).",
+      "I tested the happy path with an assert on an output.",
+      "I tested each rule with `expect_failures`, and a passing case right at the boundary (30 days).",
+      "I ran `terraform test` and `terraform fmt -check`, and explained what happens if `expect_failures` is removed."
+    ],
+    "outline": [
+      "`env`: `contains([\"dev\", \"staging\", \"prod\"], var.env)`.",
+      "`bucket_name`: `can(regex(\"^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$\", var.bucket_name))`; `can` turns a non-match into false instead of an error.",
+      "`retention_days`: `var.env != \"prod\" || var.retention_days >= 30`. Validation rules could refer only to their own variable until Terraform 1.9, which allowed other variables and objects.",
+      "Tests: a file-level `variables` block with valid dev values; a run asserting `output.lifecycle_rule.expire_after_days == 7`; a prod run without `retention_days` with `expect_failures = [var.retention_days]`; a prod run with 30 that must pass; and a run with `Lessons_Logs` and `expect_failures = [var.bucket_name]`.",
+      "On Terraform 1.17.3 this prints four `pass` lines and `Success! 4 passed, 0 failed.` Without `expect_failures`, the failing validation fails the run, even though the rule worked.",
+      "Run the tests in CI on every module change, before any `apply`."
+    ]
+  },
+  {
     "id": "vm-rebuild-as-code",
     "category": "Cloud & DevOps",
     "title": "Rebuild a hand-built server as code",
