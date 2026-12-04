@@ -1343,10 +1343,10 @@
     {
       "question": "Which statement about threads in Node.js is accurate?",
       "options": [
-        "Your JavaScript runs on one main thread, while libuv uses a thread pool for work such as most fs calls",
+        "JavaScript runs on one main thread; libuv's pool handles work such as most fs calls",
         "Every incoming HTTP request gets its own operating system thread",
-        "Node.js cannot use more than one CPU core in any way",
-        "Network sockets are read by the libuv thread pool"
+        "Node.js can't use more than one CPU core, even with worker_threads",
+        "Network sockets are read by threads in the libuv thread pool"
       ],
       "answer": 0,
       "explain": "Your code runs on one thread with one event loop. The thread pool handles fs, dns.lookup and some crypto and zlib work; sockets use the operating system's non-blocking I/O."
@@ -1459,9 +1459,9 @@
     {
       "question": "What does Node.js 24 do by default when a promise rejects and no handler is attached?",
       "options": [
-        "Ignores it silently",
-        "Prints a warning and keeps running",
-        "Retries the operation",
+        "Ignores the rejection silently and keeps running",
+        "Prints an unhandled rejection warning and keeps running",
+        "Retries the rejected operation once before giving up",
         "Raises it as an uncaught exception, which ends the process unless handled"
       ],
       "answer": 3,
@@ -1483,10 +1483,10 @@
     {
       "question": "What does `satisfies` do that a type annotation does not?",
       "options": [
-        "It validates the value at run time",
-        "It turns off type checking for the value",
+        "It validates the value against the type at run time",
+        "It turns off type checking for that value, like `as any`",
         "It checks the value against the type but keeps the narrower inferred type",
-        "It converts the value to the target type"
+        "It converts the value to the target type, like a cast"
       ],
       "answer": 2,
       "explain": "An annotation widens the variable to the declared type. satisfies only checks, so literal keys and values stay precise."
@@ -1529,10 +1529,10 @@
     {
       "question": "Why use `npm ci` instead of `npm install` in a CI pipeline?",
       "options": [
-        "It installs the newest versions allowed by package.json",
-        "It installs exactly what package-lock.json records and fails if it doesn't match package.json",
-        "It skips devDependencies",
-        "It doesn't need a lockfile"
+        "It upgrades every package to the newest version package.json allows",
+        "It installs exactly the lockfile's versions and fails if it doesn't match package.json",
+        "It skips devDependencies, so builds in CI install less and run faster",
+        "It works without any lockfile, resolving every version from scratch"
       ],
       "answer": 1,
       "explain": "npm ci gives reproducible installs from the lockfile, removes any existing node_modules first, and never rewrites the lockfile."
@@ -1553,10 +1553,10 @@
     {
       "question": "Why does a Map make an O(1) LRU cache easy in JavaScript?",
       "options": [
-        "Map iterates in insertion order, so deleting and re-setting a key moves it to the end, and the first key is the oldest",
-        "Map keeps its keys sorted",
-        "Map evicts old entries automatically",
-        "Map is backed by an array, so the first index is always the oldest"
+        "Map keeps insertion order, so re-setting a key moves it last and the first key is oldest",
+        "Map keeps its keys sorted, so the oldest key is always the smallest",
+        "Map evicts its oldest entries automatically once it reaches a size",
+        "Map is backed by an array, so index 0 always holds the oldest entry"
       ],
       "answer": 0,
       "explain": "Insertion order plus O(1) delete and set gives the recency list that other languages build with a linked list."
@@ -1612,10 +1612,10 @@
     {
       "question": "In the Koa-style example, why is the request logger first in the middleware chain?",
       "options": [
-        "So that its code after `await next()` runs last and sees the final status, including errors the error handler turned into responses",
-        "Because the first middleware runs fastest",
-        "Because the error handler must always be last",
-        "Order does not matter in a middleware chain"
+        "Its code after `await next()` runs last, so it sees the final status, even for handled errors",
+        "Because the first middleware in a Koa chain runs fastest, before routing",
+        "Because the error handler has to be the last middleware in every chain",
+        "Order doesn't matter, since every middleware sees the same final response"
       ],
       "answer": 0,
       "explain": "In the onion model, the outermost middleware finishes last. If the logger were inside the error handler, thrown errors would skip the rest of the logger."
@@ -1623,10 +1623,10 @@
     {
       "question": "What should a service do first when it receives SIGTERM during a deploy?",
       "options": [
-        "Call process.exit(0) immediately",
-        "Ignore it and wait for SIGKILL",
-        "Stop taking new traffic (fail readiness, server.close()) and let in-flight requests finish",
-        "Restart itself"
+        "Call process.exit(0) at once so the new version starts sooner",
+        "Ignore it and keep serving until the platform sends SIGKILL",
+        "Fail readiness, call server.close(), and let in-flight requests finish",
+        "Restart itself in place so the deploy never sees it go down"
       ],
       "answer": 2,
       "explain": "Graceful shutdown stops new work, finishes current requests, closes pools and exits, with a hard timeout in case something hangs."
@@ -1634,10 +1634,10 @@
     {
       "question": "A handler hits an unexpected database error. What should the client receive?",
       "options": [
-        "A 500 with the stack trace, to help debugging",
+        "A 500 with the stack trace, so the client can debug it",
         "A 500 with a generic message, while the full error is logged on the server",
-        "A 200 with an empty body",
-        "A 400, because the request failed"
+        "A 200 with an empty body, so the client doesn't crash",
+        "A 400, because the request as a whole has failed"
       ],
       "answer": 1,
       "explain": "Internal details help attackers and confuse clients. Log the detail with a request ID and return a generic 500."
@@ -1648,9 +1648,9 @@
       "question": "In the scoring rubric, what earns an answer the top score of 3?",
       "options": [
         "Correct, with the mechanism, a trade-off or trap, and when you'd use it",
-        "A correct one-sentence definition",
-        "Mentioning as many APIs as possible",
-        "Answering in under ten seconds"
+        "A correct one-sentence definition, given without hesitation",
+        "Mentioning as many related APIs as possible in the time",
+        "Answering correctly in under ten seconds, with no detail"
       ],
       "answer": 0,
       "explain": "A 1 is a correct definition; 2 adds an example or mechanism; 3 adds the trade-off and when to use it."
