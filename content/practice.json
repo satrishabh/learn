@@ -2878,6 +2878,38 @@
     ]
   },
   {
+    "id": "sql-report-history-changed",
+    "category": "SQL",
+    "title": "A revenue report that rewrites history",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "databases-sql",
+    "prompt": "The finance dashboard joins `sales (course_id, sold_on, amount)` to `course (course_id, category)` and shows revenue by month and category. On 15 November course 1 moved from Data to AI, and the analytics team ran `UPDATE course SET category = 'AI' WHERE course_id = 1`. October's already-reported Data revenue dropped from 70 to 30 overnight. A first fix added versioned rows with `valid_from` and `valid_to`, and joined with `sold_on BETWEEN valid_from AND valid_to`; total revenue then came out higher than the sales table's. Explain both problems and write the dimension, the change and the queries correctly.",
+    "constraints": [
+      "Sales: course 1 sold 40 on 10 October, 15 November and 20 November; course 2 sold 30 on 12 October and 18 November.",
+      "Finance needs \"as was\" revenue (the category at the time of the sale), and product wants \"as is\" revenue (today's category).",
+      "Each course must have exactly one current version."
+    ],
+    "hints": [
+      "Which category does an October sale of course 1 join to after the UPDATE?",
+      "On 15 November, which versions does `BETWEEN` match, given that the old version's valid_to is also 15 November?"
+    ],
+    "criteria": [
+      "I explained that overwriting the category (SCD Type 1) re-labels past sales, so reported numbers change.",
+      "I modelled the course as SCD Type 2: a surrogate key, the natural course_id, valid_from, valid_to and is_current.",
+      "I closed the old version and inserted the new one, and used a half-open range (`>= valid_from AND < valid_to`) to pick one version per sale.",
+      "I wrote both the \"as was\" query (via the version on the fact) and the \"as is\" query (via the current row of the same course_id).",
+      "I enforced one current version per course and checked that fact totals match the source."
+    ],
+    "outline": [
+      "Type 1: after the UPDATE, October sales of course 1 join to AI. On PostgreSQL 19.0 (PGlite 0.6.1), October changed from Data 70 to AI 40 and Data 30.",
+      "Type 2: `dim_course (course_key INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, course_id INT NOT NULL, category TEXT NOT NULL, valid_from DATE NOT NULL, valid_to DATE NOT NULL DEFAULT '9999-12-31', is_current BOOLEAN NOT NULL DEFAULT TRUE)`. For the move: `UPDATE ... SET valid_to = '2026-11-15', is_current = FALSE WHERE course_id = 1 AND is_current`, then insert the AI version with `valid_from = '2026-11-15'`, both in one transaction.",
+      "`BETWEEN` is inclusive at both ends, so the 15 November sale matches both versions. The run gave 6 rows and 220 for 5 sales worth 180; with `sold_on >= valid_from AND sold_on < valid_to` it gave 5 rows and 180.",
+      "Load facts with the course_key valid on the sale date. As was: group by the fact's version, giving October Data 70, November AI 80 and Data 30. As is: join to the row with the same course_id and is_current, giving AI 120 and Data 60.",
+      "Guard it: `CREATE UNIQUE INDEX ON dim_course (course_id) WHERE is_current` rejected a second current row in the test. After each load, compare fact row counts and sums with the source."
+    ]
+  },
+  {
     "id": "databricks-idempotent-silver",
     "category": "SQL",
     "title": "Remove duplicates from a Silver table",
