@@ -9864,9 +9864,9 @@
     {
       "question": "What does a Java AI engineer mostly build?",
       "options": [
-        "New foundation models trained from scratch",
-        "GPU drivers for inference servers",
-        "Only front-end chat widgets",
+        "New foundation models, trained from scratch on GPU clusters",
+        "GPU drivers and kernels for the inference servers",
+        "Front-end chat widgets that call the model from the browser",
         "The services around models: retrieval, orchestration, evaluation and guardrails"
       ],
       "answer": 3,
@@ -9899,10 +9899,10 @@
     {
       "question": "What is the status of structured concurrency as of December 2026?",
       "options": [
-        "Final since Java 21",
+        "Final since Java 21, when virtual threads were finalised too",
         "A preview API through JDK 27, with JEP 543 making it final in JDK 28",
-        "Removed from the JDK",
-        "Final in JDK 25 as part of the LTS"
+        "Removed from the JDK after the scoped values redesign",
+        "Final in JDK 25, as part of that LTS release"
       ],
       "answer": 1,
       "explain": "It previewed from JDK 21 to 27 (JEP 533 in 27). JEP 543, already integrated for JDK 28 (due in March 2027), finalises it without further change."
@@ -9922,9 +9922,9 @@
       "question": "Thousands of virtual threads call a model provider that allows 100 concurrent requests. How do you respect the limit?",
       "options": [
         "Guard the call with a Semaphore of 100 permits, or a client pool of that size",
-        "Put the virtual threads in a fixed pool of 100",
-        "Call Thread.yield() before each request",
-        "Use parallel streams instead"
+        "Set the virtual-thread carrier pool's parallelism to 100",
+        "Call Thread.yield() before each request to slow the threads down",
+        "Raise the HTTP client's timeout so extra requests wait their turn"
       ],
       "answer": 0,
       "explain": "Virtual threads are cheap and shouldn't be pooled; limit the scarce resource itself, with a timeout."
@@ -9946,9 +9946,9 @@
       "question": "Why fuse keyword and vector results with Reciprocal Rank Fusion rather than adding their scores?",
       "options": [
         "The scores are on different, incomparable scales, and RRF uses only ranks",
-        "RRF is the only method Spring AI supports",
-        "Adding scores is slower",
-        "RRF removes the need for a vector index"
+        "RRF is the only fusion method Spring AI's retrievers support",
+        "Adding scores is slower, because every document needs both scores",
+        "RRF removes the need to build a vector index at all"
       ],
       "answer": 0,
       "explain": "BM25 scores are unbounded and corpus-dependent; cosine similarity is bounded. Rank fusion needs no tuning."
@@ -9969,10 +9969,10 @@
     {
       "question": "Why does the capstone put the model behind its own AnswerModel interface?",
       "options": [
-        "Spring requires an interface for every bean",
-        "To make the model run faster",
-        "Because ChatClient can't be injected",
-        "So that tests can use a deterministic fake and the provider can change in one class"
+        "Spring requires an interface for every bean it injects",
+        "An interface makes the model's calls run faster at run time",
+        "Because ChatClient can't be injected into a service class",
+        "So tests can use a deterministic fake, and the provider changes in one class"
       ],
       "answer": 3,
       "explain": "A port in your own types keeps retrieval and guardrails testable without a network, and isolates the provider."
@@ -10005,9 +10005,9 @@
       "question": "In the rubric, what happens to a round with a correctness score of 1 and a high average?",
       "options": [
         "It is no hire, because a confident wrong mechanism outweighs good delivery",
-        "It counts as hire, because the average is high",
-        "It is ignored",
-        "It counts as strong hire if structure scored 4"
+        "It counts as hire, because the average across scores is high",
+        "It is ignored, and the round is scored again later",
+        "It counts as strong hire if the structure score was 4"
       ],
       "answer": 0,
       "explain": "A wrong mechanism is the strongest negative signal, whatever the other dimensions say."
@@ -10015,10 +10015,10 @@
     {
       "question": "A round's structure score is low but correctness and depth are good. What should the next week contain?",
       "options": [
-        "More reading on the topic",
+        "More reading on the topic, since depth comes first",
         "Answering ten questions aloud, recorded, to practise structure",
-        "Nothing; structure doesn't matter",
-        "A new capstone"
+        "Nothing; structure doesn't count when the content is right",
+        "A new capstone project to show more breadth"
       ],
       "answer": 1,
       "explain": "Low structure is a delivery problem, fixed by practice. Low correctness or depth needs study."
@@ -10026,9 +10026,9 @@
     {
       "question": "When should you re-run the full mock loop after building the two-week plan?",
       "options": [
-        "The next morning",
-        "Only after the real interview",
-        "Every day for two weeks",
+        "The next morning, while the feedback is still fresh",
+        "Only after the real interview, to compare the two",
+        "Every day for two weeks, to build the habit",
         "After re-running the two weakest rounds on day 14"
       ],
       "answer": 3,
