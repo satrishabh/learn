@@ -139,3 +139,4 @@ one prevention step. Practise answering "What would you do differently?"
 - [Implementing SLOs (Google SRE workbook)](https://sre.google/workbook/implementing-slos/)
 - [Managing incidents (Google SRE book)](https://sre.google/sre-book/managing-incidents/)
 - [Postmortem culture: learning from failure (Google SRE book)](https://sre.google/sre-book/postmortem-culture/)
+- [Alerting on SLOs: burn rates and multiwindow alerts (Google SRE workbook)](https://sre.google/workbook/alerting-on-slos/)

@@ -135,3 +135,5 @@ summary. Afterwards, list the decisions you made and check that each one points 
 ## References
 - [Architectural decision records](https://adr.github.io/)
 - [Reliability pillar (AWS Well-Architected Framework)](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html)
+- [RFC 9110: redirection status codes (301, 302, 307, 308)](https://www.rfc-editor.org/rfc/rfc9110#section-15.4)
+- [Michael Nygard: documenting architecture decisions](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions)
