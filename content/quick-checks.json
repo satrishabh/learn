@@ -7095,10 +7095,10 @@
     {
       "question": "You set a lesson's `level` to `'BEGINNER'`. Why does `tsc` report an error?",
       "options": [
-        "String properties must be written in lower case",
-        "`Level` is a union of three allowed strings, and `'BEGINNER'` is not one of them",
-        "`level` is optional, so it cannot be set",
-        "`'BEGINNER'` is a reserved word in TypeScript"
+        "String properties must be written in lower case in TypeScript",
+        "`Level` is a union of three allowed strings, and `'BEGINNER'` isn't one",
+        "`level` is optional, so it can't be set after creation",
+        "`'BEGINNER'` is a reserved word in TypeScript's type system"
       ],
       "answer": 1,
       "explain": "A union of string literals lists the allowed values, so a typo or unknown value becomes a compile error."
@@ -7106,10 +7106,10 @@
     {
       "question": "You delete the `if (lesson)` check before `describe({ ...lesson, ...patch })`. Why does `tsc` reject the call?",
       "options": [
-        "`first` returns `any`, which `describe` does not accept",
-        "`patch` is `Partial`, so it cannot be spread",
-        "Spreading an object is not allowed in strict mode",
-        "`first` returns `Lesson | undefined`, and strict null checks catch the possible `undefined`"
+        "`first` returns `any`, which `describe` doesn't accept",
+        "`patch` is a `Partial`, so TypeScript won't let it be spread",
+        "Spreading objects isn't allowed when strict mode is on",
+        "`first` returns `Lesson | undefined`, and strict null checks catch it"
       ],
       "answer": 3,
       "explain": "`strictNullChecks` makes `undefined` a separate type. The `if` narrows `lesson` to `Lesson`."
@@ -7130,10 +7130,10 @@
     {
       "question": "Why is storing the current user in a `LessonsService` field a bug?",
       "options": [
-        "Service fields are cleared after each request",
+        "Service fields are cleared after each request, so it's lost",
         "Providers are singletons by default, so every request shares that field",
-        "Nest forbids fields on `@Injectable()` classes",
-        "The field is not serialised to JSON"
+        "Nest forbids instance fields on `@Injectable()` classes",
+        "The field isn't serialised to JSON in the response"
       ],
       "answer": 1,
       "explain": "One instance serves all requests, so per-request data in a field leaks between users."
@@ -7141,10 +7141,10 @@
     {
       "question": "What does `curl localhost:3000/lessons/abc` return?",
       "options": [
-        "`404`, because no lesson has the id `abc`",
-        "`500`, because `find` receives `NaN`",
+        "`404`, because no lesson in the store has the id `abc`",
+        "`500`, because `find` receives `NaN` and throws",
         "`400`, because `ParseIntPipe` rejects it before the method runs",
-        "`200` with an empty body"
+        "`200` with an empty body, since nothing matched"
       ],
       "answer": 2,
       "explain": "Pipes run at the edge; `ParseIntPipe` turns `id` into a number or answers `400 Bad Request`."
@@ -7270,10 +7270,10 @@
     {
       "question": "Why should a BullMQ processor be safe to run twice for the same job?",
       "options": [
-        "BullMQ always runs every job twice",
+        "BullMQ always runs every job twice to confirm the result",
         "A worker can crash after the work but before the job is marked done",
-        "Redis duplicates jobs when it is full",
-        "Two queues with the same name share their jobs"
+        "Redis duplicates jobs whenever it runs out of memory",
+        "Two queues with the same name share and repeat their jobs"
       ],
       "answer": 1,
       "explain": "If the worker dies between doing the work and completing the job, the job runs again, so the processor must be idempotent."
@@ -8065,9 +8065,9 @@
       "question": "A queue delivers at least once. What must the consumer be?",
       "options": [
         "Idempotent, so a repeated message has no extra effect",
-        "Single-threaded",
-        "Faster than the producer",
-        "Stateless with no database"
+        "Single-threaded, so messages are handled one at a time",
+        "Faster than the producer, so no message is redelivered",
+        "Stateless, with no database writes of its own"
       ],
       "answer": 0,
       "explain": "At-least-once delivery can repeat messages, so processing must tolerate repeats."
@@ -8075,10 +8075,10 @@
     {
       "question": "What does the transactional outbox pattern fix?",
       "options": [
-        "Cache stampedes",
-        "Slow database queries",
-        "Losing or inventing events when a database write and a broker publish aren't atomic",
-        "Hot partitions"
+        "Cache stampedes when a popular key expires everywhere at once",
+        "Slow database queries under heavy write load",
+        "Lost or phantom events when a DB write and a publish aren't atomic",
+        "Hot partitions when one key gets most of the traffic"
       ],
       "answer": 2,
       "explain": "The event is written in the same transaction as the business change, and a relay publishes it afterwards."
@@ -8099,10 +8099,10 @@
     {
       "question": "What does the C in CAP mean?",
       "options": [
-        "Transactions keep the database's invariants",
-        "Data is compressed",
+        "Transactions keep the database's invariants, as in ACID",
+        "Data is compressed consistently across every replica",
         "Linearizability: every read sees the latest write, as if there were one copy",
-        "Every node is always reachable"
+        "Every node stays reachable to clients, even during a partition"
       ],
       "answer": 2,
       "explain": "CAP consistency is linearizability. ACID consistency is a different idea."
@@ -8123,10 +8123,10 @@
     {
       "question": "In the design, what prevents two fans from holding the same seat?",
       "options": [
-        "A 1-second cache on the seat map",
-        "The CDN",
-        "Asking fans to refresh",
-        "A conditional UPDATE that only takes seats that are available or whose hold has expired, checked by row count"
+        "A 1-second cache on the seat map, so both fans see the same state",
+        "The CDN, which serves one fan's request before the other's",
+        "Asking fans to refresh before they confirm their seat",
+        "A conditional UPDATE that only takes free or expired-hold seats, checked by row count"
       ],
       "answer": 3,
       "explain": "The conditional update runs on the primary; a concurrent update re-checks the WHERE clause and skips a seat that is already held."
@@ -8134,10 +8134,10 @@
     {
       "question": "Why is the waiting room the key part of the on-sale design?",
       "options": [
-        "It stores the tickets",
-        "It turns about 200,000 chaotic requests per second into a few hundred controlled ones",
-        "It replaces the database",
-        "It makes payments faster"
+        "It stores the tickets, so the database isn't needed at sale time",
+        "It turns ~200,000 requests a second into a few hundred controlled ones",
+        "It replaces the database for seat holds during the sale",
+        "It makes payments faster by batching card authorisations"
       ],
       "answer": 1,
       "explain": "Admitting fans at a fixed rate keeps seat-map loads and hold attempts in the hundreds per second."
