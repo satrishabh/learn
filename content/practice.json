@@ -3143,6 +3143,38 @@
     ]
   },
   {
+    "id": "vm-stopped-still-billed",
+    "category": "Cloud & DevOps",
+    "title": "Stopped VMs that still cost money",
+    "difficulty": "Beginner",
+    "minutes": 15,
+    "topic": "virtual-machines",
+    "prompt": "To save money over a two-week holiday, the team stopped every dev VM. On Azure they ran sudo shutdown -h now inside each VM. On AWS they stopped three EC2 instances, each with an Elastic IP and a data volume attached after launch. The bill barely fell, and two instances someone terminated last month still show storage charges. Explain where the money is going and what you would change.",
+    "constraints": [
+      "The dev VMs must start again, with the same data, after the holiday.",
+      "Anything you delete must be backed up first or confirmed as unneeded.",
+      "Give the commands you would run, not just the console clicks."
+    ],
+    "hints": [
+      "On Azure, what is the difference between Stopped and Stopped (deallocated)?",
+      "On AWS, what keeps billing while an instance is stopped, and what happens to a volume when its instance is terminated?"
+    ],
+    "criteria": [
+      "I explained that an Azure VM shut down from inside the OS stays allocated and is still billed for compute, and deallocated it.",
+      "I said that disks and some networking resources keep charging even when a VM is deallocated or stopped.",
+      "I said that a stopped EC2 instance has no instance charges but still pays for its EBS volumes and Elastic IPs.",
+      "I found volumes left behind by terminated instances and snapshotted or deleted them.",
+      "I changed how VMs are stopped and created, so the same leak doesn't come back."
+    ],
+    "outline": [
+      "Azure: list power states with az vm list -d --query \"[].{name:name, power:powerState}\" -o table. A VM shut down from inside the OS shows VM stopped and is still billed for compute; az vm deallocate takes it to VM deallocated, which isn't. Its disks and networking resources keep charging.",
+      "AWS: a stopped instance has no instance or data transfer charges, but its EBS volumes are billed. Elastic IPs are charged while the instance is stopped, and every public IPv4 address costs $0.005 an hour whether in use or idle. Three addresses for a 30-day month is 3 x 720 x $0.005 = $10.80.",
+      "Before stopping, copy anything on instance store volumes: stopping erases them. The auto-assigned public IPv4 address also changes on start, so anything that relies on it needs an Elastic IP or DNS.",
+      "Orphaned volumes: volumes attached after launch default to DeleteOnTermination false, so they survive termination and keep billing. List them with aws ec2 describe-volumes --filters Name=status,Values=available, snapshot what you need, then delete them.",
+      "Prevent it: stop dev VMs with a scheduled job that runs az vm deallocate on Azure and stops instances on AWS, release Elastic IPs nobody needs, set DeleteOnTermination in launch templates, and add a budget alert."
+    ]
+  },
+  {
     "id": "docker-leaked-build-token",
     "category": "Cloud & DevOps",
     "title": "Remove a secret baked into an image",
