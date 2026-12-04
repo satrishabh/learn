@@ -6629,7 +6629,7 @@
     {
       "question": "Why does the example read the map with `n, ok := stars[t]` instead of just `stars[t]`?",
       "options": [
-        "Reading a missing key panics unless you use the `ok` form",
+        "Reading a missing key always panics at run time unless you use the `ok` form",
         "The `ok` form is faster for maps that have string keys",
         "`range` loops need two values from every map read",
         "A missing key returns `0`, so `ok` tells a missing key from a real `0`"
@@ -6652,8 +6652,8 @@
       "question": "Why is a Go program easy to ship in a small container image?",
       "options": [
         "`go build` makes one executable that needs no runtime on the target",
-        "It needs the Go runtime installed on the target machine",
-        "`go build` produces bytecode that any platform can run",
+        "It needs the Go runtime installed on the target machine to start",
+        "`go build` produces bytecode that the target's Go VM runs on any platform",
         "`go.sum` bundles the dependencies next to the binary"
       ],
       "answer": 0,
@@ -6701,8 +6701,8 @@
       "options": [
         "So `for r := range results` ends after every worker has sent its result",
         "So the workers can start before `main` reaches the loop",
-        "To cancel the context once all tasks finish",
-        "To turn `results` into a buffered channel"
+        "To cancel the context once all the tasks have finished their work",
+        "To turn `results` into a buffered channel so that no worker ever blocks"
       ],
       "answer": 0,
       "explain": "A `range` over a channel ends only after the channel is closed, and it must be closed only once every sender is done."
@@ -6710,9 +6710,9 @@
     {
       "question": "Why do tasks 5 and 6 report errors instead of results?",
       "options": [
-        "The channel is unbuffered, so only four results can fit in it",
+        "The channel is unbuffered, so only the first four results can ever fit in it",
         "Their work takes longer than the 450 ms deadline, so `ctx.Done()` fires first",
-        "The `WaitGroup` was told to wait for only four goroutines",
+        "The `WaitGroup` was told to wait for only four of the six goroutines",
         "The scheduler cancels the goroutines that were started last"
       ],
       "answer": 1,
@@ -6756,7 +6756,7 @@
     {
       "question": "Why does a handler that writes to a shared map need a `sync.Mutex`?",
       "options": [
-        "`http.ResponseWriter` locks the map unless a mutex is used",
+        "`http.ResponseWriter` locks the map for you unless a mutex is already used",
         "Each request runs on its own goroutine, so handlers run at the same time",
         "Go maps can't be read from inside an HTTP handler at all",
         "`ServeMux` copies the map for every request it routes"
@@ -6769,10 +6769,10 @@
     {
       "question": "Why does the Number constraint use ~int rather than int?",
       "options": [
-        "~int allows every integer size, from int8 up to int64",
+        "~int allows every signed integer type, from int8 all the way up to int64",
         "~int lets the function accept nil as well as numbers",
         "~int also allows named types whose underlying type is int, such as Minutes",
-        "~int makes the compiler infer the type argument automatically"
+        "~int makes the compiler infer the type argument automatically at each call"
       ],
       "answer": 2,
       "explain": "The tilde matches the underlying type. Without it, only int itself satisfies the constraint."
@@ -7084,10 +7084,10 @@
     {
       "question": "Why does data from an HTTP request still need runtime validation in a TypeScript project?",
       "options": [
-        "Types are checked by `tsc` and then erased, so nothing checks them at run time",
+        "`tsc` checks types and then erases them, so nothing checks them at run time",
         "`strict` mode turns off type checks for request bodies",
         "Node.js rejects typed objects it cannot parse",
-        "Interfaces are converted into validation code only for classes"
+        "Interfaces are converted into validation code only when they describe classes"
       ],
       "answer": 0,
       "explain": "`tsc` outputs plain JavaScript. Types do not exist at run time, so incoming data must be validated separately."
@@ -7119,10 +7119,10 @@
     {
       "question": "A service in `ProgressModule` needs `LessonsService`. What must be declared?",
       "options": [
-        "`LessonsModule` exports `LessonsService`, and `ProgressModule` imports `LessonsModule`",
-        "Nothing; Nest makes every provider visible everywhere",
-        "`ProgressModule` lists `LessonsService` in its own `providers`",
-        "The service calls `new LessonsService()` in its constructor"
+        "`LessonsModule` exports `LessonsService`; `ProgressModule` imports `LessonsModule`",
+        "Nothing; Nest makes every provider in the app visible to every module",
+        "`ProgressModule` puts `LessonsService` itself in its `imports` array",
+        "The service calls `new LessonsService()` in its constructor and keeps the instance"
       ],
       "answer": 0,
       "explain": "Injection respects module boundaries: a provider is usable elsewhere only if its module exports it and the other module imports that module."
@@ -7130,10 +7130,10 @@
     {
       "question": "Why is storing the current user in a `LessonsService` field a bug?",
       "options": [
-        "Service fields are cleared after each request, so it's lost",
+        "Service fields are cleared after each request, so the user is lost",
         "Providers are singletons by default, so every request shares that field",
         "Nest forbids instance fields on `@Injectable()` classes",
-        "The field isn't serialised to JSON in the response"
+        "The field isn't serialised to JSON in the response, so the client never sees it"
       ],
       "answer": 1,
       "explain": "One instance serves all requests, so per-request data in a field leaks between users."
@@ -7154,9 +7154,9 @@
     {
       "question": "Why must a NestJS DTO be a class rather than an interface?",
       "options": [
-        "Interfaces cannot have optional properties",
+        "Interfaces cannot have optional properties, which DTOs need",
         "Classes compile to smaller JavaScript files",
-        "TypeORM can only save class instances",
+        "TypeORM can only save class instances, not plain interface objects",
         "Interfaces vanish at run time, so nothing can be validated"
       ],
       "answer": 3,
@@ -7176,7 +7176,7 @@
     {
       "question": "Two requests create the same slug at once. What is the safe way to stop a duplicate?",
       "options": [
-        "Check for the slug first, then insert it",
+        "Check for the slug first, then insert it if none was found",
         "Use a unique constraint and map its error to 409",
         "Rely on synchronize: true to merge them",
         "Cache existing slugs in the service"
@@ -7235,7 +7235,7 @@
     {
       "question": "What does satisfies give you that a type annotation does not?",
       "options": [
-        "It validates the value again at run time",
+        "It validates the value again at run time, after `tsc` has checked it",
         "It checks the value and keeps its narrower inferred type",
         "It makes every property of the object optional",
         "It lets the value skip strict null checks"
