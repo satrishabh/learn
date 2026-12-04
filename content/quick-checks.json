@@ -7539,10 +7539,10 @@
     {
       "question": "Which answer to \"What is the difference between a list and a tuple?\" best matches the four-move structure?",
       "options": [
-        "Says \"a tuple is immutable and a list is mutable\" and stops there",
-        "Defines both, says hashable tuples can be dict keys, warns immutability is shallow, gives a use",
-        "Lists every method of both types and their time complexity",
-        "Says it depends, and waits for the interviewer to narrow the question"
+        "Says \"a tuple is immutable and a list is mutable\", then stops without any example",
+        "Defines both, notes hashable tuples work as dict keys, warns immutability is shallow",
+        "Lists every method of both types, with the time complexity of each one",
+        "Says it depends on the use case, and waits for the interviewer to narrow the question"
       ],
       "answer": 1,
       "explain": "A strong answer defines, shows the mechanism, gives the trade-off or trap, and connects it to experience."
@@ -7550,10 +7550,10 @@
     {
       "question": "Which of these is a CPython implementation detail rather than a guarantee of the Python language?",
       "options": [
-        "Dicts keep insertion order",
+        "Dicts keep insertion order when you iterate over their keys",
         "Default argument values are evaluated once, when `def` runs",
-        "`sorted` is stable",
-        "Small integers are cached, so `is` happens to be true for some equal ints"
+        "`sorted` is stable, so equal items keep their original relative order",
+        "Small ints are cached, so `is` happens to be true for some equal ints"
       ],
       "answer": 3,
       "explain": "Dict order (since 3.7), default evaluation and sort stability are language guarantees. The small-integer cache is a CPython detail, and its range changed in 3.15."
@@ -7620,9 +7620,9 @@
     {
       "question": "A module defines `count = 0`, and a function runs `count += 1` with no `global` statement. What happens when it is called?",
       "options": [
-        "The module's count becomes 1, because the name is found there",
-        "A new local count of 1 is created, and the module's stays 0",
-        "UnboundLocalError: the assignment makes `count` local to the whole function",
+        "The module's count becomes 1, because Python finds the name there first",
+        "A new local count of 1 is created, and the module-level count stays at 0",
+        "UnboundLocalError: the assignment makes `count` local to the function",
         "NameError, because functions can't read module-level names"
       ],
       "answer": 2,
@@ -7632,8 +7632,8 @@
       "question": "What is the main reason to use `functools.wraps` in a decorator?",
       "options": [
         "It makes the wrapper faster by inlining the original function's body",
-        "It copies `__name__`, `__doc__` and other metadata to the wrapper and sets `__wrapped__`",
-        "It makes the decorator thread-safe when called from several threads",
+        "It copies `__name__`, `__doc__` and more onto the wrapper and sets `__wrapped__`",
+        "It makes the decorator thread-safe when it is called from several threads at once",
         "It caches the wrapped function's results, keyed by the arguments"
       ],
       "answer": 1,
@@ -7691,9 +7691,9 @@
       "question": "When does the body of a generator function start running?",
       "options": [
         "On the first `next()` call, or the first iteration of a loop over it",
-        "When the function is called, up to its first `yield`",
-        "When the module that defines it is imported",
-        "When the generator object is garbage-collected"
+        "When the function is called, running up to its first `yield`",
+        "When the module that defines the generator function is imported",
+        "When the generator object is garbage-collected at the end of a loop"
       ],
       "answer": 0,
       "explain": "Calling a generator function only creates the generator object. The body runs up to the first `yield` on the first `next()`."
@@ -7736,9 +7736,9 @@
     {
       "question": "What does `isinstance(obj, P)` check when `P` is a `@runtime_checkable` Protocol?",
       "options": [
-        "That `obj`'s class inherits from `P`",
+        "That `obj`'s class explicitly inherits from `P` or registers with it",
         "That every method signature and type hint matches `P` exactly",
-        "Nothing; it always returns True",
+        "Nothing at all; for protocols it always returns True whatever the object",
         "That `obj` has the methods `P` declares, without checking their signatures"
       ],
       "answer": 3,
@@ -7761,9 +7761,9 @@
       "question": "What does `raise ConfigError(...) from e` do?",
       "options": [
         "Sets `e` as the new exception's `__cause__`, shown as the direct cause",
-        "Discards `e` completely, so its traceback is lost",
-        "Re-raises `e` unchanged and ignores the new exception",
-        "Converts `e` into a warning and raises only the new one"
+        "Discards `e` completely, so its traceback is lost from the output",
+        "Re-raises `e` unchanged and silently ignores the new exception",
+        "Converts `e` into a warning and raises only the new exception after it"
       ],
       "answer": 0,
       "explain": "Explicit chaining keeps the low-level cause. `from None` would hide it instead."
@@ -7771,10 +7771,10 @@
     {
       "question": "In a class-based context manager, what happens when `__exit__` returns True after the block raised?",
       "options": [
-        "The exception propagates as usual, after cleanup has run",
-        "The block inside the `with` statement is run again",
+        "The exception propagates as usual, after the cleanup code has run",
+        "The block inside the `with` statement is run again from the start",
         "The exception is suppressed and execution continues after the `with` block",
-        "`__enter__` is called again and the block is retried"
+        "`__enter__` is called again, and the block is retried with a fresh resource"
       ],
       "answer": 2,
       "explain": "A true return value from `__exit__` suppresses the exception. Return False or None unless suppression is the point."
@@ -7784,10 +7784,10 @@
     {
       "question": "On the default CPython build, which workload gets faster with a thread pool?",
       "options": [
-        "A pure-Python loop that computes primes up to ten million",
-        "Many HTTP requests that spend most of their time waiting on the network",
-        "Neither; the GIL prevents any speed-up from threads",
-        "Both equally, since each thread gets its own CPU core"
+        "A pure-Python loop that computes all the primes up to ten million",
+        "Many HTTP requests that mostly wait on the network",
+        "Neither; the GIL prevents any speed-up from threads on this build",
+        "Both equally, since each thread in the pool gets its own CPU core"
       ],
       "answer": 1,
       "explain": "Threads release the GIL while blocked on I/O, so waits overlap. Pure-Python CPU work holds the GIL, so use processes for it."
@@ -7798,7 +7798,7 @@
         "It is the default build, and the GIL has been removed entirely",
         "It was dropped again after the 3.13 experiment ended",
         "It is available only on Linux, not on Windows or macOS",
-        "It is officially supported but optional, and the default build still has the GIL"
+        "Supported but optional; the default build still has the GIL"
       ],
       "answer": 3,
       "explain": "Since 3.14 (PEP 779) the free-threaded build is supported but optional. Whether it becomes the default is undecided."
@@ -7841,9 +7841,9 @@
     {
       "question": "A recursive DFS works on small inputs but fails on a path of 100,000 nodes. What is the most likely cause and fix?",
       "options": [
-        "Integer overflow in the depth counter; use a bigger integer type",
+        "Integer overflow in the recursion depth counter; switch to a bigger integer type",
         "MemoryError from the visited set; switch to a generator",
-        "RecursionError at the default limit of about 1000 frames; use an explicit stack",
+        "RecursionError past the ~1000-frame default; use an explicit stack",
         "The GIL blocks deep recursion; run the search in threads"
       ],
       "answer": 2,
@@ -7865,7 +7865,7 @@
     {
       "question": "A function is annotated `def f(x: int) -> int` and called as `f(\"text\")`. What happens at run time?",
       "options": [
-        "TypeError, raised before the function body runs",
+        "TypeError, raised by the interpreter before the function body runs",
         "Python converts the string to an int automatically",
         "The call runs normally; type hints are not enforced at run time",
         "A SyntaxWarning is printed and the call goes ahead"
@@ -7876,8 +7876,8 @@
     {
       "question": "In the mock interview rubric, what earns a 3?",
       "options": [
-        "A correct one-sentence definition, given without hesitation",
-        "A correct answer with the mechanism, a trade-off or trap, and when you'd use it",
+        "A correct one-sentence definition, given without hesitation or notes",
+        "Correct, with the mechanism, a trade-off or trap, and when to use it",
         "A correct answer with one example and nothing more",
         "Any answer given quickly and confidently, right or not"
       ],
