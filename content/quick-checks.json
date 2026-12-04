@@ -753,7 +753,7 @@
     {
       "question": "What is training-serving skew?",
       "options": [
-        "A model trained on more data than it serves",
+        "A model trained on more data than it will ever be asked to serve",
         "Serving a model on a different cloud provider",
         "Training that takes longer than serving",
         "Features computed differently in training and in production"
@@ -778,7 +778,7 @@
       "question": "Why does logging a RandomForestClassifier need skops_trusted_types in MLflow 3.18?",
       "options": [
         "MLflow saves scikit-learn models with skops, which refuses untrusted types",
-        "Random forests cannot be registered without an extra licence",
+        "Random forests cannot be registered in the model registry without an extra licence",
         "The tree type is too large to store as an artifact",
         "The model signature cannot be inferred for tree models"
       ],
@@ -791,7 +791,7 @@
         "A faster training run",
         "An automatic hyperparameter search",
         "An inferred signature that serving can enforce",
-        "A second copy of the training data"
+        "A second copy of the training data stored with the model"
       ],
       "answer": 2,
       "explain": "The signature lets serving reject malformed input with a clear error."
@@ -4844,8 +4844,8 @@
     {
       "question": "An NSG has an allow rule for 443 at priority 200. You add a rule denying 443 from one IP at priority 100. What happens to traffic from that IP?",
       "options": [
-        "It is denied, because lower numbers are checked first and the first match wins",
-        "It is allowed, because an allow rule always beats a deny rule",
+        "It is denied: lower numbers are checked first, and the first match wins",
+        "It is allowed, because an allow rule always beats a deny rule in an NSG",
         "It is allowed, because the rule with the higher number wins",
         "Both rules are skipped and the default rules decide instead"
       ],
@@ -4890,7 +4890,7 @@
     {
       "question": "Container Apps is the default for a new web service. When should you move to AKS?",
       "options": [
-        "When traffic is spiky and you want to scale to zero",
+        "When traffic is spiky and you want the service to scale to zero at night",
         "When you want to split traffic between revisions",
         "When the service runs from a container image",
         "When you need Kubernetes features, operators or custom networking"
@@ -4926,7 +4926,7 @@
       "question": "You own the subscription but get `AuthorizationPermissionMismatch` when uploading a blob with `--auth-mode login`. Why?",
       "options": [
         "The storage account name isn't globally unique across Azure",
-        "Blob uploads only work with the account key, never with login",
+        "Blob uploads only accept the account key or a SAS token, never an Entra login",
         "Owner manages resources, but reading or writing blob data needs a data role",
         "Owners must upload blobs through the portal, not the CLI"
       ],
@@ -5275,10 +5275,10 @@
     {
       "question": "Why set `permissions: contents: read` at the top of a CI workflow?",
       "options": [
-        "It makes the checkout step faster by skipping the download of Git history",
+        "It makes the checkout step faster by skipping the download of the full Git history",
         "It is required before any action from the marketplace can be used in a job",
         "It stops pull requests from forks from triggering the workflow at all",
-        "It limits the automatic GITHUB_TOKEN, so a compromised step can't push code or change releases"
+        "It limits the automatic GITHUB_TOKEN, so a bad step can't push code or edit releases"
       ],
       "answer": 3,
       "explain": "CI that only reads the code needs only read access. Least privilege limits what a malicious or buggy step could do with the token."
@@ -5300,7 +5300,7 @@
       "question": "Why does the workflow build with `load: true` and push in a later step?",
       "options": [
         "So Trivy scans it first, and a failed scan keeps it out of the registry",
-        "So the image is built for several CPU platforms in one step",
+        "So the image is built for several CPU platforms, then pushed as one manifest",
         "So the layer cache is saved between workflow runs",
         "So the image is signed before anyone can pull it"
       ],
@@ -5321,7 +5321,7 @@
     {
       "question": "Why tag each image with the commit SHA rather than deploying `latest`?",
       "options": [
-        "Trivy can only scan images tagged with a commit SHA",
+        "Trivy can only scan images that are tagged with a commit SHA, not `latest`",
         "SHA tags make images smaller and faster to pull",
         "Registries refuse pushes that use the `latest` tag",
         "The tag traces the image to its code and never moves to different code"
@@ -6852,7 +6852,7 @@
       "options": [
         "Startup fails, because auto-configuration has nothing to connect to",
         "Spring Boot creates an in-memory database automatically",
-        "The app starts, and fails on the first repository call",
+        "The app starts normally, and fails only on the first call to a repository",
         "JPA is ignored because it has no entities yet"
       ],
       "answer": 0,
@@ -6912,7 +6912,7 @@
         "`update` only runs in tests, never against a real database",
         "Flyway generates the JPA entity classes from the existing tables",
         "`update` can't rename columns or keep history; migrations are ordered and recorded",
-        "`update` drops all the data and recreates the schema on every start"
+        "`update` drops all the data and recreates the whole schema on every application start"
       ],
       "answer": 2,
       "explain": "Flyway applies numbered SQL files in order and records them in `flyway_schema_history`."
@@ -6921,7 +6921,7 @@
       "question": "With `ddl-auto: validate`, you add a `published` field to `Book` but write no migration. What happens?",
       "options": [
         "Startup fails, because the entity and the table disagree",
-        "Hibernate adds the column automatically",
+        "Hibernate adds the missing column to the table automatically",
         "The field is ignored until a value is saved",
         "Flyway writes a new migration for you"
       ],
@@ -7297,7 +7297,7 @@
         "A modular monolith",
         "A saga",
         "A distributed monolith",
-        "A strangler fig"
+        "A strangler fig migration"
       ],
       "answer": 2,
       "explain": "Services that cannot be deployed or changed independently pay all the costs of microservices and get none of the gains."
@@ -7365,7 +7365,7 @@
       "question": "What does the transactional outbox guarantee?",
       "options": [
         "The change and its event are saved together or not at all",
-        "Each event reaches consumers exactly once",
+        "Each event reaches each consumer exactly once, with no duplicates",
         "Consumers process events in commit order",
         "Services can join each other's tables safely"
       ],
@@ -7410,7 +7410,7 @@
     {
       "question": "What does an open circuit breaker do with a new call?",
       "options": [
-        "Queues it until the dependency recovers",
+        "Queues it until the dependency recovers, then sends it",
         "Retries it with exponential backoff",
         "Sends it to a different replica",
         "Fails it at once without calling the dependency"
