@@ -103,6 +103,45 @@ Run through this list aloud. It takes a minute and catches most mistakes:
 - **`COALESCE` to hide a data problem**, such as turning a missing price into 0.
 - **`avg` silently changing its denominator** when some values are null.
 
+## Interview questions
+
+Each answer was run on PostgreSQL 19.0 in PGlite 0.6.1, with three customers (Asha, Ben and Chen) and four orders:
+Asha's `paid`, `refunded` and null-status orders, and Ben's `refunded` one.
+
+**Q: `email` has a `UNIQUE` constraint. Can two users both have no email?**
+Yes. Two rows with a null `email` inserted without error, because unique constraints treat nulls as distinct
+from each other. If at most one row may have a missing email, declare `UNIQUE NULLS NOT DISTINCT` (PostgreSQL 15
+and later). The second null insert then failed with `duplicate key value violates unique constraint`.
+
+**Q: `rating int CHECK (rating BETWEEN 1 AND 5)`. Can `rating` be null?**
+Yes. A check constraint rejects a row only when its condition is **false**; for a null rating it's unknown, so the
+insert succeeded, while `6` failed with `violates check constraint "r_rating_check"`. If a rating is required,
+add `NOT NULL` as well.
+
+**Q: "Paid orders per customer, including customers with none." Why does this return only Asha?**
+`... LEFT JOIN orders o ON o.customer_id = c.customer_id WHERE o.status = 'paid'`: Ben and Chen have no paid order,
+so their rows come out of the join with nulls in `o`, and `WHERE` then drops them as unknown. That quietly turns
+the outer join into an inner one. Put the condition in the join, `ON o.customer_id = c.customer_id AND o.status =
+'paid'`, and the result is Asha 1, Ben 0, Chen 0.
+
+**Q: How many distinct statuses are there?**
+It depends on how you ask. `count(DISTINCT status)` returned 2, because it skips the null. `SELECT DISTINCT status`
+returned 3 rows, and `GROUP BY status` made 3 groups, because those treat all nulls as one value. A filter is
+different again: `status <> 'refunded'` matched 1 order, while `status IS DISTINCT FROM 'refunded'` matched 2,
+including the null.
+
+**Q: Building a display name, a null title wipes out the whole string. What are the options?**
+`'Ms ' || NULL || ' Rao'` is null: the `||` operator returns null if either side is null. `concat('Ms ', NULL, '
+Rao')` skips nulls but leaves a double space (`Ms  Rao`); `concat_ws(' ', 'Ms', NULL, 'Rao')` skips the null and
+its separator, giving `Ms Rao`. `GREATEST(1, NULL, 3)` returned 3 because PostgreSQL ignores nulls there. Its
+documentation warns that some other databases return null if any argument is null.
+
+**Q: What does a total return when there are no rows?**
+Without `GROUP BY`, an aggregate query returns exactly one row: `count(*)` was 0, while `sum(amount)` and
+`max(amount)` were null. With `GROUP BY customer_id`, the same empty input returned **no rows** at all. If the report
+needs 0, write `coalesce(sum(amount), 0)`. If it needs a row per customer even when there's nothing to sum, start
+from the customers table and outer join.
+
 ## Practise it
 
 **Practice:** Take your "each customer and their order count" query from step 2. Add a customer with no orders and
