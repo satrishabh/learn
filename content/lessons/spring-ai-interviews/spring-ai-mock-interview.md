@@ -65,7 +65,7 @@ Strong answer: judge bias (verbosity, position, self-preference) or a rubric mea
 Strong answer: a tiered design with a cheap model for the bulk and an LLM for low-confidence cases, compared on macro-F1 and cost per thousand, with per-class recall for critical classes. Step 7.
 
 **Q: What changed about tool calling in Spring AI 2.0?**
-Strong answer: `ChatModel.call()` no longer runs tools; `ChatClient` auto-registers `ToolCallingAdvisor`; `FunctionCallback` became `ToolCallback`; tool-call limits default to 40 per tool and 150 per turn (since 2.0.1). Steps 2 and 8.
+Strong answer: `ChatModel.call()` no longer runs tools; `ChatClient` auto-registers `ToolCallingAdvisor`; the memory advisors run outside the tool loop, so memory keeps the final exchange; tool-call limits default to 40 per tool and 150 per turn (since 2.0.1). Steps 2 and 8.
 
 ## Final-round questions
 
