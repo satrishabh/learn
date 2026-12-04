@@ -4123,6 +4123,38 @@
     ]
   },
   {
+    "id": "mlops-training-serving-skew",
+    "category": "AI engineering",
+    "title": "Find the skew between training and serving",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "mlops",
+    "prompt": "A drop-out model scores learners in a batch job (offline ROC-AUC 0.855; about 12% scored above 0.5). The team moved it to an online endpoint whose feature code was rewritten by hand, and now about 92% of learners score above 0.5, so mentors ignore the list. No errors are logged. The model file is identical. Find the likely causes, prove them, and change the system so this can't happen silently again.",
+    "constraints": [
+      "Features: days_since_login and minutes_7d (null when no sessions were logged, about 20% of learners).",
+      "Training used a scikit-learn Pipeline: SimpleImputer(strategy='median'), StandardScaler, LogisticRegression.",
+      "The serving code fills missing values itself and computes days_since_login from millisecond timestamps."
+    ],
+    "hints": [
+      "Score the same learners both ways and compare the feature values one column at a time.",
+      "What does a hand-written fillna(0) do that the fitted imputer didn't, and what unit does a millisecond helper return?"
+    ],
+    "criteria": [
+      "I compared offline and online features and scores for the same learners, rather than only looking at overall drift.",
+      "I found the two bugs: zeros instead of the training median for missing minutes, and days computed in hours.",
+      "I measured each bug's effect, and noticed that the imputation bug alone barely registers on a PSI monitor.",
+      "I served the whole fitted Pipeline (or a shared feature library), so serving reuses training's preprocessing.",
+      "I added a pre-release check that replays a sample through both paths, and logged online features for monitoring."
+    ],
+    "outline": [
+      "Reproduce: score 5,000 recent learners offline and through the endpoint's feature code. In a scikit-learn 1.9.1 simulation of this setup, the serving path flagged 91.8% instead of 11.9%, ROC-AUC fell from 0.855 to 0.786, and 93.8% of learners' scores moved by more than 0.1.",
+      "Unit bug: dividing milliseconds by 3,600,000 gives hours, so every value is 24 times larger, and the model reads every learner as long absent. PSI on that feature was 3.84, far above the 0.25 alarm level.",
+      "Imputation bug: fillna(0) says \"studied 0 minutes\", where the fitted SimpleImputer used the training median. Alone it moved 14.8% of scores by more than 0.1, yet PSI on minutes_7d was only 0.24, \"worth watching\" by the usual rule of thumb. Drift monitors are a weak skew detector; comparing the two paths directly is stronger.",
+      "Fix: log and serve the fitted Pipeline itself (for example as an MLflow model with a signature), so imputation and scaling come from training. Compute raw features once, in shared, tested code used by both the batch job and the endpoint, with units in the names (days_since_login, not since_login).",
+      "Prevent: before each release, replay a fixed sample through both paths and fail if any score differs by more than a small tolerance. Log online feature values and the model version with every prediction, and monitor feature distributions and the share of high scores."
+    ]
+  },
+  {
     "id": "vector-search-quiet-failures",
     "category": "AI engineering",
     "title": "Fix a semantic search that quietly fails",
