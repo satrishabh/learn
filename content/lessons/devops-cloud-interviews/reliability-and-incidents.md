@@ -95,8 +95,8 @@ All arithmetic and simulations ran in Python 3.15.2. The error budget table and 
 **Q: What is a burn rate, and why alert on 14.4?**
 The burn rate is how fast you spend the error budget, relative to spending it evenly over the window. At 1, a 30-day
 budget lasts exactly 30 days. At 14.4, it's gone in 50 hours, and one hour at that rate uses 2% of the month's
-budget. That's the page-worthy threshold in the SRE workbook. The same arithmetic gives its other pairs: 6 for 6
-hours uses 5%, and 1 for 3 days uses 10%; those are slower burns that warrant a ticket rather than a page.
+budget. That's the page-worthy threshold in the SRE workbook. The same arithmetic gives its other two rows: 6 for 6
+hours uses 5%, which the workbook also pages on, and 1 for 3 days uses 10%, which it raises as a ticket.
 
 **Q: Why pair the 1-hour burn-rate alert with a 5-minute window?**
 So the alert stops soon after the problem does. In a simulation of 10% errors for 30 minutes against a 99.9% SLO,

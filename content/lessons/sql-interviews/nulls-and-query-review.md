@@ -134,7 +134,8 @@ including the null.
 `'Ms ' || NULL || ' Rao'` is null: the `||` operator returns null if either side is null. `concat('Ms ', NULL, '
 Rao')` skips nulls but leaves a double space (`Ms  Rao`); `concat_ws(' ', 'Ms', NULL, 'Rao')` skips the null and
 its separator, giving `Ms Rao`. `GREATEST(1, NULL, 3)` returned 3 because PostgreSQL ignores nulls there. Its
-documentation warns that some other databases return null if any argument is null.
+documentation notes that this deviates from the SQL standard, which returns null if any argument is null, as some
+other databases do.
 
 **Q: What does a total return when there are no rows?**
 Without `GROUP BY`, an aggregate query returns exactly one row: `count(*)` was 0, while `sum(amount)` and
