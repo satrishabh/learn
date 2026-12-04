@@ -126,7 +126,8 @@ a worker for as long as the dependency hangs.
 You can't tell. A pipeline's exit status is the last command's: `false | wc -l` printed 0 and exited 0. With
 `set -o pipefail`, the same pipeline exited 1. Also, `grep` exits 1 when nothing matches, so under `set -e` a clean
 log can abort the script. Use `pipefail` in scripts, and handle "no matches" explicitly
-(`grep ... || true`, or check for exit code 1 specifically).
+(`grep ... || true`, or check for exit code 1 specifically). In GitHub Actions, the default shell matters: a step with
+no `shell` runs `bash -e {0}`, without `pipefail`, while `shell: bash` runs `bash --noprofile --norc -eo pipefail {0}`.
 
 **Q: Halfway through a rolling update, 1 of 4 pods is new and the overall error rate is 5%, against 0.1% before.
 What does that say about the new pod?**
