@@ -53,8 +53,9 @@ in the background.
 | CPU-heavy Python code | `ProcessPoolExecutor` |
 
 In the standard CPython build, the **GIL** lets only one thread run Python bytecode at a time. So threads speed up
-waiting, but not pure-Python computation. CPython 3.14 and later also ship an optional free-threaded build without
-the GIL, but check that your libraries support it before you rely on it.
+waiting, but not pure-Python computation. CPython 3.13 added an optional free-threaded build without the GIL as an
+experiment (PEP 703), and 3.14 made it officially supported (PEP 779). Check that your libraries support it before
+you rely on it.
 
 ## Worked example
 This script parses learning events lazily, batches them, and sends the batches to a stand-in for
