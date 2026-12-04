@@ -128,6 +128,44 @@ matters. For "longest streak per user", rank these rows by `days` and keep rank 
 **Tests to say aloud:** a user with one login, two logins on the same day (the primary key prevents it here), a
 streak across a month end, and a user with no logins at all.
 
+## Interview questions
+
+These answers were run on PostgreSQL 19.0 through PGlite 0.6.1, on payments of 10 (1 March), 20 and 30 (2 March),
+40 (4 March) and 50 (5 March), plus three April payments for the null questions.
+
+**Q: How do you make a running total restart every month?**
+Partition by the month: `SUM(amount) OVER (PARTITION BY date_trunc('month', paid_on) ORDER BY paid_on, payment_id
+ROWS UNBOUNDED PRECEDING)`. March ran 10, 30, 60, 100, 150, and April started again at 5. Anything that resets the
+total belongs in `PARTITION BY`, not in the frame.
+
+**Q: What does the `GROUPS` frame mode count?**
+Peer groups: rows that share the `ORDER BY` value count as one step. `GROUPS BETWEEN 1 PRECEDING AND CURRENT ROW`
+gave 60 on both 2 March rows (the 1 March group plus both 2 March payments), while `ROWS BETWEEN 1 PRECEDING AND
+CURRENT ROW` gave 30 and 50. Use `GROUPS` for "this day and the previous day that had payments", whatever the
+number of rows per day. PostgreSQL has had it since version 11.
+
+**Q: How do you average a row's neighbours without the row itself?**
+Add `EXCLUDE CURRENT ROW` to the frame: `ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING EXCLUDE CURRENT ROW` gave 20 for
+the 20 payment (the average of 10 and 30) and 30 for the 30 payment (the average of 20 and 40). That's the usual
+baseline for spotting an outlier. `EXCLUDE TIES` and `EXCLUDE GROUP` drop the row's peers instead.
+
+**Q: A running total reaches a `NULL` amount. What happens?**
+`SUM` skips it, so the total stayed at 5.00 on the null row, and `COUNT(amount)` stayed at 1. If the very first
+rows are null, though, the running `SUM` is `NULL` until the first value arrives. Wrap it in `coalesce(..., 0)`
+when the report should show 0.
+
+**Q: How do you carry the last known value forward over gaps?**
+On PostgreSQL 19, with `IGNORE NULLS`: `LAST_VALUE(amount) IGNORE NULLS OVER (ORDER BY payment_id ROWS UNBOUNDED
+PRECEDING)` filled the null row with 5.00, and `LAG(amount) IGNORE NULLS` skipped the null when looking back. The
+PostgreSQL 18 documentation says `IGNORE NULLS` "is not implemented", so on older versions use flag-and-sum:
+`COUNT(amount)` as a running window numbers the groups, and `MAX(amount)` within each group fills it.
+
+**Q: Can you compute a running median?**
+Not with a window: `percentile_cont(0.5) WITHIN GROUP (ORDER BY amount) OVER ()` failed with `OVER is not
+supported for ordered-set aggregate percentile_cont`. As a plain aggregate it works: for 10, 20, 30 and 40,
+`percentile_cont(0.5)` gave 25 (interpolated) and `percentile_disc(0.5)` gave 20 (a real value). A rolling median
+needs a self-join or a `LATERAL` subquery per row.
+
 ## Practise it
 
 **Practice:** Given `daily_revenue(day, amount)` with some days missing, return each day's amount, the change from
