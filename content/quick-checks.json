@@ -8158,9 +8158,9 @@
     {
       "question": "Which answer to \"Is a Go map safe to use from several goroutines?\" best matches the four-move structure?",
       "options": [
-        "\"No, you need a mutex.\"",
-        "Explains that concurrent writes are a race that usually crashes with a fatal error recover can't catch, gives the mutex fix, says when sync.Map fits, and mentions finding it with -race",
-        "Lists every function in the sync package",
+        "Says \"No, you need a mutex\", then stops without saying why or how",
+        "Calls concurrent writes a fatal race, gives the mutex fix, says when sync.Map fits, mentions -race",
+        "Lists every type and function in the sync package from memory",
         "Says it depends, and waits for the interviewer to narrow the question"
       ],
       "answer": 1,
@@ -8194,9 +8194,9 @@
       "question": "A struct type has a field of type `[]string`. What happens if you compare two values of it with `==`?",
       "options": [
         "It doesn't compile, because structs containing slices aren't comparable",
-        "It compares the slices element by element",
-        "It compares the slice headers' pointers",
-        "It compiles but always returns false"
+        "It compares the slices element by element, in order",
+        "It compares the slice headers' data pointers and lengths",
+        "It compiles, but the comparison always returns false"
       ],
       "answer": 0,
       "explain": "Slices aren't comparable, so neither is a struct that contains one. Use slices.Equal or a method of your own."
@@ -8252,9 +8252,9 @@
     {
       "question": "A function returns `error`, and its last line is `return p` where `p` is a nil `*MyError`. What does the caller's `err != nil` evaluate to?",
       "options": [
-        "false, because the pointer is nil",
-        "It panics",
-        "It doesn't compile",
+        "false, because the pointer stored in it is nil",
+        "It panics with a nil pointer dereference at the comparison",
+        "It doesn't compile: a pointer can't be returned as `error`",
         "true, because the interface holds a type even though the value is nil"
       ],
       "answer": 3,
@@ -8298,10 +8298,10 @@
     {
       "question": "`x := 1; defer fmt.Println(x); x = 2`. What does the deferred call print when the function returns?",
       "options": [
-        "2, because deferred calls run at the end",
+        "2, because deferred calls run when the function ends",
         "1, because the argument is evaluated when the defer statement runs",
-        "Nothing, because x changed",
-        "It doesn't compile"
+        "Nothing, because x changed after the defer was registered",
+        "It doesn't compile: defer needs a function literal"
       ],
       "answer": 1,
       "explain": "A deferred call's arguments are evaluated immediately. A deferred closure that reads x would print 2."
@@ -8322,10 +8322,10 @@
     {
       "question": "What happens when you receive from a closed channel that has no buffered values left?",
       "options": [
-        "It panics",
+        "It panics, just as sending on a closed channel does",
         "It returns the zero value immediately, and ok is false",
-        "It blocks forever",
-        "It returns the last value sent"
+        "It blocks forever, waiting for a value that never comes",
+        "It returns the last value that was sent on the channel"
       ],
       "answer": 1,
       "explain": "A closed channel first delivers any buffered values, then returns the zero value with ok == false. Sending on it, or closing it again, panics."
@@ -8368,10 +8368,10 @@
     {
       "question": "In a backtracking solution you write `results = append(results, path)` and later keep appending to `path`. What goes wrong?",
       "options": [
-        "Nothing: append copies path",
-        "It doesn't compile",
+        "Nothing, because append always copies path into results",
+        "It doesn't compile: path must be copied with copy() first",
         "Stored results can change later, because they share path's backing array",
-        "It panics with index out of range"
+        "It panics with index out of range on the next append"
       ],
       "answer": 2,
       "explain": "append stores the slice header, not a copy of the elements. Store slices.Clone(path) instead."
@@ -8382,9 +8382,9 @@
       "question": "Which statement about the race detector is true?",
       "options": [
         "It can only find races in code that actually runs while it is enabled",
-        "It finds every possible data race in the program",
-        "It prevents data races at run time",
-        "It works without any tests or running code"
+        "It finds every possible data race by analysing the source",
+        "It prevents data races at run time by serialising access",
+        "It works statically, without running any tests or code"
       ],
       "answer": 0,
       "explain": "The race detector only finds races that happen at run time, so it depends on tests that exercise the concurrent paths."
@@ -8392,9 +8392,9 @@
     {
       "question": "A goroutine already holds `mu`, a `sync.Mutex`, and calls `mu.Lock()` again. What happens?",
       "options": [
-        "The lock count goes up to 2",
-        "It panics with \"mutex already locked\"",
-        "The second call is ignored",
+        "The lock count goes up to 2, as with a re-entrant lock",
+        "It panics with a \"mutex already locked\" error",
+        "The second call is ignored, since the goroutine owns it",
         "It blocks forever, because Go mutexes aren't re-entrant"
       ],
       "answer": 3,
@@ -8403,10 +8403,10 @@
     {
       "question": "Why should you call the `cancel` function returned by `context.WithTimeout` even if the work finished in time?",
       "options": [
-        "Otherwise the work is retried",
-        "Because Wait won't return without it",
-        "To release the context's resources now instead of when the timer fires or the parent is cancelled",
-        "To make ctx.Err() return nil"
+        "Otherwise the finished work is retried once the timeout expires",
+        "Because a WaitGroup's Wait never returns until cancel is called",
+        "To release its resources now, not when the timer fires or the parent is cancelled",
+        "To reset ctx.Err() to nil so later callers see no error"
       ],
       "answer": 2,
       "explain": "Until cancel is called, the child context and its timer stay alive. go vet reports a lost cancel function."
@@ -8440,10 +8440,10 @@
     {
       "question": "On the 0 to 3 rubric, which answer scores 3?",
       "options": [
-        "A correct one-sentence definition",
+        "A correct one-sentence definition, given without hesitation",
         "Correct, with the mechanism, a trade-off or trap, and when you'd use it",
-        "A correct definition with a code example",
-        "A long answer that covers every related topic"
+        "A correct definition with a code example, but no trade-offs",
+        "A long answer that covers every related topic it can think of"
       ],
       "answer": 1,
       "explain": "A 3 needs the mechanism, a trade-off or trap, and when you'd use it. Length alone doesn't score."
