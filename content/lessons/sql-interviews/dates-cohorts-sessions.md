@@ -162,6 +162,41 @@ Expected result:
 - User 3 signed up at 23:10 UTC on 31 January. With the session in `Asia/Kolkata`, that is 1 February: the
   January cohort shrinks to 2 users and the February cohort grows to 3. That is why you state the time zone first.
 
+## Interview questions
+
+These answers were run on PostgreSQL 19.0 through PGlite 0.6.1, in UTC unless a question sets another zone.
+
+**Q: What is 31 January plus one month?**
+`date '2026-01-31' + interval '1 month'` gave 2026-02-28: PostgreSQL clamps to the last day of the shorter month.
+Because of that, adding one month twice gave 2026-03-28, while adding `interval '2 months'` once gave 2026-03-31.
+For "the same day N months later", always add N months to the original date, never step month by month.
+
+**Q: Are `interval '1 day'` and `interval '24 hours'` the same?**
+Not across a daylight-saving change. With the session in `America/New_York`, adding them to 12:00 on 7 March 2026
+(the day before clocks went forward) gave 12:00 and 13:00 on 8 March. `1 day` keeps the wall-clock time; `24
+hours` adds elapsed time. In UTC both gave the same result. Decide which one the business rule means.
+
+**Q: Which day does a week start on?**
+`date_trunc('week', ...)` uses ISO weeks, which start on **Monday**: Sunday 8 March 2026 truncated to Monday 2
+March. `EXTRACT(DOW ...)` numbers that Sunday 0 and `EXTRACT(ISODOW ...)` numbers it 7. A report whose weeks start
+on Sunday needs `date_trunc('week', d + 1)::date - 1` (the cast matters: without it, PostgreSQL has no
+`timestamptz - integer` operator) or a calendar table, not a guess.
+
+**Q: Why is grouping by `EXTRACT(YEAR ...)` and `EXTRACT(WEEK ...)` wrong at New Year?**
+`WEEK` is the ISO week number, but `YEAR` is the calendar year. 1 January 2027 is in ISO week 53 of 2026, so it
+came out as "2027, week 53", a week that doesn't exist. Pair `WEEK` with `ISOYEAR` (which gave 2026), use
+`to_char(d, 'IYYY-IW')` (`2026-53`), or simply group by `date_trunc('week', d)`.
+
+**Q: How do you get the last day of a month?**
+`(date_trunc('month', d) + interval '1 month - 1 day')::date` gave 2026-02-28, 2028-02-29 (a leap year) and
+2026-12-31. Better still, avoid needing it: a half-open range `< date_trunc('month', d) + interval '1 month'` has
+no last-day arithmetic to get wrong.
+
+**Q: What's the difference between `age(a, b)` and `a - b` for dates?**
+`age(date '2026-03-01', date '2026-01-31')` gave `1 mon 1 day`, a symbolic result in months and days, while
+subtracting the dates gave `29` days. Use `age` for "how many months old" (a subscription or an account), and plain
+subtraction when you need a number you can average or compare.
+
 ## Practise it
 
 **Practice:** Using the same tables, return daily active users for every day from 1 to 7 March 2026, showing 0 on
