@@ -96,6 +96,49 @@ In a GitOps setup, do step 3 as a Git revert instead, and let the controller app
 - **A rollback plan never tested**, or one blocked by a destructive migration.
 - **No observation after deploy.** A green pipeline says nothing about the next hour in production.
 
+## Interview questions
+
+These answers were checked with actionlint 1.7.12, hadolint 2.15.1, the GitHub API (4 December 2026) and
+PostgreSQL 19.0 through PGlite 0.6.1.
+
+**Q: What's wrong with `run: echo "Checking ${{ github.event.pull_request.title }}"`?**
+Script injection. The expression is pasted into the shell script before it runs, so a pull request titled with a
+`"` and a command runs that command in your CI job, with its secrets and token. actionlint reported
+`"github.event.pull_request.title" is potentially untrusted. avoid using it directly in inline scripts`. Pass it
+through `env:` (`TITLE: ${{ github.event.pull_request.title }}`) and use `"$TITLE"` in the script, where the
+shell treats it as data.
+
+**Q: What does a GitHub Actions job need in order to use OIDC instead of stored cloud keys?**
+The `id-token: write` permission, so it can request a short-lived token, plus a trust policy in the cloud account
+that accepts tokens only for your repository, branch or environment. Spelling matters: a workflow with
+`id_token: write` failed actionlint with `unknown permission scope "id_token"`, so lint workflows in the pull
+request stage, before the job ever runs. Set `permissions:` explicitly and as narrowly as possible.
+
+**Q: Is `uses: actions/checkout@v7` as fixed as an image digest?**
+No. `v7` is a tag, and its owner moves it to each new 7.x release: today `v7` and `v7.0.1` both resolved to commit
+`3d3c42e5aac5ba805825da76410c181273ba90b1`, but `v7` will move with the next release. It's the image-tag problem
+again. Pin third-party actions to the full commit SHA, with the version in a comment, and let a bot such as
+Dependabot propose updates.
+
+**Q: What should a pipeline flag in `FROM node:latest`?**
+hadolint reported `DL3007 warning: Using latest is prone to errors if the image will ever update`, and for
+`apt-get install -y curl` it reported unpinned versions (DL3008), the missing `--no-install-recommends` (DL3015) and
+apt lists left in the image (DL3009). `latest` makes two builds of the same commit differ, which breaks "build
+once, promote by digest" before it starts. Pin the base image to a version, and ideally to a digest.
+
+**Q: The new release needs a `NOT NULL` column. Why not add it in one migration?**
+On a table with rows, `ADD COLUMN email text NOT NULL` failed with `column "email" of relation "users" contains
+null values`. Even when it can be added, the old version still running during the rollout doesn't write it. Expand
+first: add the column as nullable (the old code's `INSERT` kept working), deploy code that writes it, backfill,
+and add the `NOT NULL` constraint in a later release. A column with a constant `DEFAULT` also kept the old
+`INSERT` working, and filled `plan` with `free`.
+
+**Q: Is renaming a column safe during a rolling deploy?**
+No. After `RENAME COLUMN name TO full_name`, the old code's `SELECT id, name` failed with `column "name" does not
+exist`, so every old pod breaks the moment the migration runs, and a rollback breaks the new pods too. Do it as
+expand and contract: add `full_name`, write both, backfill, switch reads, and drop `name` only once no running
+version uses it.
+
 ## Practise it
 
 **Practice:** Draw the pipeline for a small web service on one page. Mark where tests run, where the artifact is
