@@ -121,6 +121,37 @@ no big orders
 
 `peek` saw only four customers. `findFirst` stopped at `meera`, so the fifth order was never read.
 
+## Interview questions
+
+**Q: Why doesn't `int count = 0; list.forEach(x -> count++);` compile?**
+javac reports "local variables referenced from a lambda expression must be final or effectively final". The lambda
+captures a copy of the value, so changing it couldn't be seen by the method, and could race if the lambda ran on
+another thread. Wrapping the counter in an array or an `AtomicInteger` compiles, but it hides the same side effect;
+use `list.size()`, `count()` or a collector instead.
+
+**Q: What does `Stream.of(new int[]{1, 2, 3}).count()` return?**
+`1`. `Stream.of(T...)` can't take an `int[]` as varargs of `Integer`, so it becomes a `Stream<int[]>` with one
+element. `Arrays.stream(int[])` or `IntStream.of(1, 2, 3)` give an `IntStream` of three values, with `sum()`,
+`average()` and no boxing.
+
+**Q: What's the difference between `filter` and `takeWhile`?**
+On `1, 2, 5, 1` with `x < 3`, `filter` gives `[1, 2, 1]`: it tests every element. `takeWhile` (Java 9) gives
+`[1, 2]`: it stops at the first element that fails, so it can end an infinite stream. `dropWhile` gives the rest,
+`[5, 1]`. Both only make sense on an ordered stream.
+
+**Q: `partitioningBy` or `groupingBy` with a boolean key?**
+`partitioningBy` always returns both keys: `{false=[kafka, java, jvm], true=[]}`. `groupingBy` returns only the keys
+that occur, `{false=[kafka, java, jvm]}`, so `get(true)` is `null`. Use `partitioningBy` for a two-way split.
+
+**Q: Can `Collectors.toMap` hold a `null` value?**
+No. A value mapper that returns `null` throws `NullPointerException`, even though `HashMap` itself accepts null
+values. Map the absence to a real value, or collect with `HashMap::new` and `put` in a plain loop if nulls must stay.
+
+**Q: Why can `reduce(10, Integer::sum)` give different answers sequentially and in parallel?**
+Sequentially, `1, 2, 3` gives `16`. In parallel it gave `36`, and `1..8` gave `116`: the "identity" `10` was added once
+per chunk. The first argument must be a true identity for the operation (`0` for sum, `1` for product), and the
+function must be associative. Add constants after the reduction: `reduce(0, Integer::sum) + 10`.
+
 ## Practise it
 
 **Practice:** From the same orders, produce each customer's paid total sorted by amount, highest first, as a
