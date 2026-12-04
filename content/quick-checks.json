@@ -1260,10 +1260,10 @@
     {
       "question": "Shelf.books() returns its internal ArrayList directly. What is the risk?",
       "options": [
-        "None, because the field is final and can't be reassigned",
+        "None, because the field is final and so the list can never be reassigned",
         "Callers can add books and break the capacity rule without calling add",
-        "Callers get a copy, so their changes are silently lost",
-        "The list becomes immutable once the method returns it"
+        "Callers get a defensive copy, so any changes they make are silently lost",
+        "The list becomes immutable once the method has returned it to a caller"
       ],
       "answer": 1,
       "explain": "final stops the field being reassigned, not the list being changed. Return a copy such as List.copyOf."
@@ -1284,10 +1284,10 @@
     {
       "question": "What does a switch with pattern cases do with a null input when there is no case null?",
       "options": [
-        "Matches the first case",
-        "Returns null",
+        "Matches the first type pattern",
+        "Returns null from the switch",
         "Throws NullPointerException",
-        "Skips the switch"
+        "Skips the switch and carries on"
       ],
       "answer": 2,
       "explain": "Without an explicit case null, switch throws NullPointerException on a null selector."
@@ -1319,9 +1319,9 @@
     {
       "question": "Why is a freshly started Java service slower for its first requests?",
       "options": [
-        "The heap starts full and is emptied on first use",
-        "Garbage collection is disabled until start-up ends",
-        "Class files are downloaded from Maven on first use",
+        "The heap starts full and must be emptied by a GC on first use",
+        "Garbage collection is disabled until start-up has fully completed",
+        "Class files are downloaded from Maven Central on first use",
         "Code runs in the interpreter until the JIT compiles hot methods"
       ],
       "answer": 3,
@@ -5671,10 +5671,10 @@
     {
       "question": "Without the `(double)` cast, the example prints an average of `82.0` instead of `82.7`. Why?",
       "options": [
-        "`printf` with `%.1f` always rounds down to a whole number",
+        "`printf` with `%.1f` always rounds down to a whole number first",
         "`total / scores.length` is integer division, so the fraction is lost first",
-        "`int` arrays cannot hold the fractional part of a score",
-        "`scores.length` is a `long`, which truncates the result"
+        "`int` arrays can't store the fractional part of a score at all",
+        "`scores.length` is a `long`, and dividing by a `long` truncates the result"
       ],
       "answer": 1,
       "explain": "Dividing an `int` by an `int` gives an `int`. The cast makes it a floating-point division so the fraction is kept."
@@ -5695,10 +5695,10 @@
     {
       "question": "What does `<scope>test</scope>` on the JUnit dependency mean?",
       "options": [
-        "JUnit is downloaded only when a test fails",
+        "JUnit is downloaded only when a test fails, which keeps every normal build fast",
         "JUnit is on the test classpath only and does not ship with the application",
-        "JUnit can also be used by code in `src/main/java`",
-        "Maven runs the tests before it compiles the main code"
+        "JUnit can also be used by application code in `src/main/java`",
+        "Maven runs the tests before compiling the main code, not after"
       ],
       "answer": 1,
       "explain": "A test-scoped dependency is available to tests but is not part of the packaged application."
@@ -5754,10 +5754,10 @@
     {
       "question": "A search box sends a request on every keystroke. Why can the results for \"a\" replace the results for \"ab\"?",
       "options": [
-        "JavaScript runs each response handler on a separate thread",
+        "JavaScript runs each response handler on its own separate thread",
         "Responses can arrive out of order, so an older, slower response may land last",
-        "fetch always resolves requests in the order they were started",
-        "The browser merges responses from the same URL into one result"
+        "fetch always resolves requests in the order they were started in",
+        "The browser merges responses for the same URL, so the last one overwrites the rest"
       ],
       "answer": 1,
       "explain": "Network responses can arrive in any order. Abort the old request and only let the newest one update the view."
@@ -5767,7 +5767,7 @@
       "options": [
         "Screen readers ignore buttons that have no type attribute at all",
         "Without it, the button cannot receive keyboard focus with the Tab key",
-        "A button inside a form defaults to type=\"submit\", so each click would submit the form",
+        "In a form, a button defaults to type=\"submit\", so each click submits it",
         "Browsers block scripts from changing an input's type otherwise"
       ],
       "answer": 2,
@@ -5789,10 +5789,10 @@
     {
       "question": "`words` was created with `List.of(...)`. What does `words.add(\"rust\")` do?",
       "options": [
-        "Adds `rust` to the end of the list",
-        "Returns `false` and leaves the list unchanged",
-        "Throws `UnsupportedOperationException`, because the list is unmodifiable",
-        "Fails to compile, because `List.of` returns an array"
+        "Adds `rust` to the end of the list and returns `true`",
+        "Returns `false` and leaves the unmodifiable list unchanged",
+        "Throws `UnsupportedOperationException`: the list is unmodifiable",
+        "Fails to compile, because `List.of` returns an array, not a `List`"
       ],
       "answer": 2,
       "explain": "`List.of`, `Set.of` and `Map.of` create unmodifiable collections, and calling `add` on one throws `UnsupportedOperationException`."
@@ -5811,10 +5811,10 @@
     {
       "question": "You replace `new TreeSet<>(words)` with `new HashSet<>(words)`. What happens to the printed order?",
       "options": [
-        "It stays alphabetical, because strings sort themselves",
+        "It stays alphabetical, because strings always sort themselves on insert",
         "It is no longer guaranteed, because `HashSet` defines no iteration order",
-        "It becomes the order the words were inserted",
-        "It becomes reverse alphabetical"
+        "It becomes the order in which the words were inserted into the set",
+        "It becomes reverse alphabetical, the opposite of the TreeSet's order"
       ],
       "answer": 1,
       "explain": "`HashSet` defines no iteration order. Use `TreeSet` for sorted order or `LinkedHashSet` for insertion order."
@@ -5824,10 +5824,10 @@
     {
       "question": "Why do 10,000 tasks that each sleep 100 ms finish in well under 5 seconds on virtual threads?",
       "options": [
-        "The JVM shortens sleeps that run on virtual threads",
-        "Each virtual thread gets its own operating-system thread",
-        "Virtual threads run the tasks one after another, but faster",
-        "A sleeping virtual thread unmounts, freeing its carrier, so the sleeps overlap"
+        "The JVM shortens any sleep that runs on a virtual thread to save time",
+        "Each virtual thread gets its own operating-system thread to sleep on",
+        "Virtual threads run the tasks one after another, but much faster than usual",
+        "A sleeping virtual thread unmounts its carrier, so the sleeps overlap"
       ],
       "answer": 3,
       "explain": "When a virtual thread blocks, the JVM unmounts it and the carrier runs another. A pool of 100 platform threads would need about 10 seconds."
@@ -5846,10 +5846,10 @@
     {
       "question": "A submitted task throws an exception. How does the caller see it?",
       "options": [
-        "`submit` throws the exception straight away",
+        "`submit` throws the task's exception straight back to the caller",
         "`Future.get()` throws an `ExecutionException` that wraps it",
-        "The executor logs it and `get()` returns `null`",
-        "The whole JVM exits with the exception"
+        "The executor logs it, and `get()` returns `null` for the result",
+        "The whole JVM exits and prints the exception's stack trace"
       ],
       "answer": 1,
       "explain": "A `Future`'s `get()` either returns the result or throws an `ExecutionException` wrapping the task's exception."
@@ -5907,8 +5907,8 @@
       "options": [
         "It stops duplicate books from appearing in the sorted result",
         "It makes the sort run faster by comparing shorter values first",
-        "It breaks ties between books of the same year, giving a stable, repeatable order",
-        "It is required before a stream can be collected with groupingBy"
+        "It breaks ties between same-year books, so the order is repeatable",
+        "It is required before a stream can be collected with `groupingBy` later"
       ],
       "answer": 2,
       "explain": "Without a unique tie-breaker, equal keys keep whatever order they arrived in, and pages can repeat or skip items."
@@ -5976,9 +5976,9 @@
       "question": "What happens when you call `thread.run()` instead of `thread.start()`?",
       "options": [
         "The code runs as an ordinary method call on the current thread",
-        "A new thread starts, but at low priority",
-        "The thread moves to the WAITING state",
-        "An exception is thrown, because `run` is private"
+        "A new thread starts, but it runs at the lowest priority",
+        "The thread moves to the WAITING state until `start()` is called",
+        "An exception is thrown, because `run` is private in `Thread`"
       ],
       "answer": 0,
       "explain": "`start()` schedules a new thread; calling `run()` directly is just a method call."
@@ -6011,9 +6011,9 @@
       "question": "`future.get(1, TimeUnit.SECONDS)` throws a timeout exception. What happens to the task?",
       "options": [
         "It keeps running; only the caller's wait has ended",
-        "It is cancelled automatically",
-        "It is restarted on another thread",
-        "It is moved to the front of the queue"
+        "It is cancelled automatically when the timeout expires",
+        "It is restarted on another thread from the pool",
+        "It is moved to the front of the executor's queue"
       ],
       "answer": 0,
       "explain": "A timed `get` bounds the caller's wait, not the task's lifetime."
@@ -6021,10 +6021,10 @@
     {
       "question": "Why is `Executors.newFixedThreadPool(n)` alone not a production overload policy?",
       "options": [
-        "It creates a new thread for every submitted task",
+        "It creates a brand-new platform thread for every task submitted to it",
         "It bounds the workers, but its default queue can grow without limit",
-        "It rejects every task once all workers are busy",
-        "It cannot run tasks that return a value"
+        "It rejects every new task once all of its workers are busy",
+        "It can't run tasks that return a value, only plain Runnables"
       ],
       "answer": 1,
       "explain": "The worker count is bounded but the queue is not. A bounded `ThreadPoolExecutor` queue and a rejection policy are needed."
@@ -6034,10 +6034,10 @@
     {
       "question": "Why does `Basket`'s compact constructor do `items = List.copyOf(items)`?",
       "options": [
-        "To deep-copy every element object in the list",
+        "To deep-copy every element object in the list, not just the list",
         "So later changes to the caller's list cannot change the basket",
-        "To sort the items so equal baskets compare equal",
-        "To allow `null` items, which `List.of` rejects"
+        "To sort the items so that two equal baskets compare as equal",
+        "To allow `null` items, which `List.of` would otherwise reject"
       ],
       "answer": 1,
       "explain": "Records are only shallowly immutable. `List.copyOf` makes an unmodifiable copy, though it does not deep-copy the elements."
@@ -6045,8 +6045,8 @@
     {
       "question": "Why does `switch (payment)` in `fee` need no `default` branch?",
       "options": [
-        "`Payment` is sealed to `Card`, `Upi` and `Wallet`, so the cases are exhaustive",
-        "Pattern switches skip values that match no case and return 0",
+        "`Payment` is sealed to three records, so the cases are exhaustive",
+        "Pattern switches skip any value that matches no case and return 0",
         "Records always match the first case, so the others never run",
         "The compiler adds a hidden `default` that returns `null`"
       ],
@@ -6056,10 +6056,10 @@
     {
       "question": "A lookup method returns `Optional<Book>`, and the database is down. What should it do?",
       "options": [
-        "Return `Optional.empty()`, because no book was found",
-        "Return an `Optional` holding a default book",
-        "Report the failure, because empty should mean the book is absent",
-        "Return `null` so callers know something went wrong"
+        "Return `Optional.empty()`, because no book could be found",
+        "Return an `Optional` holding a default placeholder book instead",
+        "Report the failure: empty should mean the book doesn't exist",
+        "Return `null`, so callers can tell that something went wrong"
       ],
       "answer": 2,
       "explain": "Optional is for a meaningful absent result. A dependency failure is different from absence and should be reported as a failure."
@@ -6126,10 +6126,10 @@
     {
       "question": "Why must a Kubernetes liveness probe not depend on the database?",
       "options": [
-        "Database health details are shown only to operators",
-        "One database outage would make Kubernetes restart every replica at once",
-        "Spring Boot disables liveness when a database is configured",
-        "Liveness probes aren't allowed to open network connections"
+        "Database health details are only ever shown to cluster operators",
+        "A database outage would make Kubernetes restart every replica at once",
+        "Spring Boot turns liveness off whenever a database is configured",
+        "Liveness probes aren't allowed to open any network connections at all"
       ],
       "answer": 1,
       "explain": "Liveness answers \"is this process broken?\" A dependency failure belongs in health or readiness, where it stops traffic without restarting healthy pods."
@@ -6174,9 +6174,9 @@
     {
       "question": "One transfer locks account A then B, while another locks B then A. What reliably prevents a deadlock?",
       "options": [
-        "Make the lock fields `volatile`",
-        "Use fair locks for both accounts",
-        "Call `Thread.yield()` between the two acquisitions",
+        "Make the two lock fields `volatile` so both threads see them",
+        "Use fair locks for both accounts so neither thread waits forever",
+        "Call `Thread.yield()` between the two acquisitions to let the other in",
         "Always acquire the locks in one global order, such as by account ID"
       ],
       "answer": 3,
@@ -6196,10 +6196,10 @@
     {
       "question": "Why is `lock.unlock()` placed in a `finally` block after `lock.lock()`?",
       "options": [
-        "So the lock is released even when the guarded code returns early or throws",
-        "Because `unlock` must run after the method has returned",
-        "Because `finally` makes the critical section run faster",
-        "So the same thread can acquire the lock a second time"
+        "So the lock is freed even when the guarded code returns or throws",
+        "Because `unlock` must only run after the enclosing method has returned",
+        "Because a `finally` block makes the critical section run faster",
+        "So the same thread can later acquire the lock a second time safely"
       ],
       "answer": 0,
       "explain": "In `withdraw`, an early `return false` or an exception would otherwise leave the lock held forever."
@@ -6220,10 +6220,10 @@
     {
       "question": "Why must a compare-and-set retry loop not call an external payment service?",
       "options": [
-        "Compare-and-set can't be called from inside a lambda",
-        "The update logic can run several times, so the payment could be repeated",
-        "Payment calls make the atomic variable lose its atomicity",
-        "The JVM blocks network calls made inside atomic classes"
+        "Compare-and-set can't be called from inside a lambda's update function",
+        "The update can run several times, so the payment could be repeated",
+        "Payment calls make the atomic variable lose its atomicity guarantees",
+        "The JVM blocks any network call made inside an atomic class's method"
       ],
       "answer": 1,
       "explain": "CAS retries suit short side-effect-free logic. A retried side effect, such as a payment, happens again each time."
@@ -6255,10 +6255,10 @@
     {
       "question": "In the example, what does `new Semaphore(4)` guarantee?",
       "options": [
-        "Only four virtual threads are created",
-        "The tasks finish in groups of four, in order",
-        "At most four tasks run the blocking section at the same time",
-        "The executor uses four carrier threads"
+        "Only four virtual threads are ever created for all the tasks",
+        "The tasks finish in groups of four, in submission order",
+        "At most four tasks run the blocking section at once",
+        "The executor uses exactly four carrier threads for the tasks"
       ],
       "answer": 2,
       "explain": "All 20 tasks start, but each must acquire a permit first, so at most four hold permits at once."
@@ -6266,9 +6266,9 @@
     {
       "question": "In Java 21, which situation can pin a virtual thread to its carrier?",
       "options": [
-        "Calling `Thread.sleep` outside any lock",
-        "Returning a value from a `Callable`",
-        "Reading from a `ConcurrentHashMap`",
+        "Calling `Thread.sleep` outside of any lock",
+        "Returning a value from a `Callable` task",
+        "Reading entries from a `ConcurrentHashMap` under load",
         "Blocking while holding a `synchronized` monitor"
       ],
       "answer": 3,
@@ -6290,8 +6290,8 @@
     {
       "question": "Why pass an explicit executor to `supplyAsync` for a blocking service call?",
       "options": [
-        "Without one, the call runs on the caller's thread and blocks it",
-        "It would usually run in the common `ForkJoinPool`, which shouldn't be blocked",
+        "Without one, the call runs on the caller's own thread and blocks it until done",
+        "It would run in the common `ForkJoinPool`, which mustn't be blocked",
         "Without one, the future can never be given a timeout",
         "Without one, exceptions from the call are swallowed silently"
       ],
@@ -6361,9 +6361,9 @@
       "question": "A hot method creates `new Point(x, y)` that never leaves the method. Is a heap allocation guaranteed?",
       "options": [
         "No, escape analysis in optimised code may remove the allocation",
-        "Yes, every `new` allocates on the heap",
-        "No, small objects always go into metaspace",
-        "Yes, but only after the interpreter has run it once"
+        "Yes, every `new` expression allocates on the heap, with no exceptions",
+        "No, small objects like this always go into metaspace instead",
+        "Yes, but only after the interpreter has run the method once"
       ],
       "answer": 0,
       "explain": "Escape analysis may eliminate allocations, so an object in source does not guarantee a heap allocation in optimised code."
@@ -6371,8 +6371,8 @@
     {
       "question": "The diagnostic lab's deep recursive call fails. Which memory area runs out?",
       "options": [
-        "Metaspace",
-        "The code cache",
+        "Metaspace, where the class data lives",
+        "The code cache for JIT-compiled methods",
         "The heap's old generation",
         "The thread's stack of call frames"
       ],
@@ -6384,10 +6384,10 @@
     {
       "question": "A service runs in a container with a 4 GB memory limit. Why not set `-Xmx4g`?",
       "options": [
-        "The heap can never be larger than half of the container limit",
-        "The limit must also hold metaspace, code cache, thread stacks and native memory",
-        "The JVM ignores `-Xmx` inside containers and picks its own size",
-        "`-Xmx` only works when combined with `MaxRAMPercentage`"
+        "The heap can never be larger than half of the container's memory limit",
+        "The limit must also cover metaspace, code cache, thread stacks and native memory",
+        "The JVM ignores `-Xmx` inside containers and picks its own heap size instead",
+        "`-Xmx` only takes effect when combined with `MaxRAMPercentage`"
       ],
       "answer": 1,
       "explain": "A container budget includes non-heap memory as well. Leave measured headroom outside the heap."
