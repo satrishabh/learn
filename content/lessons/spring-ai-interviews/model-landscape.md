@@ -1,15 +1,15 @@
-**Baseline:** Model lists read from each provider's official model page on 3 December 2026; Spring AI 2.1.0 starters. Model names change every few months, so check the pages before an interview. The worked example runs on Java 21. **Prerequisites:** steps 1 and 6 of this topic.
+**Baseline:** Model lists read from each provider's official model page on 4 December 2026; Spring AI 2.1.0 starters. Model names change every few months, so check the pages before an interview. The worked example runs on Java 21. **Prerequisites:** steps 1 and 6 of this topic.
 
 ## A snapshot, and why it will be wrong soon
 
-These are the current models each provider's own documentation listed on 3 December 2026. Treat them as an example of how to talk about the landscape, not as facts to memorise.
+These are the current models each provider's own documentation listed on 4 December 2026. Treat them as an example of how to talk about the landscape, not as facts to memorise.
 
 | Provider | Current models (as listed) | Stated facts | Spring AI 2.1 starter |
 |---|---|---|---|
 | Anthropic | `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`, `claude-fable-5-2` | 1M-token context; all current models support tool use and vision | `spring-ai-starter-model-anthropic` |
 | OpenAI | `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6-luna`; open-weight `gpt-oss-120b` | 1.05M context for the flagships; `gpt-oss-120b` under Apache 2.0 with a 131,072-token context | `spring-ai-starter-model-openai` |
 | Google (Gemini API) | `gemini-4-carbon`, `gemini-4-neon`, `gemini-4-hydrogen` | 1M input tokens; `gemini-4-argon` is deprecated and routes to carbon from 15 December 2026 | `spring-ai-starter-model-google-genai` |
-| Mistral AI | Mistral Large 4 (`mistral-large-latest`), Mistral Small 4 (`mistral-small-2603`) | Small 4's weights are under Apache 2.0 | `spring-ai-starter-model-mistral-ai` |
+| Mistral AI | Mistral Large 4 (`mistral-large-4-0`), Mistral Small 4 (`mistral-small-2603`) | Small 4's weights are under Apache 2.0; Large 4's under the Mistral Ecosystem Open Weight License | `spring-ai-starter-model-mistral-ai` |
 
 Other families with official pages: Meta's Llama models (each under its own licence, such as the Llama 4 License), DeepSeek's API models, Alibaba's Qwen open-weight models on Hugging Face, and Cohere's Command, Embed and Rerank models. Amazon Bedrock hosts many of these behind one API (`spring-ai-starter-model-bedrock-converse`).
 
