@@ -10,6 +10,10 @@ score(D, Q) = sum over q of  IDF(q) * f(q, D) * (k1 + 1) / ( f(q, D) + k1 * (1 -
 IDF(q) = ln(1 + (N - n(q) + 0.5) / (n(q) + 0.5))        (Lucene's form; always positive)
 ```
 
+Lucene (since 8.0) and therefore Elasticsearch and OpenSearch leave out the constant `(k1 + 1)` factor: their
+score is `IDF(q) * f / (f + k1 * (1 - b + b * |D| / avgdl))`. Multiplying every score by the same constant
+doesn't change the ranking, but don't expect an engine's `explain` output to match the textbook numbers.
+
 - **f(q, D)**, term frequency: more occurrences score higher, but with **saturation**. `k1` controls how fast: at `k1 = 0` a term counts once whatever its frequency; larger `k1` keeps rewarding repeats for longer. Lucene's default is 1.2.
 - **IDF**: N documents, n(q) of them contain q. Rare terms are worth more. A term in every document is worth almost nothing.
 - **Length normalisation**: |D| is the document's length and avgdl the average. `b = 1` normalises fully, `b = 0` not at all. Lucene's default is 0.75. Without it, long documents win just by containing more words.
@@ -40,7 +44,7 @@ An embedding model is a **bi-encoder**: query and document are encoded separatel
 ## Where this lives in a Java stack
 
 - **Spring AI's `VectorStore` is dense retrieval.** For BM25, query Lucene, Elasticsearch or OpenSearch yourself (or through `getNativeClient()`). PostgreSQL full-text ranking (`ts_rank`) is not BM25.
-- **Spring AI 2.1:** wrap each retriever as a `DocumentRetriever`, and write a `DocumentJoiner` that applies RRF (the built-in `ConcatenationDocumentJoiner` only concatenates and deduplicates). For re-ranking, 2.1 adds `DecisionDocumentReranker`, which asks a decision model a yes/no relevance question per document, and the reference names a local reranker through its Qxotic jinfer integration.
+- **Spring AI 2.1:** wrap each retriever as a `DocumentRetriever`, and write a `DocumentJoiner` that applies RRF (the built-in `ConcatenationDocumentJoiner` only concatenates and deduplicates). For re-ranking, 2.1 adds `DecisionDocumentReranker`, which asks a decision model a yes/no relevance question per document, and the Qxotic jinfer integration provides `JinferDocumentPostProcessor`, which re-ranks with a local reranker model.
 - **LangChain4j:** the default `DefaultContentAggregator` already performs two-stage RRF across queries and retrievers, and `ReRankingContentAggregator` re-ranks with a `ScoringModel`.
 
 ## Starter questions
