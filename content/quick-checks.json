@@ -9482,6 +9482,17 @@
       ],
       "answer": 0,
       "explain": "Hibernate must execute each `IDENTITY` insert at once to learn the generated key, so it can't batch them."
+    },
+    {
+      "question": "Inside an existing transaction, a method declared `@Transactional(propagation = NESTED)` is called with a default `JpaTransactionManager`. What happens?",
+      "options": [
+        "It sets a savepoint and rolls entities back to it on error",
+        "It throws `NestedTransactionNotSupportedException`",
+        "It silently runs as `REQUIRES_NEW` with a second connection",
+        "It joins the outer transaction, exactly like `REQUIRED`"
+      ],
+      "answer": 1,
+      "explain": "JpaTransactionManager's nestedTransactionAllowed is false by default, because a JDBC savepoint can't roll back the persistence context. DataSourceTransactionManager allows NESTED by default."
     }
   ],
   "spring-interviews/spring-security-questions": [

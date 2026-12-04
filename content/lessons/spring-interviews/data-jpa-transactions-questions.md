@@ -57,8 +57,10 @@ Measure before and after: count statements with Hibernate statistics in a test, 
 `REQUIRED` (default) joins or starts. `REQUIRES_NEW` suspends the caller's transaction and needs a **second
 connection**. `MANDATORY` fails without an existing transaction, a good guard for methods that must not run
 alone. `SUPPORTS`, `NOT_SUPPORTED` and `NEVER` cover non-transactional code. `NESTED` sets a JDBC savepoint inside
-the same transaction: suited to plain JDBC, but with JPA the persistence context isn't rolled back to the
-savepoint, so avoid it there.
+the same transaction: suited to plain JDBC, where `DataSourceTransactionManager` allows it by default. With JPA,
+the persistence context isn't rolled back to the savepoint, so `JpaTransactionManager` refuses it by default: a
+`NESTED` call inside an existing transaction throws `NestedTransactionNotSupportedException` unless
+`nestedTransactionAllowed` is set to `true` (checked on Spring Framework 7.1).
 
 **Q: What does `readOnly = true` really change?**
 It is a hint. With Hibernate, Spring sets the session's flush mode to manual and its default to read-only, so
