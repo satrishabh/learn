@@ -151,6 +151,43 @@ The last line shows erasure: the `as User` assertion compiled, but `id` is still
 case and run `tsc --noEmit --strict types.ts`: the compiler reports that `{ kind: "cash"; }` is not assignable to
 `never`. `node types.ts` still runs, because Node does not check types.
 
+## Interview questions
+
+These answers were checked with `tsc` 7.0.2 (`--strict`) and run on Node.js 24.22.3.
+
+**Q: `scores` is a `number[]`. What type is `scores[5]`?**
+`number`, even under `strict`, so `const n: number = scores[5]` compiles and holds `undefined` at run time.
+`strict` doesn't include `noUncheckedIndexedAccess`; with it on, the same line fails with
+`Type 'number | undefined' is not assignable to type 'number'`. Turn it on in new projects, or use `.at()` and
+check the result.
+
+**Q: Why does `user[k]` fail inside `for (const k of Object.keys(user))`?**
+`Object.keys` returns `string[]`, not `(keyof typeof user)[]`, so the index is error TS7053 ("expression of type
+'string' can't be used to index type ..."). That's deliberate: with structural typing, an object can have more
+keys than its type lists. Use `Object.entries`, or cast the keys when you control the object.
+
+**Q: Why does `mixed.filter((x) => x !== undefined)` give `number[]` but `mixed.filter(Boolean)` doesn't?**
+Since TypeScript 5.5 the compiler **infers a type predicate** from a simple arrow function like the first, so the
+result is `number[]`. `Boolean` is a plain function with no predicate, so the result stays
+`(number | undefined)[]` (error TS2322 when assigned to `number[]`). Write the explicit check, or a
+`(x): x is number` predicate.
+
+**Q: Can you pass a `readonly number[]` to a function that takes `number[]`?**
+No: `The type 'readonly number[]' is 'readonly' and cannot be assigned to the mutable type 'number[]'`, because the
+function could `push` to it. Parameters that only read should be typed `readonly T[]`, which accepts both.
+
+**Q: `const cb: () => void = () => 42;` compiles. Why?**
+A `void` return type in a function **type** means "the caller ignores the result", not "must return nothing", so a
+function returning a value is assignable. That's what lets `arr.forEach((x) => list.push(x))` compile. A function
+**declaration** with `: void` still can't return a value.
+
+**Q: Without `enum`, how do you get a list of allowed values and a type from one source?**
+Declare the values once and derive the type: `const ROLES = ['admin', 'user'] as const;` and
+`type Role = (typeof ROLES)[number];`. `'owner'` is then a compile error (`Type '"owner"' is not assignable to type
+'"admin" | "user"'`), and the array still exists at run time for validation: an `isRole` guard built on
+`ROLES.includes` returned `true` for `'user'` and `false` for `'owner'`. This is erasable syntax, so `node file.ts`
+runs it.
+
 ## Practise it
 
 **Practice:** Write your own `MyPartial<T>` and `MyReadonly<T>` as mapped types. Then write a function
