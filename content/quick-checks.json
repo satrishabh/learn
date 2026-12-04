@@ -1260,10 +1260,10 @@
     {
       "question": "Shelf.books() returns its internal ArrayList directly. What is the risk?",
       "options": [
-        "None: the field is final",
+        "None, because the field is final and can't be reassigned",
         "Callers can add books and break the capacity rule without calling add",
-        "The list becomes immutable",
-        "Records stop working"
+        "Callers get a copy, so their changes are silently lost",
+        "The list becomes immutable once the method returns it"
       ],
       "answer": 1,
       "explain": "final stops the field being reassigned, not the list being changed. Return a copy such as List.copyOf."
@@ -1273,10 +1273,10 @@
     {
       "question": "A switch over a sealed interface handles every permitted record with no default. What happens when a new permitted record is added?",
       "options": [
-        "It falls into an implicit default",
+        "It falls into an implicit default and returns null",
         "The switch no longer compiles until the new case is handled",
-        "It throws at run time only",
-        "Nothing changes"
+        "It compiles, and values of the new record are ignored",
+        "Nothing changes until someone adds a default branch"
       ],
       "answer": 1,
       "explain": "The compiler checks exhaustiveness over the sealed hierarchy, so the missing case becomes a compile error."
@@ -1308,10 +1308,10 @@
     {
       "question": "The example allocates about 640 MB with -Xmx256m and does not fail. Why?",
       "options": [
-        "The JVM ignores -Xmx for arrays",
+        "The JVM ignores -Xmx for large primitive arrays",
         "Young collections reclaim chunks that are no longer reachable",
-        "The chunks are stored on the stack",
-        "Metaspace holds the overflow"
+        "The chunks are allocated on the thread's stack",
+        "Metaspace holds whatever no longer fits in the heap"
       ],
       "answer": 1,
       "explain": "Only reachable objects need heap space. Unreferenced chunks are reclaimed by young collections."
@@ -1319,9 +1319,9 @@
     {
       "question": "Why is a freshly started Java service slower for its first requests?",
       "options": [
-        "The heap starts full",
-        "Garbage collection is disabled at start-up",
-        "Class files are downloaded",
+        "The heap starts full and is emptied on first use",
+        "Garbage collection is disabled until start-up ends",
+        "Class files are downloaded from Maven on first use",
         "Code runs in the interpreter until the JIT compiles hot methods"
       ],
       "answer": 3,
@@ -1330,10 +1330,10 @@
     {
       "question": "Which tool shows what is holding on to heap memory?",
       "options": [
-        "jcmd <pid> Thread.print",
-        "java -version",
+        "jcmd <pid> Thread.print, which lists each thread's objects",
+        "jcmd <pid> VM.flags, which lists the heap settings",
         "A heap dump (jcmd <pid> GC.heap_dump) opened in a heap analyser",
-        "-XX:+UseZGC"
+        "-XX:+UseZGC, which logs every object's referrers"
       ],
       "answer": 2,
       "explain": "A heap dump records every object and its references, so the analyser can show retained sizes and paths to GC roots."
@@ -5672,7 +5672,7 @@
       "question": "Without the `(double)` cast, the example prints an average of `82.0` instead of `82.7`. Why?",
       "options": [
         "`printf` with `%.1f` always rounds down to a whole number",
-        "`total / scores.length` is integer division, so the fraction is lost before conversion",
+        "`total / scores.length` is integer division, so the fraction is lost first",
         "`int` arrays cannot hold the fractional part of a score",
         "`scores.length` is a `long`, which truncates the result"
       ],
@@ -5827,7 +5827,7 @@
         "The JVM shortens sleeps that run on virtual threads",
         "Each virtual thread gets its own operating-system thread",
         "Virtual threads run the tasks one after another, but faster",
-        "A blocked virtual thread is unmounted, so its carrier runs other tasks and they all wait at once"
+        "A sleeping virtual thread unmounts, freeing its carrier, so the sleeps overlap"
       ],
       "answer": 3,
       "explain": "When a virtual thread blocks, the JVM unmounts it and the carrier runs another. A pool of 100 platform threads would need about 10 seconds."
@@ -5964,9 +5964,9 @@
     {
       "question": "Two threads run `count++` on a shared `volatile int`. Why can updates still be lost?",
       "options": [
-        "`volatile` hides writes from other threads",
-        "`volatile` fields are reset when a thread finishes",
-        "The JVM runs volatile updates on only one thread",
+        "`volatile` hides each thread's writes from the other threads",
+        "`volatile` fields are reset to zero whenever a thread finishes",
+        "The JIT removes volatile updates it considers redundant",
         "`count++` is a read-modify-write, and `volatile` does not make it atomic"
       ],
       "answer": 3,
@@ -5986,10 +5986,10 @@
     {
       "question": "The unsafe counter printed 20,000 on one run. What does that show?",
       "options": [
-        "That the counter is safe on this JVM",
+        "That the counter is safe on this JVM and this hardware",
         "Nothing about safety; a race may simply not have happened on that run",
-        "That `join` made the increment atomic",
-        "That `int` updates are atomic on 64-bit machines"
+        "That `join` made each increment atomic after the fact",
+        "That `int` increments are atomic on 64-bit machines anyway"
       ],
       "answer": 1,
       "explain": "One successful run does not prove safety. Lost updates depend on timing and may not show every time."
@@ -6045,10 +6045,10 @@
     {
       "question": "Why does `switch (payment)` in `fee` need no `default` branch?",
       "options": [
-        "`Payment` is sealed and permits only `Card`, `Upi` and `Wallet`, so the cases are exhaustive",
-        "Pattern switches ignore values that match no case",
-        "Records always match the first case",
-        "The compiler adds a `default` that returns `null`"
+        "`Payment` is sealed to `Card`, `Upi` and `Wallet`, so the cases are exhaustive",
+        "Pattern switches skip values that match no case and return 0",
+        "Records always match the first case, so the others never run",
+        "The compiler adds a hidden `default` that returns `null`"
       ],
       "answer": 0,
       "explain": "A sealed type lists its alternatives, so the compiler can check that the switch handles all of them. A `default` would hide a newly added type."
@@ -6197,9 +6197,9 @@
       "question": "Why is `lock.unlock()` placed in a `finally` block after `lock.lock()`?",
       "options": [
         "So the lock is released even when the guarded code returns early or throws",
-        "Because `unlock` must run on a different thread",
-        "Because `finally` makes the critical section faster",
-        "So the lock can be acquired twice by the same thread"
+        "Because `unlock` must run after the method has returned",
+        "Because `finally` makes the critical section run faster",
+        "So the same thread can acquire the lock a second time"
       ],
       "answer": 0,
       "explain": "In `withdraw`, an early `return false` or an exception would otherwise leave the lock held forever."
@@ -6220,10 +6220,10 @@
     {
       "question": "Why must a compare-and-set retry loop not call an external payment service?",
       "options": [
-        "Compare-and-set cannot be used from inside a lambda",
+        "Compare-and-set can't be called from inside a lambda",
         "The update logic can run several times, so the payment could be repeated",
-        "Payment calls make the atomic variable non-atomic",
-        "Network calls are blocked inside atomic classes"
+        "Payment calls make the atomic variable lose its atomicity",
+        "The JVM blocks network calls made inside atomic classes"
       ],
       "answer": 1,
       "explain": "CAS retries suit short side-effect-free logic. A retried side effect, such as a payment, happens again each time."
@@ -6290,10 +6290,10 @@
     {
       "question": "Why pass an explicit executor to `supplyAsync` for a blocking service call?",
       "options": [
-        "Without one, the call runs on the caller's thread",
-        "Without one, it usually runs in the common `ForkJoinPool`, which should not be blocked",
-        "Without one, the future can never time out",
-        "Without one, exceptions are swallowed silently"
+        "Without one, the call runs on the caller's thread and blocks it",
+        "It would usually run in the common `ForkJoinPool`, which shouldn't be blocked",
+        "Without one, the future can never be given a timeout",
+        "Without one, exceptions from the call are swallowed silently"
       ],
       "answer": 1,
       "explain": "Async methods without an explicit executor generally use the common `ForkJoinPool`; blocking calls there can starve other work."
@@ -6384,10 +6384,10 @@
     {
       "question": "A service runs in a container with a 4 GB memory limit. Why not set `-Xmx4g`?",
       "options": [
-        "The heap cannot be larger than half of the container",
-        "The budget must also hold metaspace, code cache, thread stacks and other native memory",
-        "The JVM ignores `-Xmx` inside containers",
-        "`-Xmx` must always be combined with `MaxRAMPercentage`"
+        "The heap can never be larger than half of the container limit",
+        "The limit must also hold metaspace, code cache, thread stacks and native memory",
+        "The JVM ignores `-Xmx` inside containers and picks its own size",
+        "`-Xmx` only works when combined with `MaxRAMPercentage`"
       ],
       "answer": 1,
       "explain": "A container budget includes non-heap memory as well. Leave measured headroom outside the heap."
@@ -6406,10 +6406,10 @@
     {
       "question": "Why use JMH instead of timing a loop with a stopwatch?",
       "options": [
-        "A stopwatch loop is distorted by warm-up, dead-code elimination and allocation optimisation",
-        "A stopwatch cannot measure below one millisecond",
-        "JMH runs the code without the JIT for fair results",
-        "JMH reads timings from the GC log"
+        "A plain timed loop is distorted by JIT warm-up and dead-code elimination",
+        "A stopwatch can't measure anything shorter than a millisecond",
+        "JMH turns the JIT off so that every run is measured fairly",
+        "JMH reads its timings from the garbage collector's log"
       ],
       "answer": 0,
       "explain": "JMH is built to handle the JVM effects that make naive microbenchmarks misleading."
