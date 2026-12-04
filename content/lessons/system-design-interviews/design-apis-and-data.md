@@ -119,6 +119,47 @@ DETAIL:  Key (code)=(aZ3kP9q) already exists.
 - **An API that doesn't match the requirements**, such as an update endpoint when links must never change.
 - **Sequential, guessable ids** for things that should be private.
 
+## Interview questions
+
+The arithmetic was done in Python 3.15.2, and the SQL was run on PostgreSQL 19.0 through PGlite 0.6.1, on the
+worked example's `links` table filled with 200,000 links for one owner. Timings are from a laptop; compare them
+with each other, not with a production database.
+
+**Q: With seven-character random codes, how likely is a collision?**
+There are 62^7 = 3,521,614,606,208 codes. With 1 billion links already stored, a new random code collides with
+probability 10^9 / 3.52 × 10^12, about 0.028%, so one insert in roughly 3,500 needs a retry. Over the whole
+process of creating those billion links, the birthday estimate n² / 2N gives about 142,000 collisions in total.
+That's why the design inserts and retries on a unique-key error, instead of checking first.
+
+**Q: How long is a sequential id encoded in base 62?**
+Short: id 1,000,000,000 encoded as `15ftgG`, six characters, because 62^5 is only about 916 million. Five
+characters last up to id 916,132,831 (`zzzzz`). Short and collision-free, but anyone can count your links or walk
+through them, which is the trade-off against random codes.
+
+**Q: Why use a cursor instead of `OFFSET` for "my links"?**
+`OFFSET 190000 LIMIT 50` read 190,050 index entries to return 50, and took 27 ms here; the keyset query
+`(created_at, code) < (cursor)` read exactly 50 and took 0.59 ms. `EXPLAIN ANALYZE` showed an index-only scan
+for both, but only the keyset query could start at the right place. Offset pages also shift when new links arrive
+between requests, so a user sees a row twice or misses one.
+
+**Q: Why does the cursor include `code`, not just `created_at`?**
+Because timestamps can tie. With two links at 09:00 on 2 November (`a` and `b`) and one at 09:00 on 1 November
+(`c`), page 1 returned `b`. Paging on `created_at < '2026-11-02 09:00'` alone then returned `c`, skipping `a`
+entirely. The tuple cursor `(created_at, code) < ('2026-11-02 09:00', 'b')` returned `a`. The tie-breaker must be
+unique, and the index must end with it.
+
+**Q: Your codes mix upper and lower case. What can go wrong in the database?**
+In PostgreSQL, `'aZ3kP9q' = 'AZ3KP9Q'` was `false`, so the primary key treats them as different codes, as base 62
+needs. MySQL's default collation, `utf8mb4_0900_ai_ci`, is case-insensitive (`ci`), so the same two codes would
+collide on a unique key, and a lookup could return the wrong link. Use a binary or case-sensitive collation for the
+code column there, or generate codes from one case only (base 36).
+
+**Q: How much storage does a link need?**
+Measure instead of guessing: 200,000 links with 61-character URLs took 22 MB of table and 23 MB of indexes, about
+237 bytes per link including the primary key and the owner index. At 1 billion links that's roughly 240 GB before
+replicas and backups, and real URLs are often longer. Indexes can cost as much as the data, so count them in the
+estimate.
+
 ## Practise it
 
 **Practice:** Add "expire a link early" and "count clicks per day" to the design. Write the new endpoints with
