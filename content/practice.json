@@ -898,6 +898,38 @@
     ]
   },
   {
+    "id": "docker-compose-db-unreachable",
+    "category": "Cloud & DevOps",
+    "title": "Fix an app that can't reach its database in Compose",
+    "difficulty": "Foundation",
+    "minutes": 15,
+    "topic": "docker",
+    "prompt": "A Compose file runs `api` and `db` (PostgreSQL, published as `5433:5432` so it doesn't clash with a local Postgres). The API's connection string is `postgres://app@localhost:5433/lessons`, which works when the API runs on the laptop. Inside Compose, the API fails with \"connection refused\", and sometimes, after the fix, it fails once at start-up and then recovers. Explain both problems and fix them.",
+    "constraints": [
+      "Keep the host port mapping, so developers can still connect from their laptops.",
+      "Don't add sleep loops to the API's start command.",
+      "The same Compose file must work on every developer's machine."
+    ],
+    "hints": [
+      "Inside the `api` container, what is `localhost`?",
+      "Which port does one container use to reach another: the host port or the container port? And what does `depends_on` wait for by default?"
+    ],
+    "criteria": [
+      "I explained that `localhost` inside a container is that container, not the host or the database.",
+      "I changed the host name to the service name `db`.",
+      "I changed the port to the container port, 5432; 5433 exists only on the host.",
+      "I added a `pg_isready` health check to `db` and `depends_on` with `condition: service_healthy` to `api`.",
+      "I kept the API able to retry its connection, since a database can also restart later."
+    ],
+    "outline": [
+      "Every service joins the project's default network and is reachable by its service name, so the API should connect to `db`, not `localhost`.",
+      "Service-to-service traffic uses the container port. `5433:5432` publishes the database on host port 5433; inside the network it is still `db:5432`. The connection string becomes `postgres://app@db:5432/lessons`.",
+      "The start-up failure: by default Compose waits only until `db` is running, not until PostgreSQL accepts connections. Add `healthcheck: test: [\"CMD-SHELL\", \"pg_isready -U app -d lessons\"]` to `db`, and `depends_on: db: condition: service_healthy` to `api`.",
+      "Read the connection string from an environment variable, so the same image runs on the laptop (`localhost:5433`) and in Compose (`db:5432`).",
+      "Still retry connections in the app with a back-off: the health check covers start-up, not a database that restarts later."
+    ]
+  },
+  {
     "id": "docker-slim-image",
     "category": "Cloud & DevOps",
     "title": "Shrink a Docker image",
