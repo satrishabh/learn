@@ -96,6 +96,37 @@ hi!
 The `Integer` line depends on the cache: `127` boxes to one cached object, but `128` creates two objects. The
 cache's upper limit can be raised with `-XX:AutoBoxCacheMax`, which is one more reason never to rely on it.
 
+## Interview questions
+
+**Q: What do `"a" + 1 + 2` and `1 + 2 + "a"` evaluate to?**
+`"a12"` and `"3a"`. `+` is evaluated left to right: once one operand is a `String`, each later `+` is string
+concatenation; before that, it is integer addition.
+
+**Q: What is `Integer.MAX_VALUE + 1`, and how do you catch overflow?**
+`-2147483648`: `int` arithmetic wraps silently. `Math.addExact`, `multiplyExact` and `toIntExact` throw
+`ArithmeticException` ("integer overflow") instead. A related trap: `Math.abs(Integer.MIN_VALUE)` is still
+`-2147483648`, because the positive value doesn't fit in an `int`.
+
+**Q: Why is `0.1 + 0.2` not `0.3`, and how do you handle money?**
+`double` is binary floating point, and 0.1 has no exact binary form, so the sum prints `0.30000000000000004`. Use
+`BigDecimal` built from a string (`new BigDecimal("0.1")`); `new BigDecimal(0.1)` captures the binary error
+exactly: `0.1000000000000000055511151231257827021181583404541015625`. Compare amounts with `compareTo`:
+`new BigDecimal("2.0").equals(new BigDecimal("2.00"))` is false because `equals` also compares the scale.
+
+**Q: Why does `Integer x = flag ? map.get(key) : 0;` throw `NullPointerException` when the key is missing?**
+One operand is an `int`, so the conditional expression has type `int`: `map.get(key)` is unboxed before the result
+is boxed again, and unboxing `null` throws. Make both operands `Integer` (`Integer.valueOf(0)`), or use
+`map.getOrDefault(key, 0)`.
+
+**Q: With overloads `f(Object)` and `f(String)`, what does `f(null)` call? And with `f(String)` and `f(Integer)`?**
+`f(String)`: overload resolution picks the most specific applicable method, and `String` is more specific than
+`Object`. With `f(String)` and `f(Integer)` neither is more specific, so the call doesn't compile ("reference to f is
+ambiguous"); cast the argument, as in `f((String) null)`.
+
+**Q: What do `Math.round(2.5)` and `Math.round(-2.5)` return?**
+`3` and `-2`. `Math.round` rounds half up, towards positive infinity, not away from zero. For other rules, such as
+banker's rounding, use `BigDecimal.setScale(0, RoundingMode.HALF_EVEN)`.
+
 ## Practise it
 
 **Practice:** Explain each line of the output aloud. Then write a `Money` class with `amount` and `currency`,
