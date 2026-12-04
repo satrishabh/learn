@@ -34,7 +34,8 @@ Each is guarded by conditions such as `@ConditionalOnClass` (is the library pres
 defining your own bean of the same type switches the default off. Run with `--debug`, or use the Actuator
 `conditions` endpoint, to see which conditions matched.
 
-**Configuration precedence**, highest first: command-line arguments, then environment variables, then
+**Configuration precedence**, highest first: command-line arguments (`--demo.source=x`), then Java system
+properties (`-Ddemo.source=x`), then environment variables (`DEMO_SOURCE=x`, matched by relaxed binding), then
 profile-specific files (`application-prod.yml`), then `application.yml`. Bind related settings to a
 `@ConfigurationProperties` record rather than scattering `@Value`.
 
