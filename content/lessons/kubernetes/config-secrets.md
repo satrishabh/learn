@@ -15,7 +15,8 @@ The kubelet probes each container:
 
 - **Readiness:** should this pod get traffic? On failure the pod leaves its Service's endpoints. It is not restarted.
 - **Liveness:** is this container stuck? On failure the kubelet restarts it.
-- **Startup:** holds off the other two until a slow-starting app is up.
+- **Startup:** holds off the other two until a slow-starting app is up. If it never succeeds, the kubelet kills the
+  container and its restart policy applies.
 
 By default a probe runs every 10 seconds, times out after 1 second, and acts after 3 failures in a row. Keep liveness simple. If it checks the database, a database outage restarts every pod. Put dependency checks in readiness.
 
