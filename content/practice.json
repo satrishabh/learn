@@ -1026,6 +1026,38 @@
     ]
   },
   {
+    "id": "ci-dora-week",
+    "category": "Cloud & DevOps",
+    "title": "Report a week of delivery with the DORA metrics",
+    "difficulty": "Foundation",
+    "minutes": 15,
+    "topic": "ci-cd",
+    "prompt": "Your manager wants this week's delivery numbers. Six production deployments shipped, with commit-to-production lead times of 1.0, 3.0, 0.5, 26.0, 2.0 and 1.5 hours. The 0.5-hour one broke checkout and was rolled back 30 minutes later. The 2.0-hour one was an unplanned hotfix for that incident. Report DORA's five metrics, and say what you would and wouldn't conclude from one week.",
+    "constraints": [
+      "Use DORA's current names: change lead time, deployment frequency, failed deployment recovery time, change fail rate and deployment rework rate.",
+      "Count production deployments only.",
+      "Say which average you use for lead time, and why."
+    ],
+    "hints": [
+      "One change took 26 hours. What does it do to the mean, and to the median?",
+      "Which deployment needed immediate intervention, and which one was unplanned work caused by an incident?"
+    ],
+    "criteria": [
+      "Deployment frequency: 6 in the week.",
+      "Change lead time: a median of 1.75 hours, and I explained why the 5.67-hour mean misleads.",
+      "Change fail rate: 1 of 6 (about 17%); failed deployment recovery time: 30 minutes.",
+      "Deployment rework rate: 1 of 6 (about 17%), for the unplanned hotfix.",
+      "I warned that six deployments are too few for trends, and that targeting one metric alone can be gamed."
+    ],
+    "outline": [
+      "Throughput: 6 deployments; sorted lead times 0.5, 1.0, 1.5, 2.0, 3.0 and 26.0 hours give a median of (1.5 + 2.0) / 2 = 1.75 hours. The mean, 34 / 6 = 5.67 hours, is pulled up by the one 26-hour change.",
+      "Recovery: the failed deployment was rolled back in 30 minutes, so failed deployment recovery time is 30 minutes (one sample).",
+      "Instability: change fail rate is 1 / 6, about 16.7% (the deployment that needed a rollback). Deployment rework rate is also 1 / 6, about 16.7% (the hotfix: unplanned, caused by the incident).",
+      "Older material calls recovery time MTTR or time to restore service, and lists four metrics; DORA's guide now uses five, grouped as throughput and instability.",
+      "Trend these over months, look into the 26-hour change (a stuck review? a release train?), and keep the five together: pushing deployment frequency alone can raise the fail rate."
+    ]
+  },
+  {
     "id": "ci-pipeline-design",
     "category": "Cloud & DevOps",
     "title": "Design a CI pipeline",
