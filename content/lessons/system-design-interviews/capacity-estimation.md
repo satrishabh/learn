@@ -124,6 +124,44 @@ assumption you would replace with a load-test number), peak needs about 174 inst
 300 Gbit/s of image egress. That makes the CDN and the feed read path the core of the design. Metadata is a few
 terabytes a year, so I'll start with a replicated relational database and revisit sharding later."
 
+## Interview questions
+
+All arithmetic was computed in Python 3.15.2 from the worked example's assumptions. Every figure in the worked
+example above was recomputed the same way, and they all match.
+
+**Q: "9.1 PB a year." Is that what you'll pay to store?**
+No, that's one copy. Three full replicas make it about 27.4 PB. A 10 data + 4 parity erasure code stores 1.4 times
+the data, about 12.8 PB, and survives the loss of any 4 of the 14 pieces. Backups and other regions come on top.
+Say which number you mean, and that object storage usually handles this overhead for you.
+
+**Q: How big should the image cache be?**
+Size it from a hot set, not from total storage. Assume most views go to photos from the last two days. Two days of
+uploads is 20 million photos, and at 200 KB per feed-sized image that's about 4 TB: too big for one machine's
+memory, so it's a CDN and disk-backed cache tier. The metadata for those photos is 20 GB, which fits in one cache
+node's memory. State the "last two days" assumption, because the cache size scales directly with it.
+
+**Q: The peak factor is 3. When is that wrong?**
+It works for a daily cycle, not for a launch, a sale or a live event. At 10 times the daily average, views reach
+about 579,000 per second instead of 174,000. Either size for the spike, or say how you'll protect the system when it
+comes: autoscaling with warm capacity, a queue for writes, and shedding non-critical work. The SRE book's chapter on
+handling overload covers that last part.
+
+**Q: Each upload must appear in followers' feeds. What does that cost?**
+It depends on the follower counts. Writing each photo into every follower's feed (fan-out on write) with an
+assumed average of 200 followers means 10 million × 200 = 2 billion feed inserts a day, about 23,000 a second on
+average. One post by an account with 50 million followers is 50 million inserts on its own. That's why designs
+usually fan out on write for most accounts and merge posts from very large accounts when the feed is read.
+
+**Q: You'll copy each day's new photos to a second region over a 1 Gbit/s link. Will it keep up?**
+No. A day's new photos is 25 TB, which is 200,000 terabits ÷ 1 Gbit/s = 200,000 seconds, about 2.3 days. The average
+alone needs more than two such links, before peaks or retries. Converting bytes to bits (× 8) is the step people
+skip.
+
+**Q: Your estimate says 9.1 PB. The storage dashboard says 8.1. Who's right?**
+Both, if the dashboard uses binary units. 9.125 × 10^15 bytes is 8.1 PiB, because a PiB is 2^50 bytes, about 12.6%
+more than a PB. Disks show the same gap: a "20 TB" drive reports about 18.2 TiB. Say which units you're using at the
+start, as this lesson does.
+
 ## Practise it
 
 **Practice:** Estimate a chat service with 20 million DAU, each sending 40 messages of 200 bytes a day and keeping
