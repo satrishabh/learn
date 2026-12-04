@@ -1,4 +1,4 @@
-**Baseline:** Terraform CLI 1.17, `hashicorp/local` 2.9; the S3 backend example needs Terraform 1.10 or later for `use_lockfile`. **Prerequisites:** Variables, outputs and locals.
+**Baseline:** Terraform CLI 1.17, `hashicorp/local` 2.9; the S3 backend example needs `use_lockfile`, added in Terraform 1.10 and generally available from 1.11. **Prerequisites:** Variables, outputs and locals.
 
 ## What you will learn
 You will learn what the state file holds and why Terraform needs it, why local state breaks for a team, and how a remote backend with locking fixes that. You will also refactor safely: rename a resource with a `moved` block instead of letting Terraform destroy and recreate it.
@@ -27,7 +27,7 @@ terraform {
 }
 ```
 
-`use_lockfile = true` locks the state with a lock file in the same S3 bucket. Older configurations use a DynamoDB table (`dynamodb_table`) for locking. The S3 backend now marks that argument as deprecated, so use `use_lockfile` in new code. Turn on bucket versioning too, so you can recover an earlier state after a bad apply.
+`use_lockfile = true` locks the state with a lock file in the same S3 bucket. Older configurations use a DynamoDB table (`dynamodb_table`) for locking. Terraform 1.11 deprecated that argument when S3 locking became generally available, so use `use_lockfile` in new code. Turn on bucket versioning too, so you can recover an earlier state after a bad apply.
 
 Equivalent backends exist for Azure (`azurerm`, a storage account container) and Google Cloud (`gcs`, a bucket). HCP Terraform stores and locks state for you.
 

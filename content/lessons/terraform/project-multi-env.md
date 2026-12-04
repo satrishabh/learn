@@ -1,4 +1,4 @@
-**Baseline:** Terraform CLI 1.17 (S3 `use_lockfile` needs 1.10 or later), `hashicorp/local` 2.9. **Prerequisites:** Every earlier lesson in this topic, especially Remote state and backends, Modules and team workflows, and Testing Terraform and policy as code.
+**Baseline:** Terraform CLI 1.17 (S3 `use_lockfile` arrived in 1.10 and is generally available from 1.11), `hashicorp/local` 2.9. **Prerequisites:** Every earlier lesson in this topic, especially Remote state and backends, Modules and team workflows, and Testing Terraform and policy as code.
 
 ## What you will learn
 You will design a repository that runs the same infrastructure in dev, staging and prod without copy-paste, and without any chance that a dev change touches prod. You will compare folders per environment with CLI workspaces, promote changes safely, and build a CI/CD pipeline around plans. Then you will build a small version that runs on your machine.
