@@ -2548,6 +2548,40 @@
     ]
   },
   {
+    "id": "spring-problem-details",
+    "category": "Coding",
+    "title": "Give a Spring API one error format",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "spring-boot",
+    "prompt": "A Spring Boot 4.2 lessons API returns errors in three shapes: `{\"error\": \"...\"}` from some controllers, Spring's default error JSON from others, and 500 responses whose message includes the SQL that failed. The mobile app decides what to show by matching words in the message. Design one error contract and the Spring code that produces it.",
+    "constraints": [
+      "The mobile app must be able to branch on the kind of error without parsing text.",
+      "Validation failures must say which fields are wrong.",
+      "No stack trace, SQL or class name may reach a client."
+    ],
+    "hints": [
+      "Which RFC defines a JSON error body, and which member identifies the kind of problem?",
+      "Where can one class catch exceptions thrown by every controller?"
+    ],
+    "criteria": [
+      "I used RFC 9457 problem details (`application/problem+json`), with a stable `type` URI per kind of error.",
+      "I put machine-readable data, such as the invalid fields, in extension members rather than in `detail`.",
+      "I mapped exceptions in one `@RestControllerAdvice` that returns `ProblemDetail`, including Spring's own MVC exceptions.",
+      "Unexpected exceptions return a generic 500 with a correlation id, and the full error is logged on the server only.",
+      "I covered each kind of error with a test that checks the status, content type and `type`."
+    ],
+    "outline": [
+      "Adopt RFC 9457 (it replaced RFC 7807): `type`, `title`, `status`, `detail` and `instance`. Clients branch on `type`, which defaults to `about:blank` when absent; the RFC says consumers should not parse `detail`.",
+      "Define the error kinds the app needs, such as lesson-not-found (404), duplicate-slug (409) and validation (400), each with its own `type` URI.",
+      "Write one `@RestControllerAdvice` that extends `ResponseEntityExceptionHandler`, so Spring MVC's own exceptions (bad JSON, validation, wrong method) are already problem details, and add `@ExceptionHandler` methods that build `ProblemDetail` for your exceptions.",
+      "For validation, add an `errors` extension with one entry per field, built from the `MethodArgumentNotValidException`.",
+      "Catch everything else in a last handler: log the exception with a correlation id, and return a 500 whose `detail` says only that something went wrong, plus that id. Boot's `server.error.include-stacktrace` and `include-message` already default to `never`; keep them there.",
+      "`spring.mvc.problemdetails.enabled=true` is a quick start when you have no advice of your own; it is off by default.",
+      "Test each mapping with MockMvc: the status, `Content-Type: application/problem+json`, the `type`, and that no SQL appears in the body."
+    ]
+  },
+  {
     "id": "nest-email-queue",
     "category": "Coding",
     "title": "Move welcome emails onto a queue",
