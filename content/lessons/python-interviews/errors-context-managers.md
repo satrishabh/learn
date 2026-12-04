@@ -177,6 +177,40 @@ keys: ["KeyError('id')"]
 - **Lines 6 and 7:** the generator-based manager commits on success and rolls back, then re-raises, on failure.
 - **Last two lines:** both `except*` clauses ran, one for each part of the group.
 
+## Interview questions
+
+These answers were run on CPython 3.15.2.
+
+**Q: Is `except ValueError, TypeError:` valid Python?**
+Since 3.14 (PEP 758), yes: it catches either type, exactly like `except (ValueError, TypeError):`. With `as`, the
+brackets are still required: `except ValueError, TypeError as e:` is a `SyntaxError` ("multiple exception types must
+be parenthesized when using 'as'"). In Python 2 the unbracketed form meant "catch `ValueError` as `TypeError`",
+which is why older guides warn against it; on 3.13 and earlier it doesn't compile.
+
+**Q: Why does a logged `KeyError` look like `'user_id'`, with quotes?**
+`str(KeyError("user_id"))` is the `repr` of the key, `'user_id'`, unlike other exceptions. `e.args[0]` gives the
+bare key. Log `repr(e)` or `type(e).__name__` alongside, or a missing key reads like an empty message.
+
+**Q: Why shouldn't you validate input with `assert`?**
+`python -O` removes `assert` statements: `assert 1 == 2, 'boom'` raised `AssertionError: boom` normally and did
+nothing under `-O`. Use `assert` for internal invariants and tests, and raise `ValueError` or a domain error for
+input checks.
+
+**Q: A handler lists `except Exception:` before `except ValueError:`. What happens to a `ValueError`?**
+The first matching clause wins, so `except Exception` handles it and the `ValueError` clause is never reached.
+Python gives no warning. Order handlers from most specific to most general.
+
+**Q: A deprecated function is called three times in a loop. How many warnings are printed?**
+One. The default action shows a warning once per location (module and line), so the loop printed a single
+`DeprecationWarning`. `DeprecationWarning` is shown by default only when the warned-about code is called from
+`__main__` (PEP 565); `stacklevel=2` points it at the caller. Run tests with `-W error::DeprecationWarning` to catch
+them all.
+
+**Q: If `__enter__` raises, does `__exit__` run?**
+No. The `with` statement calls `__exit__` only once `__enter__` has returned: a `__enter__` that raised
+`ConnectionError` printed "enter" and went straight to the caller's handler, with no "exit ran". Clean up anything
+`__enter__` acquired before the failure inside `__enter__` itself, or build the manager with `ExitStack`.
+
 ## Practise it
 
 **Practice:** Write a `temporary_env(**values)` context manager with `contextlib.contextmanager` that sets
