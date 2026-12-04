@@ -3960,6 +3960,38 @@
     ]
   },
   {
+    "id": "transformer-lora-plan",
+    "category": "AI engineering",
+    "title": "Plan a fine-tune that fits one 24 GB GPU",
+    "difficulty": "Advanced",
+    "minutes": 25,
+    "topic": "transformers",
+    "prompt": "A teammate fine-tuned an 8-billion-parameter Llama-style model to turn learners' questions into structured support tickets. They used LoRA with r=8 on q_proj and v_proj only, and the model still misses fields and drifts from the format. Now they want to fine-tune every weight instead, on the team's single 24 GB GPU. Estimate what each option needs, recommend a plan, and say how you'd know it worked.",
+    "constraints": [
+      "Model shape: hidden size 4,096, MLP size 14,336, 32 layers, 32 attention heads with 8 key-value heads (head size 128), vocabulary 128,256, untied embeddings.",
+      "Training uses bf16 weights and AdamW; assume about 16 bytes per trained parameter for weights, gradients, an fp32 master copy and Adam's two moments.",
+      "There are 3,000 labelled examples, and the model must keep answering general questions well."
+    ],
+    "hints": [
+      "LoRA on a d_in x d_out layer adds r x (d_in + d_out) parameters. What are d_in and d_out for v_proj with 8 key-value heads?",
+      "Is the problem capacity, or the data and format? What would you change before reaching for more parameters?"
+    ],
+    "criteria": [
+      "I estimated full fine-tuning at about 120 GiB before activations, so it can't fit on 24 GB.",
+      "I computed LoRA's trainable parameters for both configurations and showed they are a tiny share of the model.",
+      "I proposed LoRA on all linear layers at a higher rank, with QLoRA as the fallback if memory runs short.",
+      "I fixed the data side first: the model's chat template, a consistent output schema, and held-out examples.",
+      "I evaluated field accuracy and valid-format rate on a held-out set, and checked general ability for forgetting."
+    ],
+    "outline": [
+      "Full fine-tuning: 8,030,261,248 parameters x 16 bytes is about 119.7 GiB before activations, about five times the GPU's memory. Gradient checkpointing doesn't change that, since it only saves activations.",
+      "Current LoRA: q_proj is 4,096 x 4,096 and v_proj is 4,096 x 1,024 (8 KV heads x 128), so r=8 adds 8 x 8,192 + 8 x 5,120 = 106,496 parameters per layer, 3,407,872 in all (0.042%). Counted with peft 0.22.0 on a meta-device model built from this config.",
+      "Proposed LoRA: r=16 on all seven linear layers (q, k, v, o, gate, up, down) gives 41,943,040 trainable parameters (0.52%), an 80 MiB bf16 adapter, and about 0.62 GiB for its weights, gradients and optimiser state. The frozen bf16 base is 15.0 GiB, leaving room for activations; use gradient checkpointing and cap sequence length if it doesn't fit. QLoRA (4-bit NF4 base, about 3.7 GiB plus quantisation constants) is the fallback.",
+      "Data first: format every example with the model's chat template, use one exact JSON schema for tickets, remove contradictions, and hold out about 10% for evaluation. Format failures are often data problems, not capacity.",
+      "Measure: per-field accuracy and valid-JSON rate on the held-out set against the current adapter, plus a small general-ability set to catch forgetting. Validate the output against the schema in production and retry or fall back when it fails."
+    ]
+  },
+  {
     "id": "llm-agent-tool-safety",
     "category": "AI engineering",
     "title": "Make a tool-using assistant safe",
