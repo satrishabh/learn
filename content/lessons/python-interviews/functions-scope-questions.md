@@ -168,6 +168,42 @@ TypeError: greet() got some positional-only arguments passed as keyword argument
   that call didn't go through the wrapper and isn't counted.
 - **Sixth line:** `name` is positional-only, so passing it by keyword fails.
 
+## Interview questions
+
+These answers were run on CPython 3.15.2.
+
+**Q: Why does `doubled = [rate * n for n in range(3)]` fail inside a class body that defines `rate`?**
+It raises `NameError: name 'rate' is not defined`. Names defined in a class block aren't visible in nested scopes,
+and the language reference says this includes comprehensions and generator expressions. Plain class-body statements
+(`first = rate * 10`) see it, and so does the comprehension's outermost iterable, which is evaluated in the class
+scope: `[n for n in range(rate)]` works. Move the logic into a function or a classmethod.
+
+**Q: Which loop variables are still defined after the loop?**
+A `for` loop's variable survives: after `for i in range(3)`, `i` is `2`. A comprehension's variable doesn't leak:
+after `[j * j for j in range(3)]`, using `j` raises `NameError`. Leaking a loop variable into later code is a
+common source of stale-value bugs.
+
+**Q: After `except ZeroDivisionError as err:`, can you use `err` below the block?**
+No: `NameError: name 'err' is not defined`. Python deletes the name at the end of the `except` block, because the
+exception's traceback references the frame, and keeping it would create a reference cycle. Assign it to another
+name inside the block if you need it later.
+
+**Q: What does `functools.lru_cache` need from its arguments?**
+They must be hashable, because they form the cache key: calling with a tuple worked and the second call was a hit
+(`CacheInfo(hits=1, misses=1, ...)`), but a list raised `TypeError: unhashable type: 'list'`. Convert to a tuple at
+the call site, and remember that the cache keeps every distinct argument alive unless `maxsize` is set.
+
+**Q: How does `functools.cached_property` differ from `property`?**
+It runs once and stores the result in the instance's `__dict__` under the same name; later reads don't call the
+method at all. So it goes stale: after appending to `rows`, `size` still returned `2`, until `del r.size` reset it
+and the next read computed `3`. It needs a `__dict__`: on a class with `__slots__` it raised
+`TypeError: No '__dict__' attribute on 'Report' instance to cache 'size' property.`
+
+**Q: `def connect(host, **options)` is called as `connect("db", **{"host": "other"})`. What happens?**
+`TypeError: connect() got multiple values for argument 'host'`: the unpacked dict also supplies `host`, which a
+positional argument already filled. Making `host` positional-only (`def connect(host, /, **options)`) lets an
+`options["host"]` key coexist with it.
+
 ## Practise it
 
 **Practice:** Write a `retry(times, exceptions)` decorator factory that retries a function when it raises one of
