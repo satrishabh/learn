@@ -980,11 +980,11 @@
       "options": [
         "When it holds more than 12 entries",
         "When it holds 16 entries",
-        "When any bucket has 8 entries",
+        "As soon as two keys land in the same bucket",
         "Never: it grows one bucket at a time"
       ],
       "answer": 0,
-      "explain": "The threshold is capacity × 0.75 = 12. Exceeding it doubles the table."
+      "explain": "The threshold is capacity × 0.75 = 12. Exceeding it doubles the table. (A bucket reaching 9 entries in a table of under 64 buckets also doubles it, instead of becoming a tree.)"
     },
     {
       "question": "Why can a HashSet and a TreeSet built from `1.0` and `1.00` (as BigDecimal) have different sizes?",

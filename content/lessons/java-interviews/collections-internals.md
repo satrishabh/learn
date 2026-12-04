@@ -13,9 +13,11 @@ traps of the other collections.
    `equals`. A matching key gets its value replaced; otherwise the new entry is added to the bucket.
 4. When `size` exceeds `capacity × loadFactor` (default load factor 0.75, so 12 entries for 16 buckets), the table
    **doubles** and every entry moves to its new bucket.
-5. Since Java 8, a bucket holding 8 or more entries becomes a **red-black tree**, so the worst case for that bucket
-   is O(log n) rather than O(n). This only happens once the table has at least 64 buckets; a smaller table resizes
-   instead. A tree turns back into a list when it gets small again, for example when a resize splits it into
+5. Since Java 8, adding an entry to a bucket that already holds 8 (`TREEIFY_THRESHOLD`) turns the bucket into a
+   **red-black tree**, so the worst case for that bucket is O(log n) rather than O(n): 8 colliding keys are still a
+   list, the 9th makes a tree. This only happens once the table has at least 64 buckets
+   (`MIN_TREEIFY_CAPACITY`); a smaller table doubles instead, so in a default map 11 colliding keys first grow the
+   table from 16 to 64 buckets. A tree turns back into a list when it gets small again, for example when a resize splits it into
    halves of 6 entries or fewer.
 
 `get` and `put` are O(1) on average, given a reasonable `hashCode`. `HashMap` allows one `null` key and `null`
