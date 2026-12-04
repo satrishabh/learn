@@ -181,6 +181,43 @@ The three workers can finish in a different order on each run, so the program so
 In the early-stop case, nobody receives the generator's second value, so without `done2` it would block forever.
 Closing `done2` lets its `select` return, so the goroutine exits instead of leaking.
 
+## Interview questions
+
+These answers were run with go1.27.4 on Windows.
+
+**Q: A goroutine sends three values and returns without closing the channel. What does `for v := range ch` do?**
+It prints `0`, `1`, `2`, then waits for a fourth value that never comes. Here `main` was the only goroutine left,
+so the runtime stopped it with `fatal error: all goroutines are asleep - deadlock!` and `goroutine 1 [chan
+receive]`. In a server, other goroutines are still running, so the same bug is a silent leak instead. The sender
+must `close(ch)` (usually with `defer`) when it's done.
+
+**Q: What do the channel direction types `<-chan T` and `chan<- T` buy you?**
+Compile-time checks. Sending on or closing a receive-only channel didn't compile: `invalid operation: cannot send
+to receive-only channel` and `invalid operation: cannot close receive-only channel`. Return `<-chan T` from a
+function that owns the channel, so callers can't break the "only the sender closes" rule.
+
+**Q: A `select` loop keeps receiving from a channel after it was closed. What happens?**
+A closed channel is always ready, so its case wins every time and returns the zero value. A loop that ignored `ok`
+received 119,006 zero values in 10 ms, spinning a CPU core. Check `v, ok := <-ch`, and when `ok` is false, return
+or set the channel variable to `nil` so its case is never chosen again.
+
+**Q: Two cases in a `select` are always ready. Does the first one win?**
+No. In 100,000 rounds with both channels ready, `a` won 50,098 times and `b` 49,902: the choice is uniformly
+random. To give one channel priority, check it first in its own `select` with a `default`, then fall through to
+the combined `select`.
+
+**Q: How much does a blocked goroutine cost?**
+Here 100,000 goroutines waiting on a channel used 8 KiB of stack each, about 8.8 KiB of process memory in total.
+The runtime's minimum stack is 2 KiB, plus 4 KiB that Windows reserves (`stackSystem` in `runtime/stack.go`),
+rounded up to 8 KiB, so on Linux the minimum is smaller. Either way, goroutines are cheap but not free: 1,000,000
+leaked ones is gigabytes.
+
+**Q: Does `case <-time.After(time.Hour)` in a busy `select` loop leak memory?**
+Not since Go 1.23: a timer nobody refers to any more can be garbage collected before it fires. A loop that created
+1,000,000 hour-long timers had `0 MiB` on the heap after `runtime.GC()`. Go 1.27 removed the `asynctimerchan`
+setting that restored the old behaviour, so this held even in a module whose `go.mod` says `go 1.22`. Each call
+still allocates a new timer, so for a hot loop create one `time.Timer` and `Reset` it, or use a context deadline.
+
 ## Practise it
 
 **Practice:** Write `firstResponse(ctx, urls)` that queries several mirrors concurrently and returns the first
