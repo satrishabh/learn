@@ -871,10 +871,10 @@
     {
       "question": "Which answer to \"HashMap or ConcurrentHashMap?\" best matches the four-move structure?",
       "options": [
-        "Defines both, explains bin-level locking and atomic merge, notes no null keys, gives a real bug",
-        "Says \"ConcurrentHashMap is thread-safe and HashMap is not\" and stops",
-        "Lists every method of both classes and their time complexity",
-        "Says it depends, and waits for the interviewer to narrow the question"
+        "Defines both, explains bin locking and atomic merge, notes no null keys, gives a bug",
+        "Says \"ConcurrentHashMap is thread-safe and HashMap is not\", then stops with no example",
+        "Lists every method of both classes, with the time complexity of each one",
+        "Says it depends on the workload, and waits for the interviewer to narrow the question"
       ],
       "answer": 0,
       "explain": "A strong answer defines, shows the mechanism, gives the trade-off or trap, and connects it to experience."
@@ -930,9 +930,9 @@
     {
       "question": "A record has a `List<String> items` component. How do you make instances truly immutable?",
       "options": [
-        "Nothing: records are always deeply immutable",
-        "Make the record final",
-        "Mark the component volatile",
+        "Nothing: record components are always deeply immutable by design",
+        "Declare the record final so its list can't be replaced",
+        "Mark the list component volatile so changes are visible",
         "Copy the list with List.copyOf in the compact constructor"
       ],
       "answer": 3,
@@ -965,9 +965,9 @@
     {
       "question": "You catch InterruptedException and can't rethrow it. What should you do?",
       "options": [
-        "Ignore it, since the thread is still running",
-        "Call System.exit",
-        "Wrap it in an Error",
+        "Ignore it, since the thread is still running and nothing was lost",
+        "Call System.exit so the process stops cleanly",
+        "Wrap it in an Error and throw that instead of returning",
         "Call Thread.currentThread().interrupt() to restore the flag"
       ],
       "answer": 3,
@@ -989,10 +989,10 @@
     {
       "question": "Why can a HashSet and a TreeSet built from `1.0` and `1.00` (as BigDecimal) have different sizes?",
       "options": [
-        "TreeSet removes duplicates by equals, while HashSet keeps both",
-        "HashSet uses equals, which compares scale; TreeSet uses compareTo, which doesn't",
-        "BigDecimal's hashCode is random, so HashSet can't match them",
-        "TreeSet rounds both numbers to the same scale before storing"
+        "TreeSet removes duplicates by equals, while HashSet keeps both numbers",
+        "HashSet's equals compares scale; TreeSet's compareTo ignores it",
+        "BigDecimal's hashCode is random, so HashSet can never match the two",
+        "TreeSet rounds both numbers to the same scale before it stores them"
       ],
       "answer": 1,
       "explain": "Sorted collections decide equality with compareTo. When compareTo and equals disagree, the two sets disagree."
@@ -1059,10 +1059,10 @@
     {
       "question": "When is `orElseGet(supplier)` better than `orElse(value)`?",
       "options": [
-        "Never: they behave the same",
-        "When the Optional is usually empty, because orElseGet is faster then",
-        "When the default can be null",
-        "When computing the default is expensive, because orElse always evaluates its argument"
+        "Never: the two behave the same in every case",
+        "When the Optional is usually empty, because orElseGet is faster in that case",
+        "When the default value could be null",
+        "When the default is expensive, since orElse always evaluates its argument"
       ],
       "answer": 3,
       "explain": "orElse's argument is evaluated before the call even when a value is present. orElseGet calls the supplier only if empty."
@@ -1083,9 +1083,9 @@
     {
       "question": "To keep the k largest of n items, which approach costs O(n log k)?",
       "options": [
-        "Sort all n items, then take the last k of them",
-        "A max-heap holding all n items, popped k times",
-        "A HashSet of the items, scanned k times for the maximum",
+        "Sort all n items with a merge sort, then take the last k of them",
+        "A max-heap holding all n items, then popped k times from the top",
+        "A HashSet of all the items, scanned k times for the current maximum",
         "A min-heap of size k that evicts its smallest when it grows past k"
       ],
       "answer": 3,
@@ -1132,9 +1132,9 @@
       "question": "A service in a container is killed with exit code 137, but its GC logs show plenty of free heap. What's most likely?",
       "options": [
         "A heap leak, and the GC logs lag behind the real heap usage",
-        "A StackOverflowError in one thread brought the whole JVM down",
+        "A StackOverflowError in one thread brought the whole JVM process down with it",
         "The JIT compiler crashed and took the process down with it",
-        "Heap plus native memory (threads, metaspace, buffers) exceeded the container limit"
+        "Heap plus native memory (threads, metaspace) passed the container limit"
       ],
       "answer": 3,
       "explain": "Exit code 137 means the OS killed the process for memory. The heap is only part of a JVM's memory."
@@ -1142,8 +1142,8 @@
     {
       "question": "Reading a `static final String NAME = \"learn\"` from another class...",
       "options": [
-        "Doesn't initialise that class: the constant is inlined into the caller at compile time",
-        "Initialises the declaring class, running its static initialisers first",
+        "Doesn't initialise it: the constant is inlined into the caller at compile time",
+        "Initialises the declaring class first, running all of its static initialisers",
         "Loads the declaring class but stops before linking it",
         "Throws an error if the declaring class isn't initialised yet"
       ],
@@ -1153,10 +1153,10 @@
     {
       "question": "Can a Java program leak memory even though it has a garbage collector?",
       "options": [
-        "No, the garbage collector frees every object you stop using",
+        "No, the garbage collector frees every object that you stop using",
         "Yes, when unneeded objects stay reachable, for example from a static map",
-        "Only through native code that allocates outside the heap",
-        "Only through reference cycles, which the GC can't collect"
+        "Only through native code that allocates memory outside the Java heap",
+        "Only through reference cycles, which the garbage collector can't collect"
       ],
       "answer": 1,
       "explain": "The GC frees unreachable objects. Unneeded but reachable objects stay. Cycles of unreachable objects are collected."
@@ -1167,8 +1167,8 @@
       "question": "Inside a @Transactional method, `this.audit()` calls a method annotated @Transactional(propagation = REQUIRES_NEW). What happens?",
       "options": [
         "audit joins the caller's transaction, because `this.audit()` bypasses the proxy",
-        "audit runs in a new transaction, suspending the caller's one",
-        "Spring throws an exception at start-up about self-invocation",
+        "audit runs in a new transaction, suspending the caller's until audit commits",
+        "Spring throws an exception at start-up because the method calls itself through this",
         "audit runs with no transaction at all until the caller commits"
       ],
       "answer": 0,
@@ -1213,8 +1213,8 @@
       "question": "What should you do before restarting a misbehaving instance?",
       "options": [
         "Nothing: restart it as fast as possible to cut the outage",
-        "Delete its logs so the new instance starts with a clean slate",
-        "Capture a thread dump, heap dump or JFR recording, if it can be done quickly",
+        "Delete its logs so that the new instance starts with a clean slate",
+        "Capture a thread dump, heap dump or JFR recording if it's quick",
         "Raise its heap to the maximum and let it keep running"
       ],
       "answer": 2,
@@ -1226,9 +1226,9 @@
       "question": "In the scoring rubric, what earns a 3?",
       "options": [
         "A correct one-line definition, given without hesitation",
-        "Any answer delivered within the time limit for the question",
+        "Any correct answer that is delivered within the time limit for the question",
         "Naming the right class and the package it lives in",
-        "A correct answer with the mechanism, a trade-off or trap, and when you'd use it"
+        "Correct, with the mechanism, a trade-off or trap, and when to use it"
       ],
       "answer": 3,
       "explain": "A 1 is a correct definition, a 2 adds an example or mechanism, and a 3 adds the trade-off and when to use it."
