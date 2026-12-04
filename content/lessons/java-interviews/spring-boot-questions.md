@@ -149,6 +149,43 @@ end transaction for saveAudit
 When `placeOrder` calls `saveAudit`, no transaction starts for it, because the call goes straight to the target
 object. Only callers outside the bean go through the proxy.
 
+## Interview questions
+
+These were checked against Spring Framework 7.1.0 with `AnnotationConfigApplicationContext`.
+
+**Q: Two `@Bean` methods in a `@Configuration` class both call `repo()`. How many `Repo` objects exist?**
+One. Spring subclasses a full `@Configuration` class with CGLIB, so a call to another `@Bean` method returns the
+container's singleton. With `@Configuration(proxyBeanMethods = false)`, or `@Bean` methods in a plain `@Component`
+("lite" mode), the calls are ordinary Java calls, and the same setup created three. In lite mode, take the
+dependency as a method parameter instead: `@Bean Service service(Repo repo)`.
+
+**Q: Why is an `@Autowired` field `null` inside the constructor?**
+Field injection happens after the object is constructed: the constructor printed `repo=null`, and
+`afterPropertiesSet` (or a `@PostConstruct` method) saw it set. Constructor injection avoids the question, because
+the dependency is a constructor argument.
+
+**Q: Two beans implement `Pay`. What happens when a constructor asks for a `Pay`?**
+Start-up fails with `NoUniqueBeanDefinitionException: ... expected single matching bean but found 2: card,upi`.
+`@Qualifier("upi")` or `@Primary` resolves it. As a last fallback Spring matches the parameter name, so
+`Checkout(Pay upi)` got the `upi` bean, but only when the class was compiled with `-parameters` (Spring Boot's Maven
+parent and Gradle plugin add it); compiled without it, the same code failed. Prefer an explicit qualifier.
+
+**Q: How does Spring react to a circular dependency?**
+With constructor injection, `A(B)` and `B(A)` can never be built, so start-up fails with
+`BeanCurrentlyInCreationException: ... Is there an unresolvable circular reference ...`. With field injection, plain
+Spring Framework resolves the cycle by injecting an early reference; the same two classes started. Spring Boot
+switches that off (`spring.main.allow-circular-references=false` since 2.6), and with circular references disallowed
+the field cycle failed with the same exception.
+
+**Q: Are Spring application events asynchronous?**
+No. `publishEvent` calls each `@EventListener` on the publisher's thread (both printed `main`), and a listener's
+exception propagates to the publisher: `publisher caught: listener failed`. Add `@Async` (with `@EnableAsync`) for
+asynchronous listeners, or `@TransactionalEventListener` to run after the publisher's transaction commits.
+
+**Q: A singleton has a `prototype`-scoped dependency. Is a new prototype created on every call?**
+No. The prototype is created once, when the singleton is wired, and then reused. Inject `ObjectProvider<T>` and
+call `getObject()` each time you need a fresh instance, or use a scoped proxy.
+
 ## Practise it
 
 **Practice:** A colleague's `@Transactional` method catches an `IOException` from a file upload, logs it, and
