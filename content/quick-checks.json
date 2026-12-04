@@ -871,9 +871,9 @@
     {
       "question": "Which answer to \"HashMap or ConcurrentHashMap?\" best matches the four-move structure?",
       "options": [
-        "Defines both, explains bin-level locking and atomic merge, notes no null keys, and gives a real lost-update bug",
-        "\"ConcurrentHashMap is thread-safe and HashMap is not.\"",
-        "Lists every method of both classes",
+        "Defines both, explains bin-level locking and atomic merge, notes no null keys, gives a real bug",
+        "Says \"ConcurrentHashMap is thread-safe and HashMap is not\" and stops",
+        "Lists every method of both classes and their time complexity",
         "Says it depends, and waits for the interviewer to narrow the question"
       ],
       "answer": 0,
@@ -917,10 +917,10 @@
     {
       "question": "A class overrides equals but not hashCode. What usually happens when you look up an equal key in a HashMap?",
       "options": [
-        "It is found, because HashMap only uses equals",
-        "The map throws IllegalStateException",
+        "It is found, because HashMap compares keys only with equals",
+        "The map throws IllegalStateException on the inconsistent key",
         "It is usually not found, because equal keys land in different buckets",
-        "It doesn't compile"
+        "It doesn't compile, since equals and hashCode must be paired"
       ],
       "answer": 2,
       "explain": "HashMap picks the bucket from hashCode first. Object's hashCode differs for different objects, so equals is never tried."
@@ -955,9 +955,9 @@
       "question": "Two resources a then b are declared in try-with-resources. The body throws, and both close() calls throw. What propagates?",
       "options": [
         "The body's exception, with both close exceptions attached as suppressed",
-        "b's close exception, with the others lost",
-        "a's close exception",
-        "All three, as a combined exception"
+        "b's close exception, since b is closed first; the others are lost",
+        "a's close exception, since a is closed last and its throw wins",
+        "All three, wrapped together in one combined exception"
       ],
       "answer": 0,
       "explain": "The primary exception wins. Resources close in reverse order (b, then a), and their failures are added as suppressed."
@@ -989,10 +989,10 @@
     {
       "question": "Why can a HashSet and a TreeSet built from `1.0` and `1.00` (as BigDecimal) have different sizes?",
       "options": [
-        "TreeSet removes duplicates and HashSet doesn't",
+        "TreeSet removes duplicates by equals, while HashSet keeps both",
         "HashSet uses equals, which compares scale; TreeSet uses compareTo, which doesn't",
-        "BigDecimal's hashCode is random",
-        "TreeSet can only hold one number"
+        "BigDecimal's hashCode is random, so HashSet can't match them",
+        "TreeSet rounds both numbers to the same scale before storing"
       ],
       "answer": 1,
       "explain": "Sorted collections decide equality with compareTo. When compareTo and equals disagree, the two sets disagree."
@@ -1024,10 +1024,10 @@
     {
       "question": "Why does `new T()` not compile inside a generic class?",
       "options": [
-        "Generic classes can't have constructors",
+        "Generic classes can't declare constructors of their own",
         "T might be abstract or an interface, and its type is erased at run time",
-        "Only static methods can create objects",
-        "T must be a primitive"
+        "Only static factory methods can create objects of type T",
+        "T must be a primitive type, and primitives have no constructors"
       ],
       "answer": 1,
       "explain": "Erasure removes T at run time, so the JVM wouldn't know which class to create. Pass a Supplier<T> or Class<T>."
@@ -1072,10 +1072,10 @@
     {
       "question": "Why is `(a, b) -> a - b` a risky comparator for int values?",
       "options": [
-        "It's slower than Integer.compare",
+        "It's noticeably slower than calling Integer.compare",
         "The subtraction can overflow and return the wrong sign",
-        "It sorts in descending order",
-        "Lambdas can't be comparators"
+        "It sorts in descending order instead of ascending",
+        "Lambdas can't implement Comparator, so it won't compile"
       ],
       "answer": 1,
       "explain": "Integer.MIN_VALUE - 1 overflows to a large positive number. Integer.compare never overflows."
@@ -1083,9 +1083,9 @@
     {
       "question": "To keep the k largest of n items, which approach costs O(n log k)?",
       "options": [
-        "Sort everything, then take k",
-        "A max-heap of all n items",
-        "A HashSet",
+        "Sort all n items, then take the last k of them",
+        "A max-heap holding all n items, popped k times",
+        "A HashSet of the items, scanned k times for the maximum",
         "A min-heap of size k that evicts its smallest when it grows past k"
       ],
       "answer": 3,
@@ -1097,9 +1097,9 @@
       "question": "Eight threads each run `count++` 1,000 times on a `volatile int count`. What is the final value?",
       "options": [
         "Usually less than 8,000, because ++ is not atomic",
-        "Always 8,000",
-        "Always 1,000",
-        "It doesn't compile"
+        "Always 8,000, because volatile makes every write visible",
+        "Always 1,000, because the threads overwrite each other",
+        "It doesn't compile: ++ isn't allowed on a volatile field"
       ],
       "answer": 0,
       "explain": "volatile gives visibility and ordering, not atomicity. Read, add and write can interleave and lose updates."
@@ -1118,9 +1118,9 @@
     {
       "question": "When do virtual threads improve throughput?",
       "options": [
-        "For CPU-bound number crunching",
-        "Only when pooled in a fixed-size pool",
-        "Only inside synchronized blocks",
+        "For CPU-bound number crunching spread across all cores",
+        "Only when they are pooled in a fixed-size executor",
+        "Only when the blocking code runs inside synchronized blocks",
         "For many tasks that spend most of their time blocked on I/O"
       ],
       "answer": 3,
@@ -1131,10 +1131,10 @@
     {
       "question": "A service in a container is killed with exit code 137, but its GC logs show plenty of free heap. What's most likely?",
       "options": [
-        "A heap leak",
-        "A StackOverflowError",
-        "The JIT crashed",
-        "Total process memory (heap plus native: threads, metaspace, direct buffers) exceeded the container limit"
+        "A heap leak, and the GC logs lag behind the real heap usage",
+        "A StackOverflowError in one thread brought the whole JVM down",
+        "The JIT compiler crashed and took the process down with it",
+        "Heap plus native memory (threads, metaspace, buffers) exceeded the container limit"
       ],
       "answer": 3,
       "explain": "Exit code 137 means the OS killed the process for memory. The heap is only part of a JVM's memory."
@@ -1142,10 +1142,10 @@
     {
       "question": "Reading a `static final String NAME = \"learn\"` from another class...",
       "options": [
-        "Doesn't initialise that class, because the constant is copied into the caller at compile time",
-        "Initialises the class that declares it",
-        "Loads the class but never links it",
-        "Throws if the class isn't initialised yet"
+        "Doesn't initialise that class: the constant is inlined into the caller at compile time",
+        "Initialises the declaring class, running its static initialisers first",
+        "Loads the declaring class but stops before linking it",
+        "Throws an error if the declaring class isn't initialised yet"
       ],
       "answer": 0,
       "explain": "Compile-time constants are inlined. Reading a non-constant static field does trigger initialisation."
@@ -1153,10 +1153,10 @@
     {
       "question": "Can a Java program leak memory even though it has a garbage collector?",
       "options": [
-        "No, the GC frees everything unused",
-        "Yes, when objects that are no longer needed are still reachable, for example from a static map",
-        "Only through native code",
-        "Only with reference cycles"
+        "No, the garbage collector frees every object you stop using",
+        "Yes, when unneeded objects stay reachable, for example from a static map",
+        "Only through native code that allocates outside the heap",
+        "Only through reference cycles, which the GC can't collect"
       ],
       "answer": 1,
       "explain": "The GC frees unreachable objects. Unneeded but reachable objects stay. Cycles of unreachable objects are collected."
@@ -1166,10 +1166,10 @@
     {
       "question": "Inside a @Transactional method, `this.audit()` calls a method annotated @Transactional(propagation = REQUIRES_NEW). What happens?",
       "options": [
-        "audit runs in the caller's transaction, because the call doesn't go through the proxy",
-        "audit runs in a new transaction",
-        "Spring throws an exception at start-up",
-        "audit runs with no transaction at all"
+        "audit joins the caller's transaction, because `this.audit()` bypasses the proxy",
+        "audit runs in a new transaction, suspending the caller's one",
+        "Spring throws an exception at start-up about self-invocation",
+        "audit runs with no transaction at all until the caller commits"
       ],
       "answer": 0,
       "explain": "Transactions are applied by the proxy. A call on `this` reaches the target directly, so REQUIRES_NEW is ignored."
@@ -1188,9 +1188,9 @@
     {
       "question": "Listing 50 orders and showing each order's customer runs 51 SQL queries. What's the usual fix?",
       "options": [
-        "Add an index on the customer table",
-        "Increase the connection pool size",
-        "Turn on the second-level cache",
+        "Add an index on the customer table's primary key",
+        "Increase the connection pool so the queries run in parallel",
+        "Turn on the second-level cache and keep the queries as they are",
         "Fetch the customers in the same query with join fetch or an @EntityGraph"
       ],
       "answer": 3,
@@ -1201,10 +1201,10 @@
     {
       "question": "Requests are slow, CPU is low, and a thread dump shows most request threads WAITING in getConnection. What is the likely cause?",
       "options": [
-        "A CPU-bound loop",
-        "The JIT hasn't warmed up",
-        "Too much free heap",
-        "The database connection pool is exhausted, by slow queries or leaked connections"
+        "A CPU-bound loop is starving the request threads of time",
+        "The JIT hasn't warmed up, so every request runs interpreted",
+        "Too much free heap makes the garbage collector run too rarely",
+        "The connection pool is exhausted, by slow queries or leaked connections"
       ],
       "answer": 3,
       "explain": "Low CPU and high latency mean threads are waiting. The dump shows they wait for a pooled connection."
@@ -1212,10 +1212,10 @@
     {
       "question": "What should you do before restarting a misbehaving instance?",
       "options": [
-        "Nothing: restart as fast as possible",
-        "Delete its logs",
-        "Capture evidence, such as a thread dump, heap dump or JFR recording, if it can be done quickly",
-        "Increase its heap to the maximum"
+        "Nothing: restart it as fast as possible to cut the outage",
+        "Delete its logs so the new instance starts with a clean slate",
+        "Capture a thread dump, heap dump or JFR recording, if it can be done quickly",
+        "Raise its heap to the maximum and let it keep running"
       ],
       "answer": 2,
       "explain": "A restart destroys the evidence. Capture it first when you can, then mitigate."
@@ -1225,9 +1225,9 @@
     {
       "question": "In the scoring rubric, what earns a 3?",
       "options": [
-        "A correct one-line definition",
-        "Any answer given within the time",
-        "Naming the right class",
+        "A correct one-line definition, given without hesitation",
+        "Any answer delivered within the time limit for the question",
+        "Naming the right class and the package it lives in",
         "A correct answer with the mechanism, a trade-off or trap, and when you'd use it"
       ],
       "answer": 3,
