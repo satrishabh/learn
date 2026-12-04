@@ -1449,6 +1449,17 @@
       ],
       "answer": 3,
       "explain": "Type stripping replaces types with whitespace. It never type-checks and ignores tsconfig.json, so you still run tsc for type errors."
+    },
+    {
+      "question": "Is \"Why does `setImmediate` exist?\" a JavaScript, TypeScript or Node question?",
+      "options": [
+        "JavaScript: it is part of the ECMAScript standard",
+        "TypeScript: the compiler adds it when targeting Node",
+        "All three: every runtime supports it the same way",
+        "Node: browsers don't have `setImmediate`"
+      ],
+      "answer": 3,
+      "explain": "setImmediate belongs to the Node runtime and its event loop phases. Naming the boundary is part of a good answer."
     }
   ],
   "nodejs-interviews/javascript-core-questions": [
@@ -1753,6 +1764,17 @@
       ],
       "answer": 1,
       "explain": "The pattern of low scores tells you what to practise. A self-score is not an interview result."
+    },
+    {
+      "question": "For a \"what does this print\" question in the mock, what should your answer include?",
+      "options": [
+        "Which lines are guaranteed, and which may vary",
+        "Only the final line, since order is never guaranteed",
+        "The output from running the code, pasted in",
+        "The exact output, since Node always prints in one order"
+      ],
+      "answer": 0,
+      "explain": "Some orderings are guaranteed (microtasks before the next timer) and some are not (setTimeout 0 against setImmediate in the main module); say which is which."
     }
   ],
   "machine-learning/ml-fundamentals": [
@@ -8264,6 +8286,17 @@
       ],
       "answer": 3,
       "explain": "The per-iteration loop variable applies to modules that declare go 1.22 or later. Older modules keep the old semantics with a newer toolchain."
+    },
+    {
+      "question": "A function receives a slice, sets `s[0] = 99`, then appends to `s`. What does the caller see?",
+      "options": [
+        "Neither change, because Go copies the whole slice",
+        "Both changes, because slices are passed by reference",
+        "The new `s[0]`, but not the appended element",
+        "The appended element, but `s[0]` keeps its old value"
+      ],
+      "answer": 2,
+      "explain": "The slice header is copied, so both share the backing array: the write shows. The append changes only the function's copy of the length."
     }
   ],
   "go-interviews/types-values-questions": [
@@ -8463,6 +8496,17 @@
       ],
       "answer": 2,
       "explain": "append stores the slice header, not a copy of the elements. Store slices.Clone(path) instead."
+    },
+    {
+      "question": "What do `len(strings.Split(\"\", \",\"))` and `len(strings.Fields(\"\"))` return?",
+      "options": [
+        "1 and 0: Split returns one empty string",
+        "0 and 0: both return an empty slice",
+        "1 and 1: each returns one empty string",
+        "0 and 1: Fields returns one empty field"
+      ],
+      "answer": 0,
+      "explain": "Split on an empty string gives [\"\"], while Fields gives no fields. Parsing with Split and no length check can produce an empty word or a failed Atoi on \"\"."
     }
   ],
   "go-interviews/sync-context-questions": [
@@ -8522,6 +8566,17 @@
       ],
       "answer": 3,
       "explain": "GOMEMLIMIT is a soft limit that makes the GC work harder near the limit. Set too low, the program can spend most of its time collecting."
+    },
+    {
+      "question": "With `GOMAXPROCS(1)`, a goroutine spins in `for {}` with no calls. Does `main` still wake from a 10 ms sleep?",
+      "options": [
+        "No: the loop never yields, so `main` can't run again",
+        "Only if the loop calls `runtime.Gosched()` on each pass",
+        "Yes: since Go 1.14 the runtime preempts the loop asynchronously",
+        "No: the runtime detects the spin and exits with a deadlock error"
+      ],
+      "answer": 2,
+      "explain": "Asynchronous preemption interrupts loops without function calls. With GODEBUG=asyncpreemptoff=1, main never runs again."
     }
   ],
   "go-interviews/mock-interview-plan": [
@@ -8546,6 +8601,17 @@
       ],
       "answer": 3,
       "explain": "The pattern matters more than the total: a run of low scores in one part tells you what to practise next."
+    },
+    {
+      "question": "You're unsure of an answer during the Go mock. What does the lesson tell you to do?",
+      "options": [
+        "Run a quick program to check, then answer from the result",
+        "Reason aloud and say how you'd check, without running code",
+        "Skip the question and come back to it at the end",
+        "Look up the answer, so the score reflects what you know"
+      ],
+      "answer": 1,
+      "explain": "Don't look anything up or run code. Reasoning aloud and saying how you'd check is part of the test."
     }
   ],
   "sql-interviews/read-the-schema": [
