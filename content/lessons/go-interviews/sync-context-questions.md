@@ -168,6 +168,45 @@ Both counters reach 50000 because the mutex and the atomic make each update safe
 once despite four calls. The lookup gave up after 50 milliseconds instead of two seconds, and cancelling the parent
 ended the child even though its own timeout was an hour away.
 
+## Interview questions
+
+These answers were run with go1.27.4.
+
+**Q: 50 goroutines each run `n++` 1,000 times with no lock. What's the result?**
+Less than 50,000, and different every time: three runs printed `49952`, `47363` and `39847`. `n++` is a read, an
+add and a write, and two goroutines can read the same value and both write it back plus one. `go vet` reported
+nothing, because vet doesn't find data races; run the tests with `-race`, and fix the code with a mutex or
+`atomic.Int64`.
+
+**Q: What happens when you unlock a mutex that isn't locked?**
+The program stops with `fatal error: sync: unlock of unlocked mutex`. It's a fatal error, not a panic, so a
+deferred `recover` didn't catch it. The usual cause is an `Unlock` on a path that never took the lock, or a
+`defer mu.Unlock()` added next to an explicit `Unlock`.
+
+**Q: What goes wrong when `wg.Add(1)` is called inside the goroutine?**
+`Wait` can run before some goroutines have called `Add`, so it returns early: with 100 goroutines, runs reported
+only 98, 93 and 97 finished when `Wait` returned. `go vet` (since Go 1.25) catches it: `WaitGroup.Add called from
+inside new goroutine`. Call `Add` before `go`, or use `wg.Go`. The opposite mistake, one `Done` too many, panics
+with `sync: negative WaitGroup counter`.
+
+**Q: A value was stored with `context.WithValue(ctx, ctxKey("user"), "ana")`. Why does `ctx.Value("user")` return `nil`?**
+Keys are compared with `==`, which includes the type. `ctxKey("user")` and the string `"user"` have different
+types, so `ctx.Value("user")` was `<nil>` and `ctx.Value(ctxKey("user"))` was `ana`. That's the point of an
+unexported key type: no other package can create the same key by accident. Expose typed accessor functions instead
+of the key.
+
+**Q: How do you record *why* a context was cancelled?**
+Use `context.WithCancelCause` and pass an error to `cancel(ErrShutdown)`. `ctx.Err()` still returned `context
+canceled`, so existing checks keep working, while `context.Cause(ctx)` returned `server shutting down`, and
+`errors.Is` matched it. `context.WithoutCancel(ctx)` made a child that wasn't cancelled (its `Err()` was `<nil>`),
+for work that must finish after the request ends.
+
+**Q: The function passed to `sync.Once.Do` panics. Does the next `Do` retry it?**
+No. `Once` counts a panic as done: the first call panicked with `init failed`, and the second returned normally
+without running the function, so whatever it should have initialised stays unset. `sync.OnceFunc` behaves
+differently: it re-panicked with the same value on every call. If initialisation can fail, return an error with
+`sync.OnceValues` and handle it.
+
 ## Practise it
 
 **Practice:** Write a `Cache` with `Get(ctx, key)` that loads a missing key from a slow function. It must be safe
