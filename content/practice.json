@@ -3079,6 +3079,39 @@
     ]
   },
   {
+    "id": "k8s-zero-downtime-rollout",
+    "category": "Cloud & DevOps",
+    "title": "Stop errors during every rollout",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "kubernetes",
+    "prompt": "Every time the lessons API Deployment rolls out a new version, clients see a burst of 502s and connection resets for a few seconds. The Deployment has 4 replicas, the default rolling-update settings, no readiness probe and no preStop hook. Explain what goes wrong at each end of a Pod's life, and change the manifest so a rollout drops no requests.",
+    "constraints": [
+      "Kubernetes 1.34 or later.",
+      "The app needs about 10 seconds after start-up before it can serve, and up to 20 seconds to finish in-flight requests.",
+      "Capacity must not drop below 4 ready Pods during the rollout."
+    ],
+    "hints": [
+      "When does a new Pod start receiving traffic if it has no readiness probe?",
+      "When a Pod is deleted, do endpoint removal and SIGTERM happen one after the other, or at the same time?"
+    ],
+    "criteria": [
+      "I added a readiness probe so new Pods get traffic only once they can serve.",
+      "I set maxUnavailable to 0 (with maxSurge of at least 1) and explained the 25% defaults.",
+      "I explained that endpoint removal and SIGTERM happen in parallel, and added a short preStop sleep.",
+      "I made the app finish in-flight requests on SIGTERM, and sized terminationGracePeriodSeconds to cover the sleep plus the drain.",
+      "I described how to prove it: a load test running through a rollout with zero errors."
+    ],
+    "outline": [
+      "Start of life: without a readiness probe, a Pod counts as ready as soon as its containers start, so it gets traffic during its 10-second warm-up. Add a readiness probe on an endpoint that answers only when the app can serve.",
+      "Rollout settings: `maxSurge` and `maxUnavailable` both default to 25%. With 4 replicas, `maxUnavailable` rounds down to 1, so one Pod can be gone. Set `maxUnavailable: 0` and `maxSurge: 1`, so capacity never drops below 4 ready Pods.",
+      "End of life: when a Pod is deleted, its endpoint becomes `ready: false` (still `serving` and `terminating`) while the kubelet starts shutdown. Proxies and load balancers learn this a moment later, so the Pod can still receive new connections after the shutdown starts.",
+      "Add `lifecycle.preStop.sleep.seconds: 5`. The sleep action is stable from Kubernetes 1.34 and needs no `sleep` binary in the image. The container gets SIGTERM after the hook, once traffic has moved away.",
+      "On SIGTERM, stop accepting new connections and finish in-flight requests. The grace period (default 30 s) counts the preStop hook too: 5 s of sleep plus up to 20 s of draining fits, but set `terminationGracePeriodSeconds: 40` to leave headroom.",
+      "Prove it: run a steady load test (for example `hey` or `k6`) against the Service, run `kubectl rollout restart deployment/lessons-api`, and expect zero errors."
+    ]
+  },
+  {
     "id": "aws-serverless-review",
     "category": "Cloud & DevOps",
     "title": "Review a serverless lessons API",
