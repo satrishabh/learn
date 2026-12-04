@@ -126,6 +126,43 @@ Expected result:
 - The fix for `NOT IN` is `WHERE o.customer_id IS NOT NULL` inside the subquery. Better still, use `NOT EXISTS`.
 - On the same data, `JOIN orders` returns Asha twice (she has two orders), while `IN` and `EXISTS` return her once.
 
+## Interview questions
+
+These answers were run on PostgreSQL 19.0 through PGlite 0.6.1, using the worked example's tables.
+
+**Q: What does `customer_id > ALL (subquery)` return when the subquery returns no rows?**
+Every row: `ALL` over an empty set is true, so all four customers came back. `= ANY` over an empty set is false and
+returned none. And `ALL` has the same null problem as `NOT IN`: when the subquery returned only the guest order's
+`NULL`, no customer was returned. Filtering `customer_id IS NOT NULL` inside it returned Dina, the only id above
+every customer who ordered.
+
+**Q: How do you get each customer's largest order, including customers with none?**
+`LEFT JOIN LATERAL (SELECT amount FROM orders o WHERE o.customer_id = c.customer_id ORDER BY amount DESC LIMIT 1) o
+ON true`. A `LATERAL` subquery can refer to the outer row, so it runs "per customer" and can use `ORDER BY` and
+`LIMIT`. It returned Asha 40.00, Ben `NULL`, Chen 15.00 and Dina `NULL`. `CROSS JOIN LATERAL` returned only the 2
+customers with orders. SQL Server spells these `OUTER APPLY` and `CROSS APPLY`.
+
+**Q: Does `EXCEPT` treat nulls the way `=` does?**
+No. `SELECT NULL EXCEPT SELECT NULL` returned 0 rows, because set operations treat two nulls as the same value,
+while a join `ON x.a = y.a` between two nulls matched 0 rows. `EXCEPT` also removes duplicates: `(1, 1, 2) EXCEPT
+SELECT 1` gave `2`, while `EXCEPT ALL` removed one `1` and gave `1, 2`.
+
+**Q: Does it matter what you select inside `EXISTS`?**
+No. `EXISTS` checks only whether a row exists, and never evaluates the select list: `EXISTS (SELECT 1/0 FROM
+orders o WHERE o.customer_id = c.customer_id)` returned the 2 customers with orders and raised no division error.
+`SELECT 1` is the convention; `SELECT *` is not slower.
+
+**Q: A CTE runs `DELETE ... RETURNING *`, and the main query never reads it. Are rows deleted?**
+Yes. `WITH gone AS (DELETE FROM orders WHERE amount < 20 RETURNING *) SELECT 1` deleted the 15.00 order, and the
+table went from 4 rows to 3. PostgreSQL runs a data-modifying statement in `WITH` exactly once and to completion,
+whether or not anything reads its output. Unlike a plain `SELECT` CTE, it is never folded away.
+
+**Q: How do you stop a `WITH RECURSIVE` query from looping forever on a cycle?**
+With a cycle in a manager chain (4 → 3 → 2 → 1 → 4), adding `CYCLE id SET is_cycle USING path` (PostgreSQL 14 and
+later) returned the four people, then one row with `is_cycle` true and the path `{(4),(3),(2),(1),(4)}`, and
+stopped. Using `UNION` instead of `UNION ALL` also stopped, after 4 rows, because it discards rows already seen;
+that works only when a repeated row is exactly identical. Otherwise, carry a depth column and limit it.
+
 ## Practise it
 
 **Practice:** Return every customer whose orders all have an amount over 20, including how you treat customers
