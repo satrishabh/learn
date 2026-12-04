@@ -1343,9 +1343,9 @@
     {
       "question": "Which statement about threads in Node.js is accurate?",
       "options": [
-        "JavaScript runs on one main thread; libuv's pool handles work such as most fs calls",
+        "JS runs on one main thread; libuv's pool handles work like most fs calls",
         "Every incoming HTTP request gets its own operating system thread",
-        "Node.js can't use more than one CPU core, even with worker_threads",
+        "Node.js can't use more than one CPU core, even when you start worker_threads",
         "Network sockets are read by threads in the libuv thread pool"
       ],
       "answer": 0,
@@ -1389,9 +1389,9 @@
     {
       "question": "What happens when code reads a `let` variable before its declaration in the same block?",
       "options": [
-        "It reads undefined",
-        "It reads the value from the outer scope",
-        "It is a syntax error before the code runs",
+        "It reads undefined, as a `var` declared later would",
+        "It reads the value of the same name from the outer scope",
+        "It is a syntax error, reported before any of the code runs",
         "It throws a ReferenceError (the temporal dead zone)"
       ],
       "answer": 3,
@@ -1424,10 +1424,10 @@
     {
       "question": "At the top level of the main script, `setTimeout(x, 0)` and `setImmediate(y)` are scheduled. What can you say about their order?",
       "options": [
-        "x always runs first",
-        "y always runs first",
+        "x always runs first, because its timer has a delay of 0",
+        "y always runs first, because the check phase comes before timers",
         "It is not guaranteed; it depends on timing when the loop starts",
-        "They run at the same time on different threads"
+        "They run at the same time, on two different threads"
       ],
       "answer": 2,
       "explain": "Whether the 1 ms timer is due when the loop first reaches the timers phase depends on how busy the process is, so the order can change."
@@ -1437,10 +1437,10 @@
     {
       "question": "`Promise.all([a, b, c])` is awaited and b rejects first. What happens to a and c?",
       "options": [
-        "They are cancelled automatically",
+        "They are cancelled automatically when the first one rejects",
         "They keep running; Promise.all just stops waiting for them",
-        "They are retried",
-        "Promise.all waits for them before rejecting"
+        "They are retried once Promise.all has handled the rejection",
+        "Promise.all waits for both of them to settle before it rejects"
       ],
       "answer": 1,
       "explain": "Promise.all rejects with the first error, but promises can't be cancelled. To stop the work, pass an AbortSignal to the operations."
@@ -1460,9 +1460,9 @@
       "question": "What does Node.js 24 do by default when a promise rejects and no handler is attached?",
       "options": [
         "Ignores the rejection silently and keeps running",
-        "Prints an unhandled rejection warning and keeps running",
+        "Prints an unhandled rejection warning to stderr and keeps the process running",
         "Retries the rejected operation once before giving up",
-        "Raises it as an uncaught exception, which ends the process unless handled"
+        "Raises it as an uncaught exception, ending the process unless handled"
       ],
       "answer": 3,
       "explain": "Since Node 15, the default --unhandled-rejections mode is throw."
@@ -1484,8 +1484,8 @@
       "question": "What does `satisfies` do that a type annotation does not?",
       "options": [
         "It validates the value against the type at run time",
-        "It turns off type checking for that value, like `as any`",
-        "It checks the value against the type but keeps the narrower inferred type",
+        "It turns off type checking for that value, just as `as any` would do",
+        "It type-checks the value but keeps its narrower inferred type",
         "It converts the value to the target type, like a cast"
       ],
       "answer": 2,
@@ -1530,8 +1530,8 @@
       "question": "Why use `npm ci` instead of `npm install` in a CI pipeline?",
       "options": [
         "It upgrades every package to the newest version package.json allows",
-        "It installs exactly the lockfile's versions and fails if it doesn't match package.json",
-        "It skips devDependencies, so builds in CI install less and run faster",
+        "It installs exactly the lockfile and fails if that disagrees with package.json",
+        "It skips devDependencies, so builds in CI install less and run noticeably faster",
         "It works without any lockfile, resolving every version from scratch"
       ],
       "answer": 1,
@@ -1553,9 +1553,9 @@
     {
       "question": "Why does a Map make an O(1) LRU cache easy in JavaScript?",
       "options": [
-        "Map keeps insertion order, so re-setting a key moves it last and the first key is oldest",
+        "Map keeps insertion order: a re-set key moves last, so the first key is oldest",
         "Map keeps its keys sorted, so the oldest key is always the smallest",
-        "Map evicts its oldest entries automatically once it reaches a size",
+        "Map evicts its oldest entries automatically once it reaches its configured size",
         "Map is backed by an array, so index 0 always holds the oldest entry"
       ],
       "answer": 0,
@@ -1588,9 +1588,9 @@
     {
       "question": "`writable.write(chunk)` returns false. What should the producer do?",
       "options": [
-        "Write the chunk again immediately",
-        "Destroy the stream",
-        "Ignore it; the data was lost",
+        "Write the same chunk again immediately",
+        "Destroy the stream, because it has failed",
+        "Ignore it; the chunk was lost and must be resent",
         "Stop writing and wait for the 'drain' event"
       ],
       "answer": 3,
@@ -1612,7 +1612,7 @@
     {
       "question": "In the Koa-style example, why is the request logger first in the middleware chain?",
       "options": [
-        "Its code after `await next()` runs last, so it sees the final status, even for handled errors",
+        "Its code after `await next()` runs last, so it sees the final status",
         "Because the first middleware in a Koa chain runs fastest, before routing",
         "Because the error handler has to be the last middleware in every chain",
         "Order doesn't matter, since every middleware sees the same final response"
@@ -1634,8 +1634,8 @@
     {
       "question": "A handler hits an unexpected database error. What should the client receive?",
       "options": [
-        "A 500 with the stack trace, so the client can debug it",
-        "A 500 with a generic message, while the full error is logged on the server",
+        "A 500 that includes the stack trace, so the client can debug the problem",
+        "A 500 with a generic message; the full error is logged on the server",
         "A 200 with an empty body, so the client doesn't crash",
         "A 400, because the request as a whole has failed"
       ],
@@ -1647,9 +1647,9 @@
     {
       "question": "In the scoring rubric, what earns an answer the top score of 3?",
       "options": [
-        "Correct, with the mechanism, a trade-off or trap, and when you'd use it",
+        "Correct, with the mechanism, a trade-off or trap, and when to use it",
         "A correct one-sentence definition, given without hesitation",
-        "Mentioning as many related APIs as possible in the time",
+        "Mentioning as many related APIs as possible in the time you're given",
         "Answering correctly in under ten seconds, with no detail"
       ],
       "answer": 0,
