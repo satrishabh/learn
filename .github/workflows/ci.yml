@@ -146,9 +146,21 @@ jobs:
         run: docker logs smoke 2>&1 | tail -100 || true
       # Fails on fixable CRITICAL vulnerabilities; HIGH ones are listed but don't block (tighten once clean).
       # Pin this image by digest once the first run is green.
+      # The vulnerability and Java databases are downloaded once into a shared cache, with retries: mirror.gcr.io
+      # sometimes answers 429 part-way through a download, which Trivy's ghcr.io fallback doesn't catch.
       - name: Scan image
         run: |
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.58.1 \
-            image --no-progress --ignore-unfixed --severity HIGH --exit-code 0 sarvaikam:ci
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.58.1 \
-            image --no-progress --ignore-unfixed --severity CRITICAL --exit-code 1 sarvaikam:ci
+          trivy() {
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$RUNNER_TEMP/trivy:/cache" \
+              aquasec/trivy:0.58.1 --cache-dir /cache "$@"
+          }
+          for attempt in 1 2 3; do
+            trivy image --download-db-only --no-progress && trivy image --download-java-db-only --no-progress && break
+            [ "$attempt" = 3 ] && exit 1
+            echo "Database download failed (attempt $attempt); retrying in 60 s"
+            sleep 60
+          done
+          trivy image --skip-db-update --skip-java-db-update --no-progress --ignore-unfixed --severity HIGH \
+            --exit-code 0 sarvaikam:ci
+          trivy image --skip-db-update --skip-java-db-update --no-progress --ignore-unfixed --severity CRITICAL \
+            --exit-code 1 sarvaikam:ci
