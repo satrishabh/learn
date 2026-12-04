@@ -7539,9 +7539,9 @@
     {
       "question": "Which answer to \"What is the difference between a list and a tuple?\" best matches the four-move structure?",
       "options": [
-        "\"A tuple is immutable and a list is mutable.\"",
-        "Defines both, explains that a tuple of hashable items can be a dict key, warns that immutability is shallow, and gives a real use",
-        "Lists every method of both types",
+        "Says \"a tuple is immutable and a list is mutable\" and stops there",
+        "Defines both, says hashable tuples can be dict keys, warns immutability is shallow, gives a use",
+        "Lists every method of both types and their time complexity",
         "Says it depends, and waits for the interviewer to narrow the question"
       ],
       "answer": 1,
@@ -7585,10 +7585,10 @@
     {
       "question": "Why does `def add(x, items=[])` leak data between calls?",
       "options": [
-        "Lists are passed by value, so the caller's list is copied",
-        "Python caches the function's return value",
-        "The default list is created once, when `def` runs, and shared by every call that omits `items`",
-        "The garbage collector reuses the list's memory"
+        "Lists are passed by value, so each call copies the caller's list",
+        "Python caches the function's return value between calls",
+        "The default list is created once, when `def` runs, and shared by later calls",
+        "The garbage collector reuses the freed list's memory"
       ],
       "answer": 2,
       "explain": "Default values are evaluated once, at definition time. Use `items=None` and create a new list inside the function."
@@ -7620,10 +7620,10 @@
     {
       "question": "A module defines `count = 0`, and a function runs `count += 1` with no `global` statement. What happens when it is called?",
       "options": [
-        "The module's count becomes 1",
-        "A new local count of 1 is created",
-        "UnboundLocalError, because the assignment makes `count` local to the whole function",
-        "NameError, because functions can't see module names"
+        "The module's count becomes 1, because the name is found there",
+        "A new local count of 1 is created, and the module's stays 0",
+        "UnboundLocalError: the assignment makes `count` local to the whole function",
+        "NameError, because functions can't read module-level names"
       ],
       "answer": 2,
       "explain": "Scope is decided at compile time. Any assignment makes the name local, so the read in `count += 1` happens before the local has a value."
@@ -7631,10 +7631,10 @@
     {
       "question": "What is the main reason to use `functools.wraps` in a decorator?",
       "options": [
-        "It makes the wrapper run faster",
-        "It keeps the original function's `__name__`, `__doc__` and other metadata on the wrapper, and sets `__wrapped__`",
-        "It makes the decorator thread-safe",
-        "It caches the function's results"
+        "It makes the wrapper faster by inlining the original function's body",
+        "It copies `__name__`, `__doc__` and other metadata to the wrapper and sets `__wrapped__`",
+        "It makes the decorator thread-safe when called from several threads",
+        "It caches the wrapped function's results, keyed by the arguments"
       ],
       "answer": 1,
       "explain": "Without it, logs, tracebacks and help show the wrapper's name and docstring. `__wrapped__` also lets `inspect.signature` find the original signature."
@@ -7655,10 +7655,10 @@
     {
       "question": "Which structure should a BFS loop use for its queue?",
       "options": [
-        "A list with `pop(0)`",
+        "A list, taking items from the front with `pop(0)`",
         "`collections.deque` with `popleft()`",
-        "A set",
-        "A dict"
+        "A `set`, since the visiting order doesn't matter",
+        "A `dict` keyed by node, emptied with `popitem()`"
       ],
       "answer": 1,
       "explain": "`deque.popleft()` is O(1). `list.pop(0)` shifts every remaining item, so it is O(n)."
@@ -7691,9 +7691,9 @@
       "question": "When does the body of a generator function start running?",
       "options": [
         "On the first `next()` call, or the first iteration of a loop over it",
-        "When the function is called",
-        "When the module is imported",
-        "When the generator is garbage-collected"
+        "When the function is called, up to its first `yield`",
+        "When the module that defines it is imported",
+        "When the generator object is garbage-collected"
       ],
       "answer": 0,
       "explain": "Calling a generator function only creates the generator object. The body runs up to the first `yield` on the first `next()`."
@@ -7701,10 +7701,10 @@
     {
       "question": "Why can `itertools.groupby` return the same key twice?",
       "options": [
-        "It is a bug in older versions",
-        "It groups by hash, and hashes can collide",
-        "It never does; each key appears once",
-        "It groups only consecutive items with equal keys, so unsorted input splits a key into several groups"
+        "It groups by hash, and two different keys' hashes can collide",
+        "It never does; groupby returns each key exactly once",
+        "It starts a new group every 1,000 items to save memory",
+        "It groups only consecutive equal keys, so unsorted input splits a key"
       ],
       "answer": 3,
       "explain": "`groupby` doesn't sort. Sort by the same key first, or collect groups in a `defaultdict(list)`."
@@ -7714,10 +7714,10 @@
     {
       "question": "A class defines `__eq__` but not `__hash__`. What happens when you add an instance to a set?",
       "options": [
-        "It works, using identity hashing",
+        "It works, falling back to identity-based hashing",
         "TypeError, because defining `__eq__` sets `__hash__` to None",
-        "It works, using `__eq__` to build a hash",
-        "The instance is silently ignored"
+        "It works, building a hash from the fields `__eq__` compares",
+        "The instance is silently skipped and the set stays empty"
       ],
       "answer": 1,
       "explain": "Python sets `__hash__ = None` so equal objects can't have different hashes. Define `__hash__` over the same fields, or use a frozen dataclass."
@@ -7725,10 +7725,10 @@
     {
       "question": "With `class Repo(Audit, Cache)` where both subclass `Base` and every `save` calls `super().save()`, what does `super().save()` inside `Audit` call?",
       "options": [
-        "`Base.save`",
-        "`Repo.save`",
+        "`Base.save`, the parent class that `Audit` subclasses",
+        "`Repo.save`, since `self` is a `Repo` instance",
         "`Cache.save`, the next class in `Repo`'s MRO",
-        "`object.save`"
+        "`object.save`, at the very end of the MRO"
       ],
       "answer": 2,
       "explain": "`super()` follows the MRO of the instance's type: Repo, Audit, Cache, Base, object. So Base.save runs once, after both mixins."
@@ -7749,10 +7749,10 @@
     {
       "question": "Why is a bare `except:` a problem?",
       "options": [
-        "It is a syntax error since Python 3",
-        "It also catches `KeyboardInterrupt` and `SystemExit`, so Ctrl+C and `sys.exit()` stop working inside it",
-        "It catches nothing",
-        "It disables `finally` blocks"
+        "It has been a syntax error since Python 3, so the module won't load",
+        "It also catches `KeyboardInterrupt` and `SystemExit`, so Ctrl+C is swallowed",
+        "It catches nothing at all unless an exception class is named",
+        "It stops the `finally` block from running when the `try` fails"
       ],
       "answer": 1,
       "explain": "A bare `except:` catches every `BaseException`. Catch `Exception` or, better, the narrowest type you can handle."
@@ -7760,10 +7760,10 @@
     {
       "question": "What does `raise ConfigError(...) from e` do?",
       "options": [
-        "Sets `e` as the new exception's `__cause__`, and the traceback shows it as the direct cause",
-        "Discards `e` completely",
-        "Re-raises `e` unchanged",
-        "Converts `e` into a warning"
+        "Sets `e` as the new exception's `__cause__`, shown as the direct cause",
+        "Discards `e` completely, so its traceback is lost",
+        "Re-raises `e` unchanged and ignores the new exception",
+        "Converts `e` into a warning and raises only the new one"
       ],
       "answer": 0,
       "explain": "Explicit chaining keeps the low-level cause. `from None` would hide it instead."
@@ -7771,10 +7771,10 @@
     {
       "question": "In a class-based context manager, what happens when `__exit__` returns True after the block raised?",
       "options": [
-        "The exception propagates as usual",
-        "The block is run again",
+        "The exception propagates as usual, after cleanup has run",
+        "The block inside the `with` statement is run again",
         "The exception is suppressed and execution continues after the `with` block",
-        "`__enter__` is called again"
+        "`__enter__` is called again and the block is retried"
       ],
       "answer": 2,
       "explain": "A true return value from `__exit__` suppresses the exception. Return False or None unless suppression is the point."
@@ -7784,10 +7784,10 @@
     {
       "question": "On the default CPython build, which workload gets faster with a thread pool?",
       "options": [
-        "A pure-Python loop that computes primes",
+        "A pure-Python loop that computes primes up to ten million",
         "Many HTTP requests that spend most of their time waiting on the network",
-        "Neither; the GIL prevents any speed-up",
-        "Both equally"
+        "Neither; the GIL prevents any speed-up from threads",
+        "Both equally, since each thread gets its own CPU core"
       ],
       "answer": 1,
       "explain": "Threads release the GIL while blocked on I/O, so waits overlap. Pure-Python CPU work holds the GIL, so use processes for it."
@@ -7795,9 +7795,9 @@
     {
       "question": "Which statement about the free-threaded build in Python 3.15 is accurate?",
       "options": [
-        "It is the default build, and the GIL has been removed",
-        "It was removed after the 3.13 experiment",
-        "It is only available on Linux",
+        "It is the default build, and the GIL has been removed entirely",
+        "It was dropped again after the 3.13 experiment ended",
+        "It is available only on Linux, not on Windows or macOS",
         "It is officially supported but optional, and the default build still has the GIL"
       ],
       "answer": 3,
@@ -7841,10 +7841,10 @@
     {
       "question": "A recursive DFS works on small inputs but fails on a path of 100,000 nodes. What is the most likely cause and fix?",
       "options": [
-        "Integer overflow; use a bigger integer type",
-        "MemoryError; use a generator",
-        "RecursionError from the default limit of about 1000 frames; rewrite it with an explicit stack",
-        "The GIL; use threads"
+        "Integer overflow in the depth counter; use a bigger integer type",
+        "MemoryError from the visited set; switch to a generator",
+        "RecursionError at the default limit of about 1000 frames; use an explicit stack",
+        "The GIL blocks deep recursion; run the search in threads"
       ],
       "answer": 2,
       "explain": "Python's default recursion limit is 1000. An iterative version with a list or deque as the stack avoids it."
@@ -7865,10 +7865,10 @@
     {
       "question": "A function is annotated `def f(x: int) -> int` and called as `f(\"text\")`. What happens at run time?",
       "options": [
-        "TypeError before the body runs",
-        "Python converts the string to an int",
+        "TypeError, raised before the function body runs",
+        "Python converts the string to an int automatically",
         "The call runs normally; type hints are not enforced at run time",
-        "A SyntaxWarning is printed"
+        "A SyntaxWarning is printed and the call goes ahead"
       ],
       "answer": 2,
       "explain": "Annotations are metadata. A type checker such as mypy or pyright reports the mismatch before the code runs."
@@ -7876,10 +7876,10 @@
     {
       "question": "In the mock interview rubric, what earns a 3?",
       "options": [
-        "A correct one-sentence definition",
+        "A correct one-sentence definition, given without hesitation",
         "A correct answer with the mechanism, a trade-off or trap, and when you'd use it",
-        "A correct answer with an example",
-        "Any answer given quickly and confidently"
+        "A correct answer with one example and nothing more",
+        "Any answer given quickly and confidently, right or not"
       ],
       "answer": 1,
       "explain": "1 is a bare definition, 2 adds an example or mechanism, and 3 adds the trade-off and when to use it."
