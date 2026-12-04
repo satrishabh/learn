@@ -13,7 +13,7 @@
 //           "config-error": a container is waiting with CreateContainerConfigError (a missing ConfigMap or Secret)
 //           "pending": a Pod stays Pending and the scheduler records a FailedScheduling event
 //         The fault expectations print the state they saw, so a lesson can quote the cluster's own words.
-// Each entry runs in its own namespace, unless the manifest creates and names its own; everything is deleted after.
+// Each entry (each block) runs in its own namespace, unless the manifest creates and names its own; everything is deleted after.
 //   KUBECTL=kubectl node scripts/check-kube-apply.mjs
 import { readFileSync, writeFileSync, mkdirSync, appendFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -47,7 +47,8 @@ for (const [key, spec] of Object.entries(manifest)) {
     const file = join(work, `${key.replace("/", "__")}-${entry.block}.yaml`);
     writeFileSync(file, yaml);
     const ownNamespace = /^kind:\s*Namespace\b/m.test(yaml) || /^\s+namespace:/m.test(yaml);
-    const ns = `lesson-${key.replace(/[^a-z0-9]+/g, "-")}`.slice(0, 60).replace(/-+$/, "");
+    // One namespace per block: namespaces are deleted without waiting, so a lesson's next entry can't reuse its name.
+    const ns = `${`lesson-${key.replace(/[^a-z0-9]+/g, "-")}`.slice(0, 54).replace(/-+$/, "")}-b${entry.block}`;
     let why = null;
     try {
       if (!ownNamespace) {
