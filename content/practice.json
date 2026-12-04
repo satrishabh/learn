@@ -1019,7 +1019,7 @@
       "SLI: share of checkout requests that succeed in under 1 second.",
       "SLO: 99.5% over 30 days, so the budget is 0.5% of requests.",
       "Page when the burn rate is high over both 1 hour and 5 minutes.",
-      "Open a ticket for slow burns over 6 hours.",
+      "Page on a slower burn over 6 hours too (burn rate 6), and open a ticket for burns over 3 days.",
       "Retire noisy resource alerts and write a runbook."
     ]
   },
