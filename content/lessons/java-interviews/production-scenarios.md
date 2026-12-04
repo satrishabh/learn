@@ -30,8 +30,9 @@ tools.
 
 - Is it the application or the GC? GC logs or `jstat` show whether collections run back to back. That's often a
   nearly full heap, which really means a memory problem.
-- If it's application code: find the hottest threads with `top -H -p <pid>`, convert their thread ids to hex,
-  and match them to `nid=0x...` in a thread dump. Take three dumps a few seconds apart: a thread in the same
+- If it's application code: find the hottest threads with `top -H -p <pid>` and match their thread ids to `nid=`
+  in a thread dump. Since Java 18 the dump prints `nid` in decimal, the same as `top`; on Java 17 and earlier it's
+  hex (`nid=0x...`), so convert the id first. Take three dumps a few seconds apart: a thread in the same
   stack every time is your loop. A JFR recording gives the same answer with less guesswork.
 - Typical causes: an infinite loop, for example over a `HashMap` corrupted by concurrent writes (Java 8 removed
   the classic resize loop, but `HashMap` is still not thread-safe; use `ConcurrentHashMap`); a
