@@ -57,6 +57,12 @@ one inside it. The worked example proves three of these.
 `@DefaultValue`, and validation with `@Validated`. It is one place to see every setting. `@Value("${...}")` suits a
 single value, and its SpEL support is rarely worth the scattered keys.
 
+**Q: Which environment variable sets `shop.max-items`, and which sets the first entry of a `shop.hosts` list?**
+`SHOP_MAXITEMS` and `SHOP_HOSTS_0`. The documented rule replaces dots with underscores, removes dashes, upper-cases
+the name, and writes a list index as its own segment, `_0_` or a trailing `_0`. `SHOP_MAX_ITEMS` also binds on Spring
+Boot 4.2, through a legacy mapping, but it reads like `shop.max.items`, so use the documented form. When in doubt,
+the Actuator `configprops` endpoint shows the value each property was bound to.
+
 **Q: How do you see why an auto-configuration did or didn't apply?**
 Start with `--debug`, which prints the condition evaluation report: positive matches, negative matches and the
 reason for each. With Actuator, the `conditions` endpoint gives the same report from a running application.
