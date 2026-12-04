@@ -1,4 +1,4 @@
-**Baseline:** Databricks with Unity Catalog, as documented in December 2026; Delta Lake as the default table format, liquid clustering on Databricks Runtime 13.3 LTS or later. **Prerequisites:** "Apache Spark DataFrames" in this topic, and SQL window functions.
+**Baseline:** Databricks with Unity Catalog, as documented in December 2026; Delta Lake as the default table format, liquid clustering, generally available for Delta tables on Databricks Runtime 15.4 LTS or later. **Prerequisites:** "Apache Spark DataFrames" in this topic, and SQL window functions.
 
 ## What you will learn
 What Delta Lake adds to Parquet files, how to organize Bronze, Silver and Gold tables, and how to use MERGE, history and time travel.
