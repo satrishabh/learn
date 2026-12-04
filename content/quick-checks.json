@@ -4330,9 +4330,9 @@
     {
       "question": "A node dies. How does Kubernetes get back to three replicas?",
       "options": [
-        "The kubelet on the dead node restarts the pods",
-        "etcd copies the running pods to another node",
-        "kube-proxy moves the pods along with their traffic",
+        "The kubelet on the dead node restarts the pods when it can",
+        "etcd copies the pod objects to a healthy node and starts them",
+        "kube-proxy moves the pods to another node along with traffic",
         "Controllers see actual differs from desired state and create replacement pods"
       ],
       "answer": 3,
@@ -4365,10 +4365,10 @@
     {
       "question": "Why must `spec.template.metadata.labels` match `spec.selector.matchLabels`?",
       "options": [
-        "The scheduler places pods by their labels",
-        "Labels set the container image tag",
+        "The scheduler places pods on nodes by matching these labels",
+        "The labels decide which image tag the new containers pull",
         "The Deployment owns pods by its selector, so its new pods must match it",
-        "Services read the selector from the template"
+        "Services read their selector from the pod template's labels"
       ],
       "answer": 2,
       "explain": "The selector says which pods the Deployment manages. If the template's labels did not match, it could never count its own pods, so the API server rejects it."
@@ -4389,10 +4389,10 @@
     {
       "question": "Why do clients call a Service instead of pod IP addresses?",
       "options": [
-        "Pod IPs are reachable only from the node they run on",
-        "A Service makes the pods run faster",
-        "Pods are replaced and get new IPs; a Service gives a stable address and DNS name",
-        "Pods have no IP addresses until a Service is created"
+        "Pod IPs can only be reached from the node that the pod runs on",
+        "A Service balances by CPU load, so the pods respond faster",
+        "Pods are replaced with new IPs; a Service keeps a stable address and DNS name",
+        "Pods get no IP address until a Service selects them"
       ],
       "answer": 2,
       "explain": "Pods come and go during rollouts, crashes and drains. The Service selects pods by label and keeps one stable virtual IP and name."
@@ -4425,9 +4425,9 @@
       "question": "Is the value in a Kubernetes Secret encrypted?",
       "options": [
         "No. It is base64-encoded, so anyone who can read the object can decode it",
-        "Yes, with a key held by the kubelet",
-        "Yes, as soon as RBAC is enabled",
-        "No, but it cannot be read back once created"
+        "Yes, with a per-node key that the kubelet holds and rotates",
+        "Yes, automatically, as soon as RBAC is enabled on the cluster",
+        "No, but the API server won't return the value once it is stored"
       ],
       "answer": 0,
       "explain": "Base64 is an encoding, not encryption. Protect Secrets with RBAC, etcd encryption at rest, and by never committing them."
@@ -4481,10 +4481,10 @@
     {
       "question": "Your HPA wants 20 pods, but 12 of them stay `Pending`. What is missing?",
       "options": [
-        "metrics-server",
+        "metrics-server, so the HPA can read the pods' CPU",
         "A node autoscaler, such as Cluster Autoscaler or Karpenter",
-        "A higher `maxReplicas` on the HPA",
-        "A shorter scale-down stabilization window"
+        "A higher `maxReplicas` setting on the HPA object",
+        "A shorter scale-down stabilization window on the HPA"
       ],
       "answer": 1,
       "explain": "The HPA only changes the replica count. When no node has room, pods wait until a node autoscaler adds nodes."
@@ -4505,10 +4505,10 @@
     {
       "question": "Why use `volumeBindingMode: WaitForFirstConsumer` for cloud disks?",
       "options": [
-        "It makes disks faster to attach",
-        "It lets many nodes mount the same disk",
+        "It makes the disk attach faster once the pod has started",
+        "It lets pods on many nodes mount the same disk at once",
         "It creates the disk only after the pod is placed, in a zone the pod can use",
-        "It keeps the disk when the PVC is deleted"
+        "It keeps the disk after the PVC is deleted, for recovery"
       ],
       "answer": 2,
       "explain": "Cloud disks are zonal. `Immediate` can create the disk in a zone where the pod cannot run, leaving it `Pending`."
@@ -4529,10 +4529,10 @@
     {
       "question": "How do you stop a user doing something that RBAC currently allows?",
       "options": [
-        "Add a deny rule to their Role",
-        "Create a ClusterRole with `verbs: []`",
-        "Remove or narrow the binding or rule that grants it, because RBAC is additive only",
-        "Label their namespace with `restricted`"
+        "Add a deny rule for that verb and resource to their Role",
+        "Bind them to a ClusterRole that has `verbs: []`",
+        "Remove or narrow the binding that grants it: RBAC has no deny rules",
+        "Label their namespace with the `restricted` Pod Security level"
       ],
       "answer": 2,
       "explain": "RBAC has no deny rules. Anything not granted is refused, so you remove the grant."
@@ -4540,10 +4540,10 @@
     {
       "question": "A NetworkPolicy with `podSelector: {}` and `policyTypes: [\"Ingress\"]` has no ingress rules. What does it do?",
       "options": [
-        "Nothing, because it has no rules",
-        "Denies all ingress to every pod in the namespace unless another policy allows it",
-        "Allows all ingress traffic to every pod",
-        "Blocks egress traffic from every pod"
+        "Nothing, because a policy without rules is ignored",
+        "Denies all ingress to the namespace's pods unless another policy allows it",
+        "Allows all ingress traffic to every pod in the namespace",
+        "Blocks egress traffic from every pod in the namespace"
       ],
       "answer": 1,
       "explain": "Once a policy selects a pod for ingress, only traffic some policy allows gets in. An empty selector with no rules is a default deny."
@@ -4575,9 +4575,9 @@
     {
       "question": "Pods show `CreateContainerConfigError`. What is the usual cause?",
       "options": [
-        "The image tag does not exist",
-        "The node has run out of memory",
-        "The readiness probe is failing",
+        "The image tag doesn't exist in the registry",
+        "The node has run out of memory for the container",
+        "The readiness probe is failing on every attempt",
         "A referenced ConfigMap, Secret or key is missing"
       ],
       "answer": 3,
@@ -4586,10 +4586,10 @@
     {
       "question": "Why does `kubeconform` report the broken manifest as valid?",
       "options": [
-        "It checks only YAML syntax, not field names",
-        "It checks shape and types against the API schema, not what exists in a registry or cluster",
-        "It needs a running cluster to find errors",
-        "It ignores Deployments and validates only Services"
+        "It checks only the YAML syntax, not field names or value types",
+        "It validates against the API schema only, not against a registry or cluster",
+        "It needs a running cluster to compare against before it reports errors",
+        "It skips Deployments and only validates Service manifests"
       ],
       "answer": 1,
       "explain": "A missing tag, a missing Secret and a selector that matches nothing are all well-formed. They fail only at run time."
