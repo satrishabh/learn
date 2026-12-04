@@ -9,7 +9,7 @@ How to choose between Compute Engine, Cloud Run and GKE, and how to deploy to Cl
 ## Cloud Run
 **Cloud Run** runs a container image and gives it an HTTPS URL. Your container must listen on the port in the `PORT` environment variable, which defaults to 8080. Each deployment creates an immutable **revision**, and you can split traffic between revisions.
 
-By default, one instance handles up to 80 concurrent requests per vCPU, so 80 with the default single vCPU. With the default of zero minimum instances, an idle service scales to zero and costs nothing, but the next request waits for a cold start. Set a minimum instance count when latency matters more than cost. **Cloud Run jobs** run containers to completion, for batch tasks.
+A new service created with gcloud or Terraform lets one instance handle up to 80 concurrent requests per vCPU, so 80 with the default single vCPU; one created in the console gets 80 whatever its CPU count. You can raise the limit to 1,000, or set 1 if your code cannot handle parallel requests. With the default of zero minimum instances, an idle service scales to zero and costs nothing, but the next request waits for a cold start. Set a minimum instance count when latency matters more than cost. **Cloud Run jobs** run containers to completion, for batch tasks.
 
 ## GKE
 **GKE** gives you the Kubernetes API. It has two modes:
@@ -43,3 +43,4 @@ A few requests fit within Cloud Run's free tier. Clean up with `gcloud run servi
 ## References
 - [Cloud Run documentation](https://cloud.google.com/run/docs)
 - [Compute Engine documentation](https://cloud.google.com/compute/docs)
+- [Cloud Run: maximum concurrent requests per instance](https://cloud.google.com/run/docs/about-concurrency)
