@@ -155,6 +155,41 @@ locked total: 200000
 - **Line 5:** each limit ran in its own process. `pool.map` returns results in input order.
 - **Run it with `python3.15t`:** the first two lines change to `True` and `False`, and the rest stays the same.
 
+## Interview questions
+
+These answers were run on CPython 3.15.2 (default build) on Windows.
+
+**Q: One of three awaitables passed to `asyncio.gather` raises. What happens to the other two?**
+`gather` raises the first exception at once (`ValueError: bad item` arrived while the others had finished nothing),
+but the other awaitables are **not** cancelled: after a short wait, both had run to completion. With
+`return_exceptions=True` it returns everything in order instead, `[0, ValueError('bad item')]`. Use
+`asyncio.TaskGroup` when one failure should cancel the rest.
+
+**Q: Why does `asyncio.run(...)` fail inside a Jupyter cell or an `async def`?**
+`RuntimeError: asyncio.run() cannot be called from a running event loop`. `asyncio.run` creates and closes its own
+loop, so it can't start inside one that's already running. Inside async code, `await` the coroutine; in Jupyter,
+which already runs a loop, use top-level `await`.
+
+**Q: Two concurrent requests each set a `ContextVar`. Do they see each other's value?**
+No. Each task runs in a **copy** of the context taken when it was created, so handlers that set `request_id` to
+`"r1"` and `"r2"` each read back their own value, and the caller still saw `"none"`. That's why request ids and
+tracing spans live in `contextvars`, not globals or thread-locals.
+
+**Q: A function submitted to a `ThreadPoolExecutor` raises. When do you find out?**
+Only when you ask: `submit` returned normally, and the `KeyError` was raised by `future.result()`. A future whose
+result is never read keeps its exception quietly. Always collect results, for example with `as_completed`, or
+attach a callback that logs `future.exception()`.
+
+**Q: Why can't you submit a lambda to a `ProcessPoolExecutor`?**
+Work crosses to the child process by pickling, and functions are pickled by name. A lambda has no importable name:
+`PicklingError: Can't pickle <function <lambda> at 0x...>: it's not found as __main__.<lambda>`. Pass a module-level
+function, or `functools.partial` of one, to bind arguments.
+
+**Q: You call `asyncio.create_task(send_email())` and never keep the result. What can go wrong?**
+The event loop keeps only a weak reference to tasks, so a task with no other reference can be garbage-collected
+before it finishes. The `asyncio` docs recommend keeping a strong reference, for example in a set from which each
+task removes itself with `add_done_callback(tasks.discard)`, or using a `TaskGroup`, which holds its tasks.
+
 ## Practise it
 
 **Practice:** Write a script that downloads 50 URLs (use `asyncio.sleep` with random delays to fake the network)
