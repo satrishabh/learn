@@ -2721,9 +2721,9 @@
     {
       "question": "All events for one learner must be processed in order. What should the producer do?",
       "options": [
-        "Send every event without a key",
-        "Create a new topic for each event type",
-        "Raise the replication factor of the topic",
+        "Send every event without a key, so Kafka keeps them in order",
+        "Create a separate topic for each type of learner event",
+        "Raise the topic's replication factor so nothing is reordered",
         "Use the learner's ID as the key, so the events share a partition"
       ],
       "answer": 3,
@@ -2778,10 +2778,10 @@
     {
       "question": "Why do all of `user-7`'s events arrive in order?",
       "options": [
-        "Kafka orders every event in a topic",
-        "The key always maps them to the same partition, and Kafka orders events within a partition",
-        "The consumer sorts events by key",
-        "`flush()` sends them one at a time"
+        "Kafka orders every event across all partitions of a topic",
+        "Their key maps to one partition, and Kafka orders events within a partition",
+        "The consumer sorts the events it receives by key and time",
+        "`flush()` sends the events one at a time, in order"
       ],
       "answer": 1,
       "explain": "The producer hashes the key to choose a partition. Ordering is only guaranteed within one partition."
@@ -2826,10 +2826,10 @@
     {
       "question": "Why is Debezium CDC safer than \"write to the database, then publish an event\" in application code?",
       "options": [
-        "It sends events directly from the browser to Kafka",
-        "It reads committed changes from the write-ahead log, so a crash between the two steps can't lose an event",
-        "It removes the need for a database transaction",
-        "It stores the events inside the database instead of Kafka"
+        "It sends events straight from the browser to Kafka, skipping the app",
+        "It reads committed changes from the WAL, so a crash between steps can't lose an event",
+        "It removes the need for a database transaction around the write",
+        "It stores the events inside the database instead of in Kafka"
       ],
       "answer": 1,
       "explain": "Debezium captures every committed change from the log, so the database write and the event can't drift apart."
@@ -2837,10 +2837,10 @@
     {
       "question": "A Debezium PostgreSQL connector has been stopped for a week. What risk should you check first?",
       "options": [
-        "The topic's partitions being merged into one",
-        "Kafka deleting the connector's configuration",
+        "The topic's partitions being merged into a single one",
+        "Kafka Connect deleting the stopped connector's configuration",
         "The replication slot keeping WAL on the database, which can fill its disk",
-        "PostgreSQL dropping the captured table"
+        "PostgreSQL dropping the captured table after a week idle"
       ],
       "answer": 2,
       "explain": "A replication slot retains WAL until the connector reads it, so an idle slot grows without limit."
@@ -5041,10 +5041,10 @@
     {
       "question": "Why avoid downloaded service account key files?",
       "options": [
-        "They expire after one hour and break deployments",
-        "They work only on your laptop, not on VMs",
-        "They are long-lived secrets; attached service accounts get credentials automatically",
-        "They give the service account the basic Owner role"
+        "They expire after one hour, which breaks long deployments",
+        "They only work on your laptop, never on Compute Engine VMs",
+        "They're long-lived secrets, while attached accounts get short-lived credentials",
+        "They grant the service account the basic Owner role"
       ],
       "answer": 2,
       "explain": "Key files can leak and do not expire on their own. A service account attached to a VM or Cloud Run gets credentials through Application Default Credentials."
@@ -5054,10 +5054,10 @@
     {
       "question": "You add a subnet in `europe-west1` to a VPC that already has one in `us-central1`. What routing must you set up for VMs in both to talk?",
       "options": [
-        "A VPN between the two regions",
+        "A Cloud VPN tunnel between the two regions",
         "None; the VPC is global and they talk over internal IPs",
-        "VPC peering between the two subnets",
-        "A Cloud Router in each region"
+        "VPC peering between the two regional subnets",
+        "A Cloud Router and custom routes in each region"
       ],
       "answer": 1,
       "explain": "A Google Cloud VPC network is global and its regional subnets can reach each other over internal IPs."
@@ -5089,10 +5089,10 @@
     {
       "question": "Your container listens on port 3000 and Cloud Run's deploy fails its health check. What is one fix?",
       "options": [
-        "Add `--allow-unauthenticated` to the deploy",
-        "Set the minimum instances to 1",
+        "Add `--allow-unauthenticated` so the health check can reach it",
+        "Set the minimum instances to 1 so the container stays warm",
         "Make the app listen on the port in the `PORT` environment variable",
-        "Deploy it as a Cloud Run job instead"
+        "Deploy it as a Cloud Run job instead of a service"
       ],
       "answer": 2,
       "explain": "Cloud Run sends traffic to the port in `PORT`, which defaults to 8080. The app must listen there, or the service's port must be set to match."
@@ -5100,10 +5100,10 @@
     {
       "question": "A Cloud Run service with the default minimum of zero instances has been idle. What happens?",
       "options": [
-        "It keeps one instance warm at a reduced price",
-        "It is deleted after ten idle minutes",
-        "It keeps running and is billed at the full rate",
-        "It scales to zero and costs nothing, but the next request waits for a cold start"
+        "It keeps one instance warm, billed at a reduced idle price",
+        "It is deleted automatically once it has been idle for ten minutes",
+        "It keeps running at full size and is billed at the normal rate",
+        "It scales to zero and costs nothing, but the next request has a cold start"
       ],
       "answer": 3,
       "explain": "Scaling to zero saves money. Setting a minimum instance count trades cost for lower latency."
@@ -6629,10 +6629,10 @@
     {
       "question": "Why does the example read the map with `n, ok := stars[t]` instead of just `stars[t]`?",
       "options": [
-        "Reading a missing key panics without the `ok` form",
-        "The `ok` form is faster for maps with string keys",
-        "`range` loops require two values from every map read",
-        "A missing key returns the zero value `0`, so `ok` tells missing from a real `0`"
+        "Reading a missing key panics unless you use the `ok` form",
+        "The `ok` form is faster for maps that have string keys",
+        "`range` loops need two values from every map read",
+        "A missing key returns `0`, so `ok` tells a missing key from a real `0`"
       ],
       "answer": 3,
       "explain": "Reading a missing map key returns the zero value, so without `ok` an unrated tool looks the same as one with zero stars."
@@ -6710,10 +6710,10 @@
     {
       "question": "Why do tasks 5 and 6 report errors instead of results?",
       "options": [
-        "The channel is unbuffered, so only four results fit",
-        "Their simulated work takes longer than the 450 ms deadline, so `ctx.Done()` fires first",
-        "The `WaitGroup` counts only four goroutines",
-        "Goroutines started last are cancelled by the scheduler"
+        "The channel is unbuffered, so only four results can fit in it",
+        "Their work takes longer than the 450 ms deadline, so `ctx.Done()` fires first",
+        "The `WaitGroup` was told to wait for only four goroutines",
+        "The scheduler cancels the goroutines that were started last"
       ],
       "answer": 1,
       "explain": "`select` takes whichever is ready first. Tasks 5 and 6 need 500 and 600 ms, so the context times out first."
@@ -6745,10 +6745,10 @@
     {
       "question": "Why does the example use an `http.Server` with `ReadHeaderTimeout` instead of plain `http.ListenAndServe`?",
       "options": [
-        "`ListenAndServe` cannot serve JSON responses",
-        "`ListenAndServe` handles only one request at a time",
-        "`ListenAndServe` alone sets no timeouts, so a slow client can hold a connection open",
-        "`ReadHeaderTimeout` is required for `PathValue` to work"
+        "`ListenAndServe` can't send JSON responses, only plain text",
+        "`ListenAndServe` handles just one request at a time, in one goroutine",
+        "Plain `ListenAndServe` sets no timeouts, so a slow client can hold a connection",
+        "`PathValue` only works when `ReadHeaderTimeout` is set"
       ],
       "answer": 2,
       "explain": "Without timeouts a slow client can keep a connection open indefinitely, so set at least `ReadHeaderTimeout`."
@@ -6756,10 +6756,10 @@
     {
       "question": "Why does a handler that writes to a shared map need a `sync.Mutex`?",
       "options": [
-        "`http.ResponseWriter` locks the map otherwise",
-        "The server runs each request on its own goroutine, so handlers run at the same time",
-        "Go maps cannot be read from inside a handler",
-        "`ServeMux` copies the map for every request"
+        "`http.ResponseWriter` locks the map unless a mutex is used",
+        "Each request runs on its own goroutine, so handlers run at the same time",
+        "Go maps can't be read from inside an HTTP handler at all",
+        "`ServeMux` copies the map for every request it routes"
       ],
       "answer": 1,
       "explain": "Handlers must be safe to run concurrently, and unsynchronised writes to a shared map are a data race."
