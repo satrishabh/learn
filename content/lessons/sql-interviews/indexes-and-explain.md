@@ -149,6 +149,50 @@ Bitmap Heap Scan on orders  (cost=4.52..34.31 rows=8 width=22) (actual rows=8.00
   `customer_id` only. The plan reads all 100 of the customer's rows, shows `Rows Removed by Filter: 92`, and
   estimates 1 row instead of about 8, because the planner has no statistics for that expression.
 
+## Interview questions
+
+Each answer quotes a real `EXPLAIN (ANALYZE)` from PostgreSQL 19.0 in PGlite 0.6.1, on the worked example's 100,000
+orders. Costs and estimates move a little between runs, because `ANALYZE` samples the table.
+
+**Q: There's an index on `(customer_id, ordered_at)`. Will it help a query that filters only on `ordered_at`?**
+Usually not. For one day's orders the plan was a `Seq Scan` with `Rows Removed by Filter: 99726` to find 274 rows.
+A skip scan (PostgreSQL 18 and later) would need a separate search for each of the 1,000 customers, so the planner
+didn't choose one. With an index on `(status, ordered_at)` instead, where the leading column has only two values,
+it did: an `Index Only Scan` with `Index Searches: 5` and a cost of 22 against 2,334. For this query on its own,
+the clean answer is an index that leads with `ordered_at`.
+
+**Q: How can an index remove a sort?**
+A B-tree returns rows in key order, in either direction. `WHERE customer_id = 42 ORDER BY ordered_at DESC LIMIT 5`
+ran as `Index Scan Backward using orders_customer_time` under the `Limit`, with no `Sort` node: it read 5 rows
+and stopped. `ORDER BY amount DESC` on the same filter needed a `Sort` (`top-N heapsort`) after reading all 100 of
+the customer's rows, because `amount` isn't in the index's order.
+
+**Q: The column is indexed, but `WHERE customer_id::text = '42'` scans the whole table. Why?**
+The index stores `customer_id`, not `customer_id::text`, so the cast hides the column: `Seq Scan`, `Rows Removed
+by Filter: 99900`. The estimate is off too, 500 rows against 100 actual, because the planner has no statistics for
+the expression and falls back to a default guess of 0.5% of the table. Compare like with like (`customer_id =
+42`), and fix the type mismatch in the application rather than in the query.
+
+**Q: You add an index on `status`. Why does `WHERE status = 'paid'` still do a sequential scan?**
+90% of the rows are `paid`, and reading the table in order is cheaper than jumping through an index to almost every
+row. The planner costed the `Seq Scan` at 2,308; with sequential scans disabled, the bitmap plan cost 3,190. For
+`refunded` (10%) it did use the index, but `Heap Blocks: exact=834` means it still read every page of the table,
+because refunded orders are spread across all of them. Selectivity matters, and so does how the matching rows are
+spread across pages.
+
+**Q: You added `INCLUDE (amount)` to make a covering index. Why is there no `Index Only Scan`?**
+The index has no visibility information, so PostgreSQL relies on the visibility map. On the freshly loaded table,
+`pg_class.relallvisible` was 0 of 834 pages, and the planner chose a `Bitmap Heap Scan` that read 100 heap pages.
+After `VACUUM`, all 834 pages were marked all-visible and the plan became an `Index Only Scan` with `Heap Fetches: 0`,
+at a cost of 6.17 against 290.25. On a busy table, autovacuum keeps the map current. If `Heap Fetches` stays high,
+check autovacuum on that table.
+
+**Q: Estimated rows say 150, actual rows say 50,100. What happened, and why does it matter?**
+Statistics are stale. After 50,000 new orders for customer 7 and no `ANALYZE`, the estimate was 150 against 50,100
+actual. After `ANALYZE`, it was 50,795. Here, the plan was the same bitmap scan either way. But every node above
+a scan is planned from its row estimate, so a join or sort on top of it would be planned for 150 rows. Autovacuum
+analyzes a table once enough rows change; after a bulk load, run `ANALYZE` yourself.
+
 ## Practise it
 
 **Practice:** For `SELECT * FROM orders WHERE status = 'paid' AND customer_id = 42 ORDER BY ordered_at DESC
