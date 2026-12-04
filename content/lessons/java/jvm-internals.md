@@ -55,10 +55,10 @@ system kills the whole process if the **total** goes over the limit, even when t
 
 | Collector | Flag | Choose it for |
 |---|---|---|
-| G1 | `-XX:+UseG1GC` (the default on most servers) | Balanced throughput and pause times; a pause target with `-XX:MaxGCPauseMillis` |
+| G1 | `-XX:+UseG1GC` (the default on servers; on every machine from Java 27, JEP 523) | Balanced throughput and pause times; a pause target with `-XX:MaxGCPauseMillis` |
 | ZGC | `-XX:+UseZGC` (add `-XX:+ZGenerational` on Java 21) | Very short pauses on large heaps, at some CPU cost |
 | Parallel | `-XX:+UseParallelGC` | Batch jobs where total throughput matters more than pauses |
-| Serial | `-XX:+UseSerialGC` | Small heaps and single-CPU containers (the JVM picks it there by default) |
+| Serial | `-XX:+UseSerialGC` | Small heaps and single-CPU containers (up to Java 26 the JVM picks it with one CPU or under 1792 MB) |
 
 Change collectors only when measurements show a problem. Start with heap sizing and allocation rate: a service
 that allocates less needs less GC.

@@ -44,12 +44,14 @@ the limit, not that the heap was full.
   survivor spaces), which is collected often and cheaply. Objects that survive several collections are promoted
   to the old generation.
 - **Collectors:**
-  - **G1:** the default since Java 9 for most machines. It splits the heap into regions and aims for a pause-time
-    target (`-XX:MaxGCPauseMillis`, default 200 ms).
+  - **G1:** the default since Java 9 on "server-class" machines, and on every machine since Java 27 (JEP 523).
+    It splits the heap into regions and aims for a pause-time target (`-XX:MaxGCPauseMillis`, default 200 ms).
   - **ZGC:** very short pauses on large heaps (`-XX:+UseZGC`). Generational mode arrived in Java 21
     (`-XX:+ZGenerational`), became the default in Java 23, and the only mode in Java 24.
   - **Parallel:** for batch jobs that care about throughput more than pauses.
-  - **Serial:** for small heaps and single-CPU containers. The JVM picks it automatically on very small machines.
+  - **Serial:** for small heaps and single-CPU containers. Up to Java 26 the JVM picks it automatically when it
+    sees one CPU or less than 1792 MB of memory, which surprises people in small containers; Java 27 picks G1
+    there too.
 - **Stop-the-world** pauses stop application threads. Concurrent collectors do most of their work alongside the
   application, at the cost of some CPU.
 - `System.gc()` is only a request. `finalize()` is deprecated for removal: use try-with-resources or `Cleaner`.
