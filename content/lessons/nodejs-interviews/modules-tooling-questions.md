@@ -135,6 +135,42 @@ The same package name gives a different file depending on how it is loaded: that
 is also how the dual-package hazard happens. `internal.js` exists on disk, but `"exports"` doesn't list it, so
 Node refuses to load it.
 
+## Interview questions
+
+These answers were run on Node.js 24.22.3.
+
+**Q: Two files `require('./counter')`. Do they share its state?**
+Yes. A module runs once and its `module.exports` is cached by resolved path, so both got the same object
+(`c1 === c2` was `true`), and the second `inc()` returned `2`. That's why a module works as a singleton, and why
+module-level state leaks between tests that share a process.
+
+**Q: How do you load a fresh copy of a CommonJS module, for example in a test?**
+Delete it from the cache: `delete require.cache[require.resolve('./counter')]`. The next `require` ran the file
+again, giving a new object whose counter started at `1`, while the old copy carried on at `3`. Code that kept the old
+reference still uses it, so prefer factories (`createCounter()`) over module-level state. ES modules have no
+equivalent cache to clear.
+
+**Q: `a.js` requires `b.js`, which requires `a.js`. What does `b` see?**
+A **partial** export: `b` got `a`'s `exports` as they were when `a` paused at its `require` call, so `a.done` was
+`false` in `b`, and only later `true`. Node returns the unfinished object instead of looping. Break the cycle by
+moving the shared code into a third module, or by reading the value later, inside a function, rather than at load
+time.
+
+**Q: Why does `exports = { hello }` export nothing?**
+`exports` is just a local variable that starts out pointing at `module.exports`. Reassigning it points the
+variable elsewhere, and `require` still returns the original `module.exports`: the result was `{}`. Either add
+properties (`exports.hello = ...`) or assign `module.exports = { hello }`.
+
+**Q: How do you import a JSON file in an ES module?**
+With an import attribute: `import cfg from './config.json' with { type: 'json' };` worked. Without it, Node throws
+`TypeError [ERR_IMPORT_ATTRIBUTE_MISSING]: Module "./config.json" needs an import attribute of "type: json"`. The
+attribute makes it explicit that the file is data, not code. In CommonJS, `require('./config.json')` works as it is.
+
+**Q: Your code moved to ESM and `__dirname` now throws. What replaces it?**
+`ReferenceError: __dirname is not defined in ES module scope`. Use `import.meta.dirname` and
+`import.meta.filename` (available in Node 24), or derive them from `import.meta.url` with `fileURLToPath` on older
+versions.
+
 ## Practise it
 
 **Practice:** Take a small CommonJS library with `module.exports = { parse }` and convert it to ESM. Add
