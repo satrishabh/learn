@@ -3439,6 +3439,38 @@
     ]
   },
   {
+    "id": "gcp-cloud-run-tuning",
+    "category": "Cloud & DevOps",
+    "title": "Tune a Cloud Run service that is slow, wrong and losing work",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "gcp",
+    "prompt": "A Java service on Cloud Run, created with gcloud and left on default settings, has three complaints: the first request after a quiet spell takes 8 seconds; under load, some responses mix up two users' data because a library it uses isn't thread-safe; and audit records it writes after sending the response sometimes never arrive. Explain each cause and the settings or code you would change, with the cost of each fix.",
+    "constraints": [
+      "The service has 1 vCPU and, by default, scales to zero.",
+      "The thread-unsafe library can't be replaced this quarter.",
+      "Keep the monthly bill in mind: say which fixes cost money even when idle."
+    ],
+    "hints": [
+      "How many requests can one instance handle at once by default, for a service created with gcloud?",
+      "Under the default billing setting, does the instance get CPU after the response has been sent?"
+    ],
+    "criteria": [
+      "I tied the slow first request to scaling to zero and a cold start, and fixed it with minimum instances and startup CPU boost, noting that idle minimum instances are billed.",
+      "I explained that the default concurrency lets one instance serve up to 80 requests at once, and set concurrency to 1 for the unsafe code path or service.",
+      "I raised or checked the maximum instances (100 per revision by default), since concurrency 1 needs more instances.",
+      "I explained that request-based billing (the default) doesn't support work after the response, and either moved the audit write before the response or switched to instance-based billing.",
+      "I compared the cost of each option."
+    ],
+    "outline": [
+      "Cold start: with zero minimum instances, an idle service has no instance, so a request waits for a container and the JVM to start. Set `--min-instances=1` (billed while idle), and turn on startup CPU boost (`--cpu-boost`), which adds CPU during start-up and for 10 seconds after it. Also shrink start-up itself: fewer beans, class data sharing or an AOT cache, or a native image.",
+      "Mixed-up data: a service created with gcloud lets an instance take up to 80 concurrent requests per vCPU, so one instance runs the unsafe library on many threads at once. Set `--concurrency=1`, or isolate the unsafe call behind a lock or a separate service with concurrency 1.",
+      "Concurrency 1 means one instance per in-flight request: check `--max-instances` (100 per revision by default) and the cost of more instances.",
+      "Lost audit records: with request-based billing, the default, an instance is charged and given CPU only while it handles requests; Google's guidance is to avoid background work after the response under that setting. Write the audit record before responding, publish it to Pub/Sub, or switch to instance-based billing, which charges for the whole instance lifetime.",
+      "Cost summary: minimum instances and instance-based billing cost money even when idle; concurrency 1 costs more instances under load; moving the write before the response costs only a little latency."
+    ]
+  },
+  {
     "id": "ml-leaky-churn-model",
     "category": "AI engineering",
     "title": "Audit a churn model that looks too good",
