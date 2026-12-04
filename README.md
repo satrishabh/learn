@@ -56,7 +56,7 @@ Terraform, VMs, Docker, Kubernetes, AWS / Azure / GCP, Java, Node.js, Python, Go
 Transformers, LLMs, MLOps, vector databases, Spring Boot, TypeScript/NestJS, microservices, Redis,
 Kafka, SQL, Databricks, Snowflake, CI/CD, Helm/GitOps and observability.
 
-**42 topics, 294 lessons and 156 practice exercises**, including interview tracks for behavioral, coding, system design, SQL, DevOps/cloud, Java, Java 8 to 25, Spring, Spring AI, Python, Node.js and Go, and the Crack the Java AI Interview roadmap. Every lesson has quick checks.
+**42 topics, 294 lessons and 157 practice exercises**, including interview tracks for behavioral, coding, system design, SQL, DevOps/cloud, Java, Java 8 to 25, Spring, Spring AI, Python, Node.js and Go, and the Crack the Java AI Interview roadmap. Every lesson has quick checks.
 
 Every topic groups lessons into **Starter → Intermediate → Advanced → optional Deep Dive** levels. Content studio lets authors assign levels as new material arrives. See [learning levels](docs/learning-levels.md).
 

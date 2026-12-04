@@ -2646,6 +2646,38 @@
     ]
   },
   {
+    "id": "go-error-handling-review",
+    "category": "Coding",
+    "title": "Review error handling that fails on success",
+    "difficulty": "Intermediate",
+    "minutes": 15,
+    "topic": "golang",
+    "prompt": "In a Go service, `validate(u User) error` declares `var verr *ValidationError`, sets it only when a field is invalid, and ends with `return verr`. Every request is now rejected, though the log prints the error as `<nil>`. Elsewhere, `load` returns `fmt.Errorf(\"load %s: %v\", path, err)`, and its caller's `errors.Is(err, fs.ErrNotExist)` check never matches, so a missing file returns 500 instead of 404. Explain both bugs, fix them, and show how a caller should detect a `*ValidationError` and a missing file.",
+    "constraints": [
+      "Go 1.24 or later, standard library only.",
+      "Callers must still be able to see the original cause through any context you add.",
+      "Show a test, or a small program, that proves each fix."
+    ],
+    "hints": [
+      "An interface value holds a type and a value. What is the type inside the returned error when verr is a nil pointer?",
+      "Which fmt.Errorf verb keeps the original error reachable by errors.Is and errors.As?"
+    ],
+    "criteria": [
+      "I explained that returning a nil *ValidationError as error gives a non-nil interface (type set, value nil), so err != nil is true.",
+      "I fixed validate to return a literal nil on success, and the concrete error only on failure.",
+      "I replaced %v with %w so errors.Is(err, fs.ErrNotExist) sees the cause through the wrapping.",
+      "I used errors.As with a *ValidationError target to read the field, rather than a type assertion on the outer error.",
+      "I noted that go vet doesn't catch either bug, so a test has to."
+    ],
+    "outline": [
+      "Typed nil: an error interface is nil only when both its type and value are nil. `return verr` with a nil *ValidationError returns an interface whose type is set. Run with Go 1.27.4, a valid input gave `err != nil` true and printed `<nil>`. Fix: return nil explicitly on success, and keep concrete error types out of variables declared for the success path.",
+      "Wrapping: %v formats the cause into the text and drops it, so errors.Is(err, fs.ErrNotExist) was false; with %w it was true. `err == fs.ErrNotExist` stays false once the error is wrapped, which is why errors.Is exists.",
+      "Inspecting: `var ve *ValidationError; if errors.As(err, &ve) { ... ve.Field }` worked through a `create user: %w` wrapper and returned the field \"name\". errors.As with a *fs.PathError target also found the open error from os.ReadFile.",
+      "Map errors to responses at the edge: errors.As finds a *ValidationError, so answer 400; errors.Is matches fs.ErrNotExist (or your own ErrNotFound), so answer 404; anything else is a 500, logged with its full chain.",
+      "go vet reported nothing on either bug, so add table-driven tests: a valid input must return a nil error, and a missing file must satisfy errors.Is."
+    ]
+  },
+  {
     "id": "spring-security-rules",
     "category": "Coding",
     "title": "Find why learners can publish lessons",
