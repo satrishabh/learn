@@ -7,8 +7,8 @@
 //   before  optional: a bash block from the same lesson to run first (e.g. its kubectl create configmap commands)
 //   expect  "ready": every Deployment and StatefulSet rolls out and every Pod is Ready, within 3 minutes;
 //           "image-pull-error": a container is stuck in ErrImagePull or ImagePullBackOff (a lesson's deliberate fault)
-//           "crash-loop": a container reaches CrashLoopBackOff; optional "exitCode" and "reason" must match its last
-//                         terminated state (e.g. 137 and "OOMKilled")
+//           "crash-loop": a container reaches CrashLoopBackOff (or is seen terminated after 3 or more restarts);
+//                         optional "exitCode" and "reason" must match its last termination (e.g. 137 and "OOMKilled")
 //           "not-ready": a container is running but not Ready, and is still not Ready, with no restarts, 20 s later
 //           "config-error": a container is waiting with CreateContainerConfigError (a missing ConfigMap or Secret)
 //           "pending": a Pod stays Pending and the scheduler records a FailedScheduling event
@@ -75,12 +75,17 @@ for (const [key, spec] of Object.entries(manifest)) {
           return items.map((p) => ({ phase: p.status?.phase, c: p.status?.containerStatuses?.[0] ?? {} }));
         };
         const show = (s) => s.map(({ phase, c }) => `phase=${phase} waiting=${c.state?.waiting?.reason ?? "-"} ` +
-          `running=${Boolean(c.state?.running)} ready=${c.ready} restarts=${c.restartCount ?? 0} ` +
+          `running=${Boolean(c.state?.running)} terminated=${c.state?.terminated?.reason ?? "-"} ready=${c.ready} restarts=${c.restartCount ?? 0} ` +
           `lastExit=${c.lastState?.terminated?.exitCode ?? "-"} lastReason=${c.lastState?.terminated?.reason ?? "-"}`).join("; ");
         const matches = {
-          "crash-loop": ({ c }) => c.state?.waiting?.reason === "CrashLoopBackOff" &&
-            (entry.exitCode === undefined || c.lastState?.terminated?.exitCode === entry.exitCode) &&
-            (entry.reason === undefined || c.lastState?.terminated?.reason === entry.reason),
+          // Waiting in CrashLoopBackOff, or caught between restarts (state terminated) after three or more of them:
+          // a container killed within a second spends long stretches terminated, so polling can miss the waiting state.
+          "crash-loop": ({ c }) => {
+            const last = c.state?.waiting ? c.lastState?.terminated : c.state?.terminated ?? c.lastState?.terminated;
+            return (c.state?.waiting?.reason === "CrashLoopBackOff" || (c.restartCount ?? 0) >= 3) && Boolean(last) &&
+              (entry.exitCode === undefined || last.exitCode === entry.exitCode) &&
+              (entry.reason === undefined || last.reason === entry.reason);
+          },
           "not-ready": ({ c }) => Boolean(c.state?.running) && c.ready === false && (c.restartCount ?? 0) === 0,
           "config-error": ({ c }) => c.state?.waiting?.reason === "CreateContainerConfigError",
           "pending": ({ phase }) => phase === "Pending",
