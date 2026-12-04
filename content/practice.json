@@ -3865,6 +3865,39 @@
     ]
   },
   {
+    "id": "helm-config-rollout",
+    "category": "Cloud & DevOps",
+    "title": "Make a config change actually reach the Pods",
+    "difficulty": "Intermediate",
+    "minutes": 15,
+    "topic": "helm-gitops",
+    "prompt": "An on-call engineer ran `helm upgrade lessons-api ./chart --set logLevel=debug` to debug an incident. Helm reported success and the ConfigMap now says `debug`, but the service keeps logging at `info`. The chart passes the ConfigMap to the container with `envFrom`. Explain why nothing changed, fix the chart so the next config change rolls the Pods, and say what you would do right now.",
+    "constraints": [
+      "Helm 4.3; the chart's Deployment template doesn't mention `logLevel`.",
+      "Restarts must be a normal rolling update, not deleted Pods.",
+      "The fix must also work when the release is applied by Argo CD from Git."
+    ],
+    "hints": [
+      "When does a Deployment start a rollout? Did its Pod template change?",
+      "Environment variables from a ConfigMap are read when? Look for \"Automatically Roll Deployments\" in Helm's tips."
+    ],
+    "criteria": [
+      "I explained that environment variables from a ConfigMap are set when the container starts, so running Pods keep the old value.",
+      "I explained that the upgrade changed only the ConfigMap, not the Pod template, so the Deployment saw nothing to roll out.",
+      "I added a `checksum/config` annotation to the Pod template, computed from the rendered ConfigMap with `sha256sum`.",
+      "I proved it with `helm template`: the annotation differs between `logLevel=info` and `logLevel=debug`.",
+      "For right now, I used `kubectl rollout restart deployment/lessons-api` and noted that Argo CD may report it as drift."
+    ],
+    "outline": [
+      "A Deployment rolls out only when its Pod template changes. `helm upgrade` updated the ConfigMap, but the Deployment manifest rendered exactly as before, so Kubernetes had nothing to do.",
+      "The container read `LOG_LEVEL` from the ConfigMap at start-up; environment variables are not updated in a running container.",
+      "Fix (Helm's \"Automatically Roll Deployments\" tip): in the Pod template annotations, add `checksum/config: {{ include (print $.Template.BasePath \"/configmap.yaml\") . | sha256sum }}`. Any change to the rendered ConfigMap changes the hash, so the Pod template changes and a rolling update starts.",
+      "Checked with Helm 4.3.2: `helm template demo . --set logLevel=info` and `--set logLevel=debug` render different `checksum/config` values, `helm lint` passes, and the output passes `kubeconform -strict` for Kubernetes 1.34.",
+      "It works with Argo CD too, because Argo CD renders the chart the same way and applies the changed Deployment.",
+      "Right now: `kubectl rollout restart deployment/lessons-api` (it adds a `restartedAt` annotation, so Argo CD may show the app as out of sync until the chart fix lands)."
+    ]
+  },
+  {
     "id": "observability-broken-traces",
     "category": "Cloud & DevOps",
     "title": "Find where a slow request spends its time",
