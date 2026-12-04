@@ -137,6 +137,45 @@ transfer-b-to-a waits for a lock held by transfer-a-to-b
 The threads are daemon threads, so the JVM can exit even though they never finish. While it runs, try
 `jcmd <pid> Thread.print` from another terminal and find the same deadlock in the dump.
 
+## Interview questions
+
+**Q: In a thread dump, what's the difference between `BLOCKED`, `WAITING (parking)` and `TIMED_WAITING`?**
+`BLOCKED (on object monitor)` with "waiting to lock" is a thread queued for a `synchronized` block. A thread waiting
+for a `ReentrantLock`, a pool or a queue shows `WAITING (parking)`, "parking to wait for" the lock's sync object.
+`TIMED_WAITING (sleeping)` is `Thread.sleep`, and parking with a timeout shows as `TIMED_WAITING (parking)`. Many
+threads blocked or parked on the same object address point to one contended resource.
+
+**Q: `VM.native_memory summary` prints "Native memory tracking is not enabled". Now what?**
+Native memory tracking must be switched on at start-up, with `-XX:NativeMemoryTracking=summary` (or `detail`); it
+can't be enabled on a running JVM. With it on, the summary breaks committed memory into areas such as `Java Heap`,
+`Thread`, `Class` and `Code`. It has a small overhead, so enable it on one instance when you're chasing a container
+that is OOMKilled while the heap looks fine.
+
+**Q: Is a regular expression like `(a+)+b` still dangerous in modern Java?**
+Less than the textbooks say. On JDK 21, `(a+)+b` and `(a|aa)+b` failed in about a millisecond on 32 `a`s followed
+by `!`: since Java 9, a top-level greedy loop remembers the positions where it already failed and doesn't retry them
+(see the comments in `Pattern.java`). That protection is switched off when the pattern has a backreference, and it
+doesn't help bounded repeats. `(a+)+\1b` took 7.6 seconds at 28 characters and 128 seconds at 32, and a
+bounded repeat, `(.*a){12}`, took 11 seconds at 32. Bound the input length, simplify the pattern, and treat any
+regex run on user input as a possible CPU sink.
+
+**Q: What timeouts does `java.net.http.HttpClient` use by default?**
+None. `connectTimeout()` and the request's `timeout()` are both empty, and a request to a server that accepted the
+connection but never answered was still waiting after three seconds. Set `HttpClient.newBuilder().connectTimeout(...)`
+and `HttpRequest.newBuilder().timeout(...)`: with a one-second request timeout, the same call failed with
+`HttpTimeoutException: request timed out` after about a second.
+
+**Q: How do you make sure you get a heap dump when production runs out of memory?**
+Start the JVM with `-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=<dir>`. On the first `OutOfMemoryError` it
+printed `Dumping heap to dd\java_pid3404.hprof ...` and `Heap dump file created`. Point the path at a directory on a
+volume that outlives the container and has room for a file about as large as the heap, or the dump is lost with
+the pod.
+
+**Q: CPU is high and you have a JFR recording. What's the quickest way to see the hot code?**
+On JDK 21 and later, `jfr view hot-methods rec.jfr` prints the most-sampled methods; for a program spinning in one
+method it showed `Hot.spin(int)` with 100% of the samples. `jfr view` has other ready-made views, such as `gc` and
+`contention-by-site`, and `jfr print --events jdk.ExecutionSample` gives the raw stack samples.
+
 ## Practise it
 
 **Practice:** Answer Scenario 3 aloud in five minutes using the framework: clarify, mitigate, evidence,
