@@ -48,7 +48,8 @@ caller's variable. Saying "objects are passed by reference" is the classic wrong
   is chosen by the compile-time type.
 - **Overloading** is the same name with different parameter types, resolved at compile time. **Overriding** is a
   subclass replacing an instance method with the same signature, chosen at run time by the object's actual class.
-- `finally` is a block that always runs after `try`. `finalize` is a deprecated cleanup hook; don't use it.
+- `finally` is a block that runs after `try` however it ends, even after a `return`, unless the JVM stops
+  first (for example `System.exit`). `finalize` is a deprecated cleanup hook; don't use it.
 
 ## Worked example
 

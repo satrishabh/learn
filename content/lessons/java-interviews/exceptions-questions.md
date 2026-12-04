@@ -39,8 +39,10 @@ exceptions are attached as **suppressed** exceptions (`getSuppressed()`), so not
 
 ## `finally` and return
 
-`finally` runs after `try` and `catch`, even after a `return`. It doesn't run if the JVM exits or the thread is
-killed. A `return` inside `finally` overrides the `try` block's return value and **silently discards** any
+`finally` runs after `try` and `catch`, even after a `return`. It doesn't run if `try` never finishes (an
+endless loop or a blocked call), if the JVM stops inside it (`System.exit`, `Runtime.halt`, a crash or `kill -9`),
+or in a daemon thread that is still in `try` when the JVM exits. There's no "killing the thread" case to add:
+`Thread.stop()` throws `UnsupportedOperationException` since Java 20. A `return` inside `finally` overrides the `try` block's return value and **silently discards** any
 exception. Never return or throw from `finally`.
 
 ## Worked example
