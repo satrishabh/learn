@@ -168,6 +168,43 @@ between the heaviest parcel and the total weight. For each guess, a greedy pass 
 search takes about log of the range steps, so O(n log(sum − max)) in total. I keep the answer in `[lo, hi]` and
 stop when they meet."
 
+## Interview questions
+
+These answers were run on Python 3.15.2, and each solution was checked against a simpler, slower answer on 1,000
+random inputs.
+
+**Q: How do you find the 2nd largest number in `[3, 2, 1, 5, 6, 4]`?**
+Keep a min-heap of at most k items: push each number and pop when the heap grows past k. The top is then the k-th
+largest, here 5, in O(n log k) time and O(k) space. `heapq.nlargest(2, nums)` gave `[6, 5]` and does the same
+internally. Mention quickselect, O(n) on average, as the follow-up when k is close to n.
+
+**Q: How do you merge k sorted lists?**
+Push the first item of each list with its list index, pop the smallest, and push the next item from the same list:
+O(n log k) for n items in total. In Python, `heapq.merge([1, 4, 7], [2, 5, 8], [3, 6, 9])` gave `1` to `9` in
+order, and it is lazy, so it also merges files or streams too big for memory.
+
+**Q: How do you keep a running median?**
+Two heaps: a max-heap (negated values) for the lower half and a min-heap for the upper half, kept the same size or
+with the lower half one larger. Each insert is O(log n) and reading the median is O(1). The stream `5, 15, 1, 3`
+gave medians `5, 10.0, 5, 4.0`, matching `statistics.median` of each prefix on every random stream.
+
+**Q: Do `[1, 4]` and `[4, 5]` merge?**
+With a `<=` check, yes: merging `[[1, 4], [4, 5]]` gave `[[1, 5]]`, and `[[1, 3], [2, 6], [8, 10], [15, 18]]`
+gave `[[1, 6], [8, 10], [15, 18]]`. Whether touching intervals merge is a question to ask: closed ranges share the
+point 4, but half-open meeting times `[1, 4)` and `[4, 5)` don't overlap, so use `<` for those.
+
+**Q: How do you binary search a sorted array that has been rotated, such as `[4, 5, 6, 7, 0, 1, 2]`?**
+At every `mid`, one half is still sorted: if `a[lo] <= a[mid]`, the left half is. Check whether the target lies in
+that sorted half's range, and discard the other half if it does, or this half if it doesn't. Searching for 0 gave
+index 4 and for 3 gave -1, in O(log n). The approach assumes distinct values; with duplicates, the worst case
+becomes O(n).
+
+**Q: Can binary search work on an unsorted array?**
+Yes, when there's a monotonic question to ask. To find a peak (an element larger than its neighbours), compare
+`a[mid]` with `a[mid + 1]`: if the right one is larger, a peak must exist to the right, so `lo = mid + 1`;
+otherwise `hi = mid`. `[1, 2, 1, 3, 5, 6, 4]` gave index 5 (the 6), and every result on random arrays of distinct
+values was a real peak.
+
 ## Practise it
 
 **Practice:** A worker eats bananas from piles at a speed of `k` per hour, one pile at a time, and can't move to
