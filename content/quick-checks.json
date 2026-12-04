@@ -3130,10 +3130,10 @@
     {
       "question": "What is the core idea of the forward deployed engineer model?",
       "options": [
-        "The engineer goes to where the problem lives instead of making the customer bring it to the product",
-        "The engineer sells the product and hands technical work to others",
-        "The engineer builds the core platform away from customers",
-        "The engineer becomes the customer's permanent operator"
+        "The engineer works where the problem lives, not waiting for customers to bring it",
+        "The engineer sells the product and hands the technical work to others",
+        "The engineer builds the core platform, kept away from customers",
+        "The engineer becomes the customer's permanent operator of the system"
       ],
       "answer": 0,
       "explain": "FDEs work inside the customer's environment to build, deploy and operate solutions."
@@ -3142,9 +3142,9 @@
       "question": "What does \"feed the product\" mean in an FDE's work?",
       "options": [
         "Adding every customer's custom code directly into the product",
-        "Turning repeated customizations into evidence and requests the product team can act on",
-        "Writing marketing copy for new features",
-        "Sending customer data to the product team for training"
+        "Turning repeated customizations into evidence the product team can act on",
+        "Writing the marketing copy for each new feature that ships",
+        "Sending customer data to the product team to train models on"
       ],
       "answer": 1,
       "explain": "Repeated field work becomes evidence for product changes rather than a pile of one-offs."
@@ -3176,10 +3176,10 @@
     {
       "question": "What does a value hypothesis force you to name?",
       "options": [
-        "The technology stack and the delivery date",
-        "The price of the contract and the renewal terms",
+        "The technology stack, the team size and the delivery date",
+        "The contract price, the payment schedule and the renewal terms",
         "The metric, the baseline, the expected change and the owner of the result",
-        "The list of every feature the customer asked for"
+        "Every feature the customer asked for, in priority order"
       ],
       "answer": 2,
       "explain": "Stating the expected change in one sentence makes the success measure concrete and shows early if it is not worth doing."
@@ -3246,10 +3246,10 @@
     {
       "question": "Why write down integration contracts, including units, time zones and what \"empty\" means?",
       "options": [
-        "Security reviews only accept integrations with written contracts",
-        "Many integration failures are disagreements about these details, which are easy to test once written",
-        "It lets you store credentials alongside the field list",
-        "It removes the need to test the integration"
+        "Security reviews only accept integrations that have written contracts",
+        "Most integration failures are disagreements on these details, easy to test once written",
+        "It lets you keep the credentials alongside the field list for reference",
+        "Once written down, the integration no longer needs testing"
       ],
       "answer": 1,
       "explain": "Ambiguous field details cause most integration bugs; a written contract makes them testable."
@@ -3386,9 +3386,9 @@
       "question": "When presenting a decision, what does the lesson recommend?",
       "options": [
         "Compare two or three options on the same terms, recommend one and say why",
-        "Give only your recommended answer to avoid confusion",
-        "List every possible option without a recommendation",
-        "Let the customer propose the options first"
+        "Give only your recommended answer, so the customer isn't confused",
+        "List every possible option, without recommending any of them",
+        "Let the customer propose the options first, then pick one"
       ],
       "answer": 0,
       "explain": "Comparing options on time to value, effort, risk and reversibility lets the customer choose with the full picture."
@@ -4820,9 +4820,9 @@
     {
       "question": "What can an Owner do that a Contributor cannot?",
       "options": [
-        "Create and delete resources",
-        "Create resource groups",
-        "View resources",
+        "Create and delete resources in the subscription",
+        "Create new resource groups in the subscription",
+        "View every resource and its settings",
         "Grant access by creating role assignments"
       ],
       "answer": 3,
@@ -4845,9 +4845,9 @@
       "question": "An NSG has an allow rule for 443 at priority 200. You add a rule denying 443 from one IP at priority 100. What happens to traffic from that IP?",
       "options": [
         "It is denied, because lower numbers are checked first and the first match wins",
-        "It is allowed, because allow rules beat deny rules",
-        "It is allowed, because the higher number wins",
-        "Both rules are skipped and the default rules decide"
+        "It is allowed, because an allow rule always beats a deny rule",
+        "It is allowed, because the rule with the higher number wins",
+        "Both rules are skipped and the default rules decide instead"
       ],
       "answer": 0,
       "explain": "NSG rules are checked from the lowest priority number up, and evaluation stops at the first match."
@@ -4855,9 +4855,9 @@
     {
       "question": "A storage account has a private endpoint, but a VM still resolves its name to a public IP. What is missing?",
       "options": [
-        "A NAT gateway on the VM's subnet",
-        "An NSG rule allowing outbound 443",
-        "A second private endpoint in another region",
+        "A NAT gateway on the VM's subnet for outbound traffic",
+        "An NSG rule allowing outbound 443 from the VM's subnet",
+        "A second private endpoint for the account in another region",
         "A private DNS zone such as `privatelink.blob.core.windows.net`"
       ],
       "answer": 3,
@@ -4914,9 +4914,9 @@
     {
       "question": "Your PostgreSQL slow-query logs never appear in Log Analytics. What did you forget?",
       "options": [
-        "To enable Application Insights in the app",
-        "To turn on zone-redundant high availability",
-        "An action group for the alerts",
+        "To enable Application Insights in the application that runs queries",
+        "To turn on zone-redundant high availability for the server",
+        "An action group, so alerts on the slow queries can be sent",
         "A diagnostic setting that sends the resource logs to the workspace"
       ],
       "answer": 3,
@@ -4925,10 +4925,10 @@
     {
       "question": "You own the subscription but get `AuthorizationPermissionMismatch` when uploading a blob with `--auth-mode login`. Why?",
       "options": [
-        "The storage account name is not globally unique",
-        "Blob uploads only work with the account key",
+        "The storage account name isn't globally unique across Azure",
+        "Blob uploads only work with the account key, never with login",
         "Owner manages resources, but reading or writing blob data needs a data role",
-        "Owners must use the portal for blob uploads"
+        "Owners must upload blobs through the portal, not the CLI"
       ],
       "answer": 2,
       "explain": "Control-plane roles do not grant access to data. Assign a role such as Storage Blob Data Contributor, and allow a few minutes for it to apply."
