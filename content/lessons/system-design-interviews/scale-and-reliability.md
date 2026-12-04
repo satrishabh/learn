@@ -76,6 +76,47 @@ storage requires it."
 - **Making the core path depend on a non-core service**, such as waiting for analytics before redirecting.
 - **Ignoring what users see** during a failure: an error page, stale data or a slower response.
 
+## Interview questions
+
+These numbers were computed, or simulated, in Python 3.15.2. They rest on the stated assumptions, such as
+independent failures, so say the assumptions aloud when you use them.
+
+**Q: The load balancer is 99.99% available, and the service and database are 99.95% each. What does a user get?**
+Less than the weakest part, because a request needs all three: 0.9999 × 0.9995 × 0.9995 = 99.89%, about 578 minutes
+of downtime a year, against 53 minutes for the load balancer alone and 263 for each of the others. Every
+dependency added to the core path multiplies in another factor below 1. That's the arithmetic behind keeping
+analytics off the redirect path.
+
+**Q: Each service instance is only 99.5% available. How do three of them do?**
+If they fail independently, the service is down only when all three are: 1 − 0.005³ = 99.9999875%, about 4 seconds
+a year. "Independently" is the catch: three instances in one zone, on one bad deploy or behind one shared
+dependency fail together, and then three are no better than one. That's why the design spreads instances across
+zones and rolls deploys out gradually.
+
+**Q: Three layers each try a failing call 3 times. How many calls reach the database?**
+3 × 3 × 3 = 27 for one user request, and 81 with a fourth layer, arriving exactly when the database is already
+struggling. Retry at one layer only (usually the one closest to the user, or the one that knows the operation is
+safe to repeat), cap attempts, add backoff with jitter, and consider a retry budget, such as "retries may add at
+most 10% to traffic".
+
+**Q: The database is at 50% utilisation and responds in 20 ms. What happens at 90%?**
+Latency doesn't grow in proportion to load; it climbs steeply near capacity. In a simple single-server queue
+(M/M/1) with a 10 ms average service time, simulated response times were 20 ms at 50%, 50 ms at 80%, 99 ms at 90%
+and 220 ms at 95%, matching the formula 10 ms ÷ (1 − utilisation). Plan to run well below capacity, and shed load
+before you reach it.
+
+**Q: How much of the read traffic will a cache of the top 1% of links absorb?**
+It depends on how skewed popularity is, so state a model. With 1,000,000 links and Zipf-distributed popularity
+(exponent 1), the top 10,000 links served 68.0% of reads (68.1% in a 200,000-request sample), and the top 100,000
+served 84.0%. With a steeper exponent of 1.2, the top 10,000 served 91.0%. Measure the real distribution from logs
+before sizing the cache.
+
+**Q: Why does a missing timeout take the whole service down?**
+Little's law: busy workers = requests per second × time each request holds a worker. At 1,000 requests a second and
+50 ms each, 50 workers are busy. If the database starts taking 2 seconds and there's no timeout, 2,000 workers are
+needed, so a pool of 200 is exhausted and even requests that don't touch the database wait. A 100 ms timeout caps
+it at 100 busy workers: those requests fail fast, and everything else keeps working.
+
 ## Practise it
 
 **Practice:** For the URL shortener, take the database primary failing during peak traffic. Describe, minute by
