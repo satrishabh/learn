@@ -1,4 +1,4 @@
-**Baseline:** JDK 25 (the current LTS) for the worked example; JDK 27 is the latest release and JDK 28 is due in March 2027. Framework versions from Maven Central and PyPI on 3 December 2026: Spring AI 2.1.0, LangChain4j 1.24.1, LangChain 1.5.2, LangGraph 1.2.25, LlamaIndex 0.14.26, CrewAI 1.15.48. **Prerequisites:** steps 1 and 8 of this topic; the Java Interviews track for virtual threads.
+**Baseline:** JDK 25 (the current LTS) for the worked example; JDK 27 is the latest release and JDK 28 is due in March 2027. Framework versions from Maven Central and PyPI on 4 December 2026: Spring AI 2.1.0, LangChain4j 1.24.1, LangChain 1.5.2, LangGraph 1.2.25, LlamaIndex 0.14.26, CrewAI 1.15.49. **Prerequisites:** steps 1 and 8 of this topic; the Java Interviews track for virtual threads.
 
 ## The honest comparison
 
@@ -26,7 +26,7 @@ Interviewers also ask about TypeScript or Go. The same reasoning applies: choose
 
 **Foreign Function and Memory API** (JEP 454, final in JDK 22). Calls native libraries and manages off-heap memory without JNI glue code. That is how a JVM process can bind a native inference or tokenisation library. The `jextract` tool generates the bindings from C header files. Calling a restricted method prints a warning unless you pass `--enable-native-access`.
 
-**Vector API** (`jdk.incubator.vector`). SIMD computation, useful for similarity scores over embeddings. Still incubating: JEP 537 is the twelfth incubator (JDK 27), and JEP 548, targeted to JDK 28, is the thirteenth and adds `Float16` lanes. JEP 548 says it will incubate until the necessary Project Valhalla features are available as previews. Don't call it final in an interview.
+**Vector API** (`jdk.incubator.vector`). SIMD computation, useful for similarity scores over embeddings. Still incubating: JEP 537 is the twelfth incubator (JDK 27), and JEP 548, integrated for JDK 28, is the thirteenth and adds `Float16` lanes. JEP 548 says it will incubate until the necessary Project Valhalla features are available as previews. Don't call it final in an interview.
 
 **Start-up and footprint.** Project Leyden's ahead-of-time cache (JEP 483 in JDK 24; JEPs 514 and 515 in JDK 25) speeds up start-up and warm-up. GraalVM Native Image compiles a whole application ahead of time. In September 2025 Oracle announced that GraalVM would evolve independently of the Java SE release train, so check its current status before you build on it.
 
@@ -47,7 +47,7 @@ Lightweight threads managed by the JVM (final in JDK 21). An LLM call spends alm
 Agree on the interface, not the language: the prompt, the retrieval settings and the golden set. Data scientists iterate in notebooks; the Java service implements the same pipeline, and both run the same evaluation set, so results are comparable.
 
 **Q: Is the Vector API ready for production use?**
-It is still an incubator module in JDK 27 and in the JEP targeted to JDK 28, so you must add `--add-modules jdk.incubator.vector` and accept API changes between releases. Many teams compute similarity in the vector database instead, which is usually where it belongs.
+It is still an incubator module in JDK 27 and in JEP 548 for JDK 28, so you must add `--add-modules jdk.incubator.vector` and accept API changes between releases. Many teams compute similarity in the vector database instead, which is usually where it belongs.
 
 **Q: How would you call a native inference library from Java?**
 With the FFM API (final since JDK 22): generate bindings with `jextract` from the library's headers, manage native memory with an `Arena`, and enable native access for your module. JNI is the older alternative, with hand-written glue code.

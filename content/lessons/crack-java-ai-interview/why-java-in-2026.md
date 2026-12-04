@@ -18,7 +18,7 @@ Interviewers notice when a candidate calls a preview feature "final". Check each
 | Leyden: the AOT cache | 483 (24), 514 and 515 (25), 516 (26), 544 | Final: class loading and linking, one-step `-XX:AOTCacheOutput`, method profiles, and use with any GC including ZGC. JEP 544 (compiled code in the cache) is integrated for JDK 28 |
 | Compact object headers | 450 (24), 519 (25), 534 (27) | Experimental in 24, a product option in 25, the default in 27. Headers shrink from 96 to 64 bits on 64-bit platforms |
 | Garbage collectors | 439 (21), 474 (23), 490 (24), 523 (27) | ZGC is generational only. JEP 523 makes G1 the default in all environments |
-| Panama | 454 (22), 537 (27), 548 | The Foreign Function & Memory API is final. The Vector API is in its twelfth incubator in JDK 27, the thirteenth is targeted to 28, and it stays incubating until Valhalla features reach preview |
+| Panama | 454 (22), 537 (27), 548 | The Foreign Function & Memory API is final. The Vector API is in its twelfth incubator in JDK 27, the thirteenth is integrated for 28, and it stays incubating until Valhalla features reach preview |
 | Valhalla | 401 | Value Objects (Preview) is targeted to JDK 28. Not in any GA release yet, and preview means opt-in, not production |
 | Babylon | "Code Reflection (Incubator)", a JEP draft | Submitted, not targeted to any release. It would let libraries model Java code, for example to run it on GPUs |
 

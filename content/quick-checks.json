@@ -9800,7 +9800,7 @@
         "Removed"
       ],
       "answer": 2,
-      "explain": "JEP 537 (JDK 27) and JEP 548 (targeted to JDK 28) are the twelfth and thirteenth incubators."
+      "explain": "JEP 537 (JDK 27) and JEP 548 (integrated for JDK 28) are the twelfth and thirteenth incubators."
     },
     {
       "question": "Which JDK release made the Foreign Function and Memory API final?",
