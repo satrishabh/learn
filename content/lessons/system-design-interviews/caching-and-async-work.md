@@ -140,6 +140,46 @@ client --(Idempotency-Key)--> Order API --one transaction--> [orders + outbox]
                                          email consumer (dedupe by event id) --> email provider
 ```
 
+## Interview questions
+
+The numbers below come from small simulations in Python 3.15.2 and from SQL run on PostgreSQL 19.0 through PGlite
+0.6.1. They model the mechanisms, not a real cluster, so quote the ratios rather than the exact figures.
+
+**Q: A hot key expires and 1,000 requests miss at once. How many database loads happen?**
+Without coalescing, 1,000: every request saw the miss and loaded the row itself. With single flight, where the
+first request starts the load and the other 999 await the same in-flight result, there was 1. Single flight works
+per server, so a fleet of 20 servers still sends up to 20 loads; a lease in the shared cache brings that to one.
+
+**Q: Why add jitter to TTLs?**
+To spread expiries out. 10,000 keys cached at the same moment with a 60-second TTL all expired in the same second.
+With 0 to 10 seconds of random jitter, the busiest second had 1,041 expiries: about a tenth of the load spike.
+Keys written together (after a deploy, a cache flush or a batch job) are the usual cause of a synchronised expiry.
+
+**Q: Why retry with exponential backoff *and* jitter?**
+Backoff alone (100 ms, doubled each time, capped at 5 s: 0.1, 0.2, 0.4, 0.8, 1.6, 3.2, 5.0, 5.0 seconds) spaces
+out one client's retries, but 1,000 clients that failed together still retry together: all 1,000 fourth retries
+landed at exactly 0.8 s. With full jitter, each client waits a random time between 0 and the backoff, and the
+busiest 100 ms slot held 143 of them. Cap the number of retries too, then send the work to a dead-letter queue.
+
+**Q: How does the server detect a retried request with the same idempotency key?**
+Insert the key under a unique constraint: `INSERT ... ON CONFLICT (key) DO NOTHING RETURNING key` returned the key
+the first time and no row on the retry, so the server knows to return the stored response instead of charging
+again. A plain `INSERT` failed with `duplicate key value violates unique constraint`, which works too if you catch
+it. Store a hash of the request with the key: a retry whose hash differs is a client bug, and should get an error,
+not the old response.
+
+**Q: A queue delivers message m-1 three times. How do you send the confirmation email only once?**
+Record the message id in the same transaction as the effect. Each delivery ran `INSERT INTO processed VALUES (id)
+ON CONFLICT DO NOTHING`, and only if that inserted a row did it insert the email; deliveries `m-1, m-1, m-2, m-1`
+produced exactly one email for each order. Because both writes commit or roll back together, a crash between them
+can't leave the message marked done with no email, or an email with no mark.
+
+**Q: Messages arrive at 200 a second and each takes 250 ms to process. How many consumers do you need?**
+Little's law: work in progress = arrival rate × time each item spends = 200 × 0.25 = 50 messages in flight at
+once, so at least 50 concurrent workers (threads, or processes across machines). Running at 100% utilisation means
+any burst grows the queue without limit, so add headroom, say 70 to 80% busy, and watch the age of the oldest
+message.
+
 ## Practise it
 
 **Practice:** A payment service calls a bank, then publishes `PaymentCaptured`. Users report rare double charges
