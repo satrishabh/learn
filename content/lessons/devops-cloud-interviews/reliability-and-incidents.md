@@ -87,6 +87,47 @@ shown to work.
 - **Blaming a person**, or "human error" as the root cause.
 - **Action items with no owner**, which never get done.
 
+## Interview questions
+
+All arithmetic and simulations ran in Python 3.15.2. The error budget table and the incident's "roughly 5%"
+(4.6%) above were recomputed and match. Traffic figures are assumptions, stated in each answer.
+
+**Q: What is a burn rate, and why alert on 14.4?**
+The burn rate is how fast you spend the error budget, relative to spending it evenly over the window. At 1, a 30-day
+budget lasts exactly 30 days. At 14.4, it's gone in 50 hours, and one hour at that rate uses 2% of the month's
+budget. That's the page-worthy threshold in the SRE workbook. The same arithmetic gives its other pairs: 6 for 6
+hours uses 5%, and 1 for 3 days uses 10%; those are slower burns that warrant a ticket rather than a page.
+
+**Q: Why pair the 1-hour burn-rate alert with a 5-minute window?**
+So the alert stops soon after the problem does. In a simulation of 10% errors for 30 minutes against a 99.9% SLO,
+the 1-hour window crossed the 14.4 threshold at minute 9 and kept firing until minute 81, 51 minutes after recovery,
+because the bad half hour stays in the window. Requiring the 5-minute window too ("and the last 5 minutes are still
+burning") cleared the alert at minute 34. The long window stops brief blips from paging anyone; the short one shows
+the problem is still happening.
+
+**Q: The same 10-minute outage, at 3 a.m. or at peak. Does it cost the same?**
+Not with a request-based SLI. Assume a billion requests a month and a 99.9% SLO, so a budget of 1,000,000 failed
+requests. At 10 requests a second, a 10-minute outage fails 6,000 requests, 0.6% of the budget. At 1,000 a second, it
+fails 600,000, which is 60%. A time-based SLI (bad minutes) would charge both the same. Choose deliberately, and say
+which one you're using.
+
+**Q: A service gets 1,000 requests a day. Is 99.9% a sensible SLO?**
+Check the numbers first. Over 30 days, that's 30,000 requests and a budget of 30 failures. One bad deploy that fails
+50 requests spends more than the whole month's budget, and a single slow client can trip the alerts. For low-traffic
+services, use a longer window, accept a lower target, or add synthetic probes so the SLI has enough events to be
+meaningful.
+
+**Q: The average latency is 139 ms. Is the 300 ms objective met?**
+The average can't tell you. In a simulation where 2% of requests hit a slow path (1.5 to 4 seconds), the mean was
+139 ms and the median 82 ms, but the p99 was 2,786 ms, and only 97.97% of requests finished under 300 ms. That misses
+a "99% under 300 ms" SLO. Define latency SLIs as the share of requests under a threshold (or a percentile), never as
+an average.
+
+**Q: The SLA says 99.9%. What SLO do you set internally?**
+A stricter one, so you're warned before the contract is breached. With an SLO of 99.95% against an SLA of 99.9%, the
+internal budget is 21.6 minutes a month against 43.2. When the internal budget runs out, there are still about 21.6
+minutes of full outage before the SLA's consequences apply. That gap is time to slow releases and fix things.
+
 ## Practise it
 
 **Practice:** Pick a service you know. Write one SLI as a ratio, an SLO with its window, and the error budget in
