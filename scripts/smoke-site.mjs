@@ -38,6 +38,15 @@ const sitemap = readFileSync(join(dist, "sitemap.xml"), "utf8");
 const routes = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname.replace(/^\//, "").replace(/\/$/, ""));
 console.log(`checking ${routes.length} pages`);
 
+// A normal run takes under two minutes. If the browser hangs, fail fast and say how far it got,
+// instead of sitting silent until the job's own timeout.
+let done = 0;
+const LIMIT_MINUTES = 8;
+const watchdog = setTimeout(() => {
+  console.log(`gave up after ${LIMIT_MINUTES} minutes with ${done} of ${routes.length} pages checked; the browser is probably stuck, so re-run the job`);
+  process.exit(1);
+}, LIMIT_MINUTES * 60_000);
+
 // PW_CHANNEL=chrome uses an installed Chrome instead of the downloaded Chromium (handy locally).
 const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
 const failures = [];
@@ -66,10 +75,12 @@ async function worker() {
     }
     page.off("pageerror", onError);
     if (errors.length) failures.push(`/${route}: ${errors.join("; ")}`);
+    if (++done % 100 === 0) console.log(`${done} checked`);
   }
   await page.close();
 }
 await Promise.all(Array.from({ length: 6 }, worker));
+clearTimeout(watchdog);
 await browser.close();
 server.close();
 
