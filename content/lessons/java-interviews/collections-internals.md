@@ -120,6 +120,38 @@ ConcurrentModificationException, list is now [1, 3, 4]
   `compareTo` is 0, so they are one element to a `TreeSet`.
 - **Third line:** the loop removed `2` and then failed. A failed loop can leave the collection half-changed.
 
+## Interview questions
+
+**Q: For `List<Integer> l = [10, 20, 30]`, what does `l.remove(1)` remove?**
+The element at index 1, leaving `[10, 30]`. `remove(int)` is an exact match, so overload resolution picks it before
+considering boxing into `remove(Object)`. To remove the value, write `l.remove(Integer.valueOf(10))`.
+
+**Q: What can you do with the list returned by `Arrays.asList(array)`?**
+It's a fixed-size view of the array. `set` works and writes through (after `view.set(0, "z")`, `array[0]` is
+`"z"`), but `add` and `remove` throw `UnsupportedOperationException`. Copy it, `new ArrayList<>(Arrays.asList(...))`,
+when you need a growable list.
+
+**Q: How do `List.of`, `List.copyOf` and `Collections.unmodifiableList` differ?**
+`unmodifiableList` is a read-only **view**: after adding `2` to the source list, the view showed `[1, 2]`.
+`List.copyOf` and `List.of` are real copies (the copy still showed `[1]`). The `List.of` family also rejects nulls
+entirely, so even `List.of(1).contains(null)` throws `NullPointerException`, while `ArrayList.contains(null)` returns
+`false`.
+
+**Q: Does `new HashMap<>(100)` hold 100 entries without resizing?**
+No. The argument is a capacity, rounded up to 128 buckets, and the resize threshold is 128 × 0.75 = 96, so the 97th
+entry doubled the table to 256. `HashMap.newHashMap(100)` (Java 19+) takes an expected size and allocated 256
+buckets up front, with no resize.
+
+**Q: Is `map.put(k, map.get(k) + 1)` safe on a `ConcurrentHashMap`?**
+No. Each call is thread-safe, but the read-then-write pair isn't atomic. Eight threads doing 100,000 increments each
+ended with 539,877 to 661,462 instead of 800,000. `map.merge(k, 1, Integer::sum)` got 800,000 every time; `compute` is
+atomic in the same way. For hot counters the `ConcurrentHashMap` Javadoc suggests `LongAdder` values.
+
+**Q: Why does `Map.of("a", 1, "b", 2, ...)` print in a different order on each run?**
+The immutable `Map.of` and `Set.of` collections randomise their iteration order per JVM run, using a salt chosen at
+startup; three runs printed three different orders. This stops code from depending on an order that was never
+promised. Use `LinkedHashMap` for insertion order, or `TreeMap` for sorted order.
+
 ## Practise it
 
 **Practice:** Build an LRU cache with capacity 3 on `LinkedHashMap`, using access order and `removeEldestEntry`.
