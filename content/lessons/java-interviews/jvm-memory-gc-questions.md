@@ -132,6 +132,39 @@ app -> platform -> null
 `Config initialised` appears only when `region` is read. The `null` is the bootstrap loader, which isn't a Java
 object.
 
+## Interview questions
+
+**Q: A container has a 1 GB memory limit and you set no `-Xmx`. How large can the heap grow?**
+256 MB: `MaxRAMPercentage` defaults to 25. `java -XX:MaxRAM=1g -XX:+PrintFlagsFinal -version` reports `MaxHeapSize`
+as 256 MB, and 768 MB with `-XX:MaxRAMPercentage=75`. Below about 250 MB of memory, `MinRAMPercentage` (50) applies
+instead, so 200 MB gave a 100 MB heap. Print the flags in the real container rather than guessing.
+
+**Q: How do you find out which garbage collector the JVM chose?**
+Run with `-Xlog:gc`; the first line says it, for example `Using G1`. With `-XX:ActiveProcessorCount=1` the same
+JDK 21 printed `Using Serial`, which is what happens in a one-CPU container. On a running JVM, `jcmd <pid> VM.flags`
+shows the `Use...GC` flag that is set.
+
+**Q: Does an `OutOfMemoryError` kill the JVM?**
+Not by itself. It's thrown in the thread that failed to allocate; if uncaught, only that thread dies. A thread
+filling a 32 MB heap died, and `main` went on to print its message and exit with code 0, possibly with half-updated
+state. In a container, add `-XX:+ExitOnOutOfMemoryError`: the same program printed "Terminating due to
+java.lang.OutOfMemoryError: Java heap space" and exited with code 3, so the orchestrator restarts it.
+
+**Q: Can you get an `OutOfMemoryError` without using up the heap?**
+Yes. `new int[Integer.MAX_VALUE]` fails at once with "Requested array size exceeds VM limit", whatever `-Xmx` is,
+while `new int[Integer.MAX_VALUE - 8]` in a 64 MB heap gives the usual "Java heap space". The message tells you
+which limit you hit: metaspace, direct buffer memory and native threads each have their own.
+
+**Q: Why might a `WeakHashMap` entry never be removed?**
+Its key is still strongly reachable somewhere. After `System.gc()`, an entry keyed by `new String("built")` was
+cleared, but the one keyed by the literal `"literal"` stayed: string literals are interned and stay reachable
+while the class that uses them is loaded. Weak keys suit objects whose lifetime you don't control, not strings or boxed small numbers.
+
+**Q: How do you see what fills the heap without taking a full dump?**
+`jcmd <pid> GC.class_histogram` prints instance counts and bytes per class, largest first; for 200,000 strings in a
+list, the top lines were `[B` (the strings' byte arrays) and `java.lang.String`. It counts live objects, which costs
+a full GC, so take two histograms a few minutes apart and compare them, rather than running it in a loop.
+
 ## Practise it
 
 **Practice:** Run any long-running Java program with `-Xlog:gc -Xmx64m`. Read three lines of the log, and say
