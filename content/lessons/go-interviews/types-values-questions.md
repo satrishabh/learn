@@ -165,6 +165,38 @@ Read it line by line. `b := a` copied the struct, so `a` kept `X: 1`. `IncValue`
 `IncPointer` changed `c`. `"héllo"` is six bytes but five runes, `word[1]` is the first byte of `é` (195), and the
 `range` loop skips offset 2. Changing `bs` didn't change `word`.
 
+## Interview questions
+
+These answers were run with go1.27.4.
+
+**Q: `const big = 1 << 100` compiles. Can you use it?**
+Yes, in constant expressions: untyped constants have arbitrary precision, so `big >> 98` is `4`. Using it as a
+value of a real type fails at compile time: `fmt.Println(big)` reports `cannot use big (untyped int constant
+1267650600228229401496703205376) as int value in argument to fmt.Println (overflows)`.
+
+**Q: What does `var b int8 = 127; b++` give?**
+`-128`. Integer arithmetic on variables wraps silently at run time. Only constants are checked: `var b int8 = 128`
+doesn't compile (`cannot use 128 (untyped int constant) as int8 value in variable declaration (overflows)`). Check
+bounds yourself, or use `math/big`, when overflow matters.
+
+**Q: Why is `err` still `nil` after `if ... { _, err := find() }`?**
+`:=` inside the block declares a **new** `err` that shadows the outer one, so the outer `err` stayed `<nil>`
+although `find` failed. The compiler accepts it, because the inner variable is used. Use `=` when you mean to assign
+the outer variable; this shadowing is a common source of swallowed errors.
+
+**Q: `for _, u := range users { u.Age++ }`: are the users updated?**
+No: `u` is a **copy** of each element, and the slice still printed `[{a 30} {b 40}]`. Index into the slice,
+`users[i].Age++`, which gave `[{a 31} {b 41}]`, or use a slice of pointers.
+
+**Q: Should you compare `time.Time` values with `==`?**
+No. `==` compares the whole struct, including the location and the monotonic clock reading: `t1 == t1.Round(0)` was
+`false` (the copy has its monotonic reading stripped), while `t1.Equal(t2)` was `true`. Use `Equal`, `Before` and
+`After`, and don't use `time.Time` as a map key without normalising it.
+
+**Q: How does `encoding/json` encode a nil slice and an empty slice?**
+Differently: a nil `[]string` became `null` and `[]string{}` became `[]`. API clients often break on `null` where
+they expect an array, so initialise slices you return in JSON (`make([]T, 0)` or `[]T{}`).
+
 ## Practise it
 
 **Practice:** Predict the output before running the example, then explain each line aloud. Then add a
