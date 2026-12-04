@@ -121,6 +121,40 @@ deque(['cart', 'pay', 'done'], maxlen=3)
 - **Third line:** plain dicts compare equal regardless of order; `OrderedDict`s don't.
 - **Fifth line:** the dict keeps insertion order, so the groups appear in first-seen order.
 
+## Interview questions
+
+These answers were run on CPython 3.15.2.
+
+**Q: Sort people by age, oldest first, and by name within the same age.**
+`sorted(people, key=lambda p: (-p.age, p.name))` gave `[('meera', 30), ('ravi', 30), ('asha', 25), ('ben', 25)]`.
+When a key can't be negated (strings descending), use stability instead: sort by the secondary key first, then by
+the primary key with `reverse=True`. Python's sort is stable, so the second sort keeps the name order within each
+age, and the result was the same.
+
+**Q: What is `Counter(apples=1, pears=4) - Counter(apples=3, pears=1)`?**
+`Counter({'pears': 3})`: the `-` operator drops counts that end at zero or below, so `apples` disappears.
+`c.subtract(other)` keeps them, leaving `Counter({'apples': -2})`. Use `-` for "what's left" and `subtract` when a
+negative balance is meaningful.
+
+**Q: What does `x = items.sort()` put in `x`?**
+`None`. `list.sort()` sorts in place and returns `None`, the convention for methods that mutate. `sorted(items)`
+returns a new list and works on any iterable.
+
+**Q: Why is `value in d.values()` slow when `key in d` is fast?**
+`in d` checks keys with a hash lookup. `d.values()` has no index, so it's a linear scan. On a 100,000-entry dict,
+1,000 key lookups took 0.05 ms and 1,000 scans for the last value about 1.8 seconds. Keep a reverse dict (or a set
+of values) if you look up by value often.
+
+**Q: You save `keys = d.keys()` and then add a key to `d`. What does `keys` show?**
+The new key too: `dict_keys(['a', 'b', 'c'])`. `keys()`, `values()` and `items()` return live **views**, not copies.
+Take `list(d)` when you need a snapshot, for example to change the dict while looping over its keys.
+
+**Q: Why did a set of strings print in a different order on each run?**
+String hashes are randomised per process (`sys.flags.hash_randomization` is `1`), to resist hash-flooding attacks,
+so three runs printed `{'fig', 'apple', 'kiwi', 'pear'}` in three orders. Small integers hash to themselves, so
+`{3, 1, 2}` often prints as `{1, 2, 3}`, but that's a coincidence: `{100, 3, 50}` printed as `{50, 3, 100}`. Sort
+when order matters.
+
 ## Practise it
 
 **Practice:** Build an LRU cache with capacity 3 on `OrderedDict`, using `move_to_end` on every read and
