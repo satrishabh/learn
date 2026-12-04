@@ -190,6 +190,43 @@ RecursionError; the limit is 1000
 moves. I'll mark cells visited as I queue them, so each cell is queued once. That's O(rows × cols) time and space.
 I'll test start equals goal, an unreachable goal and a grid with one cell."
 
+## Interview questions
+
+These answers were run on Python 3.15.2. Dijkstra and the cycle check were also compared with a brute force and
+with `graphlib` on 500 random graphs.
+
+**Q: Edges A→C cost 5, A→B 1 and B→C 1. What does BFS give for A to C?**
+The wrong answer. BFS found C in 1 edge, so taking the cost along the path it found gave 5, while the cheapest
+path, A→B→C, costs 2. Dijkstra's algorithm, which always expands the cheapest node next from a heap, gave 2.
+Use BFS for the fewest **edges**, and Dijkstra for the lowest **cost** with non-negative weights.
+
+**Q: Why isn't a visited set enough to detect a cycle in a directed graph?**
+Because reaching a node twice doesn't mean there's a loop. In the diamond A→B, A→C, B→D, C→D, a DFS that reported
+"seen before" as a cycle returned `True`, although the graph has none. Use three colours: white (unvisited), grey
+(on the current path) and black (finished). Only an edge to a **grey** node is a cycle. That returned `False` for
+the diamond and `True` for A→B→C→A, and agreed with `graphlib` on every random graph.
+
+**Q: How do you check whether a graph can be split into two groups with no edge inside a group?**
+Colour it by BFS: give the start side 0, each neighbour the other side, and fail if an edge joins two nodes of the
+same side. A triangle returned `False` and a square `True`: a graph is bipartite exactly when it has no odd-length
+cycle. Start a BFS from every uncoloured node, because the graph may be disconnected.
+
+**Q: Why does checking each node against its children fail to validate a binary search tree?**
+The rule applies to whole subtrees. In a tree with root 5, left child 1 and right child 6, where 6 has a left child
+4, every parent-child pair looks right, so the local check returned `True`. But 4 is in the root's right subtree
+and smaller than 5. Pass down the allowed range instead, `(low, high)`, narrowing it at each step: that returned
+`False`. An in-order traversal that checks values are strictly increasing works too.
+
+**Q: Several cells start a spread at the same time. How do you find when it reaches everything?**
+**Multi-source BFS:** put every starting cell in the queue at time 0, then run one BFS. In the "rotting oranges"
+grid `[[2, 1, 1], [1, 1, 0], [0, 1, 1]]`, it took 4 minutes, and a grid with an unreachable fresh orange returned
+-1. Running a separate BFS from each source would cost O(sources × cells) instead of O(cells).
+
+**Q: How do you return a tree's values level by level?**
+BFS, but process the queue one level at a time: read `len(queue)` before the inner loop, and pop exactly that many
+nodes. For root 3 with children 9 and 20, and 20 with children 15 and 7, it gave `[[3], [9, 20], [15, 7]]`. The
+same loop gives the right side view (the last node of each level) and zigzag order (reverse every other level).
+
 ## Practise it
 
 **Practice:** Count the islands in a grid of `1` (land) and `0` (water), where land connects up, down, left and
