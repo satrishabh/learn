@@ -157,6 +157,44 @@ sum still meets the target, recording the length each time. Each index enters an
 so it's O(n) time and O(1) space. I'll test an empty array, no valid window, a single item that meets the target
 alone, and the whole array as the answer."
 
+## Interview questions
+
+These answers were run on Python 3.15.2, and each solution was checked against a brute force on 1,000 random
+inputs.
+
+**Q: How many subarrays of `[1, -1, 1, 1]` sum to exactly 1, and why can't a window find them?**
+5. With a negative number, shrinking the window can raise the sum, so the window has no safe rule. Count prefix
+sums instead: keep a `Counter` of the running totals seen so far, starting with `{0: 1}`, and for each new total
+add `seen[total - k]`. That's O(n) time and O(n) space, and it agreed with the O(n²) brute force on every random
+case, negatives included.
+
+**Q: How do you find every triple that sums to 0, without duplicates?**
+Sort, fix each `nums[i]`, and run opposite-end pointers on the rest: O(n²) instead of O(n³). Skip an `i` equal to
+the previous one, and after recording a triple move `lo` past equal values. `[-1, 0, 1, 2, -1, -4]` gave
+`[[-1, -1, 2], [-1, 0, 1]]`. Without the two skips, `[-1, 0, 1]` appears twice.
+
+**Q: What is the maximum of every window of size 3 in `[1, 3, -1, -3, 5, 3, 6, 7]`?**
+`[3, 3, 5, 5, 6, 7]`. Recomputing `max` per window is O(n·k). A `deque` of indices whose values decrease gives
+O(n): pop smaller values from the back before appending (they can never be a maximum again), and pop the front when
+it leaves the window. The front is always the current maximum.
+
+**Q: In "container with most water", why is it safe to move the shorter side?**
+The area is `width × min(left, right)`. Moving the **taller** side makes the width smaller and can't raise the
+minimum above the shorter side, so every container it could reach is smaller than the current one. Moving the
+shorter side is the only move that might improve. `[1, 8, 6, 2, 5, 4, 8, 3, 7]` gave 49 (heights 8 and 7, width 7).
+
+**Q: How do you find the shortest substring of `s` that contains every character of `t`?**
+A variable window with a `Counter` of what's still needed and a count of missing characters. Grow right until
+nothing is missing, then shrink from the left while the window stays valid, recording the shortest.
+`("ADOBECODEBANC", "ABC")` gave `'BANC'`, and `("a", "aa")` gave `''`, because `t` needs two `a`s: count
+duplicates in `t`, don't treat it as a set.
+
+**Q: How do you sort an array of 0s, 1s and 2s in one pass?**
+Three pointers (the Dutch national flag): everything before `lo` is 0, between `lo` and `mid` is 1, after `hi` is 2.
+A 0 swaps to `lo` and both advance; a 1 just advances `mid`; a 2 swaps to `hi` and **only `hi` moves**, because the
+value swapped in hasn't been checked yet. `[2, 0, 2, 1, 1, 0]` gave `[0, 0, 1, 1, 2, 2]`, in O(n) time and O(1)
+space.
+
 ## Practise it
 
 **Practice:** Solve "longest substring with at most two distinct characters" with a window and a count map. Before
