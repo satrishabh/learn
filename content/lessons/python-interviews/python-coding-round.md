@@ -132,6 +132,37 @@ ValueError: Exceeds the limit (4300 digits) for integer string conversion; use s
 **Tests to say aloud:** no meetings, one meeting, all meetings identical, back-to-back meetings, a meeting
 nested inside another, unsorted input. State that you assume `start < end` for every meeting, or validate it.
 
+## Interview questions
+
+These answers were run on CPython 3.15.2.
+
+**Q: `s = "abc"`. What do `s[1:10]`, `s[5:]` and `s[5]` give?**
+`'bc'`, `''` and `IndexError: string index out of range`. Slices clamp to the bounds and never raise; indexing
+does. That makes `s[i:i + k]` safe at the end of a string, and `s[::-1]` the quick reverse (`'cba'`).
+
+**Q: Is `t.isdigit()` a safe check before `int(t)`?**
+No, in both directions. `"²".isdigit()` is `True`, but `int("²")` raises `ValueError`; `isdecimal()` is the
+closer match, and it accepts `"٣"` (Arabic-Indic three), which `int` reads as `3`. Meanwhile `int` accepts `"-5"`
+and `" 7 "`, which both fail `isdigit()`. Just call `int(t)` inside `try`/`except ValueError`.
+
+**Q: What's the difference between `line.split()` and `line.split(" ")`?**
+`"a  b ".split()` splits on runs of any whitespace and drops empty strings: `['a', 'b']`. `split(" ")` splits on
+every single space: `['a', '', 'b', '']`. For parsing whitespace-separated input, use `split()` with no argument.
+
+**Q: How do you check whether two words are anagrams?**
+Either `sorted(a) == sorted(b)`, O(n log n), or `Counter(a) == Counter(b)`, O(n); both gave `True` for "listen" and
+"silent". To group many words, use `"".join(sorted(w))` (or a tuple of 26 counts) as a dict key.
+
+**Q: What does `min([])` do, and how do you avoid it?**
+`ValueError: min() iterable argument is empty`. Pass `default=`: `min([], default=None)` is `None`. This matters
+with generator expressions, where emptiness isn't obvious: `max((x for x in xs if x > 0), default=0)`.
+
+**Q: `@functools.cache` makes `fib` fast. Why does `fib(5000)` still raise `RecursionError`?**
+The cache removes repeated work, not depth: the first call still recurses 5,000 levels, past the default limit of
+1,000 (`maximum recursion depth exceeded`). Warming the cache in steps (`for i in range(0, 5001, 500): fib(i)`) kept
+each call shallow, and `fib(5000)` then returned a 1,045-digit number. In an interview, write the bottom-up loop
+instead.
+
 ## Practise it
 
 **Practice:** Solve "number of islands" on a grid of `"1"` and `"0"` in under 20 minutes while talking, first
