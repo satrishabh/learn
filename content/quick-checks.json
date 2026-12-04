@@ -649,7 +649,7 @@
       "question": "In the IVF example, what does raising nprobe trade?",
       "options": [
         "More memory for a smaller index",
-        "Faster builds for slower queries",
+        "Faster index builds in exchange for slower queries",
         "Lower recall for exact results",
         "More distance computations for higher recall"
       ],
@@ -1776,9 +1776,9 @@
     {
       "question": "You fit a `StandardScaler` on the whole dataset and then cross-validate. Why is that a problem?",
       "options": [
-        "Scaling the whole dataset at once makes cross-validation crash",
+        "Scaling the whole dataset at once makes cross-validation crash with an error",
         "The scaler drops the categorical columns before training starts",
-        "Its statistics include the validation rows, so scores look better than production",
+        "Its statistics include the validation rows, so scores look too good",
         "Cross-validation needs unscaled data to choose its folds"
       ],
       "answer": 2,
@@ -1787,8 +1787,8 @@
     {
       "question": "What does wrapping preprocessing and the model in one `Pipeline` give you?",
       "options": [
-        "Each fold fits preprocessing on its own training rows, and production applies the same steps",
-        "Faster training, because preprocessing is skipped during cross-validation",
+        "Each fold fits preprocessing on its own training rows; production reuses the steps",
+        "Faster training, because preprocessing is skipped inside every cross-validation fold",
         "Automatic feature engineering from domain knowledge",
         "A model that no longer needs numeric inputs"
       ],
@@ -1953,7 +1953,7 @@
       "options": [
         "Convolutions store their weights in a compressed format",
         "Each output sees only a small patch and one filter is reused at every position",
-        "Pooling removes most of the convolution's parameters",
+        "Pooling removes most of the convolution's parameters before training even starts",
         "The convolution ignores two of the three colour channels"
       ],
       "answer": 1,
@@ -1987,7 +1987,7 @@
       "question": "What does the lesson's 'overfit one batch' check tell you?",
       "options": [
         "Whether the model and training loop can learn at all, before you spend compute",
-        "Whether the model will generalise well to the validation set",
+        "Whether the model will generalise well to the validation set and to production",
         "Which learning-rate schedule will give the best final accuracy",
         "How many GPUs you need to train the full dataset in time"
       ],
@@ -2885,7 +2885,7 @@
       "options": [
         "\"We moved to a new CI setup and builds got much faster.\"",
         "\"I measured the pipeline, found the slow step and cut it from 40 to 12 minutes.\"",
-        "\"I would measure the build first, then fix the slowest step.\"",
+        "\"I would measure the build first, then fix the slowest step and report the gain.\"",
         "\"I'm someone who always looks for ways to improve things.\""
       ],
       "answer": 1,
@@ -4610,7 +4610,7 @@
     {
       "question": "No policy attached to a principal mentions `ec2:TerminateInstances`. Can it terminate instances?",
       "options": [
-        "Yes, actions not mentioned are allowed",
+        "Yes, because actions no policy mentions are allowed by default",
         "Yes, if it can describe instances",
         "Only through the console, not the CLI",
         "No, everything is denied unless explicitly allowed"
@@ -4621,8 +4621,8 @@
     {
       "question": "Why should an EC2 instance use a role rather than access keys in `~/.aws/credentials`?",
       "options": [
-        "The role's credentials are temporary, so there's no long-lived key to leak",
-        "Access keys can't call S3 from inside an EC2 instance",
+        "Role credentials are temporary, so there's no long-lived key to leak",
+        "Access keys can't call S3 from inside an EC2 instance, only from a laptop",
         "Roles are free, while access keys are billed per request",
         "Roles skip IAM policy evaluation, so their calls are faster"
       ],
@@ -5041,9 +5041,9 @@
     {
       "question": "Why avoid downloaded service account key files?",
       "options": [
-        "They expire after one hour, which breaks long deployments",
-        "They only work on your laptop, never on Compute Engine VMs",
-        "They're long-lived secrets, while attached accounts get short-lived credentials",
+        "They expire after one hour, which breaks any deployment that runs longer",
+        "They only work on your laptop, never on Compute Engine or Cloud Run",
+        "They're long-lived secrets; attached accounts get short-lived credentials",
         "They grant the service account the basic Owner role"
       ],
       "answer": 2,
@@ -5147,7 +5147,7 @@
       "question": "How are requests to Gemini models on Gemini Enterprise Agent Platform (formerly Vertex AI) authorised?",
       "options": [
         "With IAM, for example the `roles/aiplatform.user` role",
-        "With a shared API key in the URL",
+        "With the project's billing account number sent as a header",
         "With a database password from Cloud SQL",
         "They need no authorisation inside a project"
       ],
@@ -5520,9 +5520,9 @@
     {
       "question": "Why should a request counter be labelled with the route template /lessons/{id} rather than the raw path?",
       "options": [
-        "Prometheus rejects label values that contain digits or slashes",
+        "Prometheus rejects any label value that contains digits or slashes, like a raw path",
         "Raw paths make the counter reset to zero whenever a lesson is added",
-        "Every distinct label value creates a new series, so raw paths explode the series count",
+        "Each distinct label value makes a new series, so raw paths explode the count",
         "Route templates let the counter go down as well as up"
       ],
       "answer": 2,
@@ -7457,7 +7457,7 @@
       "question": "Two clients call INCR on the same key at the same moment, starting from 0. What is the result?",
       "options": [
         "2, because each command runs to completion",
-        "1, because one update can be lost",
+        "1, because one of the two updates can be lost",
         "An error, because the key is locked",
         "It depends on the client library"
       ],
@@ -7516,7 +7516,7 @@
       "question": "Why must a lock be released with a compare-and-delete, such as DELEX ... IFEQ token?",
       "options": [
         "Plain DEL is not allowed on keys set with NX",
-        "Redis keeps deleted locks until their TTL ends",
+        "Redis keeps deleted locks around until their TTL ends, blocking others",
         "Your lock may have expired and been taken by another worker",
         "The token makes the lock survive a restart"
       ],
