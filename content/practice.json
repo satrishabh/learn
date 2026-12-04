@@ -4483,6 +4483,38 @@
     ]
   },
   {
+    "id": "fde-prove-pilot-impact",
+    "category": "AI engineering",
+    "title": "Report a pilot's impact honestly",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "forward-deployed-engineer",
+    "prompt": "Your invoice-matching assistant went live for the customer's team A in March; team B kept the old process. Team A's average handling time fell from 12.0 to 8.4 minutes per invoice, and the sponsor wants a slide saying \"30% faster, pays back in under 3 months\" before the budget meeting. You then learn that team B's time also fell, from 12.2 to 10.9 minutes, after a supplier-portal change in the same month. Work out what the pilot really achieved, build the value case, and draft what the report should say.",
+    "constraints": [
+      "Full rollout covers 40,000 invoices a month; staff time costs $0.60 a minute.",
+      "One-time cost $180,000 (engineering, integration and the customer's staff time); ongoing cost $9,000 a month.",
+      "15% of team A's invoices still needed human review, and scanned invoices from three suppliers failed most of the time."
+    ],
+    "hints": [
+      "What would team A's time have done without the assistant? Team B tells you.",
+      "Run the payback calculation with both the claimed and the defensible saving."
+    ],
+    "criteria": [
+      "I used team B as the comparison group and credited only the extra change: 3.6 minus 1.3 = 2.3 minutes (about 19%), not 3.6 (30%).",
+      "I computed the value case: $55,200 a month benefit, $46,200 net after ongoing cost, payback about 3.9 months.",
+      "I showed how the naive figure would overstate it: $86,400 a month and payback of about 2.3 months.",
+      "I reported the review rate and the failing scanned invoices, with what we're changing about them.",
+      "I ended with a recommendation tied to the numbers and named who decides, and pushed back on the slide wording before the meeting."
+    ],
+    "outline": [
+      "Fair comparison: a before-and-after figure for team A also includes whatever else changed in March. Team B, which didn't get the assistant, fell 1.3 minutes, so the saving we can attribute is (12.0 - 8.4) - (12.2 - 10.9) = 2.3 minutes per invoice, about 19% of the baseline. This is a difference-in-differences estimate; state its assumption that the two teams would otherwise have moved together.",
+      "Value case: 2.3 minutes x 40,000 invoices x $0.60 = $55,200 a month. Minus $9,000 ongoing gives $46,200 net, so the $180,000 one-time cost pays back in about 3.9 months. With the naive 3.6 minutes, it would be $86,400 a month and about 2.3 months, which the slide's claim relied on.",
+      "Be conservative: present a range rather than one number (for example, recheck with a few more weeks of both teams' data), and count only time actually freed, not time that turns into waiting.",
+      "Report the limits: 15% of invoices still need review, and the three suppliers' scanned invoices mostly fail. Say what you'll do: a better OCR step, or routing those suppliers to people.",
+      "Recommendation: expand to team B on the evidence, with the 2.3-minute figure, and measure again after rollout. Tell the sponsor before the meeting why the slide changed; a number that collapses later costs more trust than a smaller honest one."
+    ]
+  },
+  {
     "id": "jver-validator-composition",
     "category": "Coding",
     "title": "Compose validators that explain why they failed",
