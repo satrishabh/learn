@@ -3106,6 +3106,38 @@
     ]
   },
   {
+    "id": "databricks-stream-late-events",
+    "category": "System design",
+    "title": "Fix hourly counts that grow memory and lose late events",
+    "difficulty": "Advanced",
+    "minutes": 25,
+    "topic": "databricks",
+    "prompt": "A Structured Streaming job counts lesson completions per hour: `events.groupBy(F.window(\"event_ts\", \"1 hour\")).count()` with outputMode(\"complete\"). After a month, its state and micro-batch times keep growing. A teammate's fix moved to append mode and added `.withWatermark(\"event_ts\", \"10 minutes\")` after the groupBy, and the query no longer starts. The mobile app also queues completions offline, and about 2% arrive up to 2 hours late. The dashboard needs the current hour's count within a few minutes, and final counts must include late events. Explain each problem and redesign the job.",
+    "constraints": [
+      "Apache Spark 4 Structured Streaming on Databricks, writing to a Delta table that the dashboard reads.",
+      "Events arriving more than 3 hours late may be ignored.",
+      "The job restarts from its checkpoint after deploys."
+    ],
+    "hints": [
+      "Which output mode keeps every window's state for ever, and why?",
+      "In append mode, when is the 10:00 to 11:00 window written, given the watermark's delay?"
+    ],
+    "criteria": [
+      "I explained that complete mode must keep every aggregate, so state can never be dropped and grows without limit.",
+      "I explained that withWatermark must be on the aggregation's event-time column and come before the aggregation.",
+      "I chose a watermark delay from measured lateness (3 hours here), not 10 minutes, and explained what it guarantees and what it doesn't.",
+      "I explained that append mode writes a window only after the watermark passes its end, too late for the current hour.",
+      "I used update mode with foreachBatch and a MERGE on the window start into Delta, so counts appear early and are corrected as late events arrive."
+    ],
+    "outline": [
+      "State: complete mode outputs the whole result table every trigger, so the Spark 4.3.0 guide says it can't use the watermark to drop old state. Without a watermark, every hourly window stays in state for ever.",
+      "Invalid fix: the guide requires withWatermark on the same event-time column as the aggregation and before it; calling it after groupBy is invalid in append mode. Write `events.withWatermark(\"event_ts\", \"3 hours\").groupBy(F.window(\"event_ts\", \"1 hour\")).count()`.",
+      "Choosing the delay: a window ending at T keeps accepting late data until (max event time seen - delay) > T. Data later than the delay is not guaranteed to be dropped, but it may be, so a 10-minute delay would lose most of the up-to-2-hours-late mobile events. Use 3 hours, which the requirement allows, and measure lateness regularly.",
+      "Output mode: in append mode, the 10:00 to 11:00 window is written only once events later than 14:00 have been seen, hours after the hour ends. Update mode emits changed windows every trigger, and still drops state once the watermark passes.",
+      "Sink: the Delta streaming sink documents append and complete modes, so in update mode write each micro-batch with foreachBatch and a MERGE keyed on window start that overwrites the count. foreachBatch is at-least-once, but overwriting a count with the latest value is idempotent. Keep the checkpoint across deploys, and plan a new checkpoint and backfill if you change the grouping or window."
+    ]
+  },
+  {
     "id": "snowflake-pii-access",
     "category": "SQL",
     "title": "Give analysts access without exposing emails",
