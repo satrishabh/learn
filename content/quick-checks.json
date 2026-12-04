@@ -2743,7 +2743,7 @@
     {
       "question": "What happens to an event after a consumer group reads it?",
       "options": [
-        "It is deleted as soon as the offset is committed",
+        "It is deleted from the topic as soon as the group commits its offset",
         "It moves to a dead-letter topic",
         "It stays in the log until retention or compaction removes it",
         "It is hidden from every other consumer group"
@@ -2767,7 +2767,7 @@
     {
       "question": "In the consumer loop, when does the code print a message?",
       "options": [
-        "Every second, whether or not a message arrived",
+        "Every second, whether or not a message arrived from the broker",
         "Only after the producer calls `flush`",
         "When `poll` returns a message and that message has no error",
         "Only when the topic has three partitions ready"
@@ -2778,9 +2778,9 @@
     {
       "question": "Why do all of `user-7`'s events arrive in order?",
       "options": [
-        "Kafka orders every event across all partitions of a topic",
+        "Kafka orders every event across all partitions of a topic by timestamp",
         "Their key maps to one partition, and Kafka orders events within a partition",
-        "The consumer sorts the events it receives by key and time",
+        "The consumer sorts the events it receives by key and time before it prints them",
         "`flush()` sends the events one at a time, in order"
       ],
       "answer": 1,
@@ -2827,8 +2827,8 @@
       "question": "Why is Debezium CDC safer than \"write to the database, then publish an event\" in application code?",
       "options": [
         "It sends events straight from the browser to Kafka, skipping the app",
-        "It reads committed changes from the WAL, so a crash between steps can't lose an event",
-        "It removes the need for a database transaction around the write",
+        "It reads committed changes from the WAL, so a crash between steps loses no event",
+        "It removes the need for any database transaction around the application's write",
         "It stores the events inside the database instead of in Kafka"
       ],
       "answer": 1,
@@ -2838,7 +2838,7 @@
       "question": "A Debezium PostgreSQL connector has been stopped for a week. What risk should you check first?",
       "options": [
         "The topic's partitions being merged into a single one",
-        "Kafka Connect deleting the stopped connector's configuration",
+        "Kafka Connect deleting the stopped connector's configuration after seven days",
         "The replication slot keeping WAL on the database, which can fill its disk",
         "PostgreSQL dropping the captured table after a week idle"
       ],
@@ -4132,8 +4132,8 @@
       "question": "Why is a container a weaker isolation boundary than a VM?",
       "options": [
         "Containers have no filesystem isolation of any kind",
-        "All containers on a host share one kernel, so a kernel flaw can let one escape",
-        "Each container boots its own kernel, which is less well tested",
+        "Containers share the host's kernel, so a kernel flaw can let one escape",
+        "Each container boots its own kernel, which is less well tested than a hypervisor",
         "Containers cannot have memory limits"
       ],
       "answer": 1,
@@ -4145,7 +4145,7 @@
       "question": "Why does the Dockerfile copy `package*.json` and run `npm ci` before `COPY . .`?",
       "options": [
         "`npm ci` only works when no source files are present",
-        "It makes the final image smaller",
+        "It makes the final image smaller, because the dependency layer holds no source",
         "It stops `node_modules` from being copied into the image",
         "Source changes often, so the dependency layer stays cached on most rebuilds"
       ],
@@ -4179,7 +4179,7 @@
     {
       "question": "In a multi-stage Dockerfile, which stage becomes the image you ship?",
       "options": [
-        "The first stage, because it has the toolchain",
+        "The first stage, because it has the toolchain the app needs",
         "Every stage, merged into one image",
         "The last stage, unless you pick another with `--target`",
         "The stage with the most `RUN` instructions"
@@ -4272,7 +4272,7 @@
       "question": "You run `postgres:16` with a named volume mounted at `/var/lib/postgresql`. After recreating the container, the data is gone. Why?",
       "options": [
         "Up to version 17, data lives in `/var/lib/postgresql/data`, which the volume missed",
-        "Named volumes are deleted along with the container that used them",
+        "Named volumes are deleted along with the container that used them when it is removed",
         "Postgres needs a bind mount; named volumes aren't supported for it",
         "The volume was mounted read-only, so nothing was ever written"
       ],
@@ -4287,7 +4287,7 @@
         "Mount it for one step with `RUN --mount=type=secret,id=npmrc,target=/root/.npmrc`",
         "Set it with `ENV NPM_TOKEN`, then unset it in a later step",
         "Copy `.npmrc` in, then delete it in the next `RUN` step",
-        "Pass it with `--build-arg NPM_TOKEN` and use it in one `RUN`"
+        "Pass it with `--build-arg NPM_TOKEN` and reference it in only one `RUN` instruction"
       ],
       "answer": 0,
       "explain": "A BuildKit secret mount exists only during that `RUN` step and is never stored. `ENV`, build args and copied files stay in the image."
