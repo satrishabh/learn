@@ -1,5 +1,5 @@
-**Baseline:** Spring Boot 3 (Spring Framework 6, Java 17+, `jakarta.*` packages). Spring Boot 4 keeps the same
-ideas. **Prerequisites:** the Spring Boot topic, or one service you have built with it.
+**Baseline:** Spring Boot 3 and 4 (Spring Framework 6 and 7, Java 17+, `jakarta.*` packages); the proxy and
+configuration-order behaviour below was checked on Spring Boot 4.2.0. The ideas are the same in both lines. **Prerequisites:** the Spring Boot topic, or one service you have built with it.
 
 Most Java backend roles use Spring. Interviewers want to know whether you understand what Spring does for you at
 run time, especially proxies, transactions and JPA, because that's where the production bugs are.
