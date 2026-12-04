@@ -181,6 +181,41 @@ example ignores that once, on purpose, to show the signal. In the pipeline, the 
 next item when there is room, so it stays a few items ahead however many it could produce. The exact number
 depends on the buffer sizes of both streams.
 
+## Interview questions
+
+These answers were run on Node.js 24.22.3, on a 12-core Windows machine.
+
+**Q: Eight `crypto.pbkdf2` calls start at once. Why do they finish in two batches?**
+Async `crypto`, `zlib`, `fs` and `dns.lookup` work runs on the **libuv threadpool**, which has 4 threads by
+default. Eight 200,000-iteration hashes finished at about 140 ms (four) and 350 ms (the other four). With
+`UV_THREADPOOL_SIZE=8`, all eight ran at once but each took longer, and the last still finished at about 385 ms:
+more threads help only when there are idle cores and the pool is the bottleneck. Set the variable before Node starts,
+and measure. Network sockets don't use the pool.
+
+**Q: What does `MaxListenersExceededWarning` mean?**
+An emitter got an 11th listener for one event: `Possible EventEmitter memory leak detected. 11 data listeners added
+to [EventEmitter]. MaxListeners is 10.` It's a warning, not an error. Usually it's a real leak, a listener added
+per request and never removed. Raise the limit with `setMaxListeners` only when many listeners are intended.
+
+**Q: What happens to an `ArrayBuffer` you pass in the transfer list of `postMessage`?**
+Ownership moves to the worker without copying, and the sender's buffer is detached: its `byteLength` was `0`
+afterwards. That's the fast way to hand large binary data to a worker. Without the transfer list, the data is
+copied.
+
+**Q: A worker thread throws. Does the main process crash?**
+No. The error arrives as the worker's `'error'` event (`main got worker error: worker blew up`), the worker exits
+with code 1, and the main thread keeps running. Listen for `'error'` and `'exit'` and restart the worker, or a pool
+silently shrinks.
+
+**Q: Why does a stack trace show only 10 frames?**
+`Error.stackTraceLimit` defaults to `10`, so an error thrown 50 calls deep showed 10 frames. Raise it while debugging
+(`Error.stackTraceLimit = 50`, or `node --stack-trace-limit=50`); capturing deep stacks costs time on every error.
+
+**Q: How do you profile CPU use without attaching DevTools?**
+Start Node with `--cpu-prof` (optionally `--cpu-prof-dir=prof`). It wrote a `CPU.<date>.<time>.<pid>...cpuprofile`
+file when the process exited, which DevTools' Performance panel can open. Profile a realistic load for long enough to
+see where time goes.
+
 ## Practise it
 
 **Practice:** Write a script that hashes 8 passwords with `crypto.scrypt` at once and measures when each finishes.
