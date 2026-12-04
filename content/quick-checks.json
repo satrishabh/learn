@@ -8464,10 +8464,10 @@
     {
       "question": "A table has PRIMARY KEY (order_id, product_id). What is its grain?",
       "options": [
-        "One row per order",
+        "One row per order, whatever it contains",
         "One product within one order",
-        "One row per product",
-        "One row per customer"
+        "One row per product, across all orders",
+        "One row per customer and order date"
       ],
       "answer": 1,
       "explain": "A composite key means one row per pair: each product line of each order."
@@ -8556,10 +8556,10 @@
     {
       "question": "Why add employee_id as a second ORDER BY column for ROW_NUMBER?",
       "options": [
-        "It groups the rows by employee",
-        "ROW_NUMBER requires two columns",
+        "It groups the rows by employee before numbering",
+        "ROW_NUMBER needs at least two ORDER BY columns",
         "It makes the order of tied rows deterministic",
-        "It makes RANK skip numbers"
+        "It makes ROW_NUMBER skip numbers after tied rows"
       ],
       "answer": 2,
       "explain": "Without a tie-breaker, tied rows can be numbered in any order."
@@ -8569,10 +8569,10 @@
     {
       "question": "Which condition counts rows where rating is not 5, including rows with no rating?",
       "options": [
-        "rating <> 5",
+        "COALESCE(rating, 5) <> 5",
         "rating IS DISTINCT FROM 5",
-        "rating != 5",
-        "NOT rating = 5"
+        "rating <> 5 OR rating = NULL",
+        "NOT (rating = 5)"
       ],
       "answer": 1,
       "explain": "Comparisons with NULL are unknown and WHERE drops them. IS DISTINCT FROM treats NULL as a value."
@@ -8615,10 +8615,10 @@
     {
       "question": "Since PostgreSQL 12, what happens to a non-recursive, side-effect-free CTE that is referenced once?",
       "options": [
-        "It is always materialised first",
-        "It is executed once per outer row",
+        "It is always materialised first, as an optimisation fence",
+        "It is executed once for every row of the outer query",
         "It is folded into the main query and planned like a subquery",
-        "It is rejected by the planner"
+        "It is rejected unless it is marked NOT MATERIALIZED"
       ],
       "answer": 2,
       "explain": "Such a CTE is inlined. AS MATERIALIZED or AS NOT MATERIALIZED overrides the choice."
@@ -8626,10 +8626,10 @@
     {
       "question": "Why is a plain JOIN a poor way to list customers with at least one order?",
       "options": [
-        "It drops customers who have orders",
+        "It drops the customers who have more than one order",
         "It returns each customer once per matching order",
-        "It cannot use indexes",
-        "It treats NULL as a match"
+        "It can't use the index on orders.customer_id",
+        "It treats a NULL customer_id as a match for everyone"
       ],
       "answer": 1,
       "explain": "IN and EXISTS are semi-joins: they keep each customer once if a match exists."
@@ -8662,9 +8662,9 @@
       "question": "Why does the gaps-and-islands query cast ROW_NUMBER() to int?",
       "options": [
         "ROW_NUMBER returns bigint, and date - bigint does not exist",
-        "ROW_NUMBER returns text",
-        "To round the result",
-        "To make the query faster"
+        "ROW_NUMBER returns text, which can't be subtracted",
+        "To round the row number to a whole number of days",
+        "To make the query faster by using a smaller type"
       ],
       "answer": 0,
       "explain": "PostgreSQL has date - integer, which returns a date, but not date - bigint."
@@ -8674,10 +8674,10 @@
     {
       "question": "Why use ts >= '2026-03-01' AND ts < '2026-04-01' instead of ts BETWEEN '2026-03-01' AND '2026-03-31'?",
       "options": [
-        "BETWEEN does not work with timestamps",
-        "BETWEEN includes all of April",
-        "There is no difference",
-        "BETWEEN stops at midnight at the start of 31 March, dropping most of that day"
+        "BETWEEN does not work with timestamp columns at all",
+        "BETWEEN excludes both end points, so 1 March is lost",
+        "There is no difference; the planner treats them alike",
+        "BETWEEN ends at midnight starting 31 March, dropping most of that day"
       ],
       "answer": 3,
       "explain": "The half-open range covers the whole month and leaves the column bare, so an index can be used."
@@ -8697,9 +8697,9 @@
       "question": "Why does the cohort query cross join every cohort with generate_series(1, 2)?",
       "options": [
         "So a month with no returning users still appears, with 0",
-        "To remove duplicate events",
-        "To convert times to UTC",
-        "To sort the output"
+        "To remove duplicate events from the same user and month",
+        "To convert every event time to UTC before grouping",
+        "To sort the output by cohort and then by month"
       ],
       "answer": 0,
       "explain": "Without the grid, the February cohort's month 2 would disappear instead of showing 0 active users."
@@ -8709,9 +8709,9 @@
     {
       "question": "With an index on (customer_id, ordered_at), which condition can use it as one tight range?",
       "options": [
-        "ordered_at >= '2026-03-01' alone",
-        "amount > 100",
-        "status = 'paid'",
+        "ordered_at >= '2026-03-01' AND amount > 100",
+        "status = 'paid' AND ordered_at >= '2026-03-01'",
+        "customer_id::text = '42' AND ordered_at >= '2026-03-01'",
         "customer_id = 42 AND ordered_at >= '2026-03-01'"
       ],
       "answer": 3,
@@ -8721,9 +8721,9 @@
       "question": "What does EXPLAIN ANALYZE do that plain EXPLAIN does not?",
       "options": [
         "Runs the query and reports what actually happened, such as actual rows",
-        "Creates missing indexes",
-        "Refreshes the table statistics",
-        "Shows only the estimated costs"
+        "It creates any missing indexes the plan would benefit from",
+        "It refreshes the table statistics before planning",
+        "It shows the estimated costs without running the query"
       ],
       "answer": 0,
       "explain": "It executes the statement, so wrap an UPDATE or DELETE in BEGIN and ROLLBACK."
