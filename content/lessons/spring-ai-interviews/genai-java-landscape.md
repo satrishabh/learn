@@ -19,7 +19,7 @@ The Java Interviews track still applies: proxies, transactions, concurrency and 
 
 | Library | What it is | Current line (December 2026) |
 |---|---|---|
-| **Spring AI** | Spring's portable API for chat, embedding, image, audio, moderation and (new in 2.1) decision models, plus vector stores, RAG, tools, MCP and Micrometer observability | 2.1.0, for Spring Boot 4.2.x; 2.0.x supports Boot 4.0.x and 4.1.x |
+| **Spring AI** | Spring's portable API for chat, embedding, image, audio, moderation and (new in 2.1) decision models, plus vector stores, RAG, tools, MCP and Micrometer observability | 2.1.0, for Spring Boot 4.2.x; the 2.0.x line is built on Boot 4.1.x |
 | **LangChain4j** | An independent Java library. Its "AI Services" turn an annotated interface into an implementation; it also has RAG, tools, MCP and an experimental agentic module | 1.24.1, with starters for Spring Boot 3.5+ and Boot 4, and integrations for Quarkus, Helidon, Micronaut and Jakarta EE |
 
 Spring AI 1.0 reached general availability in May 2025 and 2.0 in June 2026. The 2.x line moved to Spring Boot 4 and changed several APIs (step 2 lists the ones interviewers ask about). When you answer, **name the version**: "In Spring AI 2.1, `MessageChatMemoryAdvisor` is deprecated in favour of session memory" is a much stronger answer than a description of a blog post from 2024.
@@ -81,7 +81,7 @@ Spring AI 2.1 requires Java 17 or later and Spring Boot 4.2.x. LangChain4j's Spr
 Both are viable. Spring AI fits most naturally: the same configuration model, auto-configuration, Micrometer observations and Spring's release and support lifecycle. LangChain4j's declarative AI Services are concise, and it supports several frameworks if the company isn't all-Spring. Decide on concrete needs: which providers and vector stores you use, whether you need MCP, how you want to test, and who supports it. Don't mix both in one service without a reason.
 
 **Q: What changed in Spring AI 2.0 that would break a 1.x application?**
-Spring Boot 4 is required. `ChatModel.call()` no longer runs the tool loop: `ChatClient` does it through an auto-registered `ToolCallingAdvisor`, or you drive `ToolCallingManager` yourself. The old `FunctionCallback` API is replaced by `ToolCallback`. Model options became immutable (`mutate()` instead of `copy()`), and `.options` was dropped from many property keys. Mentioning one or two of these shows you have used the current line.
+Spring Boot 4 is required. `ChatModel.call()` no longer runs the tool loop: `ChatClient` does it through an auto-registered `ToolCallingAdvisor`, or you drive `ToolCallingManager` yourself. The chat-memory advisors now run outside the tool loop, so memory stores the final exchange rather than every tool round trip. Model options became immutable (`mutate()` instead of `copy()`), and the `.options` segment is deprecated in property keys (`spring.ai.openai.chat.model` replaces `spring.ai.openai.chat.options.model`). Mentioning one or two of these shows you have used the current line.
 
 **Q: Where should prompts live?**
 In versioned resources (for example `classpath:prompts/summarise-v3.st`), reviewed like code, with the version recorded in traces and evaluation results. A prompt edit is a release: it needs the evaluation run that a model change needs.
