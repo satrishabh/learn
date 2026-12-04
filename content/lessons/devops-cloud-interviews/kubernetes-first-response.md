@@ -192,6 +192,46 @@ catches it next time."
 - **Debugging the wrong namespace or context.** Check `kubectl config current-context` and pass `-n` explicitly.
 - **Forgetting the user.** Pod status is the means. The error rate is what you are fixing.
 
+## Interview questions
+
+The cluster answers below come from this site's CI, which applies the five Pods above to a kind cluster (Kubernetes
+1.37) and records the state it sees; the signal exit codes were checked in a local shell.
+
+**Q: A pod is in `CrashLoopBackOff`. What is its phase?**
+`Running`. The phase describes the Pod, and the waiting reason describes its container: CI saw `phase=Running` with
+the container waiting in `CrashLoopBackOff`, its last state `Error` with exit code 1, and 4 restarts. So a
+dashboard that counts "Running" pods can look healthy while every container is crashing. Look at readiness and
+restart counts too.
+
+**Q: The last state says `OOMKilled`, exit code 137. What happened, and what is 143?**
+The container went over its memory limit and the kernel killed it: the 32 MiB Pod above showed exactly that, and
+then went into `CrashLoopBackOff` like any other crash. 137 is 128 + 9 (`SIGKILL`); a local shell killed with
+`SIGKILL` also exited 137. 143 is 128 + 15 (`SIGTERM`), the polite stop Kubernetes sends first: a container that
+exits 143 was asked to stop and did, which is normal during a rollout or scale-down.
+
+**Q: A pod shows `Running` and `0/1` ready, with no restarts. Is something wrong?**
+Its readiness probe is failing, so it gets no Service traffic, but nothing restarts it: CI saw `running=true`,
+`ready=false` and 0 restarts, and the same 20 seconds later. Only a **liveness** probe restarts a container. Check
+the probe's events in `kubectl describe pod`, and whether the pod is missing from the EndpointSlices.
+
+**Q: A pod is `Pending` with `CreateContainerConfigError`. Where do you look?**
+At what the container references. CI saw `phase=Pending`, the container waiting with
+`CreateContainerConfigError`, and the message `secret "db-credentials" not found`. The image was never the
+problem, so pulling it again won't help: create the Secret (or fix the name or key), and the kubelet starts the
+container on its next try, without a redeploy.
+
+**Q: A pod stays `Pending` with no container state at all. Why?**
+It was never scheduled. The `FailedScheduling` event said `0/1 nodes are available: 1 Insufficient cpu.` and that
+preemption wouldn't help, because the Pod asked for 1,000 CPUs. The same event names taints, affinity rules or
+unbound volumes when those are the cause, so `kubectl describe pod` (or `kubectl events`) answers this in one step.
+Lower the request, or add capacity.
+
+**Q: How would you test that your runbook's diagnosis steps work?**
+Break things on purpose in a test cluster, as the five Pods above do, and check that each step points at the cause.
+This site's CI does it on every change to the lesson: a script applies each manifest, waits for the state the text
+describes (`CrashLoopBackOff` with exit 137 and `OOMKilled`, for example), and fails the build if the cluster
+behaves differently. A runbook that has never met the failure it describes is a guess.
+
 ## Practise it
 
 **Practice:** For each status in the table, say the first command you would run and one possible fix, in under 30
