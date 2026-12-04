@@ -262,6 +262,21 @@ test("quick-check answers are not guessable from their position", () => {
     assert.ok(count / total > 0.18 && count / total < 0.32, `option ${i + 1} is the right answer ${count} of ${total} times`);
 });
 
+test("every lesson has at least three well-formed quick checks", () => {
+  const checks = require("../content/quick-checks.json");
+  const catalog = require("../content/catalog.json");
+  const lessons = new Set();
+  for (const c of catalog) for (const t of c.topics) for (const l of t.lessons) lessons.add(`${t.slug}/${l.slug}`);
+  for (const lesson of lessons) assert.ok((checks[lesson] ?? []).length >= 3, `${lesson} has at least three quick checks`);
+  for (const [lesson, questions] of Object.entries(checks)) {
+    assert.ok(lessons.has(lesson), `quick checks for ${lesson} belong to a lesson in the catalog`);
+    for (const q of questions) {
+      assert.equal(q.options.length, 4, `${lesson}: "${q.question}" has four options`);
+      assert.ok(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < 4, `${lesson}: "${q.question}" has a valid answer`);
+    }
+  }
+});
+
 const { snippetParts } = require("../.cache/learning-tests/search.js");
 
 test("search snippets split into plain and matched text without HTML", () => {

@@ -21,6 +21,17 @@
       ],
       "answer": 0,
       "explain": "Assigning to a key that isn't in the dict adds it, here with the value 0; assigning to an existing key replaces its value. Reading a missing key with skills[\"rust\"] raises KeyError instead."
+    },
+    {
+      "question": "Why can't `[\"a\", \"b\"]` be a dict key, while `(\"a\", \"b\")` can?",
+      "options": [
+        "Dict keys must be strings, and a tuple is converted to one",
+        "A list is too long to hash; keys are limited to two items",
+        "A list is mutable, so it isn't hashable; a tuple of strings is",
+        "Lists can be keys, but only in a dict built with `dict()`"
+      ],
+      "answer": 2,
+      "explain": "Only hashable values can be dict keys or set members. Using a list raises TypeError: unhashable type: 'list'."
     }
   ],
   "python/environments": [
@@ -80,6 +91,17 @@
       ],
       "answer": 2,
       "explain": "mypy checks types, ruff lints, pytest runs tests."
+    },
+    {
+      "question": "`Lesson(\"Intro\", \"one\")` passes a string where the hint says `int`. What happens at run time?",
+      "options": [
+        "Python raises a TypeError when the object is created",
+        "It runs and stores the string; only a type checker reports it",
+        "Python converts \"one\" to the integer 1 automatically",
+        "The dataclass rejects it with a ValueError at creation time"
+      ],
+      "answer": 1,
+      "explain": "Python does not enforce hints at run time. mypy reads them and reports the mismatch before you run anything."
     }
   ],
   "python/apis-async": [
@@ -104,6 +126,17 @@
       ],
       "answer": 3,
       "explain": "uvicorn runs the `app` object in `main.py`; --reload restarts on changes."
+    },
+    {
+      "question": "A FastAPI `async def` handler calls `time.sleep(2)`. What happens to other requests?",
+      "options": [
+        "Nothing: FastAPI moves `async def` handlers to a thread pool",
+        "They run normally, because `time.sleep` yields to the loop",
+        "They wait: the blocking call stalls the whole event loop",
+        "FastAPI rejects the handler at startup with an error"
+      ],
+      "answer": 2,
+      "explain": "Use asyncio.sleep or an async library inside async def. If a handler must call blocking code, declare it with plain def and FastAPI runs it in a thread pool."
     }
   ],
   "python/data-stack": [
@@ -268,6 +301,17 @@
       ],
       "answer": 0,
       "explain": "The Hugging Face Hub hosts models and datasets with their model cards. The transformers library downloads a model from it by name, for example with AutoModelForSequenceClassification.from_pretrained(name)."
+    },
+    {
+      "question": "In a text-classification pipeline, what turns the model's logits into a label name?",
+      "options": [
+        "Softmax, then the top index mapped through the model's config",
+        "The tokenizer, which reads the label from the `[CLS]` token",
+        "The model itself, which outputs the label text directly",
+        "The Hub, which looks up each prediction over the network"
+      ],
+      "answer": 0,
+      "explain": "The model returns one logit per label. Post-processing applies softmax and maps the top index to a name with the config's id2label."
     }
   ],
   "transformers/fine-tuning": [
@@ -397,6 +441,17 @@
       ],
       "answer": 3,
       "explain": "Instruction tuning trains on example instructions with good answers; RLHF, reinforcement learning from human feedback, then rewards the answers people prefer. Together they turn a text predictor into an assistant."
+    },
+    {
+      "question": "What does lowering the temperature do?",
+      "options": [
+        "Shrinks the context window so responses come back faster",
+        "Favours the likeliest tokens, which suits extraction and code",
+        "Stops the model from hallucinating facts it doesn't know",
+        "Makes the output more varied by flattening the probabilities"
+      ],
+      "answer": 1,
+      "explain": "Temperature divides the logits before the softmax. Lower values sharpen the distribution; higher values give more varied output."
     }
   ],
   "llms/prompting": [
@@ -491,6 +546,17 @@
       ],
       "answer": 2,
       "explain": "Agents can regress whenever a prompt, tool or model changes. An evaluation set that runs in CI catches that before release, alongside guardrails, cost limits and tracing in production."
+    },
+    {
+      "question": "Which agent actions does the lesson say should need human approval?",
+      "options": [
+        "Every tool call, including read-only searches",
+        "Only calls made to models running on your own GPUs",
+        "Actions that change data or spend money",
+        "Only the first step of each agent run"
+      ],
+      "answer": 2,
+      "explain": "Allow only listed tools, validate every argument and answer, and put a person in the loop for actions with real consequences."
     }
   ],
   "llms/build-rag-app": [
@@ -620,6 +686,17 @@
       ],
       "answer": 2,
       "explain": "Vectors from different models, or model versions, are not comparable."
+    },
+    {
+      "question": "A long document is embedded in one piece. What can silently go wrong?",
+      "options": [
+        "The vector grows longer, so it wins every dot-product match",
+        "The model splits it into chunks and averages them for you",
+        "The vector database rejects it, since vectors have a size cap",
+        "Text past the model's maximum input length is cut off"
+      ],
+      "answer": 3,
+      "explain": "The end of a long document never reaches the vector. That is one reason to split documents into chunks before embedding."
     }
   ],
   "vector-databases/ann-indexes": [
@@ -3094,6 +3171,17 @@
       ],
       "answer": 2,
       "explain": "A concrete, lasting practice, ideally with a later example of it working, shows real learning."
+    },
+    {
+      "question": "Which follow-up to a failure story does the lesson say is the most common?",
+      "options": [
+        "\"What would you do differently?\"",
+        "\"Whose fault was it, in the end?\"",
+        "\"How much money did it cost the company?\"",
+        "\"Can you name the customers affected?\""
+      ],
+      "answer": 0,
+      "explain": "Have a specific answer ready. Without one, the interviewer may expect the same failure to happen again."
     }
   ],
   "devops-cloud-interviews/troubleshoot-systematically": [
@@ -3393,7 +3481,8 @@
       "options": [
         "85% accurate and flags its uncertain cases",
         "90% accurate but silently wrong on the expensive 10%",
-        "95% accurate on synthetic data only"
+        "95% accurate on synthetic data only",
+        "99% accurate on a test set it was also trained on"
       ],
       "answer": 0,
       "explain": "A single accuracy score hides costly failures; flagging uncertainty limits the damage."
@@ -8122,6 +8211,17 @@
       ],
       "answer": 2,
       "explain": "Pushback is often a probe. Answer it and keep the design, unless the interviewer has shown it to be wrong."
+    },
+    {
+      "question": "Two users ask for the same custom alias at once. How does the lesson keep it unique?",
+      "options": [
+        "Check that the alias is free, then insert it if it is",
+        "Let a unique key decide, with `INSERT ... ON CONFLICT DO NOTHING`",
+        "Hold the alias in the cache for a few seconds first",
+        "Ask the second user to retry after a short random delay"
+      ],
+      "answer": 1,
+      "explain": "A check-then-insert races. The primary key makes the database decide: the second insert returns no row, and the stored URL stays the first one."
     }
   ],
   "system-design-interviews/capacity-estimation": [
