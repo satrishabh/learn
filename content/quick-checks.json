@@ -62,7 +62,7 @@
     {
       "question": "What does `@dataclass(frozen=True)` give the Lesson class?",
       "options": [
-        "A class that cannot be instantiated",
+        "A class that cannot be instantiated or subclassed",
         "Instances whose fields cannot be reassigned",
         "Automatic type checking at runtime",
         "A database table"
@@ -123,7 +123,7 @@
       "options": [
         "It caches the result so the next collect() returns instantly",
         "It runs each step in the order written, exactly like pandas",
-        "It converts the query to SQL and sends it to a database",
+        "It converts the whole query to SQL and sends it to a database to execute",
         "It optimises the whole plan, for example reading only the needed columns"
       ],
       "answer": 3,
@@ -146,7 +146,7 @@
       "question": "Why does a decorator's wrapper use @functools.wraps(fn)?",
       "options": [
         "It makes the wrapped function run faster by caching its results",
-        "It lets the decorator accept arguments such as times=3",
+        "It lets the decorator accept its own arguments, such as times=3 in the example",
         "It turns a normal function into a coroutine automatically",
         "It keeps the original function's name, docstring and signature on the wrapper"
       ],
@@ -405,7 +405,7 @@
       "options": [
         "Use a higher temperature",
         "Separate instructions from untrusted input",
-        "Put user input first",
+        "Put the user's input first, before your own instructions",
         "Ask the model to ignore attackers"
       ],
       "answer": 1,
@@ -498,7 +498,7 @@
       "question": "Why does the ingest function delete a document's old chunks before inserting new ones?",
       "options": [
         "To keep the HNSW index smaller than the table",
-        "Because pgvector cannot update an existing vector",
+        "Because pgvector cannot update a vector that already exists in a row",
         "So that chunk ids always start again from zero",
         "So stale chunks from an edited document are never retrieved"
       ],
@@ -544,7 +544,7 @@
       "question": "A tool cannot find the topic it was asked for. How should it report this to the model?",
       "options": [
         "As a tool result with isError true and an actionable message",
-        "As a JSON-RPC protocol error with a generic code",
+        "As a JSON-RPC protocol error with a generic code such as -32603",
         "By returning an empty result with no explanation",
         "By raising an exception that closes the connection"
       ],
@@ -8521,7 +8521,7 @@
     {
       "question": "What is the reliable fix for fan-out across two child tables?",
       "options": [
-        "Add DISTINCT to the outer SELECT",
+        "Add DISTINCT to the outer SELECT list of the query",
         "Replace LEFT JOIN with INNER JOIN",
         "Aggregate each child per customer, then join",
         "Move the filters from ON into WHERE"
@@ -8675,7 +8675,7 @@
       "question": "Why use ts >= '2026-03-01' AND ts < '2026-04-01' instead of ts BETWEEN '2026-03-01' AND '2026-03-31'?",
       "options": [
         "BETWEEN does not work with timestamp columns at all",
-        "BETWEEN excludes both end points, so 1 March is lost",
+        "BETWEEN excludes both end points, so all of 1 March is lost from the result",
         "There is no difference; the planner treats them alike",
         "BETWEEN ends at midnight starting 31 March, dropping most of that day"
       ],
@@ -8722,7 +8722,7 @@
       "options": [
         "Runs the query and reports what actually happened, such as actual rows",
         "It creates any missing indexes the plan would benefit from",
-        "It refreshes the table statistics before planning",
+        "It refreshes the table statistics, like ANALYZE does, before it plans the query",
         "It shows the estimated costs without running the query"
       ],
       "answer": 0,
@@ -8731,7 +8731,7 @@
     {
       "question": "Which predicate is sargable for an index on ordered_at?",
       "options": [
-        "date_trunc('month', ordered_at) = '2026-03-01'",
+        "date_trunc('month', ordered_at) = timestamp '2026-03-01 00:00'",
         "ordered_at >= '2026-03-01' AND ordered_at < '2026-04-01'",
         "ordered_at::text LIKE '2026-03%'",
         "EXTRACT(MONTH FROM ordered_at) = 3"
@@ -8906,7 +8906,7 @@
     {
       "question": "Which statement about records in Java 15 is correct?",
       "options": [
-        "They were final and ready for production",
+        "They were final and ready for production use in Java 15",
         "They did not exist until Java 17",
         "They were an incubator module",
         "They were a preview feature needing --enable-preview"
@@ -9037,7 +9037,7 @@
       "options": [
         "The removal of the Nashorn JavaScript engine",
         "The javax.persistence to jakarta.persistence package rename",
-        "UTF-8 becoming the default charset (JEP 400)",
+        "UTF-8 becoming the default charset for the standard APIs (JEP 400)",
         "Strong encapsulation of the JDK's internal APIs"
       ],
       "answer": 1,
@@ -9071,8 +9071,8 @@
       "question": "Why does (x, y) -> x == y print false for apply(1000, 1000) on a BiFunction<Integer, Integer, Boolean>?",
       "options": [
         "Lambdas can't compare numbers, so == always yields false",
-        "1000 overflows the boxed Integer, so both sides wrap",
-        "It compares Integer references, and 1000 is outside the default Integer cache",
+        "1000 overflows the boxed Integer, so both sides wrap to different values",
+        "It compares Integer references, and 1000 is outside the Integer cache",
         "The arguments are evaluated lazily, after the comparison"
       ],
       "answer": 2,
@@ -9081,7 +9081,7 @@
     {
       "question": "According to the rubric, what turns a 2-point answer into a 3?",
       "options": [
-        "Speaking for longer and covering more of the background",
+        "Speaking for longer and covering more of each feature's history and background",
         "Naming more JEP numbers for each feature mentioned",
         "Mentioning every release from Java 8 to Java 25",
         "Adding the mechanism or a trap, and when you would or would not use it"
