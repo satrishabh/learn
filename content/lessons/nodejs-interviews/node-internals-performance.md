@@ -31,7 +31,10 @@ Anything synchronous that takes a long time delays **every** request, timer and 
 
 - `*Sync` APIs such as `fs.readFileSync` and `crypto.pbkdf2Sync` in a request path (fine at start-up);
 - `JSON.parse` or `JSON.stringify` of a multi-megabyte payload;
-- a regular expression with catastrophic backtracking on user input (**ReDoS**);
+- a regular expression with catastrophic backtracking on user input (**ReDoS**). On Node 24,
+  `/(a+)+b/.test('a'.repeat(26) + '!')` took about a second and 28 characters took three to four, all of it with
+  the event loop blocked. Java's engine has handled this particular pattern quickly since JDK 9, so don't assume one
+  platform's regex behaviour from another's;
 - large loops, sorts, or synchronous compression.
 
 **How to find it:** measure event-loop delay with `perf_hooks.monitorEventLoopDelay()`, record a CPU profile with
