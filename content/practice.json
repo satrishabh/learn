@@ -2579,6 +2579,40 @@
     ]
   },
   {
+    "id": "python-async-fetcher-review",
+    "category": "Coding",
+    "title": "Review an async downloader that is no faster",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "python",
+    "prompt": "A teammate made a thumbnail downloader \"async\": `async def fetch(url): return requests.get(url, timeout=None).content`, and `main()` runs `await asyncio.gather(*(fetch(u) for u in urls))` over 5,000 URLs. It takes as long as the old loop did. When one URL fails, the job reports an error, yet downloads keep appearing afterwards. And a single server that never answers hangs the whole run. Review it, explain each problem, and write a fixed version.",
+    "constraints": [
+      "Python 3.12 or later.",
+      "The image host allows at most 10 connections from you at a time.",
+      "One failed URL must not leave other downloads running in the background.",
+      "No single download may take longer than 10 seconds."
+    ],
+    "hints": [
+      "While `requests.get` waits for the network, can the event loop run anything else?",
+      "What does `gather` do with the other awaitables when one raises?",
+      "Which asyncio tools limit concurrency and bound time?"
+    ],
+    "criteria": [
+      "I explained that the blocking `requests.get` call freezes the event loop, so the downloads run one after another.",
+      "I used an async HTTP client, or moved the blocking call to a thread with `asyncio.to_thread`.",
+      "I capped concurrency at 10 with `asyncio.Semaphore`.",
+      "I explained that `gather` propagates the first exception without cancelling the others, and used `TaskGroup` with `except*` (or collected per-URL errors on purpose).",
+      "I bounded each download with `asyncio.timeout` and a client timeout, and recorded which URLs failed."
+    ],
+    "outline": [
+      "Blocking: `requests.get` doesn't yield to the event loop, so each coroutine runs to completion before the next starts. Simulated on CPython 3.15.2 with 20 calls of 0.1 s, the gather version took 2.27 s.",
+      "Fix the waiting: use an async client such as httpx.AsyncClient or aiohttp, or wrap the call in `await asyncio.to_thread(...)`. With `to_thread` and `asyncio.Semaphore(5)`, the same 20 calls took 0.41 s, and no more than 5 ran at once. Use `Semaphore(10)` for the real host.",
+      "Failures: by default, `gather` raises the first exception immediately, and the Python docs say the other awaitables \"won't be cancelled and will continue to run\". In the run, gather raised after one job failed and the other 4 finished afterwards. Inside `async with asyncio.TaskGroup()`, a failure cancels the rest and raises an `ExceptionGroup` (0 finished in the run); handle it with `except*`.",
+      "If one bad URL shouldn't stop the batch, catch the error inside each task and return it as a result; then the group only fails for unexpected errors.",
+      "Hangs: `timeout=None` waits for ever. Wrap each call in `async with asyncio.timeout(10)` and set a client timeout too, because a timeout cancels the await but not the thread: in the run, `asyncio.timeout(0.1)` raised TimeoutError after 0.11 s while the 1 s thread kept running to the end."
+    ]
+  },
+  {
     "id": "go-generic-dedupe",
     "category": "Coding",
     "title": "Write and test a generic DedupeBy",
