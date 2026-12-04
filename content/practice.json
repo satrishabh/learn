@@ -3011,6 +3011,40 @@
     ]
   },
   {
+    "id": "kafka-lost-after-broker-failure",
+    "category": "System design",
+    "title": "Events lost when a broker died",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "kafka",
+    "prompt": "audit-events was created with --replication-factor 2 and no other settings. To speed up writes, its producer sets acks=1 and calls send() without checking the result. After one broker crashed, events the producer had logged as sent never reached any consumer. In staging, someone \"made it safe\" by setting min.insync.replicas=2 on a copy of the topic with replication factor 1. Explain each problem and give settings that would have kept every acknowledged event.",
+    "constraints": [
+      "The cluster runs Apache Kafka 4.4 on three or more brokers.",
+      "Writes must keep working while any one broker is down for maintenance.",
+      "Losing an acknowledged audit event is not acceptable; a short write error that the producer retries is."
+    ],
+    "hints": [
+      "When does a broker answer an acks=1 request, and what happens if it fails right after?",
+      "With min.insync.replicas left at 1, how many copies does acks=all actually wait for when the ISR shrinks to the leader?",
+      "Can a topic with one replica ever have two in-sync replicas?"
+    ],
+    "criteria": [
+      "I explained that with acks=1 the leader answers before followers copy the event, so a leader failure loses it.",
+      "I noticed that setting acks=1 also turns off the producer's default idempotence, so retries can write duplicates.",
+      "I said that failures from send() arrive only through its callback or future, after delivery.timeout.ms, and that ignoring them loses events silently.",
+      "I chose replication factor 3, min.insync.replicas=2 and acks=all, and explained why replication factor 2 with min.insync.replicas=2 would block writes whenever one broker is down.",
+      "I explained that min.insync.replicas above the replication factor does nothing, because the broker uses the smaller of the two."
+    ],
+    "outline": [
+      "acks=1: the leader writes the event to its own log and replies without waiting for followers. If it fails before they copy it, the event is gone, though the producer was told it succeeded. Because acks=1 conflicts with idempotence and idempotence wasn't explicitly enabled, the producer also silently drops idempotence.",
+      "Ignored results: the producer retries until delivery.timeout.ms (2 minutes by default) and then fails the future and callback. Check every send: log, alert and stop, or retry from a durable source.",
+      "Topic settings: create the topic with --replication-factor 3 --config min.insync.replicas=2 and leave acks at its default, all. With one broker down, two replicas remain in sync and writes continue; with two down, writes fail with NotEnoughReplicasException instead of risking a single copy. Keep unclean.leader.election.enable=false.",
+      "Replication factor 2 with min.insync.replicas=2 is safe but stops acks=all writes whenever either broker is down, which breaks the maintenance requirement.",
+      "The staging trap: Kafka 4.4 computes the effective minimum as min(min.insync.replicas, number of replicas), so on a single-replica topic the setting of 2 acts as 1 and acks=all writes still succeed with one copy.",
+      "Prove it on a two-broker test cluster: create a topic with replication factor 2 and min.insync.replicas=2, stop one broker, and produce. acks=all fails with NotEnoughReplicasException. acks=1 is accepted, but consumers don't see the event until the replica catches up, and it would be lost if that leader failed before the replica copied it."
+    ]
+  },
+  {
     "id": "tf-refactor-without-destroy",
     "category": "Cloud & DevOps",
     "title": "Refactor Terraform without destroying production",
