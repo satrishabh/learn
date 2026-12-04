@@ -112,6 +112,46 @@ one row per item, so I'll count before I join."
 - **Leaving the date range vague:** is the end date included, and in which time zone?
 - **Asking no questions.** A one-line check ("Can a customer have no orders?") costs seconds and saves the answer.
 
+## Interview questions
+
+Each answer was run on PostgreSQL 19.0 in PGlite 0.6.1, using the worked example's three tables and rows.
+
+**Q: Customers `LEFT JOIN` orders, then `count(*)`. What does Ben get?**
+1, though he has no orders. The left join keeps him as one row with nulls in the order columns, and `count(*)`
+counts rows. `count(o.order_id)` counts only non-null order ids and gave Asha 2, Ben 0, Chen 1. When an outer
+join is involved, count a column from the joined table.
+
+**Q: Asha has 2 orders. Why does your report say 3?**
+The query joined `order_items` before counting, which changed the grain to one row per item, and order 10 has two
+items. Joining customers, orders and items gave Asha 3 rows, `count(DISTINCT o.order_id)` 2, and a quantity of 4.
+Either count distinct order ids, or aggregate the items per order first and join that result, so each order
+appears once.
+
+**Q: Why group by `customer_id` rather than `name`?**
+Names aren't keys. With a second customer called Asha (id 4, one order), `GROUP BY c.name` reported one Asha with
+3 orders. `GROUP BY c.customer_id` kept them apart: 2 and 1. PostgreSQL still lets you select `c.name` there,
+because `name` depends on the primary key. To check whether a column is unique in the data,
+`GROUP BY name HAVING count(*) > 1` returned `Asha | 2`.
+
+**Q: `orders.customer_id` is a foreign key. Does every order have a customer?**
+No. A foreign key checks a value only when it isn't null. Inserting an order for customer 99 failed with
+`violates foreign key constraint "orders_customer_id_fkey"`, but an order with a null `customer_id` was accepted,
+as guest checkouts are. The key works in the other direction too: deleting Asha failed because her orders reference
+her (the default `NO ACTION`). A `NOT NULL` on the column is what guarantees every order has a customer.
+
+**Q: What does `PRIMARY KEY (order_id, product_id)` tell you?**
+The grain is one product within one order, and the database enforces it. A second `(10, 100)` row failed with
+`duplicate key value violates unique constraint "order_items_pkey"`, so buying the same product twice means a
+larger `quantity`, not another row. Primary key columns are implicitly `NOT NULL`: a null `order_id` failed with a
+not-null violation, though the column was declared only as `int`.
+
+**Q: You're given a database, not a diagram. How do you find the keys?**
+Ask the catalog. Joining `information_schema.table_constraints` to `information_schema.key_column_usage` on the
+constraint name listed, for this schema: `customers` primary key `customer_id`; `orders` primary key `order_id` and
+foreign key `customer_id`; `order_items` primary key `order_id, product_id` and foreign key `order_id`. Columns
+without a declared constraint, such as a "unique" email that was never declared, need a duplicate check like the one
+above.
+
 ## Practise it
 
 **Practice:** Using the schema above, write the contract for "total quantity sold per product in November 2026,
