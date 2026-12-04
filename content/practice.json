@@ -3865,6 +3865,39 @@
     ]
   },
   {
+    "id": "observability-cardinality",
+    "category": "Cloud & DevOps",
+    "title": "Stop a metric from taking Prometheus down",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "observability",
+    "prompt": "After a release, Prometheus's memory doubled every day until it was killed. The release added `http_requests_total{route, status, user_id}` to lessons-api, which has 200,000 learners. Find the cause with Prometheus itself, stop the damage now, fix it properly, and make sure the next one is caught before it hurts.",
+    "constraints": [
+      "Product still wants to know which users hit errors.",
+      "You can change the Prometheus config today, but the app's next release is a week away.",
+      "Dashboards that use `route` and `status` must keep working."
+    ],
+    "hints": [
+      "How many time series can one metric create when one of its labels has 200,000 values?",
+      "Which PromQL query counts series per metric name? What can a scrape config do to a label before it's stored?"
+    ],
+    "criteria": [
+      "I explained that every unique label combination is its own time series, so `user_id` multiplies the series count by up to 200,000.",
+      "I found the culprit with a query such as `topk(10, count by (__name__)({__name__=~\".+\"}))`, the TSDB status page or `promtool tsdb analyze`.",
+      "I dropped the label at scrape time with `metric_relabel_configs` and `labeldrop`, and checked the remaining series stay unique.",
+      "I fixed the app: no user IDs in metric labels; per-user detail goes to logs or traces.",
+      "I added guards: a `sample_limit` on the scrape job and an alert on `prometheus_tsdb_head_series`."
+    ],
+    "outline": [
+      "Each unique set of label values is a separate series. With routes × statuses × 200,000 user IDs, one counter becomes millions of series, and each is kept in memory while it is active. The Prometheus naming guide says not to use labels for unbounded values such as user IDs.",
+      "Find it: `topk(10, count by (__name__)({__name__=~\".+\"}))` ranks metric names by series count; the TSDB status page and `promtool tsdb analyze` show the labels with the most values.",
+      "Stop it today: in the job's `metric_relabel_configs`, add `- action: labeldrop` with `regex: user_id`. The docs warn that series must still be unique after a label is dropped; here `route` and `status` still tell them apart.",
+      "Fix it in the app: remove `user_id` from the metric. Answer \"which users hit errors\" from structured logs or traces, which handle high-cardinality fields.",
+      "Guard it: `sample_limit` on the scrape job (the whole scrape fails if a target exceeds it, which makes a bad release visible), and an alert when `prometheus_tsdb_head_series` grows fast.",
+      "Checked on Prometheus 3.16: the scrape config passes `promtool check config`, and the `topk` query runs against a live server."
+    ]
+  },
+  {
     "id": "fde-discovery-plan",
     "category": "AI engineering",
     "title": "Run discovery for a vague AI request",
