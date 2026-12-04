@@ -145,8 +145,10 @@ t=13s CLOSED calls=5 12 lessons completed
 ```
 
 While the circuit was open, `calls` stayed at 3: the struggling service got no traffic from this caller. At
-12 s the trial call succeeded and the circuit closed. This breaker counts failures in a row; Resilience4j uses
-a sliding window and a failure *rate* instead, but the states are the same.
+12 s the trial call succeeded and the circuit closed. This breaker counts failures in a row and allows one
+trial call. Resilience4j uses a sliding window and a failure *rate* instead: by default it opens when at least
+half of the last 100 calls failed (and only once 100 calls have been recorded), stays open for 60 s, then lets
+10 trial calls through in half-open. It has the same three states, plus `DISABLED`, `FORCED_OPEN` and `METRICS_ONLY` for operators.
 
 ## Practice and self-review
 - Make the service recover at 13 s instead of 11 s. Trace the states from 12 s onwards.
