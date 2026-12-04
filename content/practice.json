@@ -640,6 +640,40 @@
     ]
   },
   {
+    "id": "compromised-ci-action",
+    "category": "Cloud & DevOps",
+    "title": "Respond to a compromised CI action",
+    "difficulty": "Advanced",
+    "minutes": 20,
+    "topic": "devops-cloud-interviews",
+    "prompt": "A security advisory says that yesterday, for about 12 hours, almost every version tag of a popular scanning action was force-pushed to code that steals credentials. Your workflows use it as `uses: vendor/scan-action@0.34.0`. Walk through what you do in the first hour, and what you change so that a moved tag can't hurt you again.",
+    "constraints": [
+      "Forty repositories use the action, a few of them on self-hosted runners.",
+      "The jobs that run it can read a cloud deploy key and a package-registry token.",
+      "You can't stop all delivery for a week."
+    ],
+    "hints": [
+      "Which runs could have executed the bad code, and what could those jobs reach?",
+      "What does a tag guarantee, and what does a full commit SHA guarantee? Does the action itself fetch anything by tag?"
+    ],
+    "criteria": [
+      "I found every workflow that uses the action, and the runs inside the exposure window.",
+      "I treated every secret those jobs could read as exposed and rotated it, all at once, rather than guessing which were used.",
+      "I looked for misuse: cloud audit logs, registry publishes, new keys or repositories, and the self-hosted runners.",
+      "I pinned third-party actions to full commit SHAs and images to digests, and checked what the action pulls in itself.",
+      "I cut what a compromised step can reach: least-privilege token permissions, OIDC instead of long-lived keys, and no deploy secrets in scanning jobs."
+    ],
+    "outline": [
+      "Search the organisation's code for the action, and list the runs in the exposure window from the Actions logs.",
+      "Rotate every secret those jobs could read, and revoke the old values together: the advisory behind this exercise traces the attack to an earlier rotation that wasn't atomic, which may have let the attacker read the new secrets. The job's GITHUB_TOKEN already expired when the job finished; long-lived keys and registry tokens did not.",
+      "Check the cloud audit logs and package registry for activity by those credentials, look for repositories or releases you didn't create, and rebuild self-hosted runners that ran the job.",
+      "Pin every third-party action to a full-length commit SHA with the version in a comment; GitHub calls this the only way to use an action as an immutable release. Pull images by digest, and let Dependabot or Renovate propose updates.",
+      "A SHA pin covers only the action's own code. In the real case, trivy-action commits from before 9 April 2025 still fetched setup-trivy by tag, so they ran its malicious version. Read what an action downloads, and prefer releases published as immutable.",
+      "Set `permissions:` per job to the minimum, use OIDC federation for cloud access so there is no stored key to steal, and run scanners in jobs that hold no deploy credentials.",
+      "This happened to aquasecurity/trivy-action on 19 and 20 March 2026: 76 of its 77 tags pointed at credential-stealing code for about 12 hours (GitHub advisory GHSA-69fq-xp46-6x23). The 0.35.0 tag, protected by immutable releases, and commits pinned after 9 April 2025 were not affected."
+    ]
+  },
+  {
     "id": "python-word-frequency",
     "category": "Coding",
     "title": "Count words in a large file",
