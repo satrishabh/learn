@@ -74,6 +74,103 @@ kubectl rollout undo deployment/content-service -n prod
 kubectl rollout status deployment/content-service -n prod --timeout=5m
 ```
 
+## Reproduce each status
+
+Reading a status is easier once you have caused it. Each manifest below is one Pod that fails in one way from the
+table above. Apply it to a test cluster (kind or minikube is enough), then run `kubectl get pod` and
+`kubectl describe pod` on it. This site's CI applies all five to a kind cluster and checks that each reaches the
+state described.
+
+**A crash at startup.** The process exits with code 1, so the kubelet restarts it with a growing delay:
+`CrashLoopBackOff`, with the last state `Error`, exit code 1. `kubectl logs --previous` shows the message.
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: crash-on-start
+spec:
+  containers:
+    - name: app
+      image: busybox:1.37
+      command: ["sh", "-c", "echo 'missing required setting DATABASE_URL' >&2; exit 1"]
+```
+
+**Out of memory.** `tail /dev/zero` reads a "line" that never ends, so its memory grows until it passes the 32 MiB
+limit and the kernel kills it: last state `OOMKilled`, exit code 137.
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: out-of-memory
+spec:
+  containers:
+    - name: app
+      image: busybox:1.37
+      command: ["sh", "-c", "tail /dev/zero"]
+      resources:
+        limits:
+          memory: 32Mi
+```
+
+**Running but not ready.** The readiness probe looks for a file that never appears. The pod shows `Running` and
+`0/1` ready, and never restarts, because only a liveness probe restarts a container.
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: never-ready
+spec:
+  containers:
+    - name: app
+      image: busybox:1.37
+      command: ["sh", "-c", "sleep 3600"]
+      readinessProbe:
+        exec:
+          command: ["cat", "/tmp/ready"]
+        periodSeconds: 2
+```
+
+**A missing Secret.** The container can't be created until the Secret exists: `CreateContainerConfigError`.
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: missing-secret
+spec:
+  containers:
+    - name: app
+      image: busybox:1.37
+      command: ["sh", "-c", "sleep 3600"]
+      env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: db-credentials
+              key: url
+```
+
+**Nowhere to run.** No node has 1,000 CPUs to offer, so the Pod stays `Pending` and the scheduler records a
+`FailedScheduling` event saying why.
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: too-big
+spec:
+  containers:
+    - name: app
+      image: busybox:1.37
+      command: ["sh", "-c", "sleep 3600"]
+      resources:
+        requests:
+          cpu: "1000"
+```
+
 ## Weak and strong answers
 
 **Weak:** "I'd delete the pods so they restart, and if that doesn't work, restart the nodes."

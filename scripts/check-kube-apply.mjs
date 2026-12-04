@@ -7,6 +7,12 @@
 //   before  optional: a bash block from the same lesson to run first (e.g. its kubectl create configmap commands)
 //   expect  "ready": every Deployment and StatefulSet rolls out and every Pod is Ready, within 3 minutes;
 //           "image-pull-error": a container is stuck in ErrImagePull or ImagePullBackOff (a lesson's deliberate fault)
+//           "crash-loop": a container reaches CrashLoopBackOff; optional "exitCode" and "reason" must match its last
+//                         terminated state (e.g. 137 and "OOMKilled")
+//           "not-ready": a container is running but not Ready, and is still not Ready, with no restarts, 20 s later
+//           "config-error": a container is waiting with CreateContainerConfigError (a missing ConfigMap or Secret)
+//           "pending": a Pod stays Pending and the scheduler records a FailedScheduling event
+//         The fault expectations print the state they saw, so a lesson can quote the cluster's own words.
 // Each entry runs in its own namespace, unless the manifest creates and names its own; everything is deleted after.
 //   KUBECTL=kubectl node scripts/check-kube-apply.mjs
 import { readFileSync, writeFileSync, mkdirSync, appendFileSync } from "node:fs";
@@ -61,6 +67,38 @@ for (const [key, spec] of Object.entries(manifest)) {
           if (!/ErrImagePull|ImagePullBackOff/.test(reasons)) spawnSync(process.platform === "win32" ? "timeout" : "sleep", ["2"]);
         }
         if (!/ErrImagePull|ImagePullBackOff/.test(reasons)) throw new Error(`expected an image pull error, saw: ${reasons || "nothing"}`);
+      } else if (["crash-loop", "not-ready", "config-error", "pending"].includes(entry.expect)) {
+        const nsArgs = ownNamespace ? ["-n", yaml.match(/^\s+namespace:\s*["']?([\w-]+)/m)?.[1] ?? "default"] : [];
+        const statuses = () => {
+          const items = JSON.parse(k(["get", "pods", "-o", "json", ...nsArgs]).out || "{}").items ?? [];
+          return items.map((p) => ({ phase: p.status?.phase, c: p.status?.containerStatuses?.[0] ?? {} }));
+        };
+        const show = (s) => s.map(({ phase, c }) => `phase=${phase} waiting=${c.state?.waiting?.reason ?? "-"} ` +
+          `running=${Boolean(c.state?.running)} ready=${c.ready} restarts=${c.restartCount ?? 0} ` +
+          `lastExit=${c.lastState?.terminated?.exitCode ?? "-"} lastReason=${c.lastState?.terminated?.reason ?? "-"}`).join("; ");
+        const matches = {
+          "crash-loop": ({ c }) => c.state?.waiting?.reason === "CrashLoopBackOff" &&
+            (entry.exitCode === undefined || c.lastState?.terminated?.exitCode === entry.exitCode) &&
+            (entry.reason === undefined || c.lastState?.terminated?.reason === entry.reason),
+          "not-ready": ({ c }) => Boolean(c.state?.running) && c.ready === false && (c.restartCount ?? 0) === 0,
+          "config-error": ({ c }) => c.state?.waiting?.reason === "CreateContainerConfigError",
+          "pending": ({ phase }) => phase === "Pending",
+        }[entry.expect];
+        const pause = (s) => spawnSync("sleep", [String(s)]);
+        let seen = [];
+        for (let i = 0; i < 90 && !seen.some(matches); i++) { seen = statuses(); if (!seen.some(matches)) pause(2); }
+        if (seen.some(matches) && entry.expect === "not-ready") { pause(20); seen = statuses(); }
+        if (!seen.some(matches)) throw new Error(`expected ${entry.expect}, saw: ${show(seen) || "no pods"}`);
+        let detail = show(seen);
+        if (entry.expect === "pending") {
+          const events = k(["get", "events", "--field-selector", "reason=FailedScheduling", "-o", "jsonpath={.items[*].message}", ...nsArgs]).out;
+          if (!events) throw new Error(`Pending, but no FailedScheduling event: ${detail}`);
+          detail += ` | FailedScheduling: ${events}`;
+        }
+        if (entry.expect === "config-error") {
+          detail += ` | ${k(["get", "pods", "-o", "jsonpath={.items[*].status.containerStatuses[*].state.waiting.message}", ...nsArgs]).out}`;
+        }
+        console.log(`  observed: ${detail}`);
       } else {
         const nsArgs = ownNamespace ? ["-n", yaml.match(/^\s+namespace:\s*["']?([\w-]+)/m)?.[1] ?? "default"] : [];
         for (const o of objects(yaml)) {

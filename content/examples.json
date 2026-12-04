@@ -792,6 +792,7 @@
   "kubernetes/storage": {"kubeApply":[{"block":2,"expect":"ready"}]},
   "kubernetes/rbac-security": {"kubeApply":[{"block":3,"expect":"ready"}]},
   "kubernetes/troubleshooting": {"kubeApply":[{"block":2,"expect":"image-pull-error"}]},
+  "devops-cloud-interviews/kubernetes-first-response": {"kubeApply":[{"block":6,"expect":"crash-loop","exitCode":1,"reason":"Error"},{"block":7,"expect":"crash-loop","exitCode":137,"reason":"OOMKilled"},{"block":8,"expect":"not-ready"},{"block":9,"expect":"config-error"},{"block":10,"expect":"pending"}]},
   "llms/how-llms-work": {"pip":["numpy==2.5.5"]},
   "transformers/attention": {"pip":["numpy==2.5.5"]},
   "transformers/architecture": {"pip":["numpy==2.5.5"]},
