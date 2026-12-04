@@ -192,6 +192,38 @@
     ]
   },
   {
+    "id": "tell-me-about-yourself",
+    "category": "Behavioral",
+    "title": "Answer \"Tell me about yourself\" for one role",
+    "difficulty": "Foundation",
+    "minutes": 10,
+    "topic": "behavioral-interviews",
+    "prompt": "Pick a real job description you would apply for. Answer \"Tell me about yourself\" for that role in about 150 words, then say it aloud and time it. Afterwards, list the follow-up questions your answer invites.",
+    "constraints": [
+      "Speak for 60 to 90 seconds; stop well before two minutes.",
+      "Use present, relevant past and why this role, not your CV in date order.",
+      "Claim only experience you could discuss in depth for ten minutes."
+    ],
+    "hints": [
+      "Underline the job description's three main needs. Does your answer touch at least two?",
+      "Read each sentence and ask: could almost any candidate say this? If so, cut it or add a fact."
+    ],
+    "criteria": [
+      "I opened with my current role and one concrete thing I own.",
+      "I chose one or two past experiences for their relevance, each with a result.",
+      "I tied why this role to something specific about the team or product.",
+      "My spoken answer lasted 60 to 90 seconds, with no unsupported adjectives.",
+      "I wrote two follow-up questions it invites, with a one-line answer to each, and a ten-second version for panels."
+    ],
+    "outline": [
+      "Present (about 20 seconds): your role, the systems you work on, and what you own, such as a named service with its scale.",
+      "Relevant past (about 30 seconds): one or two experiences matched to the job's needs, each with a result, such as a migration and what it improved.",
+      "Why this role (about 15 seconds): what you want to do next, linked to a fact about this team, such as how many teams its platform serves.",
+      "Stop and let the interviewer choose a thread; the hooks you left are where the conversation goes next.",
+      "Prepare the follow-ups your hooks invite, and keep a ten-second version for introductions on a panel."
+    ]
+  },
+  {
     "id": "difficult-feedback",
     "category": "Behavioral",
     "title": "Tell a story about difficult feedback",
