@@ -3929,6 +3929,38 @@
     ]
   },
   {
+    "id": "llm-cut-assistant-cost",
+    "category": "AI engineering",
+    "title": "Cut an assistant's LLM bill without losing quality",
+    "difficulty": "Intermediate",
+    "minutes": 25,
+    "topic": "llms",
+    "prompt": "The learner help assistant handles 200,000 requests a day on a large model. Each request sends 8 retrieved chunks (4,000 tokens), the conversation history (2,000), the question (100), and then the system prompt with tool definitions (3,000, identical on every request, starting with today's date). Answers average 600 output tokens; max_tokens isn't set. Finance asks you to cut the bill by at least half without answers getting worse. Estimate today's cost, choose the levers, and say how you'd prove quality held.",
+    "constraints": [
+      "Example prices, per million tokens: large model $3 input and $15 output; small model $0.50 input and $2 output.",
+      "Assume prompt caching bills cache reads at 10% of the input price and cache writes at 125%, with 90% of requests hitting the cache once the prefix is stable.",
+      "Your golden set shows the small model is good enough for 60% of requests (account and navigation questions), and that 4 well-chosen chunks answer as well as 8."
+    ],
+    "hints": [
+      "Work out input and output cost separately before deciding which lever matters most.",
+      "A provider can only reuse a cached prefix if it is byte-for-byte identical. What breaks that here?"
+    ],
+    "criteria": [
+      "I computed the baseline: $0.0363 a request, $7,260 a day, with input about 75% of it.",
+      "I cut tokens sent and generated: fewer chunks, trimmed history, a max_tokens cap and a shorter answer format.",
+      "I moved the stable system prompt and tools to the front and removed the date from it, so the prefix can be cached.",
+      "I routed easy requests to the small model, with a fallback to the large one when the small model is unsure.",
+      "I gated every change on the golden set and tracked cost per feature in traces, rather than trusting the arithmetic alone."
+    ],
+    "outline": [
+      "Baseline: 9,100 input tokens x $3/M = $0.0273, plus 600 output x $15/M = $0.009, so $0.0363 a request and $7,260 a day. Output costs 5 times more per token, but here input is about 75% of the bill.",
+      "Send less: 4 chunks (2,000 tokens), history trimmed or summarised to 800, and answers capped and shortened to about 300 tokens: $4,440 a day.",
+      "Cache: put the 3,000-token system prompt and tools first, and move the date into the user turn, so every request starts with the same bytes. With 90% cache hits at the assumed rates: $3,027 a day. Check your provider's rules, such as the minimum cacheable length and how long entries live.",
+      "Route: the small model takes 60% of requests and the large one the rest: $1,495.50 a day, 79.4% less than today (all figures computed with exact fractions).",
+      "Prove it: run the golden set on each change (chunks, history, prompt order, router) and block any that lowers the score. After release, compare user feedback and sampled traces, and watch cost and latency per feature, especially time to first token, which streaming improves."
+    ]
+  },
+  {
     "id": "mlops-notebook-to-registry",
     "category": "AI engineering",
     "title": "Take a model from notebook to registry",
