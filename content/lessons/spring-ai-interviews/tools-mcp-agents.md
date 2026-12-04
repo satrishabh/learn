@@ -23,7 +23,7 @@ The **Model Context Protocol** standardises how an application (the host) discov
 |---|---|
 | Client starters | `spring-ai-starter-mcp-client` (STDIO, Streamable HTTP, stateless Streamable HTTP, SSE), `spring-ai-starter-mcp-client-webflux` |
 | Server starters | `spring-ai-starter-mcp-server` (STDIO), `spring-ai-starter-mcp-server-webmvc`, `spring-ai-starter-mcp-server-webflux` |
-| Choosing the protocol | `spring.ai.mcp.server.protocol=STREAMABLE`, `STATELESS` or `MODERN` (the 2026-07-28 revision); clients opt in per connection with `protocol: MODERN` |
+| Choosing the protocol | `spring.ai.mcp.server.protocol=STREAMABLE` (the default), `STATELESS`, `MODERN` (the 2026-07-28 revision) or the legacy `SSE`; clients opt in per connection with `protocol: MODERN` |
 | Server annotations | `@McpTool` with `@McpToolParam`, `@McpResource`, `@McpPrompt`, `@McpComplete` |
 | MCP tools in a `ChatClient` | The client auto-configures a `SyncMcpToolCallbackProvider`; register the provider with `defaultToolCallbacks(provider)` |
 
