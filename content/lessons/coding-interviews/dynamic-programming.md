@@ -201,6 +201,47 @@ Say the parts in this order, and the interviewer can follow every step:
 4. "There are `amount + 1` states, each trying every coin: O(amount × coins) time and O(amount) space."
 5. "Greedy fails for `[1, 3, 4]` and 6, which is why I'm not using it."
 
+## Interview questions
+
+Each answer was run in Python 3.15.2. Every DP solution matched a brute force that tries every choice, on 500 to
+1,000 random inputs.
+
+**Q: In a one-row 0/1 knapsack, why must the capacity loop run downwards?**
+So that each item is used at most once. Going down, `dp[c - w]` still holds the value from before this item was
+considered. Going up, it may already include the item, so the item gets reused. With weights `[1, 3, 4, 5]`, values
+`[1, 4, 5, 7]` and capacity 10, the downward loop gave 13 (items 1, 4 and 5, matching the brute force), and the
+upward loop gave 14 (the weight-5 item twice). On 1,000 random cases, the upward loop always matched unbounded
+knapsack instead. Same code, one loop direction: that's the difference between the two problems.
+
+**Q: House robber: no two adjacent houses. State, recurrence and space?**
+`best(i)` is the most you can take from the first `i` houses: `best(i) = max(best(i-1), best(i-2) + a[i-1])`,
+skip this house or take it. Only two previous values are needed, so it runs in O(n) time and O(1) space
+(`prev, cur = cur, max(cur, prev + x)`). `[2, 7, 9, 3, 1]` gives 12 (2 + 9 + 1). It matched the brute force over
+every non-adjacent subset on 1,000 random arrays.
+
+**Q: Longest increasing subsequence in O(n log n). Is the `tails` array the subsequence?**
+No. `tails[k]` is the smallest possible last value of an increasing subsequence of length `k + 1`, updated with a
+binary search per element. Its **length** is the answer, but for `[3, 4, 1]` it ends as `[1, 4]`, which isn't a
+subsequence at all (1 comes after 4). To return the subsequence itself, store each element's predecessor index and
+walk back. The O(n²) DP, the `tails` version and the brute force agreed on 1,000 random arrays.
+
+**Q: Count the ways to climb `n` stairs taking 1 or 2 steps. Any problem with large `n`?**
+The count is a Fibonacci number, so it grows exponentially. For `n = 91` it is 7,540,113,804,746,346,429. For
+`n = 92`, it's 12,200,160,415,121,876,738, which is more than a signed 64-bit integer holds, so a Java `long`
+overflows. Python's integers don't overflow, which hides the problem. Interview versions usually ask for the
+answer modulo 1,000,000,007; take the modulus at each step (for `n = 92`, the result is 720,754,435).
+
+**Q: You put `@cache` on a recursive function that takes a list. What happens?**
+`TypeError: unhashable type: 'list'`: the cache stores arguments as dictionary keys, so they must be hashable.
+Pass a tuple, or, better, keep the list outside the cached function and make the state just the index
+(`best(i)`). That also keeps the state small, which is the point of DP.
+
+**Q: Longest common subsequence or longest common substring?**
+Ask, because they differ. For `"abcde"` and `"ace"`, the longest common subsequence is 3 (`ace`, gaps allowed), and
+the longest common substring is 1 (contiguous). In the table, a mismatch in the subsequence version carries forward
+`max(d[i-1][j], d[i][j-1])`. In the substring version, a mismatch resets the cell to 0, and the answer is the
+largest cell anywhere, not the last one. Both matched brute forces on 500 random pairs of strings.
+
 ## Practise it
 
 **Practice:** Solve edit distance with a table, following the recurrence above. Check that `"kitten"` to
