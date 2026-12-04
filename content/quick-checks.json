@@ -2301,10 +2301,10 @@
     {
       "question": "What turns a folder of Parquet files into a table with ACID transactions in a lakehouse?",
       "options": [
-        "Copying the files into a separate data warehouse",
-        "Storing the files on the driver's local disk",
+        "Copying the files into a separate data warehouse every night",
+        "Storing the files on the driver's local disk for each session",
         "An open table format's transaction log, such as Delta Lake's",
-        "Converting the files to CSV before each query"
+        "Converting the files to CSV before each query reads them"
       ],
       "answer": 2,
       "explain": "The table format adds a log of commits next to the data files, which gives transactions, schema enforcement and time travel."
@@ -2336,10 +2336,10 @@
     {
       "question": "Why does defining `completions` return instantly while `show(5)` takes seconds?",
       "options": [
-        "Transformations only record steps; an action makes Spark optimize and run the whole plan",
+        "Transformations only record steps; an action makes Spark plan and run them",
         "Spark caches the result of the definition and `show` reads from disk",
-        "The definition runs on the driver and `show` waits for executors to start",
-        "`show` re-reads the JSON once per row it prints"
+        "The definition runs on the driver, and `show` waits for executors to start",
+        "`show` re-reads the whole JSON source once for every row it prints"
       ],
       "answer": 0,
       "explain": "Spark is lazy: `filter`, `groupBy` and `orderBy` build a plan, and only an action like `show` executes it."
@@ -2358,9 +2358,9 @@
     {
       "question": "Why should you avoid `collect()` on a large DataFrame?",
       "options": [
-        "It deletes the partitions after reading them",
-        "It is a transformation, so it never actually runs",
-        "It writes the data to a table you did not ask for",
+        "It deletes the partitions from storage after reading them",
+        "It is a transformation, so on its own it never actually runs",
+        "It writes the data to a table that you did not ask it to create",
         "It pulls every row to the driver, which can run out of memory"
       ],
       "answer": 3,
@@ -2371,10 +2371,10 @@
     {
       "question": "What makes a Delta table more than a folder of Parquet files?",
       "options": [
-        "A transaction log that records which files each commit added and removed",
-        "Parquet files that are edited in place on every update",
-        "A separate database server that stores the rows",
-        "An index file that replaces the Parquet data"
+        "A transaction log recording which files each commit added and removed",
+        "Parquet files that are edited in place every time a row is updated",
+        "A separate database server that stores the rows next to the files",
+        "An index file that replaces the Parquet data and makes reads faster"
       ],
       "answer": 0,
       "explain": "The `_delta_log` lets readers find the current files, which gives ACID writes, MERGE and time travel."
@@ -2406,10 +2406,10 @@
     {
       "question": "Why grant Unity Catalog permissions to groups rather than individuals?",
       "options": [
-        "Unity Catalog does not allow grants to individual users",
+        "Unity Catalog doesn't allow grants to individual users, only to groups",
         "Group grants are the only ones that record lineage",
         "Grants to individuals expire after a fixed period",
-        "When someone changes team you change one membership and every grant follows"
+        "A team change is one membership update, and every grant follows it"
       ],
       "answer": 3,
       "explain": "Managing membership in one place is simpler and safer than updating many individual grants."
@@ -2417,10 +2417,10 @@
     {
       "question": "Which grants does an analyst need to read a table in `main.gold`?",
       "options": [
-        "`USE CATALOG`, `USE SCHEMA`, and `SELECT` on the table or its schema",
-        "`SELECT` on the table alone",
-        "`USE CATALOG` and `SELECT`, with no schema grant",
-        "`MODIFY` on the schema and `SELECT` on the catalog"
+        "`USE CATALOG`, `USE SCHEMA`, and `SELECT` on the table",
+        "`SELECT` on the table alone, since it implies the parent grants",
+        "`USE CATALOG` and `SELECT`, with no grant on the schema at all",
+        "`MODIFY` on the schema and `SELECT` on the whole catalog"
       ],
       "answer": 0,
       "explain": "Permissions are inherited downward, but reading needs access to the catalog, the schema and the table itself."
@@ -2441,10 +2441,10 @@
     {
       "question": "Auto Loader runs in the default schema evolution mode and a new column appears in the JSON files. What happens?",
       "options": [
-        "The new column is silently dropped for every later file",
+        "The new column is silently dropped from every file that arrives later on",
         "The stream deletes the files that contain the new column",
-        "The stream fails with `UnknownFieldException`; a restart picks up the new column",
-        "Auto Loader rewrites every earlier file to add the new column"
+        "The stream fails with `UnknownFieldException`; a restart adds the column",
+        "Auto Loader rewrites every earlier file so that it also has the new column"
       ],
       "answer": 2,
       "explain": "With `addNewColumns`, Auto Loader updates the stored schema and stops on purpose; the retry picks up the new schema."
@@ -2452,10 +2452,10 @@
     {
       "question": "Why is writing inside `foreachBatch` not exactly-once by default?",
       "options": [
-        "`foreachBatch` skips the checkpoint, so progress isn't saved",
+        "`foreachBatch` skips the checkpoint, so progress is never saved between batches",
         "`foreachBatch` can only write to files, never to tables",
         "Each micro-batch runs on the driver only, outside Spark",
-        "A replayed micro-batch runs the function again, so the write must be idempotent"
+        "A replayed batch runs the function again, so the write must be idempotent"
       ],
       "answer": 3,
       "explain": "`foreachBatch` gives at-least-once guarantees; use a `MERGE` on a key or the Delta `txnAppId` and `txnVersion` options."
@@ -2487,9 +2487,9 @@
     {
       "question": "What does broadcasting the small side of a join avoid?",
       "options": [
-        "Reading the large table from storage",
-        "Writing the join result to Delta",
-        "Running the join on executors",
+        "Reading the large table from storage at all",
+        "Writing the join result to a Delta table",
+        "Running the join on the executors instead of the driver",
         "Shuffling the large table across the network"
       ],
       "answer": 3,
@@ -4331,9 +4331,9 @@
       "question": "A node dies. How does Kubernetes get back to three replicas?",
       "options": [
         "The kubelet on the dead node restarts the pods when it can",
-        "etcd copies the pod objects to a healthy node and starts them",
+        "etcd copies the pod objects to a healthy node, and the kubelet starts them there",
         "kube-proxy moves the pods to another node along with traffic",
-        "Controllers see actual differs from desired state and create replacement pods"
+        "Controllers see actual differ from desired and create replacement pods"
       ],
       "answer": 3,
       "explain": "Controllers loop: compare desired with actual state and act on the difference. Replacement pods are created and scheduled elsewhere."
@@ -4365,7 +4365,7 @@
     {
       "question": "Why must `spec.template.metadata.labels` match `spec.selector.matchLabels`?",
       "options": [
-        "The scheduler places pods on nodes by matching these labels",
+        "The scheduler places pods onto nodes by matching these labels against node labels",
         "The labels decide which image tag the new containers pull",
         "The Deployment owns pods by its selector, so its new pods must match it",
         "Services read their selector from the pod template's labels"
@@ -4389,7 +4389,7 @@
     {
       "question": "Why do clients call a Service instead of pod IP addresses?",
       "options": [
-        "Pod IPs can only be reached from the node that the pod runs on",
+        "Pod IPs can only be reached from the node the pod runs on, not across the cluster",
         "A Service balances by CPU load, so the pods respond faster",
         "Pods are replaced with new IPs; a Service keeps a stable address and DNS name",
         "Pods get no IP address until a Service selects them"
@@ -4446,10 +4446,10 @@
     {
       "question": "Why should a liveness probe not check the database?",
       "options": [
-        "Liveness probes cannot make network calls",
+        "Liveness probes can't make network calls outside the pod",
         "A database outage would restart every pod even though none is stuck",
-        "Database checks are too slow for the 10-second period",
-        "The database would count the probe as a login attempt"
+        "Database checks are too slow for the default 10-second probe period",
+        "The database would count every probe as a failed login attempt"
       ],
       "answer": 1,
       "explain": "Liveness failures cause restarts, which do not fix a database outage. Put dependency checks in readiness instead."
@@ -4471,9 +4471,9 @@
       "question": "Why does a CPU-based HPA need CPU requests on the pods?",
       "options": [
         "Utilization is measured as a percentage of each pod's CPU request",
-        "Without requests metrics-server cannot start",
-        "Requests tell the HPA the maximum number of replicas",
-        "Pods without requests are never scheduled"
+        "Without requests, metrics-server can't start on the node",
+        "Requests tell the HPA the maximum number of replicas it may scale out to",
+        "Pods without requests are never scheduled onto any node"
       ],
       "answer": 0,
       "explain": "The HPA compares usage with the request. With no request there is no percentage to compare with the target."
@@ -4495,8 +4495,8 @@
       "question": "How do a PersistentVolumeClaim and a PersistentVolume differ?",
       "options": [
         "A PVC is the actual disk; a PV is a request for one",
-        "A PVC is a type of disk; a PV is a backup snapshot",
-        "They are two names for the same object",
+        "A PVC is a type of disk; a PV is a backup snapshot of it",
+        "They are two names for the same object in different API versions",
         "A PVC is a request for storage; a PV is the disk that fulfils it"
       ],
       "answer": 3,
@@ -4507,8 +4507,8 @@
       "options": [
         "It makes the disk attach faster once the pod has started",
         "It lets pods on many nodes mount the same disk at once",
-        "It creates the disk only after the pod is placed, in a zone the pod can use",
-        "It keeps the disk after the PVC is deleted, for recovery"
+        "It creates the disk after the pod is placed, in a zone the pod can use",
+        "It keeps the disk after the PVC is deleted, so the data can be recovered later"
       ],
       "answer": 2,
       "explain": "Cloud disks are zonal. `Immediate` can create the disk in a zone where the pod cannot run, leaving it `Pending`."
@@ -4517,9 +4517,9 @@
       "question": "A StatefulSet runs PostgreSQL with `replicas: 3`. What do you get?",
       "options": [
         "Three separate PostgreSQL servers, each with its own disk and data",
-        "One database replicated across three pods automatically",
-        "Three pods that share one PVC",
-        "One primary pod and two pods that stay stopped"
+        "One database, replicated across the three pods automatically",
+        "Three pods that share one PVC and read the same data files",
+        "One primary pod and two standby pods that stay stopped until needed"
       ],
       "answer": 0,
       "explain": "Replicas are not replication. Each pod gets its own PVC from `volumeClaimTemplates`; copying data between them is the database's job, or an operator's."
@@ -4542,7 +4542,7 @@
       "options": [
         "Nothing, because a policy without rules is ignored",
         "Denies all ingress to the namespace's pods unless another policy allows it",
-        "Allows all ingress traffic to every pod in the namespace",
+        "Allows all ingress traffic to every pod in the namespace, since no rule denies it",
         "Blocks egress traffic from every pod in the namespace"
       ],
       "answer": 1,
