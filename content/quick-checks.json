@@ -889,6 +889,17 @@
       ],
       "answer": 3,
       "explain": "The LTS releases are 8, 11, 17, 21 and 25. Java 19 was a six-month feature release."
+    },
+    {
+      "question": "You're asked about a JDK class you have never used. What does the lesson recommend?",
+      "options": [
+        "Say what you know, reason from it, and say how you'd check",
+        "Give a confident guess, since hesitating counts against you",
+        "Say you don't know and ask to move to the next question",
+        "Steer the answer to a similar class you know well"
+      ],
+      "answer": 0,
+      "explain": "Interviewers reward honest reasoning far more than a confident guess that turns out wrong."
     }
   ],
   "java-interviews/core-language-questions": [
@@ -948,6 +959,17 @@
       ],
       "answer": 2,
       "explain": "Covariant returns are allowed. Narrowing access or broadening checked exceptions is not, and different parameters make an overload."
+    },
+    {
+      "question": "A parent constructor calls `describe()`, which the child overrides to print its field `label = \"set\"`. What does `new Child()` print?",
+      "options": [
+        "`label=set`, because field initialisers run before any constructor",
+        "`label=null`, because the child's fields aren't initialised yet",
+        "Nothing: an overridable call in a constructor doesn't compile",
+        "`label=set`, but only when the child class is declared `final`"
+      ],
+      "answer": 1,
+      "explain": "The override runs during the parent constructor, before the child's field initialisers. Call only private, final or static methods from constructors."
     }
   ],
   "java-interviews/exceptions-questions": [
@@ -972,6 +994,17 @@
       ],
       "answer": 3,
       "explain": "Catching it clears the interrupt flag. Restoring it lets code higher up see that the thread was asked to stop."
+    },
+    {
+      "question": "A static initializer throws. On Java 21, what does the second use of the class get?",
+      "options": [
+        "`ExceptionInInitializerError` again, since the initializer is re-run each time",
+        "Nothing: the class is retried and works if the cause has gone away",
+        "`NoClassDefFoundError`, with the original failure attached as its cause",
+        "A `NoSuchMethodError`, because `<clinit>` is removed after it fails"
+      ],
+      "answer": 2,
+      "explain": "The first use gets ExceptionInInitializerError and the class is marked unusable. Since Java 18 the later NoClassDefFoundError carries an ExceptionInInitializerError naming the original exception."
     }
   ],
   "java-interviews/collections-internals": [
@@ -1031,6 +1064,17 @@
       ],
       "answer": 1,
       "explain": "Erasure removes T at run time, so the JVM wouldn't know which class to create. Pass a Supplier<T> or Class<T>."
+    },
+    {
+      "question": "What happens with `Number[] ns = new Integer[1]; ns[0] = 1.5;`?",
+      "options": [
+        "It fails to compile, because `Integer[]` isn't a `Number[]`",
+        "It stores 1.5 by converting it to the `Integer` 1",
+        "It compiles and runs, and the array then holds a `Double`",
+        "It compiles, then throws `ArrayStoreException` at run time"
+      ],
+      "answer": 3,
+      "explain": "Arrays are covariant, so the assignment compiles and the type check moves to run time. Generic lists are invariant and catch this at compile time."
     }
   ],
   "java-interviews/streams-lambdas-questions": [
@@ -1090,6 +1134,17 @@
       ],
       "answer": 3,
       "explain": "Each of n inserts and evictions costs O(log k) on a heap that never holds more than k + 1 items."
+    },
+    {
+      "question": "What does `\"a.b.c\".split(\".\").length` return?",
+      "options": [
+        "0, because the regex `.` matches every character",
+        "3, because each dot separates two letters",
+        "5, one part for each letter and each dot",
+        "An error, because `.` isn't a valid separator for split"
+      ],
+      "answer": 0,
+      "explain": "split takes a regex. Every character is a separator, and trailing empty strings are removed, leaving nothing. Use `\"\\\\.\"` or `Pattern.quote(\".\")`."
     }
   ],
   "java-interviews/concurrency-questions": [
@@ -1219,6 +1274,17 @@
       ],
       "answer": 2,
       "explain": "A restart destroys the evidence. Capture it first when you can, then mitigate."
+    },
+    {
+      "question": "What connect and request timeouts does `java.net.http.HttpClient` use if you set none?",
+      "options": [
+        "30 seconds for both, like most HTTP client libraries",
+        "None: a call can wait forever unless you set both",
+        "A 10-second connect timeout and no request timeout",
+        "The operating system's TCP timeout, for both of them"
+      ],
+      "answer": 1,
+      "explain": "connectTimeout() and the request's timeout() are both empty by default. Set them on HttpClient.Builder and HttpRequest.Builder."
     }
   ],
   "java-interviews/mock-interview-plan": [
@@ -1232,6 +1298,28 @@
       ],
       "answer": 3,
       "explain": "A 1 is a correct definition, a 2 adds an example or mechanism, and a 3 adds the trade-off and when to use it."
+    },
+    {
+      "question": "During the mock, you're unsure of an answer. What should you do?",
+      "options": [
+        "Look it up quickly, so the score reflects what you know",
+        "Skip it, and score it 3 once you've read the lesson",
+        "Reason aloud and say how you'd check, without looking it up",
+        "Guess confidently, since the mock only scores delivery"
+      ],
+      "answer": 2,
+      "explain": "Reasoning aloud when unsure is part of the test, just as it is in a real interview."
+    },
+    {
+      "question": "Every Part 3 answer in your mock scored 1. What does that tell you?",
+      "options": [
+        "Your total is too low to pass a real Java interview",
+        "Part 3 should be left out of your next mock interview",
+        "You should restart the two-week plan from day 1",
+        "Study concurrency and the JVM next: a run of 1s marks the gap"
+      ],
+      "answer": 3,
+      "explain": "The pattern matters more than the total: a run of 1s in one part shows what to study next."
     }
   ],
   "java/oop-records": [

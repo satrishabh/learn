@@ -130,8 +130,10 @@ always call `get()`, or handle errors inside the task.
 
 **Q: A static initializer throws. What happens the first and the second time the class is used?**
 The first use gets `ExceptionInInitializerError`, wrapping the original exception. The class is then marked
-unusable, so every later use gets `NoClassDefFoundError`, which no longer shows the original cause. The first
-error in the log is the one to read.
+unusable, so every later use gets `NoClassDefFoundError: Could not initialize class ...`. Since Java 18 that error's
+cause is an `ExceptionInInitializerError` naming the original exception and thread, with the original stack trace
+(checked on JDK 21); before Java 18 the later errors had no cause at all. The first error in the log is still the
+clearest one to read.
 
 **Q: Are exceptions expensive?**
 Mostly because of `fillInStackTrace`, which walks the stack when the exception is created; throwing and catching
