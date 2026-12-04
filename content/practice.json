@@ -3766,6 +3766,38 @@
     ]
   },
   {
+    "id": "ml-accuracy-imbalanced-calls",
+    "category": "AI engineering",
+    "title": "Judge a 97%-accurate model for 100 calls a week",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "machine-learning",
+    "prompt": "Mentors can phone 100 learners a week who are at risk of dropping out. On a held-out week of 5,000 learners, 3.5% dropped out. A teammate's logistic regression scores 96.6% accuracy at the default 0.5 threshold, so they call it ready. A version with class_weight='balanced' scored 73.3%, so they rejected it. Decide whether either model is useful, which metrics you would report, and how to choose who gets a call.",
+    "constraints": [
+      "scikit-learn: both models are a StandardScaler and LogisticRegression pipeline, evaluated on a stratified hold-out set.",
+      "Mentors have exactly 100 calls a week; unused calls are wasted and extra flags are ignored.",
+      "A random choice of 100 learners would reach about 3.5 who were going to drop out."
+    ],
+    "hints": [
+      "What accuracy does a model that always answers \"won't drop out\" get on this data?",
+      "At 0.5, how many learners does the plain model actually flag, and does a fixed threshold fit a fixed number of calls?"
+    ],
+    "criteria": [
+      "I compared against the always-\"no\" baseline (96.5% accuracy, recall 0) and explained why accuracy is the wrong measure here.",
+      "I reported metrics for the minority class: precision and recall at the operating point, plus ROC-AUC and average precision for ranking.",
+      "I explained that class_weight='balanced' mostly moves the scores and the 0.5 cut-off, so the lower accuracy alone doesn't make it worse.",
+      "I chose the 100 highest-scoring learners each week (precision at 100) instead of a fixed 0.5 threshold, and compared that with random choice.",
+      "I planned to check the result over several weeks and measure whether calls actually reduce drop-outs."
+    ],
+    "outline": [
+      "Baseline: on this data (scikit-learn 1.9.1, 5,000 test rows, 173 positives), always answering \"no\" is 96.5% accurate with recall 0. The plain model's 96.6% is barely different: at 0.5 it flags 7 learners, with precision 0.71 but recall 0.03.",
+      "The balanced model flags 1,390 at 0.5: recall 0.66, precision 0.08 and accuracy 73.3%. Its ranking quality is similar (ROC-AUC 0.778 vs 0.772), so the two models mainly differ in where 0.5 falls, and neither cut-off fits 100 calls.",
+      "Rank and take the top 100: with the plain model's scores, the top 100 had precision 0.40 (40 real cases) and recall 0.23, against about 3.5 expected from random calls. The cut-off was a score of 0.192, so 0.5 was far too strict.",
+      "Report precision at 100 and recall at 100 as the main numbers, with average precision (0.226 here, against a 0.035 base rate) and ROC-AUC for comparing models. Calibrate the probabilities if anyone will read them as risks.",
+      "Repeat on several held-out weeks to see the spread, then run the calls as an experiment, calling a random part of the top-ranked group, to learn whether the calls help."
+    ]
+  },
+  {
     "id": "dl-fix-training-loop",
     "category": "AI engineering",
     "title": "Fix a training loop that barely learns",
