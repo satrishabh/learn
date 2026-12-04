@@ -168,6 +168,43 @@ deferred argument x = 1
 `0` and an error because the deferred function set the named result `err`. In `deferOrder`, the loop's defers run
 in reverse, the closure sees `x = 2`, and the first `defer` printed the `x` it captured as an argument.
 
+## Interview questions
+
+These answers were run with go1.27.4.
+
+**Q: Are two `errors.New("boom")` values equal?**
+No. `errors.New` returns a pointer (`*errors.errorString`), so `e1 == e2` was `false` even though both texts were
+`boom`, and `errors.Is` compares the same way. That's why a sentinel is declared once, as a package-level variable,
+and why matching on `err.Error()` text is fragile.
+
+**Q: What does `errors.Unwrap` return for `fmt.Errorf("both: %w; %w", errA, errB)`?**
+`nil`. An error that wraps several errors has an `Unwrap() []error` method, and `errors.Unwrap` only calls the
+single-error form. `errors.Is` still found both `errA` and `errB`, and `errors.Join(errA, errB)` behaves the same
+way (its text is the two messages on separate lines). Use `errors.Is` and `errors.As`, not `Unwrap`, to inspect a
+chain.
+
+**Q: What's wrong with `var ve *ValidationError; errors.As(err, ve)`?**
+It passes the nil pointer itself instead of its address, so `errors.As` panicked with `errors: target must be a
+non-nil pointer`. Pass `&ve`. `go vet` catches it before you run: `second argument to errors.As must be a non-nil
+pointer to either a type that implements error, or to any interface type`.
+
+**Q: Do deferred calls run when the program exits?**
+Not with `os.Exit`: a program that deferred a print and then called `os.Exit(3)` printed only `exiting`, and its
+exit status was 3. `log.Fatal` calls `os.Exit(1)`, so it skips defers too. An unrecovered panic is different: the
+panicking goroutine's deferred calls run first (`deferred ran`), then the program prints `panic: first` and a stack
+trace and exits with status 2. Keep `os.Exit` and `log.Fatal` in `main`, after cleanup.
+
+**Q: A deferred function panics while another panic is in progress. What do you see?**
+Both panics: the output started `panic: first` followed by an indented `panic: second`, and the program exited with
+status 2. The second panic doesn't hide the first, but nothing recovered it, so a `defer` that can panic (closing a
+resource, say) makes crash reports harder to read.
+
+**Q: What does `for i := 0; i < 3; i++ { defer func() { fmt.Print(i, " ") }() }` print?**
+`2 1 0`: since Go 1.22, each iteration of a `for` loop has its own `i`, and the defers run in reverse. The same
+code in a module whose `go.mod` says `go 1.21` printed `3 3 3`, because every closure shared one variable, and
+`go vet` warned `loop variable i captured by func literal`. The `go` line in `go.mod`, not the toolchain version,
+decides which rule applies.
+
 ## Practise it
 
 **Practice:** Write `func ReadConfig(path string) (Config, error)` that wraps the file error with the path, returns
