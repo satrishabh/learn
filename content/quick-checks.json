@@ -2113,10 +2113,10 @@
     {
       "question": "Why put `NOT NULL`, `UNIQUE` and foreign key rules in the database rather than only in application code?",
       "options": [
-        "They make every query run faster than application checks",
-        "Application code is not allowed to validate input",
-        "They hold for every writer, including batch jobs, and do not miss race conditions",
-        "They remove the need for a primary key"
+        "They make every query run faster than checks in application code",
+        "Application code can't see the data, so it can't validate it",
+        "They hold for every writer, including batch jobs, and can't lose a race",
+        "They remove the need for a primary key on the table"
       ],
       "answer": 2,
       "explain": "Database constraints apply to all writers at once; application checks alone can be bypassed or race each other."
@@ -2126,10 +2126,10 @@
     {
       "question": "A query uses `LEFT JOIN completions c` and then `WHERE c.completed_on >= DATE '2026-11-05'`. What happens to topics with no matching completions?",
       "options": [
-        "They stay in the result with a count of 0",
+        "They stay in the result, with a completion count of 0",
         "They are dropped, because their `NULL` date fails the `WHERE` condition",
-        "They stay in the result with a `NULL` slug",
-        "PostgreSQL rejects the query with an error"
+        "They stay in the result, with `NULL` in every completion column",
+        "PostgreSQL rejects it: WHERE can't filter a LEFT JOIN"
       ],
       "answer": 1,
       "explain": "The left join adds rows with `NULL` right-hand columns, and the `WHERE` filter then removes them. Put the condition in `ON` or in a `FILTER` on the aggregate."
@@ -2183,10 +2183,10 @@
     {
       "question": "Two sessions read a balance of 30, and each writes back its own computed value. Which change prevents the lost update most simply?",
       "options": [
-        "Add a B-tree index on the balance column",
+        "Add a B-tree index on the balance column to serialise writes",
         "Write `SET balance = balance - 20` so the database does the arithmetic",
-        "Use `EXPLAIN ANALYZE` before each update",
-        "Set the isolation level to Read Uncommitted"
+        "Run `EXPLAIN ANALYZE` before each update to check the plan",
+        "Set the isolation level to Read Uncommitted for both sessions"
       ],
       "answer": 1,
       "explain": "In Read Committed, the second update waits for the first and then re-reads the committed row, so no change is lost."
@@ -2231,10 +2231,10 @@
     {
       "question": "What should you decide first when designing a fact table?",
       "options": [
-        "Which BI tool will query it",
+        "Which BI tool will query it, and how",
         "Its grain: what exactly one row represents",
-        "How many indexes it needs",
-        "Which columns to store as JSON"
+        "How many indexes it will need for reports",
+        "Which columns should be stored as JSON"
       ],
       "answer": 1,
       "explain": "Every measure and dimension key must be true at the declared grain; mixing grains leads to double counting."
@@ -2243,9 +2243,9 @@
       "question": "A learner moves from the free plan to pro. Reports must show each completion under the plan held at the time. Which approach fits?",
       "options": [
         "SCD Type 2: close the old row and add a new version with validity dates",
-        "SCD Type 1: overwrite the plan in place",
-        "Store the plan only in the fact table's measures",
-        "Delete the learner's old completions"
+        "SCD Type 1: overwrite the plan in place on the learner's row",
+        "Store the plan as a numeric measure in the completions fact table",
+        "Delete the learner's old completions and reload them under pro"
       ],
       "answer": 0,
       "explain": "Type 2 keeps history, and each fact row points to the version that was valid on the event date."
@@ -2266,10 +2266,10 @@
     {
       "question": "What does an `UPDATE` do to a row's storage in PostgreSQL?",
       "options": [
-        "It overwrites the row in place and logs the old value",
-        "It moves the row to a separate history table",
+        "It overwrites the row in place and logs the old value in WAL",
+        "It moves the old row to a separate history table automatically",
         "It writes a new row version and marks the old one dead for `VACUUM` to clear",
-        "It locks the whole table until the next `VACUUM`"
+        "It locks the whole table until the next `VACUUM` has run"
       ],
       "answer": 2,
       "explain": "Under MVCC each update creates a new version; old versions stay until no snapshot needs them and vacuum reclaims the space."
@@ -2288,10 +2288,10 @@
     {
       "question": "Why does a session left `idle in transaction` for hours worry an operator?",
       "options": [
-        "It stops PostgreSQL from accepting new connections",
-        "It holds back the oldest snapshot, so vacuum can't remove dead rows and tables bloat",
-        "It forces every query to use a sequential scan",
-        "It disables write-ahead logging until it ends"
+        "It stops PostgreSQL accepting any new connections",
+        "It holds back the oldest snapshot, so vacuum can't remove dead rows",
+        "It forces every other query to use a sequential scan",
+        "It pauses write-ahead logging until the transaction ends"
       ],
       "answer": 1,
       "explain": "Vacuum can only remove row versions that no open snapshot might still need."
@@ -3525,9 +3525,9 @@
     {
       "question": "Why should first and second start at None rather than 0?",
       "options": [
-        "None makes the loop run faster",
-        "Python cannot compare integers with 0",
-        "None uses less memory than an integer",
+        "None makes the comparison loop run faster",
+        "Python can't compare integers with 0 inside a loop",
+        "None uses less memory than an integer would",
         "Starting at 0 gives a wrong answer for all-negative input"
       ],
       "answer": 3,
@@ -3549,10 +3549,10 @@
     {
       "question": "In a sorted array, `a[lo] + a[hi]` is less than the target. Which move is safe, and why?",
       "options": [
-        "Move hi left, because a[hi] is too large",
-        "Move both pointers",
-        "Restart from the middle",
-        "Move lo right, because even a[lo]'s largest remaining partner, a[hi], is too small"
+        "Move hi left, because a[hi] is the value that is too large",
+        "Move both pointers inward, so no pair is checked twice",
+        "Restart from the middle of the array with a binary search",
+        "Move lo right, since even a[hi], a[lo]'s largest partner, is too small"
       ],
       "answer": 3,
       "explain": "No pair using a[lo] can reach the target, so lo can be ruled out."
@@ -3571,10 +3571,10 @@
     {
       "question": "Why can the shortest-subarray window give a wrong answer when the array has negative numbers?",
       "options": [
-        "Negative numbers can't be summed",
+        "Negative numbers can't be added to a running window sum",
         "Shrinking the window can raise its sum, so the rule is no longer monotonic",
-        "The window length becomes negative",
-        "Sorting is needed first"
+        "The window's length can become negative and wrap around",
+        "The array must be sorted first, which breaks the indices"
       ],
       "answer": 1,
       "explain": "For [3, -2, 5] and target 5, the window stops shrinking early and misses [5]. Use prefix sums with a hash map instead."
@@ -3595,10 +3595,10 @@
     {
       "question": "Why is plain BFS wrong for shortest paths when edges have different weights?",
       "options": [
-        "BFS can't handle cycles",
-        "BFS needs recursion",
+        "BFS can't handle cycles, so it never ends on weighted graphs",
+        "BFS needs recursion, which overflows on large graphs",
         "A path with fewer edges may cost more; use Dijkstra's algorithm with a heap",
-        "BFS only works on trees"
+        "BFS only works on trees, not on general graphs"
       ],
       "answer": 2,
       "explain": "BFS minimises the number of edges, not the total weight."
@@ -3641,10 +3641,10 @@
     {
       "question": "What must be true before you can binary search on the answer, such as a ship's capacity?",
       "options": [
-        "The input array must be sorted",
-        "The answer must be a power of two",
-        "The feasibility check must be monotonic: if a value works, every larger value works too",
-        "The check must run in O(1)"
+        "The input array must be sorted before the search starts",
+        "The answer must be a power of two, so halving is exact",
+        "Feasibility must be monotonic: if a value works, every larger one does too",
+        "The feasibility check must run in O(1) per probe"
       ],
       "answer": 2,
       "explain": "A monotonic check flips from false to true once, so there is a single boundary to find."
@@ -3665,10 +3665,10 @@
     {
       "question": "With coins [1, 3, 4] and amount 6, why is greedy wrong?",
       "options": [
-        "Greedy can't make 6",
-        "Greedy uses more than six coins",
+        "Greedy can't make 6 at all with these coins",
+        "Greedy uses more than six coins to reach 6",
         "Greedy uses 4 + 1 + 1 (three coins), but 3 + 3 uses two",
-        "Greedy is right here"
+        "Greedy is right here: 3 + 3 is what it picks"
       ],
       "answer": 2,
       "explain": "Taking the largest coin first is not always optimal, which is why the table is needed."
@@ -3676,10 +3676,10 @@
     {
       "question": "When counting ways to make an amount, what does putting the coin loop outside the amount loop count?",
       "options": [
-        "Every ordering separately",
+        "Every ordering separately, so 1 + 2 and 2 + 1 are two ways",
         "Each mix of coins once, so 1 + 2 and 2 + 1 count as one way",
-        "Only the fewest coins",
-        "Nothing; the order of loops never matters"
+        "Only the combinations that use the fewest coins",
+        "Nothing different; the order of the loops never matters"
       ],
       "answer": 1,
       "explain": "Coin outside counts combinations; amount outside counts orderings. For [1, 2] and 3, that is 2 against 3."
