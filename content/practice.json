@@ -4092,6 +4092,38 @@
     ]
   },
   {
+    "id": "vector-distance-and-index-use",
+    "category": "AI engineering",
+    "title": "Long documents win every search, and the index sits idle",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "vector-databases",
+    "prompt": "content-service stores one vector per lesson in pgvector, made by averaging the lesson's chunk embeddings, so the vectors have different lengths. The table has `CREATE INDEX ON lessons USING hnsw (embedding vector_cosine_ops)`. Search runs `SELECT id, embedding <#> $1 AS score FROM lessons ORDER BY score LIMIT 10`, and a newer \"related lessons\" query runs `ORDER BY 1 - (embedding <=> $1) DESC LIMIT 10`. Users say the same few long lessons top every search, and both queries got slow as the table grew. Explain what's wrong and fix the data, the index and the queries.",
+    "constraints": [
+      "pgvector 0.8 on PostgreSQL.",
+      "Results must rank by meaning, not by vector length.",
+      "Both queries must be able to use an HNSW index."
+    ],
+    "hints": [
+      "How does inner product treat two vectors that point the same way but have different lengths?",
+      "Which distance does an index built with vector_cosine_ops serve, and what must ORDER BY look like for pgvector to use it?"
+    ],
+    "criteria": [
+      "I explained that inner product grows with vector length, so unnormalised long vectors rank first, and that `<#>` returns the negative inner product.",
+      "I chose one metric: normalise vectors to length 1 (for example with l2_normalize) and use inner product, or keep cosine distance throughout.",
+      "I matched the index operator class to the query's operator (vector_ip_ops for `<#>`, vector_cosine_ops for `<=>`).",
+      "I rewrote ORDER BY as the bare distance operator in ascending order, with LIMIT, and computed similarity in the SELECT list instead.",
+      "I confirmed index use with EXPLAIN, and checked that rankings and recall@10 didn't change for a sample of queries."
+    ],
+    "outline": [
+      "Length bias: inner product is |a| x |b| x cos(angle), so a long vector scores high even when its direction is a weaker match. In a numpy 2.5.5 test with 5,000 random 64-dimension vectors scaled to lengths between 0.5 and 2.0, the inner-product top 10 shared only 3 results with the cosine top 10, and its mean length was 1.80 against 1.15. After normalising every vector, inner product, cosine and L2 gave the same top 10 in the same order.",
+      "Fix the data: normalise when writing (`l2_normalize(embedding)`, available since pgvector 0.7.0) and normalise query vectors too. pgvector recommends inner product for vectors normalised to length 1; otherwise use cosine distance (`<=>`), which ignores length.",
+      "Fix the index: pgvector needs one index per distance function. The vector_cosine_ops index can't serve `<#>`, so either create the index with vector_ip_ops for normalised vectors, or change the search to `<=>`.",
+      "Fix the queries: pgvector uses an index only when ORDER BY is a distance operator (not an expression) in ascending order, with LIMIT. Write `ORDER BY embedding <=> $1 LIMIT 10` and select `1 - (embedding <=> $1) AS similarity`. For inner product, `(embedding <#> $1) * -1` gives the score.",
+      "Verify: EXPLAIN should show an index scan on the HNSW index for both queries. Compare the new top 10 with exact search on a sample of real queries to measure recall@10, and remember that averaged lesson vectors blur long lessons, so chunk-level search may answer better."
+    ]
+  },
+  {
     "id": "ci-review-deploy-workflow",
     "category": "Cloud & DevOps",
     "title": "Review a risky deployment workflow",
