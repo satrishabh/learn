@@ -3167,8 +3167,8 @@
       "options": [
         "Customers correct a drawing faster than they describe a process",
         "Customers are not allowed to see their own workflow",
-        "A drawing replaces the need to interview operators",
-        "The map becomes the contract for the project"
+        "It means you no longer need to interview the operators who do the work",
+        "The map becomes the signed contract that fixes the project's scope"
       ],
       "answer": 0,
       "explain": "A draft map gives people something concrete to fix, which surfaces hidden steps quickly."
@@ -3187,8 +3187,8 @@
     {
       "question": "Which situation should stop you starting a proof of value?",
       "options": [
-        "The operators use spreadsheets nobody mentioned",
-        "The customer requires a sandbox for data access",
+        "The operators use spreadsheets nobody mentioned in the first meeting",
+        "The customer requires a sandbox environment for all data access",
         "The first request turns out not to be the real problem",
         "There is no named sponsor, agreed access or written success measure"
       ],
@@ -3201,9 +3201,9 @@
       "question": "Why build the thinnest end-to-end path before perfecting any one step?",
       "options": [
         "End-to-end code is always ready for production use",
-        "Customers only pay for pipelines that are complete",
+        "Customers only pay for pipelines that are complete from day one",
         "A rough path that reaches a user teaches more than a perfect step",
-        "It removes the need for an evaluation harness later"
+        "It removes the need for an evaluation harness later in the project"
       ],
       "answer": 2,
       "explain": "Once input connects to output, you can improve the step that fails most often."
@@ -3223,9 +3223,9 @@
       "question": "Why does the lesson say never to skip the rollback path when hardening?",
       "options": [
         "It is often the reason a customer agrees to try the next change",
-        "It replaces the need for tests",
-        "It lets you store sensitive fields in logs",
-        "It means uncertain cases no longer need a person"
+        "It replaces the need for tests once the change is live",
+        "It lets you store sensitive fields in logs while the change beds in",
+        "It means uncertain cases no longer need a person to review them"
       ],
       "answer": 0,
       "explain": "Being able to return to the old process within minutes makes trying something new low-risk for the customer."
@@ -3246,10 +3246,10 @@
     {
       "question": "Why write down integration contracts, including units, time zones and what \"empty\" means?",
       "options": [
-        "Security reviews only accept integrations that have written contracts",
-        "Most integration failures are disagreements on these details, easy to test once written",
+        "Security reviews only accept integrations that come with a written contract per field",
+        "Most integration bugs are disagreements on these details, testable once written",
         "It lets you keep the credentials alongside the field list for reference",
-        "Once written down, the integration no longer needs testing"
+        "Once written down, the integration no longer needs testing against real data"
       ],
       "answer": 1,
       "explain": "Ambiguous field details cause most integration bugs; a written contract makes them testable."
@@ -3326,7 +3326,7 @@
     {
       "question": "After go-live, where should each customization end up?",
       "options": [
-        "Kept as custom code that the FDE maintains indefinitely",
+        "Kept as custom code that the FDE maintains indefinitely for the customer",
         "Removed, made owned configuration, or turned into a product request",
         "Merged straight into the core product with no review",
         "Left undocumented until something in production breaks"
@@ -3339,8 +3339,8 @@
     {
       "question": "Why should the baseline be recorded over a representative period?",
       "options": [
-        "Customers only accept baselines from the busiest month",
-        "A baseline from an unusually quiet month will overstate your results",
+        "Customers only accept baselines taken from their busiest month of the year",
+        "An unusual period makes any later change look bigger or smaller than it is",
         "The baseline is used to set the project price",
         "Seasonality makes baselines unnecessary"
       ],
@@ -3549,8 +3549,8 @@
     {
       "question": "In a sorted array, `a[lo] + a[hi]` is less than the target. Which move is safe, and why?",
       "options": [
-        "Move hi left, because a[hi] is the value that is too large",
-        "Move both pointers inward, so no pair is checked twice",
+        "Move hi left, because a[hi] must be the value that makes the sum wrong",
+        "Move both pointers inward, so that no pair is ever checked twice",
         "Restart from the middle of the array with a binary search",
         "Move lo right, since even a[hi], a[lo]'s largest partner, is too small"
       ],
@@ -3561,9 +3561,9 @@
       "question": "A sliding window has a `while` loop inside a `for` loop. Why is it still O(n)?",
       "options": [
         "Each of right and left moves at most n times in total",
-        "The while loop runs at most once per step",
-        "Python optimises nested loops",
-        "It is actually O(n²)"
+        "The while loop runs at most once per step of the for loop",
+        "Python optimises nested loops into a single pass",
+        "It is actually O(n²), since the loops are nested"
       ],
       "answer": 0,
       "explain": "Each index enters the window once and leaves it at most once, so the total work is bounded by n."
@@ -3571,10 +3571,10 @@
     {
       "question": "Why can the shortest-subarray window give a wrong answer when the array has negative numbers?",
       "options": [
-        "Negative numbers can't be added to a running window sum",
+        "Negative numbers can't be added to a running window sum without overflow",
         "Shrinking the window can raise its sum, so the rule is no longer monotonic",
-        "The window's length can become negative and wrap around",
-        "The array must be sorted first, which breaks the indices"
+        "The window's length can become negative and wrap around to the end",
+        "The array must be sorted first, which breaks the original indices"
       ],
       "answer": 1,
       "explain": "For [3, -2, 5] and target 5, the window stops shrinking early and misses [5]. Use prefix sums with a hash map instead."
@@ -3595,10 +3595,10 @@
     {
       "question": "Why is plain BFS wrong for shortest paths when edges have different weights?",
       "options": [
-        "BFS can't handle cycles, so it never ends on weighted graphs",
-        "BFS needs recursion, which overflows on large graphs",
-        "A path with fewer edges may cost more; use Dijkstra's algorithm with a heap",
-        "BFS only works on trees, not on general graphs"
+        "BFS can't handle cycles, so it never terminates on a weighted graph",
+        "BFS needs recursion, which overflows the stack on large graphs",
+        "A path with fewer edges may cost more; use Dijkstra with a heap",
+        "BFS only works on trees, so it fails as soon as a node has two parents"
       ],
       "answer": 2,
       "explain": "BFS minimises the number of edges, not the total weight."
@@ -3606,7 +3606,7 @@
     {
       "question": "In Kahn's algorithm, how do you know the dependencies contain a cycle?",
       "options": [
-        "The queue never empties",
+        "The queue never empties, so the loop runs forever",
         "A task's in-degree becomes negative",
         "The recursion limit is reached",
         "Fewer tasks end up in the order than exist"
@@ -3641,8 +3641,8 @@
     {
       "question": "What must be true before you can binary search on the answer, such as a ship's capacity?",
       "options": [
-        "The input array must be sorted before the search starts",
-        "The answer must be a power of two, so halving is exact",
+        "The input array must be sorted by weight before the search on capacity starts",
+        "The answer must be a power of two, so halving lands on it exactly",
         "Feasibility must be monotonic: if a value works, every larger one does too",
         "The feasibility check must run in O(1) per probe"
       ],
@@ -3665,7 +3665,7 @@
     {
       "question": "With coins [1, 3, 4] and amount 6, why is greedy wrong?",
       "options": [
-        "Greedy can't make 6 at all with these coins",
+        "Greedy can't make 6 at all with coins 1, 3 and 4, so it fails",
         "Greedy uses more than six coins to reach 6",
         "Greedy uses 4 + 1 + 1 (three coins), but 3 + 3 uses two",
         "Greedy is right here: 3 + 3 is what it picks"
