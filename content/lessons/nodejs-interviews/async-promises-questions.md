@@ -158,6 +158,41 @@ The timers are far enough apart that the order is stable. The timed-out sleep re
 `cause` is the signal's `TimeoutError`. Remove the `unhandledRejection` listener and run it again: the process
 prints the error and exits with a non-zero code.
 
+## Interview questions
+
+These answers were run on Node.js 24.22.3.
+
+**Q: A `throw` inside `new Promise(...)` becomes a rejection. Does a `throw` inside a `setTimeout` in the executor?**
+No. The executor runs synchronously, so a `throw` there is caught and rejects the promise (`caught: thrown in
+executor`). A timer callback runs later, outside the executor, so its `throw` is an uncaught exception: the process
+printed `Error: thrown in a timer callback` and exited with code 1, and neither `.catch` nor the 50 ms timer ran.
+Call `reject(err)` inside callbacks, or use promise-based APIs.
+
+**Q: What's the difference between `.then(onOk, onFail)` and `.then(onOk).catch(onFail)`?**
+The second argument to `.then` handles only a rejection of the **original** promise, not an error thrown by
+`onOk`. When `onOk` threw, the second argument didn't run, and a following `.catch` caught `thrown in success
+handler`. Prefer `.then(...).catch(...)`, or `try`/`catch` around `await`.
+
+**Q: What do `Promise.all([])`, `Promise.any([])` and `Promise.race([])` do?**
+`Promise.all([])` and `allSettled([])` fulfil at once with `[]`. `Promise.any([])` rejects immediately with
+`AggregateError: All promises were rejected` and an empty `errors` array. `Promise.race([])` never settles: raced
+against a 20 ms timer, the timer won. Guard against empty input when the list comes from user data.
+
+**Q: What does a value returned from `.finally` do?**
+Nothing: `Promise.resolve(1).finally(() => 2)` still fulfils with `1`. `finally` is for cleanup and passes the
+original result through. A `throw` (or a rejected promise) from it does replace the result: the chain rejected with
+`from finally`.
+
+**Q: How do you resolve a promise from outside its executor?**
+`Promise.withResolvers()` (ES2024) returns `{ promise, resolve, reject }`, so a timer or an event handler elsewhere
+can settle it; the test awaited `resolved from outside`. It replaces the old pattern of copying `resolve` into an
+outer variable inside `new Promise`.
+
+**Q: What does `await { then(ok) { ok(42); } }` give?**
+`42`. `await` and `Promise.resolve` treat any object with a callable `then` as a promise (a **thenable**) and call
+that method. That's how promise libraries interoperate, and why returning an object with a `then` method from an
+`async` function can behave unexpectedly.
+
 ## Practise it
 
 **Practice:** Write `withTimeout(fn, ms)` that calls `fn(signal)` and rejects if it takes longer than `ms`, using
