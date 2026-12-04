@@ -106,6 +106,38 @@ Create one when callers need to handle it differently from existing types, or wh
 order id, a retry-after time). Extend `RuntimeException` or `Exception`, offer a constructor that takes a cause,
 and give it a name that describes the problem (`InsufficientFundsException`), not the layer.
 
+## Interview questions
+
+**Q: Can an overriding method declare more checked exceptions than the method it overrides?**
+No. It may declare the same checked exceptions, narrower ones (`FileNotFoundException` for `IOException`) or none,
+and any unchecked ones. `void read() throws Exception` overriding `void read() throws IOException` doesn't compile:
+callers holding the parent type would face an exception they were never told about.
+
+**Q: Why does `paths.stream().map(Files::readString)` not compile?**
+`Function.apply` declares no checked exceptions, and `Files.readString` throws `IOException`; javac reports
+"incompatible thrown types IOException in functional expression". Catch it inside the lambda and rethrow it as
+`UncheckedIOException`, keeping the cause, or use a plain loop when the caller should handle `IOException` itself.
+
+**Q: What does a `NullPointerException` message tell you in Java 21?**
+Exactly which value was null, for example `Cannot invoke "Customer.name()" because the return value of
+"Order.customer()" is null`. These helpful messages (JEP 358) arrived in Java 14 and have been on by default since
+Java 15, so a chained call no longer hides which link was null.
+
+**Q: A task submitted to an `ExecutorService` throws. Where does the exception go?**
+With `submit`, it is stored in the `Future`, and `get()` throws an `ExecutionException` whose cause is the original;
+if nobody calls `get()`, it is never seen. With `execute`, it reaches the thread's uncaught-exception handler. So
+always call `get()`, or handle errors inside the task.
+
+**Q: A static initializer throws. What happens the first and the second time the class is used?**
+The first use gets `ExceptionInInitializerError`, wrapping the original exception. The class is then marked
+unusable, so every later use gets `NoClassDefFoundError`, which no longer shows the original cause. The first
+error in the log is the one to read.
+
+**Q: Are exceptions expensive?**
+Mostly because of `fillInStackTrace`, which walks the stack when the exception is created; throwing and catching
+costs less. Don't use exceptions for normal control flow. A hot-path exception without a stack trace can call the
+protected constructor `super(message, null, false, false)`, but you lose the stack trace when you need it most.
+
 ## Practise it
 
 **Practice:** A method reads a file, parses each line as an order, and saves the orders to a database. List every
