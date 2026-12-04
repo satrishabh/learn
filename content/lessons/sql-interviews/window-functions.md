@@ -135,6 +135,41 @@ In department 10, the tied employees share rank 2. `RANK` then skips to 4; `DENS
 one. Every row of the last query keeps its own salary and also sees its department's total, which `GROUP BY`
 alone cannot give you.
 
+## Interview questions
+
+These answers were run on PostgreSQL 19.0 through PGlite 0.6.1, using the worked example's `employees` table.
+
+**Q: How does `NTILE(4)` split 10 rows?**
+Into buckets of 3, 3, 2 and 2 rows. When the rows don't divide evenly, the first buckets get one extra row each.
+Say this when a question asks for quartiles, because `NTILE` buckets are equal in **row count**, not in value: two
+equal values can land in different buckets.
+
+**Q: How do you return one page of results and the total count in one query?**
+Add `COUNT(*) OVER ()`. The empty window is the whole result after `WHERE`, so department 10 returned 2 rows with
+`LIMIT 2`, each carrying `total` 4. Window functions run before `LIMIT`, so the count isn't cut down by the page.
+On a large table it still counts every matching row, so it costs as much as a separate `COUNT(*)`.
+
+**Q: How do you show each group's share of the grand total after `GROUP BY`?**
+Nest the aggregate in a window: `SUM(salary) / SUM(SUM(salary)) OVER ()`. The inner `SUM` is the group total, and
+the window adds up those totals. Department 10 came to 55.2% and department 20 to 44.8% (of 5,800). Multiply by
+`100.0`, not `100`, or integer division rounds every share down to 0.
+
+**Q: What's the difference between `PERCENT_RANK` and `CUME_DIST`?**
+For department 10 ordered by salary, `PERCENT_RANK` gave 0, 0.333, 0.333 and 1: `(rank - 1) / (rows - 1)`, so the
+first row is always 0. `CUME_DIST` gave 0.25, 0.75, 0.75 and 1: the share of rows at or below this value,
+including ties, so the last row is always 1. Use `CUME_DIST` for "what fraction earns at most this much".
+
+**Q: Can you count distinct values over a window?**
+Not in PostgreSQL: `COUNT(DISTINCT salary) OVER (...)` failed with `DISTINCT is not implemented for window
+functions`. One workaround: the highest `DENSE_RANK` in a partition is its number of distinct values, which gave 3
+for department 10 and 2 for department 20 (null values would count as one more). Otherwise, count in a grouped
+subquery and join it back.
+
+**Q: Why did `LAST_VALUE(salary) OVER (PARTITION BY department_id ORDER BY salary DESC)` return each row's own salary?**
+Because with an `ORDER BY`, the default frame ends at the current row (and its ties), so the "last" row is the
+current one: it returned 900, 800, 800, 700. Adding `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING`
+gave 700 on every row. Frames are step 6; the simpler fix is `FIRST_VALUE` with the opposite sort order.
+
 ## Practise it
 **Practice:** Return the highest-paid employee in each department. Decide how you want ties handled before choosing the function.
 
