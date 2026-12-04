@@ -90,6 +90,42 @@ plain test.
 - **Start-up time:** 3.15 adds explicit lazy imports (PEP 810): `lazy import json` binds the name but loads the
   module on first use.
 
+## Checked follow-up questions
+
+These answers were run on CPython 3.15.2 with `unittest.mock` and `typing`.
+
+**Q: A test calls `fake.assert_called_once_wiht("EUR")` (a typo). Does it pass silently?**
+No. A `Mock` creates any attribute you ask for, so this used to be a silent no-op. Now names that start with
+`assert`, or with the misspellings `assret`, `asert`, `aseert` and `assrt`, raise `AttributeError: 'assert_called_once_wiht' is not a valid assertion.
+Use a spec for the mock if ... is meant to be an attribute`.
+
+**Q: Why use `create_autospec` (or `autospec=True`) instead of a plain `Mock`?**
+A plain `Mock` accepts any call: `plain("EUR", "extra", 1, 2)` succeeded. An autospecced mock checks the real
+signature, so calling a one-argument function's mock with two arguments raised `TypeError: too many positional
+arguments`. Tests then break when the real API changes, instead of passing against a call it would reject.
+
+**Q: Why does `mock.patch("datetime.datetime.now")` fail?**
+`TypeError: cannot set 'now' attribute of immutable type 'datetime.datetime'`: built-in types implemented in C can't
+have attributes replaced. Patch the name your module uses (`mymodule.datetime`), or better, pass a clock function
+into the code so tests can supply a fixed one.
+
+**Q: Does a `TypedDict` check its values at run time?**
+No. `m: Movie = {"title": "x", "year": "not an int"}` is a plain `dict`, and `isinstance(m, Movie)` raises
+`TypeError: TypedDict does not support instance and class checks`. Only a type checker catches the wrong `year`.
+Validate untrusted JSON with a library such as pydantic, or by hand.
+
+**Q: A function's annotations name a class that doesn't exist. When do you find out?**
+On 3.14 and later, not at definition time: `def load(path: NotDefinedYet) -> Config` defined and ran normally.
+Annotations are evaluated lazily, so the `NameError` appears only when something reads `load.__annotations__`.
+`annotationlib.get_annotations(load, format=Format.STRING)` returns them as strings without evaluating them:
+`{'path': 'NotDefinedYet', 'return': 'Config'}`.
+
+**Q: When do you need `MagicMock` rather than `Mock`?**
+When the code under test uses special methods. `len(Mock())` raises `TypeError: object of type 'Mock' has no len()`.
+A `MagicMock` preconfigures them: `len` is `0`, iteration gives `[]`, it's truthy, and `mm["k"]` returns a mock. Set
+one explicitly, for example `mm.__len__.return_value = 3`, when the value matters. `mock.patch` creates a
+`MagicMock` by default.
+
 ## How to run the mock
 
 - Set a timer and answer **aloud**. If you can, record yourself, or ask a friend to read the questions and use
