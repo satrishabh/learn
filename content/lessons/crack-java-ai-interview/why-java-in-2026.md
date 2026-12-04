@@ -1,5 +1,5 @@
 **Baseline:** statuses as of 3 December 2026: JDK 25 (the current long-term-support release), JDK 27 (the
-current feature release, GA 15 September 2026) and JDK 28 (in development, GA planned for 9 March 2027). The worked
+current feature release, GA 15 September 2026) and JDK 28 (in Rampdown Phase One since 3 December 2026, so its features are fixed; GA planned for 9 March 2027). The worked
 example runs on Java 21. **Prerequisites:** the Java Interviews track, step 9 (concurrency), and the Java Versions
 Interviews track.
 
@@ -19,7 +19,7 @@ Interviewers notice when a candidate calls a preview feature "final". Check each
 | Compact object headers | 450 (24), 519 (25), 534 (27) | Experimental in 24, a product option in 25, the default in 27. Headers shrink from 96 to 64 bits on 64-bit platforms |
 | Garbage collectors | 439 (21), 474 (23), 490 (24), 523 (27) | ZGC is generational only. JEP 523 makes G1 the default in all environments |
 | Panama | 454 (22), 537 (27), 548 | The Foreign Function & Memory API is final. The Vector API is in its twelfth incubator in JDK 27, the thirteenth is integrated for 28, and it stays incubating until Valhalla features reach preview |
-| Valhalla | 401 | Value Objects (Preview) is targeted to JDK 28. Not in any GA release yet, and preview means opt-in, not production |
+| Valhalla | 401 | Value Objects (Preview) is integrated for JDK 28. Not in any GA release yet, and preview means opt-in, not production |
 | Babylon | "Code Reflection (Incubator)", a JEP draft | Submitted, not targeted to any release. It would let libraries model Java code, for example to run it on GPUs |
 
 **GraalVM Native Image** is outside the JDK. GraalVM publishes its own feature releases (on a Java 25 baseline in
@@ -97,7 +97,7 @@ data libraries, and the team's skills. Choose on team, ecosystem and operations,
 
 **Q: Why is the Vector API still incubating after so many releases?**
 Its JEP says it will incubate until the Valhalla features it needs are available in preview, then move to preview.
-Value objects are only now targeted to JDK 28 as a preview.
+Value objects are only now integrated for JDK 28, as a preview.
 
 ## Final-round questions
 
