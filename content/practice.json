@@ -3341,6 +3341,38 @@
     ]
   },
   {
+    "id": "azure-policy-public-storage",
+    "category": "Cloud & DevOps",
+    "title": "Block public storage accounts across 40 subscriptions",
+    "difficulty": "Advanced",
+    "minutes": 20,
+    "topic": "azure",
+    "prompt": "A security review found storage accounts reachable from the internet, some with anonymous blob access. The 40 subscriptions sit under one management group. Use Azure Policy so that no new storage account is public, existing ones get fixed, and no team's working setup breaks overnight. Describe the rollout.",
+    "constraints": [
+      "Two teams serve public website assets from storage and need time to move behind a CDN or private endpoint.",
+      "You can't log in to each subscription and fix accounts by hand.",
+      "Security wants a compliance report before anything is blocked."
+    ],
+    "hints": [
+      "Is there a built-in definition, and which effects does it allow?",
+      "What does `deny` do to storage accounts that already exist? What fixes them?"
+    ],
+    "criteria": [
+      "I used built-in definitions, grouped in an initiative, and assigned it at the management group.",
+      "I started with Audit (or DoNotEnforce) and read the compliance report before switching to Deny.",
+      "I explained that Deny blocks new or updated requests only, and used a remediation task to fix existing accounts.",
+      "I gave the Modify assignment a managed identity with a role that can change storage accounts.",
+      "I handled the two exceptions with time-limited exemptions, not by weakening the rule."
+    ],
+    "outline": [
+      "Built-ins: \"Storage accounts should disable public network access\" (effects Audit, Deny or Disabled; default Audit), \"Configure storage accounts to disable public network access\" (Modify), and \"Storage account public access should be disallowed\" for anonymous blob access. Put them in one initiative.",
+      "Assign the initiative at the management group, so every current and future subscription inherits it. Start in audit: the compliance report lists every public account and its owner.",
+      "Fix what exists: Deny never changes existing resources. A remediation task on the Modify assignment sets `publicNetworkAccess` to `Disabled` on non-compliant accounts. The assignment needs a managed identity, and the built-in Modify definition names Storage Account Contributor as its role.",
+      "Give the two website teams exemptions on their accounts with an expiry date and a ticket, so the rule stays strict for everyone else.",
+      "Then switch the audit definition to Deny, so a new public account fails at creation. Check compliance weekly, and treat expired exemptions as findings."
+    ]
+  },
+  {
     "id": "gcp-bigquery-cost",
     "category": "Cloud & DevOps",
     "title": "Cut a BigQuery bill",
