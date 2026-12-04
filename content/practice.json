@@ -2811,6 +2811,38 @@
     ]
   },
   {
+    "id": "nest-guard-order-review",
+    "category": "Coding",
+    "title": "Review guards that let learners into admin routes",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "typescript-nestjs",
+    "prompt": "A NestJS API registers `RolesGuard` globally as `APP_GUARD`. Each controller adds `@UseGuards(JwtAuthGuard)`. RolesGuard reads `reflector.get(Roles, context.getHandler())`, returns true when it finds no roles, and otherwise checks `request.user.roles`. Two bugs reached production: on `AdminReportsController`, which has `@Roles(['admin'])` on the class, learners can download admin reports. On `AdminUsersController`, which has `@Roles(['admin'])` on each method, every request now fails with 500, including admins'. Explain both, fix the guard setup, and write the tests that would have caught it.",
+    "constraints": [
+      "NestJS 12 with TypeScript; JwtAuthGuard verifies the token and sets request.user.",
+      "Every route must require a valid token unless it is explicitly marked public, such as /health.",
+      "Expected responses: no token 401, wrong role 403, right role 200."
+    ],
+    "hints": [
+      "Where is the metadata when @Roles is on the class, and where does reflector.get look?",
+      "Global guards and controller guards both run before the handler. Which run first, and what is request.user at that point?"
+    ],
+    "criteria": [
+      "I explained that reflector.get(Roles, getHandler()) misses class-level metadata, and that returning true when it finds nothing opened the route.",
+      "I explained that the global RolesGuard runs before the controller's JwtAuthGuard, so request.user is undefined and the property read throws a 500.",
+      "I read the roles with getAllAndOverride(Roles, [handler, class]).",
+      "I registered both guards globally, authentication first, and marked public routes with a @Public() decorator.",
+      "I made the roles guard throw 403 when the user or role is missing, and tested 401, 403 and 200 for each protected controller."
+    ],
+    "outline": [
+      "Reproduced with NestJS 12.6.3, TypeScript 6.0.3 and Node.js 24.22.3, using a stub token guard. With @Roles on the class, the guard found nothing on the handler and allowed the request: no token 401 (from JwtAuthGuard), learner 200, admin 200.",
+      "With @Roles on the handler, the global guard ran before the controller-level JwtAuthGuard, `request.user` was still undefined, and reading `.roles` threw: 500 for no token, learner and admin alike.",
+      "Fix: provide both guards as APP_GUARD, `{ provide: APP_GUARD, useClass: JwtAuthGuard }` and then `{ provide: APP_GUARD, useClass: RolesGuard }`; they run in that order. JwtAuthGuard skips routes where `getAllAndOverride(Public, [handler, class])` is true. RolesGuard reads `getAllAndOverride(Roles, [handler, class])` and throws ForbiddenException if the user is missing or has none of the roles.",
+      "After the fix, both controllers returned no token 401, learner 403 and admin 200, and the @Public() /health route returned 200 without a token.",
+      "Tests: an end-to-end test (supertest against the real module) for each protected controller with no token, a wrong role and the right role, plus a test that lists every route and fails if one is neither public nor guarded. Failing closed (403) when metadata or the user is missing makes the next mistake safe."
+    ]
+  },
+  {
     "id": "ms-slow-dependency",
     "category": "System design",
     "title": "Stop one slow service taking down the rest",
