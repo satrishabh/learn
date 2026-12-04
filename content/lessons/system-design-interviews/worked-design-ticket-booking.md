@@ -161,6 +161,45 @@ row with stock if it becomes a bottleneck.
 the seat map to protect the primary. With more time I'd look at fraud, at multi-region failover, and at
 measuring how long fans wait."
 
+## Interview questions
+
+The SQL below was run step by step on PostgreSQL 19.0 through PGlite 0.6.1, which has a single connection, so it
+checks each statement's logic, not two transactions racing; for the race, rely on the Read Committed rules
+described in step 6. The arithmetic was redone in Python 3.15.2.
+
+**Q: Do the estimates in step 2 hold up?**
+Yes: 10,000,000 views / 86,400 s is 115.7 per second; 2,000 admissions a minute is 33.3 per second, giving 333
+seat-map loads and 67 holds per second; 33.3 × 300 s is 10,000 fans in the flow; 20,000 orders at 16.7 a second
+take 20 minutes; and 1,000,000 fans polling every 15 s is 66,667 requests a second. Redoing your own numbers
+aloud before you rely on them is part of the answer.
+
+**Q: Fan A holds seats 1 and 2. Fan B asks for seats 2 and 3. What happens?**
+B's conditional `UPDATE` reported 1 row updated (seat 3) for 2 seats requested. The service compares the count with
+the request, rolls the transaction back, and returns 409 with seat 2 as unavailable, so B never holds a partial
+set. Checking the row count is the whole mechanism; ignoring it is the bug.
+
+**Q: A's hold expires before any cleanup job runs. Can fan C take those seats?**
+Yes. After A's `hold_expires_at` passed, C's hold on seats 1 and 2 updated both rows, because the `WHERE` clause
+treats an expired `HELD` seat as available. The background job only tidies the seat map; correctness doesn't
+depend on it running on time.
+
+**Q: A's payment webhook arrives after C took the seats. What does the confirm step do?**
+`UPDATE seats SET status = 'SOLD' ... WHERE hold_id = 'A' AND status = 'HELD'` updated 0 rows, because the seats
+now carry C's hold id; C's confirmation updated 2 and the seats became `SOLD` with C's order. Zero rows for A
+means A paid for seats they no longer hold, so the service refunds A automatically. That's why the hold should
+outlive the payment session.
+
+**Q: How does the general-admission counter stop overselling?**
+The condition is inside the update: `available = available - $n WHERE id = $1 AND available >= $n`. With 3 tickets
+left, a request for 2 succeeded and left 1, a second request for 2 updated 0 rows, and a request for 1 left 0.
+Reading the count first and writing it back later is the race that oversells; one conditional statement avoids it.
+
+**Q: Is a bitmap really much smaller than JSON for a 50,000-seat map?**
+Measured with half the seats free at random: compact JSON with an id and a flag per seat was 1,311,976 bytes (26
+bytes a seat, close to the lesson's 30), or 134,777 gzipped. The bitmap was 6,250 bytes, and 6,273 gzipped,
+because random bits don't compress. Even after gzip, the bitmap is about 21 times smaller, which matters when
+thousands of fans reload the map every few seconds.
+
 ## Practise it
 
 **Practice:** Run this design aloud in 45 minutes using the plan above, but for a restaurant table booking
