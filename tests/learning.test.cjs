@@ -243,6 +243,22 @@ test("the site's practice exercises are complete and point at real topics", () =
       assert.ok(exercises.filter((q) => q.topic === topic).length >= 3, `${topic} has at least three exercises`);
 });
 
+test("quick-check answers are not guessable from their position", () => {
+  const checks = require("../content/quick-checks.json");
+  const positions = [0, 0, 0, 0];
+  let total = 0;
+  for (const [lesson, questions] of Object.entries(checks))
+    for (const q of questions) {
+      const options = q.options.map((o) => o.trim().toLowerCase());
+      assert.equal(new Set(options).size, options.length, `${lesson}: repeated option in "${q.question}"`);
+      assert.ok(q.explain && q.explain.trim().length > 0, `${lesson}: "${q.question}" explains its answer`);
+      positions[q.answer]++;
+      total++;
+    }
+  for (const [i, count] of positions.entries())
+    assert.ok(count / total > 0.18 && count / total < 0.32, `option ${i + 1} is the right answer ${count} of ${total} times`);
+});
+
 const { snippetParts } = require("../.cache/learning-tests/search.js");
 
 test("search snippets split into plain and matched text without HTML", () => {
