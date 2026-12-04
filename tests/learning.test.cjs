@@ -252,6 +252,9 @@ test("quick-check answers are not guessable from their position", () => {
       const options = q.options.map((o) => o.trim().toLowerCase());
       assert.equal(new Set(options).size, options.length, `${lesson}: repeated option in "${q.question}"`);
       assert.ok(q.explain && q.explain.trim().length > 0, `${lesson}: "${q.question}" explains its answer`);
+      const longestWrong = Math.max(...q.options.filter((_, i) => i !== q.answer).map((o) => o.length));
+      assert.ok(q.options[q.answer].length < 1.4 * longestWrong,
+        `${lesson}: the right answer to "${q.question}" stands out by length; make the wrong options as specific`);
       positions[q.answer]++;
       total++;
     }

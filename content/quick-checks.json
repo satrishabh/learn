@@ -250,10 +250,10 @@
     {
       "question": "What does `pipeline(\"sentiment-analysis\")` give you?",
       "options": [
-        "A dataset of reviews",
+        "A labelled dataset of reviews to fine-tune on",
         "A ready-to-use classifier from a pretrained model",
-        "A training loop",
-        "A tokenizer only"
+        "A training loop for your own sentiment model",
+        "A tokenizer only, with no model attached"
       ],
       "answer": 1,
       "explain": "pipeline() loads a pretrained model and its tokenizer for the task, then handles tokenising, running the model and turning outputs into labels and scores. Name the model explicitly in real code, because the task's default can change."
@@ -450,9 +450,9 @@
       "question": "A RAG answer is wrong, and the right chunk was not in the top k. What should you fix first?",
       "options": [
         "Retrieval: chunking, the embedding model or keyword search",
-        "The prompt's instructions to the model",
-        "The temperature used for generation",
-        "The maximum number of output tokens"
+        "The prompt's instructions, so the model looks harder",
+        "The temperature used for generation, set closer to 0",
+        "The maximum number of output tokens for the answer"
       ],
       "answer": 0,
       "explain": "The model never saw the evidence, so this is a retrieval miss, not a generation problem."
@@ -473,9 +473,9 @@
     {
       "question": "What do agents let an LLM do?",
       "options": [
-        "Train itself",
-        "Run without prompts",
-        "Avoid evaluation",
+        "Train itself on its own outputs between runs",
+        "Run without any prompts once it is deployed",
+        "Skip evaluation, because the loop corrects itself",
         "Call tools such as APIs, SQL or search in a loop"
       ],
       "answer": 3,
@@ -578,9 +578,9 @@
     {
       "question": "Why did the worked example's gate fail prompt-v2?",
       "options": [
-        "It cost more per request than prompt-v1",
-        "It took longer to generate its answers",
-        "It used a different model from prompt-v1",
+        "Its estimated cost per 1,000 requests was over budget",
+        "It took longer than prompt-v1 to generate its answers",
+        "It switched to a different model from prompt-v1",
         "It dropped a citation and answered a question it should refuse"
       ],
       "answer": 3,
@@ -1741,10 +1741,10 @@
     {
       "question": "95% of users never churn. Why is a model with 95% accuracy not necessarily useful?",
       "options": [
-        "Accuracy cannot be computed on imbalanced data",
+        "Accuracy can't be computed at all on imbalanced data",
         "95% accuracy always means the model is overfitting",
-        "Always predicting \"no churn\" already scores 95% while catching no churners",
-        "Accuracy only applies to regression problems"
+        "Always predicting \"no churn\" scores 95% and catches no churners",
+        "Accuracy only applies to regression problems, not classes"
       ],
       "answer": 2,
       "explain": "On imbalanced data a trivial majority-class model gets high accuracy, so you must measure the minority class with precision and recall."
@@ -1777,9 +1777,9 @@
       "question": "You fit a `StandardScaler` on the whole dataset and then cross-validate. Why is that a problem?",
       "options": [
         "Scaling the whole dataset at once makes cross-validation crash",
-        "The scaler removes the categorical columns before training",
-        "The scaler's statistics include the validation rows, so scores look better than production will be",
-        "Cross-validation needs the data unscaled to choose its folds"
+        "The scaler drops the categorical columns before training starts",
+        "Its statistics include the validation rows, so scores look better than production",
+        "Cross-validation needs unscaled data to choose its folds"
       ],
       "answer": 2,
       "explain": "This is data leakage: information from the evaluation rows reaches training through the scaler's mean and spread."
@@ -1973,10 +1973,10 @@
     {
       "question": "Besides handling long context better, why did transformers replace RNNs on GPUs?",
       "options": [
-        "Transformers need far fewer parameters than any RNN",
-        "RNNs cannot be trained with backpropagation",
-        "An RNN needs step t-1 before step t, while attention computes all positions in parallel",
-        "Transformers use convolutions instead of a hidden state"
+        "Transformers always need far fewer parameters than an equal RNN",
+        "RNNs can't be trained with backpropagation, so they learn slowly",
+        "An RNN needs step t-1 before step t; attention computes all positions at once",
+        "Transformers replace the hidden state with convolutions over time"
       ],
       "answer": 2,
       "explain": "RNN steps are sequential, which wastes a GPU; attention lets every position look at every other directly and in parallel."
@@ -2347,10 +2347,10 @@
     {
       "question": "Why are `groupBy`, `join` and `orderBy` usually the expensive parts of a Spark job?",
       "options": [
-        "They can only run on the driver, not the executors",
+        "They can only run on the driver, never on the executors",
         "They force Spark to read every column of the source files",
-        "They are wide: rows with the same key must meet, so data is shuffled across the network",
-        "They cannot be optimized because they are actions"
+        "They're wide: rows with the same key must meet, so data is shuffled",
+        "They can't be optimized, because they are actions"
       ],
       "answer": 2,
       "explain": "Wide transformations trigger a shuffle, which moves data between machines; that is why you filter early."
@@ -2441,10 +2441,10 @@
     {
       "question": "Auto Loader runs in the default schema evolution mode and a new column appears in the JSON files. What happens?",
       "options": [
-        "The new column is silently dropped for ever",
+        "The new column is silently dropped for every later file",
         "The stream deletes the files that contain the new column",
-        "The stream fails with `UnknownFieldException`, and a restart continues with the new column",
-        "Auto Loader rewrites every earlier file with the new column"
+        "The stream fails with `UnknownFieldException`; a restart picks up the new column",
+        "Auto Loader rewrites every earlier file to add the new column"
       ],
       "answer": 2,
       "explain": "With `addNewColumns`, Auto Loader updates the stored schema and stops on purpose; the retry picks up the new schema."
@@ -2452,9 +2452,9 @@
     {
       "question": "Why is writing inside `foreachBatch` not exactly-once by default?",
       "options": [
-        "`foreachBatch` skips the checkpoint entirely",
-        "`foreachBatch` can only write to files, not tables",
-        "Each micro-batch is processed on the driver only",
+        "`foreachBatch` skips the checkpoint, so progress isn't saved",
+        "`foreachBatch` can only write to files, never to tables",
+        "Each micro-batch runs on the driver only, outside Spark",
         "A replayed micro-batch runs the function again, so the write must be idempotent"
       ],
       "answer": 3,
@@ -2568,9 +2568,9 @@
     {
       "question": "Which option lets you check files for errors without loading them, when the COPY has no transformation?",
       "options": [
-        "`ON_ERROR = CONTINUE`",
-        "`FORCE = TRUE`",
-        "`ON_ERROR = SKIP_FILE`",
+        "`ON_ERROR = CONTINUE` with `PURGE = FALSE`",
+        "`FORCE = TRUE` with `ON_ERROR = ABORT_STATEMENT`",
+        "`ON_ERROR = SKIP_FILE` with `PURGE = FALSE`",
         "`VALIDATION_MODE = RETURN_ERRORS`"
       ],
       "answer": 3,
@@ -2662,9 +2662,9 @@
     {
       "question": "Why use `IS_ROLE_IN_SESSION('PII_READER')` rather than `CURRENT_ROLE() = 'PII_READER'` in a masking policy?",
       "options": [
-        "It runs without a warehouse, so it costs nothing",
-        "It masks data permanently in storage",
-        "It works only for the `ACCOUNTADMIN` role",
+        "It runs without a warehouse, so evaluating it costs nothing",
+        "It masks the data permanently in storage, not just in results",
+        "It works only for users whose role is `ACCOUNTADMIN`",
         "It also matches roles that inherit `PII_READER` through the hierarchy"
       ],
       "answer": 3,
@@ -2687,9 +2687,9 @@
       "question": "A query's profile shows a large amount of bytes spilled to remote storage. What does it suggest?",
       "options": [
         "The warehouse ran out of memory, so try a larger size or less data per step",
-        "The table needs a masking policy",
-        "The result cache was used",
-        "Too many users are querying at the same time"
+        "The table needs a masking policy before it can be queried",
+        "The result cache was used instead of running the query",
+        "The warehouse is multi-cluster and started a second cluster"
       ],
       "answer": 0,
       "explain": "Spilling means intermediate data didn't fit in memory; remote spilling is the most expensive kind."
@@ -3991,10 +3991,10 @@
     {
       "question": "With Intel VT-x or AMD-V, what happens when guest code tries a privileged operation such as changing page tables?",
       "options": [
-        "The guest kernel reboots to apply it",
-        "It runs directly on the host with no checks",
+        "The guest kernel reboots so the change can be applied",
+        "It runs directly on the host CPU with no checks at all",
         "The CPU traps to the hypervisor, which handles it and resumes the guest",
-        "A virtio driver emulates it inside the guest"
+        "A virtio driver inside the guest emulates the operation"
       ],
       "answer": 2,
       "explain": "Ordinary guest code runs directly on the CPU. Privileged operations trap to the hypervisor, which handles them and then lets the guest continue."
@@ -4050,10 +4050,10 @@
     {
       "question": "Your VMs take four minutes to become healthy because cloud-init installs Java on every boot. What is the best fix?",
       "options": [
-        "Install Java with Ansible after each VM boots",
-        "Raise the health check timeout to ten minutes",
-        "Add Java to the `runcmd` list instead of `packages`",
-        "Bake Java into an image with Packer and keep cloud-init for per-instance settings"
+        "Install Java with an Ansible playbook after each VM has booted",
+        "Raise the health check grace period to ten minutes so VMs pass",
+        "Move Java from `packages` to `runcmd` so it installs in parallel",
+        "Bake Java into an image with Packer; keep cloud-init for per-instance settings"
       ],
       "answer": 3,
       "explain": "A baked golden image boots ready to serve and does not depend on a package mirror at boot. cloud-init then only handles per-instance settings."
@@ -4085,10 +4085,10 @@
     {
       "question": "Why is a CPU target of about 60% usually better than 90%?",
       "options": [
-        "Clouds charge extra for VMs running above 60% CPU",
-        "Autoscalers cannot read CPU values above 80%",
-        "A high target makes the group scale in too quickly",
-        "New VMs take minutes to start, so a lower target leaves headroom while they arrive"
+        "Clouds bill a premium for any VM that runs above 60% CPU",
+        "Autoscalers can't read CPU values above 80%, so they stall",
+        "A high target makes the group scale in too soon after a spike",
+        "New VMs take minutes to start, so a lower target leaves headroom meanwhile"
       ],
       "answer": 3,
       "explain": "A new VM must boot, run its startup steps and warm up. At 90% users feel the overload long before the extra VMs are ready."
@@ -4621,10 +4621,10 @@
     {
       "question": "Why should an EC2 instance use a role rather than access keys in `~/.aws/credentials`?",
       "options": [
-        "The role gives temporary credentials that expire, so there is no long-lived key to leak",
-        "Access keys cannot call S3 from inside EC2",
-        "Roles are free while access keys are billed per request",
-        "Roles skip IAM policy evaluation, so calls are faster"
+        "The role's credentials are temporary, so there's no long-lived key to leak",
+        "Access keys can't call S3 from inside an EC2 instance",
+        "Roles are free, while access keys are billed per request",
+        "Roles skip IAM policy evaluation, so their calls are faster"
       ],
       "answer": 0,
       "explain": "A role is assumed and STS returns credentials that expire. Leaked long-lived access keys are abused quickly."
@@ -4645,10 +4645,10 @@
     {
       "question": "A network ACL allows inbound TCP 443, yet HTTPS clients time out. What is the likely cause?",
       "options": [
-        "NACLs only apply to UDP traffic",
-        "NACLs are stateless, so return traffic on ephemeral ports needs its own rule",
-        "The security group's allow rules override the NACL",
-        "A NACL rule numbered below 100 is ignored"
+        "NACLs only filter UDP traffic, so TCP needs a security group",
+        "NACLs are stateless, so return traffic on ephemeral ports needs a rule",
+        "The security group's allow rules override the NACL's",
+        "AWS ignores NACL rules numbered below 100, like this one"
       ],
       "answer": 1,
       "explain": "Unlike security groups, NACLs do not track connections, so replies to clients on ports 1024-65535 must be allowed explicitly."
@@ -4704,9 +4704,9 @@
     {
       "question": "Someone runs a bad `DELETE` on a Multi-AZ RDS database. What gets the data back?",
       "options": [
-        "Failing over to the Multi-AZ standby",
-        "Rebooting the primary instance",
-        "Reading the rows from CloudTrail",
+        "Failing over to the Multi-AZ standby, which has the old rows",
+        "Rebooting the primary so it rolls back the last transaction",
+        "Reading the deleted rows back out of CloudTrail",
         "Restoring from automated backups to a point before the `DELETE`"
       ],
       "answer": 3,
@@ -6465,10 +6465,10 @@
     {
       "question": "You change `Promise.allSettled([fetchUser(5), fetchUser(-2)])` to `Promise.all`. What happens?",
       "options": [
-        "It resolves and prints `fulfilled,rejected` as before",
+        "It resolves and prints `fulfilled,rejected` just as before",
         "It rejects with the `bad id -2` error, so the `settled` line is not printed",
-        "It resolves with only the result for user 5",
-        "It waits forever for the rejected promise"
+        "It resolves with only the result for user 5, dropping -2",
+        "It waits forever for the rejected promise to settle"
       ],
       "answer": 1,
       "explain": "`Promise.all` rejects as soon as one promise rejects. `Promise.allSettled` waits for all and reports each outcome."
@@ -6500,10 +6500,10 @@
     {
       "question": "Why is `handle(req, res)` followed by `.catch(...)` in the server callback?",
       "options": [
-        "A rejected promise does not reach the server by itself, so the error must be caught and answered",
-        "`createServer` would otherwise retry the handler",
+        "The server never sees a rejected promise, so the handler must catch and answer it",
+        "`createServer` would otherwise retry the handler in a loop",
         "It makes the server include the stack trace in the response",
-        "Without it, Node sends the error to the `404` branch"
+        "Without it, Node routes the error to the `404` branch"
       ],
       "answer": 0,
       "explain": "Catching async errors in one place turns every thrown error into a response, so the client never hangs."
@@ -6909,10 +6909,10 @@
     {
       "question": "Why should Flyway migrations, not `ddl-auto: update`, own the schema?",
       "options": [
-        "`update` runs only in tests",
-        "Flyway generates entities from the tables",
-        "`update` cannot rename columns and keeps no history, while migrations are ordered and recorded",
-        "`update` deletes all data on every start"
+        "`update` only runs in tests, never against a real database",
+        "Flyway generates the JPA entity classes from the existing tables",
+        "`update` can't rename columns or keep history; migrations are ordered and recorded",
+        "`update` drops all the data and recreates the schema on every start"
       ],
       "answer": 2,
       "explain": "Flyway applies numbered SQL files in order and records them in `flyway_schema_history`."
@@ -7434,10 +7434,10 @@
     {
       "question": "Which Redis type fits a leaderboard that shows the top ten and any learner's rank?",
       "options": [
-        "Hash",
-        "List",
-        "Set",
-        "Sorted set"
+        "Hash (learner to score)",
+        "List (pushed in score order)",
+        "Set (of learner IDs)",
+        "Sorted set (a score per learner)"
       ],
       "answer": 3,
       "explain": "A sorted set keeps members ordered by score, so ZRANGE ... REV returns the top ten and ZREVRANK gives a rank."
@@ -8159,7 +8159,7 @@
       "question": "Which answer to \"Is a Go map safe to use from several goroutines?\" best matches the four-move structure?",
       "options": [
         "Says \"No, you need a mutex\", then stops without saying why or how",
-        "Calls concurrent writes a fatal race, gives the mutex fix, says when sync.Map fits, mentions -race",
+        "Calls concurrent writes a fatal race, gives the mutex fix, when sync.Map fits, and -race",
         "Lists every type and function in the sync package from memory",
         "Says it depends, and waits for the interviewer to narrow the question"
       ],
