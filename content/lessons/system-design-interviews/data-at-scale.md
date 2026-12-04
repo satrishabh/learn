@@ -121,6 +121,50 @@ client ---> order API ---> [primary] ------------> [follower A] [follower B]
               +-- history reads (own recent writes: primary; otherwise followers)
 ```
 
+## Interview questions
+
+The numbers below come from Python 3.15.2: exact enumeration for the quorum question, and simulations over 100,000
+to 200,000 keys or requests with SHA-256 as the hash for the others. The latencies are assumptions, stated in each
+answer.
+
+**Q: Three replicas. Why does `W + R > N` matter?**
+Then every read quorum shares at least one replica with every write quorum. Counting every possible pair of
+quorums with N = 3: with W = 1 and R = 1, a read missed the replica holding the latest write 2 times in 3. With
+W = 2 and R = 1, it missed 1 time in 3. With W = 2 and R = 2, W = 3 and R = 1, or W = 1 and R = 3, it never
+missed. Overlap guarantees the read *reaches* a fresh copy. As the lesson says, it doesn't by itself make the
+system linearizable: concurrent writes and failed writes still need rules.
+
+**Q: One merchant has 30% of the orders, on 16 hash partitions. How bad is it, and what does bucketing buy?**
+The partition holding that merchant got 34% of all writes, against an even share of 6.25%. With the key
+`(merchant_id, bucket)` and 8 buckets, the worst partition got 11.7%. That's not the ideal 30 ÷ 8 = 3.75%, because
+two of the eight buckets hashed to the same partition, and other merchants share those partitions too. Bucketing
+spreads the load, but reads now merge 8 partitions. Use it only for the keys that need it.
+
+**Q: You're at 4 shards with `hash mod N`. Why might you go to 8 rather than 5?**
+Fewer keys move. 4 to 5 moved 80% of keys; 4 to 8 moved 50%, and each key either stays or moves to exactly one new
+shard (`hash mod 8` is `hash mod 4` or that plus 4), so each old shard splits in two. 16 to 17 moved 94%; 16 to 32
+moved 50%. Consistent hashing with virtual nodes moves only the share the new nodes take over (about one fifth when a fifth node joins), for any growth step,
+which is why stores that rebalance often use it.
+
+**Q: A query by a non-key field asks all 16 shards. Why is it slow even though each shard is fast?**
+The query waits for the slowest shard. If each shard is slow on 1% of requests, at least one of 16 is slow with
+probability 1 − 0.99^16 = 14.9% (a simulation gave 14.94%). With 64 shards, it's 47%. The rare tail of one shard
+becomes the common case for the fan-out query. Avoid it with a global index or a read model partitioned by that
+field. If you can't, set per-shard timeouts and say what a partial answer means.
+
+**Q: PostgreSQL synchronous replication with two followers: `FIRST 1 (a, b)` or `ANY 1 (a, b)`?**
+These are values of `synchronous_standby_names`. `FIRST 1` waits for the highest-priority connected standby, `a`.
+`ANY 1` waits for whichever answers first. In a simulation with assumed acknowledgement times averaging 2 ms, and
+follower `a` stalling for 50 ms on 2% of commits, `FIRST 1` gave a median of 1.42 ms and a p99 of 51.4 ms. `ANY 1`
+gave 0.70 ms and 4.8 ms. Waiting for both gave 2.49 ms and 51.4 ms. Both settings keep a committed write on at least
+two machines; `ANY` hides one slow follower.
+
+**Q: Sequential order ids, range-partitioned by id. What happens?**
+Every new order has the highest id so far, so every insert lands in the last range, and one partition takes 100%
+of the writes while the rest only serve old reads. Hash the key, or lead with something that spreads writes (such
+as `customer_id`), and keep time as a sort key within the partition. Range partitioning still suits a table that's
+mostly scanned by time, such as an archive split by month.
+
 ## Practise it
 
 **Practice:** You run a chat service where messages are read by conversation, newest first. Choose a store and a
