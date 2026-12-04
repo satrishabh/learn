@@ -83,6 +83,43 @@ its requirements.
 - **Gold-plating the scope** with features no one asked for, which leaves no time for depth.
 - **Not asking at all.** Some interviewers wait to see whether you will.
 
+## Interview questions
+
+The numbers were computed in Python 3.15.2 from the lesson's scope: 100 million new links a month and about 100
+redirects per link. Other inputs are assumptions, named in each answer.
+
+**Q: What do "100 million links a month, 100 reads per write" mean per second?**
+About 39 link creations a second and about 3,900 redirects a second on average (a 30-day month), before any peak
+factor. That tells you the write path is small and the design is about the read path: caching the lookup and keeping
+the redirect available. Say the per-second numbers, because "100 million" sounds bigger than 39 a second is.
+
+**Q: How long should the short code be?**
+Size it for the whole lifetime. Over ten years at this rate, that's 12 billion links. With base62 (`a-z`, `A-Z`,
+`0-9`), 6 characters give 56.8 billion codes, which would be 21% full; 7 characters give 3.5 trillion, which would be
+0.34% full. Choose 7. If codes are random, a new code collides with an existing one about 0.34% of the time by then,
+so the write path still needs a uniqueness check and a retry.
+
+**Q: "Links can't be enumerated easily." How does that requirement change the design?**
+It rules out sequential codes, because anyone could walk them, and it sets a length. With 12 billion random 7-character
+codes in use, one random guess in about 293 hits a real link. With 8 characters, it's one in about 18,000. Add rate
+limits on failed lookups as well. Making a requirement specific turned it into a decision about code length.
+
+**Q: "Redirects survive a zone failure." What does that cost?**
+Spare capacity. To lose one zone and still carry full load, each of N zones must handle 1 ÷ (N − 1) of it. With two
+zones, you provision 200% of peak; with three, 150%; with four, about 133%. Link creation, which may pause, needs no
+such spare. This is why ranking the qualities matters: one quality costs real money, and the other costs nothing.
+
+**Q: "Click counts may lag by a minute." What does that buy?**
+It lets you count asynchronously and in batches. At 3,900 redirects a second, a minute brings about 231,000 clicks.
+Assuming popularity follows a Zipf distribution over a million active links, those clicks touched about 73,000
+distinct links. Adding up counts per link per minute turns 231,000 writes into about 73,000, off the redirect path. A
+redirect never waits for analytics, and an analytics outage doesn't break links.
+
+**Q: How much storage does this need, and does it shape the design?**
+Ten years at 12 billion links, with an assumed 500 bytes per link including indexes, is about 6 TB. That's large for
+one database node but small for a distributed key-value store, and the access is a lookup by key. The scope answer
+is: a key-value store partitioned by code, plus expiry so dead links can be removed. Say the number, then move on.
+
 ## Practise it
 
 **Practice:** Scope a "pastebin" service (users paste text and share a link to it) in five minutes, without
