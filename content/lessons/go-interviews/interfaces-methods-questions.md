@@ -184,6 +184,39 @@ error not found: k | other float64
 is nil. `Celsius` matches the `fmt.Stringer` case before the `error` case, and `Max` works for `Celsius` because
 its underlying type is `float64`.
 
+## Interview questions
+
+These answers were run with go1.27.4.
+
+**Q: Can a `map[any]int` use any value as a key?**
+It compiles for any key, but the dynamic type must be comparable. `m[1]` and `m["x"]` worked, and `m[[]int{1}] = 3`
+panicked at run time with `runtime error: hash of unhashable type []int`. The compiler can't check what an
+interface will hold, so the check moves to run time.
+
+**Q: A struct embeds `io.ReadWriter` but only defines `Read`. Does it satisfy `io.ReadWriter`?**
+Yes: the embedded interface field promotes `Write`, so it compiles. But the field is nil, so `Read` returned `EOF`
+and `Write` panicked with `invalid memory address or nil pointer dereference`. This is a quick way to fake one
+method of a large interface in a test, and a trap anywhere else.
+
+**Q: You take a method value `show := c.Show`, then change `c`. What does `show()` see?**
+It depends on the receiver. With a value receiver, the method value copied `c` when it was taken, so `show()` still
+printed `1` after `c.n = 2`. With a pointer receiver, `c.Ptr` captured `&c` and printed `2`. Assigning `c` to an
+interface also copied it: the interface's `Show` printed `1`.
+
+**Q: A generic `Equal[T comparable](a, b T)` compiles. Can `a == b` still panic?**
+Yes. Since Go 1.20, `any` satisfies `comparable`, so `Equal[any]([]int{1}, []int{1})` compiled and then panicked:
+`runtime error: comparing uncomparable type []int`. `comparable` guarantees `==` is allowed, not that it can't
+panic for interface types.
+
+**Q: Can you use a type switch on a value of type parameter `T`?**
+Not directly: `switch v.(type)` failed with `cannot use type switch on type parameter value v`. Convert it first,
+`switch any(v).(type)`, which compiled and returned `int` and `other`. If you need many type cases, an interface
+with a method is usually a better design than a generic function.
+
+**Q: Why does `func count(r *io.Reader)` fail to compile when it calls `r.Read`?**
+`r.Read undefined (type *io.Reader is pointer to interface, not interface)`. An interface value already holds a
+pointer or a value, so you almost never need a pointer to an interface. Take `io.Reader`.
+
 ## Practise it
 
 **Practice:** Write a `Store` interface with `Get(key string) (string, error)` and two implementations: an
