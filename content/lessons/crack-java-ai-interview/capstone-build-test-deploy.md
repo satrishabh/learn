@@ -56,9 +56,10 @@ against the real model, outside the unit-test build.
 alerts. The flag lets the UI show a different message, and lets you count refusals.
 
 **Q: Why `DOCQA_MINSCORE` and not `DOCQA_MIN_SCORE`?**
-Spring Boot's relaxed binding maps `docqa.min-score` to an environment variable by replacing dots with underscores,
-removing dashes and upper-casing. `DOCQA_MIN_SCORE` maps to `docqa.min.score`, a different property, and is
-silently ignored.
+Spring Boot's documented rule for environment variables replaces dots with underscores, removes dashes and
+upper-cases, so `docqa.min-score` becomes `DOCQA_MINSCORE`. On Spring Boot 4.2, `DOCQA_MIN_SCORE` binds too, because
+the mapper still accepts a legacy form with dashes turned into underscores. But that name also reads as
+`docqa.min.score`, so use the documented form and check the result in the Actuator `configprops` endpoint.
 
 ## Intermediate questions
 
