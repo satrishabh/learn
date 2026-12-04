@@ -35,7 +35,7 @@ Built-in advisors you should be able to name: `QuestionAnswerAdvisor` and `Retri
 The reference is blunt: the default `.entity(...)` "has no guarantees". The model is asked for JSON, not forced. Two options make it robust:
 
 - **`spec.useProviderStructuredOutput()`** sends the schema to the provider as an API-level constraint, if the provider supports it.
-- **`spec.validateSchema()`** validates the reply against the schema and, on failure, re-issues the call with the error appended: up to 3 attempts by default.
+- **`spec.validateSchema()`** validates the reply against the schema and, on failure, re-issues the call with the error appended. `StructuredOutputValidationAdvisor` allows 3 repeat attempts by default, so a reply that keeps failing costs up to 4 calls.
 
 In 2.1, if the provider filtered the reply and it can't be converted, `entity(...)` throws `ContentFilteredException`; `responseEntity(...)` returns a `null` entity instead.
 
