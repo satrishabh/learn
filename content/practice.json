@@ -2545,6 +2545,38 @@
     ]
   },
   {
+    "id": "node-csv-export-memory",
+    "category": "Coding",
+    "title": "Fix a CSV export that runs out of memory",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "nodejs",
+    "prompt": "progress-service streams a CSV export: it opens a database cursor as an object-mode Readable and writes each row with `rows.on('data', r => res.write(toCsv(r)))`, then `rows.on('end', () => res.end())`. On fast networks it works. When a learner on a slow connection downloads a year of history, the pod's memory climbs until Kubernetes kills it, and when a client gives up half-way, the database keeps working until the whole export has been read. Explain both problems and rewrite the handler.",
+    "constraints": [
+      "Node.js 24, using `node:stream` and `node:stream/promises`.",
+      "Memory per export must stay bounded, however slow the client.",
+      "A client that disconnects must stop the database read, and an error mid-stream must not leave the response or cursor open."
+    ],
+    "hints": [
+      "What does `res.write()` return when the client can't keep up, and who looks at it here?",
+      "Which helper connects the stages, waits for `drain`, and destroys every stream when one fails?"
+    ],
+    "criteria": [
+      "I explained that ignoring the return value of `res.write()` means no backpressure, so the unsent CSV piles up in the response's buffer.",
+      "I rewrote the handler with `pipeline()` from `node:stream/promises`, using an `async function*` to turn rows into CSV lines.",
+      "I explained that `pipeline` destroys every stage when one fails or the client disconnects, so the cursor stops.",
+      "I handled the rejection: log it, and don't try to send a 500 once headers have been sent.",
+      "I avoided chained `.pipe()` calls, which don't forward errors."
+    ],
+    "outline": [
+      "Backpressure: `res.write()` returns false when the response's buffer passes its highWaterMark, and the producer should wait for `drain`. A `data` handler ignores that. Simulated on Node.js 24.22.3 with 200,000 rows (about 10 MB of CSV) and a slow 16 KB writable, the naive version buffered 10.4 MB at its peak, the whole export.",
+      "Fix: `await pipeline(rows, async function* (source) { for await (const r of source) yield toCsv(r); }, res)`. pipeline pauses the cursor while the client catches up; in the same test the peak was 16.1 KB.",
+      "Disconnects: when the writable failed after about 1 MB, the naive version still read all 200,000 rows. pipeline rejected with the writable's error and destroyed the source after 19,908 rows, so the database stops too.",
+      "Errors: wrap the pipeline in try/catch. If the failure happens after headers were sent, the client sees a truncated download; log it with the request ID instead of writing a second response. Set `Content-Type: text/csv` and `Content-Disposition` before the first byte.",
+      "Group rows into larger chunks if profiling shows per-chunk overhead, and don't build the whole CSV in a string or array first; that defeats streaming."
+    ]
+  },
+  {
     "id": "python-pandas-report",
     "category": "Coding",
     "title": "Fix a learner report with wrong totals",
