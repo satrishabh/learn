@@ -93,6 +93,47 @@ the timeline while it's fresh.
 - **Changing several things at once,** so you can't tell which one helped.
 - **Stopping at mitigation.** Without a root cause and prevention, it will happen again.
 
+## Interview questions
+
+The curl answers were run with curl 8.23.0 against this site (learn.sarvaikam.com, served by GitHub Pages), and the
+shell answers in bash. Your timings will differ.
+
+**Q: One request is slow. How do you tell whether it's DNS, the connection, TLS or the server?**
+Ask curl for its phase timings: `-w 'dns=%{time_namelookup} connect=%{time_connect} tls=%{time_appconnect}
+ttfb=%{time_starttransfer} total=%{time_total}'`. Each value is the time **since the start**, so subtract
+neighbours. One run gave connect 0.146 s, TLS done at 0.193 s and the first byte at 0.487 s: about 47 ms of TLS
+handshake and about 294 ms waiting for the server. A large gap before `connect` points at the network; a large gap
+between `tls` and `ttfb` points at the server or what it calls.
+
+**Q: Your health-check script runs `curl` and checks the exit code. The page returns 404. What does the script see?**
+Success. `curl` exited 0 for a 404, because the HTTP transfer itself worked. With `-f` (`--fail`), the same request
+printed `The requested URL returned error: 404` and exited 22. In scripts, use `-f`, or capture `%{http_code}` and
+compare it yourself.
+
+**Q: Two servers sit behind one hostname. How do you test a specific one without changing DNS?**
+`--resolve host:port:address` pins the name to an address for that one request, and keeps the right hostname for TLS
+and the `Host` header. `--resolve learn.sarvaikam.com:443:185.199.109.153` returned 200 from that address, though DNS
+answered 185.199.108.153. It's the quick way to check whether one backend, region or new load balancer is the bad
+one.
+
+**Q: A dependency hangs rather than failing. How do you keep your checks from hanging with it?**
+Set a time limit. `--max-time` caps the whole operation, and `--connect-timeout` caps the connection phase. With
+`--max-time 0.01`, curl failed with `(28) Resolving timed out after 20 milliseconds` and exit code 28. A hang becomes
+a clear failure, with the phase it stopped in. The same applies to service clients: a call without a timeout holds
+a worker for as long as the dependency hangs.
+
+**Q: `kubectl logs ... | grep -i error | wc -l` printed 0. Did the logs command work?**
+You can't tell. A pipeline's exit status is the last command's: `false | wc -l` printed 0 and exited 0. With
+`set -o pipefail`, the same pipeline exited 1. Also, `grep` exits 1 when nothing matches, so under `set -e` a clean
+log can abort the script. Use `pipefail` in scripts, and handle "no matches" explicitly
+(`grep ... || true`, or check for exit code 1 specifically).
+
+**Q: Halfway through a rolling update, 1 of 4 pods is new and the overall error rate is 5%, against 0.1% before.
+What does that say about the new pod?**
+If traffic is spread evenly, (3 × 0.1% + x) ÷ 4 = 5% gives x ≈ 19.7%: the new pod fails about one request in five.
+Errors that started exactly when the rollout began and are concentrated on new pods point strongly at the release.
+Confirm it with errors per pod (the `--prefix` logs above, or a per-pod metric), then roll back.
+
 ## Practise it
 
 **Practice:** Answer aloud, in under four minutes: "Latency for one API doubled an hour ago, with no deploy." Use
