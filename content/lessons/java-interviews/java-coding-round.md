@@ -102,6 +102,37 @@ subtraction comparator getting the order wrong because `Integer.MIN_VALUE - 1` o
 **Tests to say aloud:** `k` equal to the number of distinct words, all words tied, a single word, an empty array.
 Decide and state what happens if `k` is larger than the number of distinct words: here, you get all of them.
 
+## Interview questions
+
+**Q: You step backwards through a circular array with `(i - 1) % n`. What goes wrong at `i = 0`?**
+`%` keeps the sign of the left operand, so `-1 % 5` is `-1` and `-7 % 3` is `-1`: an index out of bounds.
+`Math.floorMod(-1, 5)` is `4` and `Math.floorMod(-7, 3)` is `2`, which is what a wrap-around needs. `(i - 1 + n) % n`
+also works when `i` is never below `0`.
+
+**Q: What do `System.out.println('a' + 1)` and `sb.append('a' + 1)` print?**
+`98` both times: `char + int` is an `int`. Cast back for the letter: `(char) ('a' + 1)` is `b`. Order matters too:
+`"x" + 'a' + 1` is `"xa1"`, because the string comes first.
+
+**Q: You used `ArrayDeque` as a stack and printed it. Why is the order reversed compared with `Stack`?**
+After pushing 1, 2 and 3, an `ArrayDeque` prints `[3, 2, 1]` and a `Stack` prints `[1, 2, 3]`. `push` adds at the
+front of a deque, so iteration runs from the top down, while `Stack` extends `Vector` and iterates from the bottom up.
+`peek()` returns `3` for both. `ArrayDeque` also rejects `null`, so `offer(null)` throws `NullPointerException`.
+
+**Q: How many parts does `"a,b,,".split(",")` return?**
+`2`: trailing empty strings are removed. `split(",", -1)` keeps them and returns `4`. A leading separator is kept
+as an empty first part (`",a"` gives `[, a]`), and `"".split(",")` returns one empty string, not zero parts. The
+argument is a regex: `"a.b.c".split(".")` returns `0` parts, because every character matches; use `"\\."`, `"[.]"`
+or `Pattern.quote(".")`. Likewise, `"a|b".split("|")` splits between every character, giving 3 parts.
+
+**Q: Why does `Arrays.fill(grid, new int[3])` make every row change together?**
+It stores the same `int[]` object in every row. After `grid[0][0] = 1`, the grid was `[[1, 0, 0], [1, 0, 0], [1, 0, 0]]`.
+Use `new int[rows][cols]`, or create each row in a loop. `Arrays.deepToString` is the quick way to print a grid.
+
+**Q: How do you sort an `int[]` in descending order?**
+`Arrays.sort(a, Collections.reverseOrder())` doesn't compile ("no suitable method found"): comparators work only on
+object arrays. Sort ascending and reverse the array in place, which stays O(n log n) with no boxing, or box it:
+`Arrays.stream(a).boxed().sorted(Comparator.reverseOrder()).mapToInt(Integer::intValue).toArray()` gave `[3, 2, 1]`.
+
 ## Practise it
 
 **Practice:** Solve "valid brackets" using an `ArrayDeque<Character>` as a stack, in under 15 minutes, while
