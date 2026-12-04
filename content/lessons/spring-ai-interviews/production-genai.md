@@ -23,7 +23,7 @@ A trap from the reference: tool calling is blocking, so the `ChatClient` span an
 - **Measure first:** tokens per request per feature, from the usage metric, tagged by feature and tenant.
 - **Send less:** fewer and better chunks, compacted session history, a cap on output tokens.
 - **Route** easy tasks to small models (steps 7 and 9).
-- **Cache.** An exact cache keyed by prompt version, model and input. A **semantic cache** reuses answers to similar questions: Spring AI's `SemanticCacheAdvisor` requires a scope resolver since 2.0.2 and supports a TTL; scope it per tenant. Provider prompt caching discounts repeated prefixes, so put stable content first.
+- **Cache.** An exact cache keyed by prompt version, model and input. A **semantic cache** reuses answers to similar questions: Spring AI's `SemanticCacheAdvisor` requires a scope resolver since 2.0.3 (`build()` fails without `scopeResolver(...)`) and supports a TTL; scope it per tenant. Provider prompt caching discounts repeated prefixes, so put stable content first.
 - **Budgets** per tenant and per feature, enforced before the call (in an advisor), with alerts at 80%.
 
 ## Guardrails
