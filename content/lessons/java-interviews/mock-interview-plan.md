@@ -23,7 +23,7 @@ with a friend, a way to score it, and a two-week plan.
 
 | Question | A strong answer mentions |
 |---|---|
-| How does `HashMap` work? | Hash spreading, index by mask, `equals` on collision, resize at 0.75, tree bins at 8 since Java 8 |
+| How does `HashMap` work? | Hash spreading, index by mask, `equals` on collision, resize at 0.75; since Java 8, a bin becomes a tree on its 9th entry once the table has 64 buckets |
 | `ArrayList` or `LinkedList`? | O(1) index vs O(n); cache locality; `LinkedList` rarely wins; `ArrayDeque` for queues |
 | What's lazy about streams? | Intermediate vs terminal operations; one element at a time; short-circuiting; single use |
 | What does PECS mean? | `extends` for producers, `super` for consumers; `Collections.copy`; invariance |

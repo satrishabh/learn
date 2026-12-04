@@ -24,6 +24,7 @@ Java has changed a lot since Java 8, and interviewers notice when an answer is t
 - **Java 8:** lambdas, streams, `Optional`, default methods.
 - **Java 9 to 17:** modules, `var`, `List.of`, switch expressions, text blocks, records, sealed classes.
 - **Java 21:** virtual threads, pattern matching for `switch` and record patterns, sequenced collections.
+- **Java 25:** scoped values, module import declarations, compact source files with instance `main` methods, flexible constructor bodies, and compact object headers (opt-in).
 
 When a detail depends on the version, say so: "Since Java 8, `HashMap` turns a long bucket into a tree", or "In
 Java 21, a virtual thread can get pinned to its carrier inside a `synchronized` block".
