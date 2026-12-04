@@ -7926,8 +7926,8 @@
       "options": [
         "302 responses are smaller and load faster",
         "Browsers may cache 301, so clicks skip the counter",
-        "301 is not allowed for GET requests",
-        "302 lets the server change the short code"
+        "301 is not allowed for redirects on GET requests",
+        "302 lets the server change the short code later on"
       ],
       "answer": 1,
       "explain": "A cached 301 never reaches the service, which breaks click counting and can outlive a deleted link."
@@ -7994,7 +7994,7 @@
     {
       "question": "Which four moves does the lesson use to present a decision?",
       "options": [
-        "Diagram, technology, cost, summary",
+        "Diagram, technology choice, cost and summary",
         "Requirement, options, trade-off, decision",
         "Problem, solution, test, deploy",
         "Assumption, estimate, cache, shard"
@@ -8099,7 +8099,7 @@
     {
       "question": "What does the C in CAP mean?",
       "options": [
-        "Transactions keep the database's invariants, as in ACID",
+        "Transactions keep the database's own invariants intact, as the C in ACID means",
         "Data is compressed consistently across every replica",
         "Linearizability: every read sees the latest write, as if there were one copy",
         "Every node stays reachable to clients, even during a partition"
@@ -8123,10 +8123,10 @@
     {
       "question": "In the design, what prevents two fans from holding the same seat?",
       "options": [
-        "A 1-second cache on the seat map, so both fans see the same state",
+        "A 1-second cache on the seat map, so both fans always see the same seat state",
         "The CDN, which serves one fan's request before the other's",
         "Asking fans to refresh before they confirm their seat",
-        "A conditional UPDATE that only takes free or expired-hold seats, checked by row count"
+        "A conditional UPDATE on free or expired-hold seats, checked by row count"
       ],
       "answer": 3,
       "explain": "The conditional update runs on the primary; a concurrent update re-checks the WHERE clause and skips a seat that is already held."
@@ -8146,8 +8146,8 @@
       "question": "A payment succeeds, but the confirming update changes fewer rows than the order has seats. What does the design do?",
       "options": [
         "Refunds automatically and tells the fan",
-        "Sells the seats anyway",
-        "Retries until the seats free up",
+        "Sells the seats anyway and lets support sort it out",
+        "Retries the update until the seats free up again",
         "Ignores the webhook"
       ],
       "answer": 0,
@@ -9866,7 +9866,7 @@
       "options": [
         "New foundation models, trained from scratch on GPU clusters",
         "GPU drivers and kernels for the inference servers",
-        "Front-end chat widgets that call the model from the browser",
+        "Front-end chat widgets that call the model's API directly from the user's browser",
         "The services around models: retrieval, orchestration, evaluation and guardrails"
       ],
       "answer": 3,
@@ -9877,7 +9877,7 @@
       "options": [
         "By the hours you studied that month",
         "By answering random questions aloud without notes and scoring the answers",
-        "By re-reading each lesson and rating how familiar it feels",
+        "By re-reading each lesson and rating how familiar all of the material now feels",
         "By the number of practice exercises opened"
       ],
       "answer": 1,
@@ -9969,9 +9969,9 @@
     {
       "question": "Why does the capstone put the model behind its own AnswerModel interface?",
       "options": [
-        "Spring requires an interface for every bean it injects",
+        "Spring requires an interface for every bean it injects into a constructor",
         "An interface makes the model's calls run faster at run time",
-        "Because ChatClient can't be injected into a service class",
+        "Because ChatClient can't be injected into a service class annotated @Service",
         "So tests can use a deterministic fake, and the provider changes in one class"
       ],
       "answer": 3,
@@ -9992,7 +9992,7 @@
       "question": "Which probe may check the model provider's health?",
       "options": [
         "Readiness, because failing it only stops traffic to the pod",
-        "Liveness, so a broken provider restarts the pod",
+        "Liveness, so a broken provider restarts the pod until it recovers",
         "The startup probe only",
         "No probe may make any network call"
       ],
@@ -10005,7 +10005,7 @@
       "question": "In the rubric, what happens to a round with a correctness score of 1 and a high average?",
       "options": [
         "It is no hire, because a confident wrong mechanism outweighs good delivery",
-        "It counts as hire, because the average across scores is high",
+        "It counts as hire, because the average across all the scores is still high",
         "It is ignored, and the round is scored again later",
         "It counts as strong hire if the structure score was 4"
       ],
