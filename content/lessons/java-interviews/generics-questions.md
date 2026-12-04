@@ -119,6 +119,41 @@ true
 
 The last line is erasure: both lists have the same run-time class.
 
+## Interview questions
+
+**Q: If generics are erased, how does Jackson's `TypeReference` know the full type?**
+Erasure removes type arguments from objects, not from class declarations. An anonymous subclass such as
+`new TypeReference<Map<String, List<Integer>>>() {}` records its superclass's type arguments in the class file, and
+`getClass().getGenericSuperclass()` returns them as a `ParameterizedType`:
+`java.util.Map<java.lang.String, java.util.List<java.lang.Integer>>`. This is the "super type token" pattern.
+
+**Q: Why doesn't `new List<String>[10]` compile?**
+javac reports "generic array creation". An array checks its element type at run time, but erasure leaves only
+`List` to check, so the array couldn't stop a `List<Integer>` being stored in it. Use `List<List<String>>`.
+
+**Q: What warning does `static void all(List<String>... lists)` produce, and what does `@SafeVarargs` promise?**
+"Possible heap pollution from parameterized vararg type List<String>": varargs are passed as an array, which can't
+check the type argument. `@SafeVarargs` is your promise that the method neither stores into that array nor lets it
+escape. It is allowed only where the method can't be overridden: static, final and (since Java 9) private methods,
+and constructors.
+
+**Q: What is a bridge method?**
+A synthetic method javac adds so that overriding still works after erasure. A record
+`Money implements Comparable<Money>` declares `compareTo(Money)`, but the erased interface method is
+`compareTo(Object)`. The compiler adds a `compareTo(Object)` bridge (`Method.isBridge()` is true) that casts and
+calls yours. Bridges show up in stack traces and reflection.
+
+**Q: What's the difference between `List<?>`, `List<Object>` and a raw `List`?**
+`List<Object>` holds anything, but a `List<String>` can't be assigned to it (invariance). `List<?>` accepts a list
+of any type, but you can only add `null`, because the element type is unknown. A raw `List` accepts and adds
+anything with only a warning: the type checks are off. Prefer `List<?>` for "a list of something".
+
+**Q: Why doesn't `l.set(i, l.get(j))` compile for a `List<?> l`, and how do you fix it?**
+Each use of `?` is a separate unknown type; javac reports "Object cannot be converted to CAP#1". Delegate to a
+private generic helper, `<T> void swapHelper(List<T> l, int i, int j)`, which captures the wildcard as `T`. That
+keeps the simple `List<?>` signature in the public API. `Collections.swap` has that signature too, but inside it uses
+a raw `List`; its source comment notes that capturing the wildcard would need exactly this private helper.
+
 ## Practise it
 
 **Practice:** Write `static <T> void moveAll(... from, ... to)`, which moves every element from one collection to
