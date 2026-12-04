@@ -18,7 +18,9 @@ The default type is a **B-tree**:
    `MAX` cheaply.
 
 A B-tree serves `=`, `<`, `<=`, `>`, `>=`, `BETWEEN`, `IN` and `IS NULL`. It serves `LIKE 'abc%'` only in the
-`C` locale or with a `text_pattern_ops` index. It never serves `LIKE '%abc'`.
+`C` locale or with a `text_pattern_ops` index. It never serves `LIKE '%abc'`. In PGlite, whose database uses the `C`
+locale, `LIKE 'name123%'` on a plain index became the range `name >= 'name123' AND name < 'name124'`. On a column with an
+ICU `en-US` collation, the same query was a `Seq Scan` until a `text_pattern_ops` index was added.
 
 **Indexes are not free.** Every insert and update must maintain every index, and each one takes disk and memory.
 Say this before proposing five new indexes.
