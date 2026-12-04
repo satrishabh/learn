@@ -175,8 +175,8 @@ random inputs.
 
 **Q: How do you find the 2nd largest number in `[3, 2, 1, 5, 6, 4]`?**
 Keep a min-heap of at most k items: push each number and pop when the heap grows past k. The top is then the k-th
-largest, here 5, in O(n log k) time and O(k) space. `heapq.nlargest(2, nums)` gave `[6, 5]` and does the same
-internally. Mention quickselect, O(n) on average, as the follow-up when k is close to n.
+largest, here 5, in O(n log k) time and O(k) space. `heapq.nlargest(2, nums)` gave `[6, 5]`, the
+same answer in one call. Mention quickselect, O(n) on average, as the follow-up when k is close to n.
 
 **Q: How do you merge k sorted lists?**
 Push the first item of each list with its list index, pop the smallest, and push the next item from the same list:
