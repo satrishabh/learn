@@ -64,6 +64,41 @@ A **sealed** interface (Java 17) lists the classes allowed to implement it. With
 `switch` (Java 21), the compiler can check that a `switch` handles every case, with no `default` needed. Adding a
 new shape then breaks the build in every place that must handle it, instead of failing at run time.
 
+## Interview questions
+
+**Q: A class implements two interfaces with the same `default` method. What happens?**
+It doesn't compile: "class AB inherits unrelated defaults for hi() from types A and B". The class must override the
+method, and it can call either version explicitly: `A.super.hi() + B.super.hi()`. A class method, inherited or
+declared, always wins over an interface default.
+
+**Q: What goes wrong when a constructor calls an overridable method?**
+The subclass override runs before the subclass's fields are initialised. With a parent constructor calling
+`describe()`, the child's override printed `label=null` for a field initialised to `"set"`. A `final` field
+initialised with a constant (`"child"`) looked set only because the compiler inlines constants. Call only `private`,
+`final` or `static` methods from constructors.
+
+**Q: Can a record extend a class? Where does validation go?**
+No. A record implicitly extends `java.lang.Record` and is final, so an `extends` clause doesn't parse; it can
+implement interfaces. Validate in a compact constructor, `Range { if (lo > hi) throw new IllegalArgumentException(...); }`,
+which runs before the fields are assigned.
+
+**Q: Inner class or static nested class?**
+Prefer `static` nested. An inner class that uses its outer instance holds a hidden `this$0` reference to it, so an
+inner object handed to a cache or another thread keeps the whole outer object alive. Since JDK 18, javac omits that
+field when the inner class never uses the outer instance, but a static nested class makes the intent explicit and
+can be created without an outer object.
+
+**Q: Can you override a `private` method?**
+No. Private methods aren't inherited, so a subclass method with the same signature is a new, unrelated method.
+`@Override` on it fails with "method does not override or implement a method from a supertype", which is exactly
+why the annotation is worth writing.
+
+**Q: In `equals`, should you use `instanceof` or `getClass()`?**
+`instanceof` lets subclass instances equal parent instances, but if a subclass adds a field and overrides `equals`,
+symmetry breaks (`point.equals(colorPoint)` but not the reverse). `getClass()` keeps symmetry, but a subclass
+instance never equals a parent instance, which surprises code expecting Liskov substitution. The clean way out is to
+make value classes `final`, or records, so the question doesn't arise.
+
 ## Worked example
 
 Save as `ShapesDemo.java`.
