@@ -9455,10 +9455,10 @@
     {
       "question": "What is LangChain4j's signature way of calling a model?",
       "options": [
-        "A Python bridge to LangChain",
-        "A Spring advisor chain",
+        "A Python bridge that runs LangChain in a sidecar process",
+        "An advisor chain wrapped around a fluent ChatClient builder",
         "AI Services: an annotated interface that the library implements",
-        "Generated REST clients"
+        "REST clients generated from each provider's OpenAPI spec"
       ],
       "answer": 2,
       "explain": "AiServices generates an implementation of an interface annotated with @SystemMessage and @UserMessage."
@@ -9467,9 +9467,9 @@
       "question": "In the worked example, why does summarise() not change when the fallback is added?",
       "options": [
         "It depends only on the ChatModel port, and the decorator wraps that port",
-        "It catches the exception itself",
-        "It calls the local model directly",
-        "Fallbacks are configured in the JVM"
+        "It catches the provider's exception and retries the call itself",
+        "It calls the local model directly when the remote one is down",
+        "The fallback is configured in the JVM, not in application code"
       ],
       "answer": 0,
       "explain": "Retry and fallback live in a decorator that implements the same interface, so business code is unaware of them."
@@ -9480,9 +9480,9 @@
       "question": "When does `chatClient.prompt().user(q).call()` actually invoke the model?",
       "options": [
         "When content(), chatResponse() or entity(...) is called",
-        "Immediately, inside call()",
-        "When the ChatClient bean is created",
-        "Only when streaming"
+        "Immediately, inside call(), which blocks until the reply arrives",
+        "When the ChatClient bean is created and its defaults are applied",
+        "Only when the request is streamed with stream() instead of call()"
       ],
       "answer": 0,
       "explain": "call() only chooses synchronous mode; the model runs when a result method is called."
@@ -9514,10 +9514,10 @@
     {
       "question": "What is the default similarity threshold in a Spring AI SearchRequest?",
       "options": [
-        "0.5",
-        "0.7",
+        "0.5, which drops weak matches",
+        "0.7, a typical cosine cut-off",
         "0.0, which accepts everything",
-        "1.0"
+        "1.0, which keeps exact matches only"
       ],
       "answer": 2,
       "explain": "The default accepts all results, so an unanswerable question still gets top-k chunks unless you set a threshold."
@@ -9525,10 +9525,10 @@
     {
       "question": "What must happen when you switch to a different embedding model?",
       "options": [
-        "Nothing, vectors are portable",
-        "Re-embed every document, because vectors from different models can't be compared",
-        "Only new documents use the new model",
-        "Lower the similarity threshold"
+        "Nothing, because vectors of the same dimension are portable",
+        "Re-embed every document: vectors from different models can't be compared",
+        "Only new documents use the new model; old vectors stay valid",
+        "Lower the similarity threshold to absorb the difference"
       ],
       "answer": 1,
       "explain": "Different models produce vectors in different spaces, possibly with different dimensions."
@@ -9549,10 +9549,10 @@
     {
       "question": "By default, what does RetrievalAugmentationAdvisor do when no document passes the threshold?",
       "options": [
-        "Sends the question unchanged",
-        "Throws an exception",
+        "Sends the question unchanged, with no retrieved context",
+        "Throws an exception that the caller has to handle",
         "Tells the model the query is outside its knowledge base",
-        "Retries with a lower threshold"
+        "Retries the search with a lower similarity threshold"
       ],
       "answer": 2,
       "explain": "ContextualQueryAugmenter refuses empty context unless allowEmptyContext(true) is set, as the second question in the example shows."
@@ -9571,10 +9571,10 @@
     {
       "question": "In agentic RAG, where should the tenant restriction be applied?",
       "options": [
-        "In a tool argument the model fills in",
+        "In a tenant argument the model fills in when calling the tool",
         "Inside the retrieval tool, from the authenticated user",
-        "In the system prompt",
-        "Nowhere; the model decides"
+        "In the system prompt, as an instruction to stay in the tenant",
+        "Nowhere; the model decides which documents it may read"
       ],
       "answer": 1,
       "explain": "The model, or injected text, could choose a tool argument; the tool must use the authenticated user."
@@ -9584,10 +9584,10 @@
     {
       "question": "What do Lucene's BM25 defaults k1 = 1.2 and b = 0.75 control?",
       "options": [
-        "Embedding size and index type",
-        "Top-k and similarity threshold",
+        "The embedding size and the type of vector index",
+        "The top-k cut-off and the minimum similarity score",
         "Term-frequency saturation and document-length normalisation",
-        "Stemming and stop words"
+        "How aggressively words are stemmed and stop words dropped"
       ],
       "answer": 2,
       "explain": "k1 sets how quickly repeats stop adding score; b sets how strongly long documents are penalised."
@@ -9596,9 +9596,9 @@
       "question": "Why is Reciprocal Rank Fusion preferred to adding BM25 and cosine scores?",
       "options": [
         "It uses ranks only, so the different score scales don't matter",
-        "It is faster to compute",
-        "It needs no retrieval",
-        "It always returns fewer documents"
+        "It is faster, because it skips the cosine computation",
+        "It drops every document that only one retriever found",
+        "It always returns fewer documents than either retriever"
       ],
       "answer": 0,
       "explain": "BM25 scores are unbounded and collection-dependent; RRF sums 1 / (k + rank) and needs no tuning."
@@ -9606,9 +9606,9 @@
     {
       "question": "In the worked example, why did BM25 not match \"payments\" for the query \"payment service\"?",
       "options": [
-        "The term was too common",
-        "b was set to 0",
-        "The documents were too long",
+        "The term was too common, so its IDF made it worthless",
+        "b was set to 0, which switched length normalisation off",
+        "The documents were too long, so length normalisation hid it",
         "There is no stemming, so payment and payments are different tokens"
       ],
       "answer": 3,
@@ -9620,9 +9620,9 @@
       "question": "Recall@5 is high but users say answers are wrong. What should you measure next?",
       "options": [
         "Faithfulness and correctness of the generated answer",
-        "Embedding dimensions",
-        "Index build time",
-        "Chunk overlap only"
+        "Embedding dimensions, then move to a larger model",
+        "Index build time and the vector store's memory use",
+        "Chunk overlap only, since retrieval already works"
       ],
       "answer": 0,
       "explain": "Retrieval found the chunks, so the problem is likely in generation."
@@ -9641,10 +9641,10 @@
     {
       "question": "In the worked example, why is case 3 marked correct but given faithfulness 0.00?",
       "options": [
-        "The judge was wrong",
-        "Its recall was 1.00",
-        "It contains the must-have phrase, but retrieval missed the chunk and the answer invented an exam",
-        "The answer had no sentences"
+        "The judge was given the wrong context, so it scored a correct answer 0.00",
+        "Its recall was 1.00, and faithfulness is only scored when recall is below 1",
+        "It has the must-have phrase, but retrieval missed the chunk and the answer invented an exam",
+        "The answer had no sentences the judge could split into claims"
       ],
       "answer": 2,
       "explain": "A keyword check passed, but no claim was supported by the retrieved context."
@@ -9654,10 +9654,10 @@
     {
       "question": "Why report macro-F1 rather than accuracy?",
       "options": [
-        "It is easier to compute",
+        "It is easier to compute and needs no confusion matrix",
         "It weights every class equally, so a failing rare class shows up",
-        "It ignores false positives",
-        "It only counts the largest class"
+        "It ignores false positives, so noisy classes can't drag it down",
+        "It counts only the largest class, which matters most to users"
       ],
       "answer": 1,
       "explain": "Accuracy can look high while a rare class is never predicted correctly."
@@ -9677,9 +9677,9 @@
       "question": "In the worked example, what did one misrouted billing ticket do to the metrics?",
       "options": [
         "Lowered BILLING recall and TECHNICAL precision",
-        "Lowered ACCOUNT precision",
-        "Changed nothing",
-        "Lowered every class's recall"
+        "Lowered ACCOUNT precision and BILLING precision",
+        "Changed nothing, because one ticket is within noise",
+        "Lowered every class's recall by the same amount"
       ],
       "answer": 0,
       "explain": "One off-diagonal cell is a false negative for BILLING and a false positive for TECHNICAL."
@@ -9690,9 +9690,9 @@
       "question": "Since Spring AI 2.0, who runs the tool-calling loop?",
       "options": [
         "The ToolCallingAdvisor that ChatClient registers",
-        "ChatModel.call()",
-        "The model provider",
-        "An MCP server"
+        "ChatModel.call(), inside each provider's model class",
+        "The model provider, on its own servers",
+        "An MCP server that the application connects to"
       ],
       "answer": 0,
       "explain": "ChatModel.call() returns raw tool calls; ChatClient's ToolCallingAdvisor executes them through ToolCallingManager."
@@ -9700,10 +9700,10 @@
     {
       "question": "What happens by default when a @Tool method throws a RuntimeException?",
       "options": [
-        "The application crashes",
+        "The exception propagates and the chat request fails",
         "Its message goes back to the model as the tool result",
-        "The call is retried three times",
-        "The tool is removed"
+        "The call is retried three times before giving up",
+        "The tool is removed from the request for later turns"
       ],
       "answer": 1,
       "explain": "The default processor sends RuntimeException messages to the model, so it can correct itself, as in the worked example."
@@ -9711,9 +9711,9 @@
     {
       "question": "How should a tool learn the current user's tenant id?",
       "options": [
-        "As a tool argument",
-        "From the system prompt",
-        "From the model's reply",
+        "As a tool argument the model fills in from the chat",
+        "From the system prompt, where the tenant is written in",
+        "From the model's reply, parsed after each turn",
         "Through ToolContext, which is not sent to the model"
       ],
       "answer": 3,
@@ -9724,10 +9724,10 @@
     {
       "question": "What is the strongest way to answer \"Which model is best?\" in an interview?",
       "options": [
-        "Name the newest flagship",
-        "Quote a public leaderboard",
-        "Always pick the largest context window",
-        "Say when you last checked, keep IDs in configuration, and choose with your own evaluation set"
+        "Name the newest flagship, since it leads most benchmarks",
+        "Quote the current public leaderboard and pick its top entry",
+        "Pick whichever model has the largest context window",
+        "Say when you last checked, keep model IDs in config, and pick with your own evals"
       ],
       "answer": 3,
       "explain": "Model lists change every few months; your task's golden set decides."
@@ -9735,10 +9735,10 @@
     {
       "question": "What do open-weight models give you, and what do they cost?",
       "options": [
-        "Free tokens and no operations",
+        "Free tokens and no operations work, since there is no API bill",
         "Control over data and upgrades, paid for with GPUs and operations work",
-        "Always better quality than hosted models",
-        "An OSI open-source licence by definition"
+        "Better quality than hosted models on every benchmark",
+        "An OSI-approved open-source licence, by definition"
       ],
       "answer": 1,
       "explain": "You run them yourself; read each licence, because open weights don't always mean open source."
@@ -9746,10 +9746,10 @@
     {
       "question": "In the worked example, why did no model qualify for the on-prem long report?",
       "options": [
-        "Its eval score was too low",
-        "It needed tools",
+        "Its evaluation score was below the bar for reports",
+        "The report needed tools that the model can't call",
         "The only on-prem model's context window is too small",
-        "Its cost was too high"
+        "Its cost per report was above the budget"
       ],
       "answer": 2,
       "explain": "104,000 tokens exceed the local model's 32,000-token context: change the design, not just the model."
@@ -9759,9 +9759,9 @@
     {
       "question": "What is the default for Spring AI's prompt and completion content logging in observations?",
       "options": [
-        "On",
-        "On in development only",
-        "Only for errors",
+        "On, so every prompt can be traced end to end",
+        "On in development profiles, off in production",
+        "Logged only when the model call returns an error",
         "Off, because content can contain personal data"
       ],
       "answer": 3,
@@ -9782,9 +9782,9 @@
       "question": "Which errors should a model client retry?",
       "options": [
         "429 rate limits and 5xx server errors, with backoff",
-        "400 bad request",
-        "Authentication failures",
-        "Content-filter refusals"
+        "400 bad request, after rebuilding the prompt",
+        "401 and 403 authentication failures, after a delay",
+        "Content-filter refusals, with a reworded prompt"
       ],
       "answer": 0,
       "explain": "Only transient errors are worth retrying; the others fail the same way again."
@@ -9816,10 +9816,10 @@
     {
       "question": "Why do virtual threads suit LLM calls?",
       "options": [
-        "They make the model compute faster",
-        "They avoid rate limits",
-        "They replace HTTP clients",
-        "A call mostly waits on the network, and a blocked virtual thread frees its carrier"
+        "They make model inference faster by using more CPU cores",
+        "They avoid provider rate limits by spreading calls out",
+        "They swap the HTTP client for a non-blocking one",
+        "A call mostly waits on I/O, and a blocked virtual thread frees its carrier"
       ],
       "answer": 3,
       "explain": "Thousands of waiting calls cost little, as the 1,000-call example shows; rate limits still need a cap."
@@ -9841,9 +9841,9 @@
       "question": "Which answer to \"Recall@5 is 0.6, recall@50 is 0.95\" is strongest?",
       "options": [
         "Re-rank the top 50, then confirm recall@5 and latency",
-        "Switch to a bigger chat model",
-        "Increase chunk overlap",
-        "Lower the temperature"
+        "Switch to a bigger chat model so it reads more chunks",
+        "Increase chunk overlap so fewer facts are split",
+        "Lower the temperature so the answers are more stable"
       ],
       "answer": 0,
       "explain": "The right chunk is found but ranked low, which is what re-ranking fixes."
