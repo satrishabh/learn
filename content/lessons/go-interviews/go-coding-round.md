@@ -132,6 +132,40 @@ and the map-as-set idiom.
 letters, duplicate words, and every word in one group. State your choice for duplicates: here, both copies stay in
 the group.
 
+## Interview questions
+
+These answers were run with go1.27.4.
+
+**Q: Is `sort.Slice` stable?**
+No. Sorting 100 items by a key that is 0 or 1 with `sort.Slice` left equal keys out of input order: the first three
+results came from positions 76, 92 and 2. `slices.SortStableFunc` (or `sort.SliceStable`) kept them in order. When
+the expected output breaks ties by input position, use a stable sort, or add the tie-breaker to the comparison.
+
+**Q: What's wrong with `slices.SortFunc(nums, func(x, y int) int { return x - y })`?**
+The subtraction can overflow. Sorting `[1, math.MinInt64, 0]` with it gave `[0 1 -9223372036854775808]`, because
+`math.MinInt64 - 1` wraps to a large positive number. `cmp.Compare` never overflows and gave
+`[-9223372036854775808 0 1]`. It also handles `NaN` for floats.
+
+**Q: How many fields do `strings.Split("", ",")` and `strings.Fields("")` return?**
+`Split` returned 1 (a single empty string) and `Fields` returned 0. `Split("a,b,", ",")` returned 3, ending with an
+empty string, while `Fields("  a  b ")` returned `[a b]`. Parsing input with `Split` and no length check is a
+common source of an empty "word" or a failed `Atoi` on `""`.
+
+**Q: What does `strconv.Atoi` do with bad input?**
+It returns an error you must check: `"12a"` gave `strconv.Atoi: parsing "12a": invalid syntax`, and so did `" 42"`
+with a leading space, so call `strings.TrimSpace` first. `"99999999999999999999"` gave `value out of range` and
+returned `9223372036854775807`, the largest `int`, not 0.
+
+**Q: How do you reverse a string?**
+Reverse its runes, not its bytes. Reversing the bytes of `"héllo"` gave `"oll\xa9\xc3h"`, which isn't valid UTF-8,
+because `é` is two bytes. Converting to `[]rune`, `slices.Reverse`, and converting back gave `"olléh"`. Letters
+built from combining marks still come apart; mention that if the input can contain them.
+
+**Q: Does `slices.Clone(grid)` copy a 2-D grid?**
+Only the outer slice. The rows are slice headers that point at the same arrays, so `shallow[0][0] = 99` changed the
+original grid to `[[99 2] [3 4]]`. Clone each row (`deep[r] = slices.Clone(grid[r])`) when a search or a simulation
+needs its own copy of the board.
+
 ## Practise it
 
 **Practice:** Solve "top k frequent words" (most frequent first, ties alphabetical) twice, in under 20 minutes
