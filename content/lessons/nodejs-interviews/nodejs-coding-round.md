@@ -144,6 +144,38 @@ directly; `tsc --noEmit --strict lru-cache.ts` also passes. `Number.MAX_SAFE_INT
 **Tests to say aloud:** capacity 1, updating an existing key (it must not evict anything), getting a missing key,
 and a cached value that is itself `undefined`.
 
+## Interview questions
+
+These answers were run on Node.js 24.22.3.
+
+**Q: Why does `new Array(3).fill([])` make every row change together?**
+`fill` puts the **same** array object in every slot, so pushing to row 0 gave `[["x"],["x"],["x"]]`. Create a new row
+per slot: `Array.from({ length: 3 }, () => [])` gave `[["x"],[],[]]`.
+
+**Q: What does `Array(3).map((_, i) => i)` return?**
+`[ <3 empty items> ]`, not `[0, 1, 2]`. `Array(3)` makes an array with three **holes**, and `map`, `forEach` and
+`filter` skip holes. `Array.from({ length: 3 }, (_, i) => i)` or `[...Array(3).keys()]` gave `[0, 1, 2]`.
+
+**Q: How do you reverse a string that may contain emoji?**
+Not with `split('')`. Strings are UTF-16, and `'a👍'.length` is `3`: the emoji is two code units, and
+`split('').reverse()` separated them into broken halves (`"\udc4d\ud83da"`). Spread iterates by code point:
+`[...s].reverse().join('')` gave `'👍a'`. Accented letters built from combining marks need `Intl.Segmenter` to stay
+intact.
+
+**Q: Is `Math.max(...numbers)` safe for any array?**
+No. Spreading passes every element as an argument, and arguments go on the stack: 100,000 numbers worked, 1,000,000
+threw `RangeError: Maximum call stack size exceeded`. Use a loop or `reduce` for large arrays. Note also that
+`Math.max()` with no arguments is `-Infinity`, and `Math.min()` is `Infinity`.
+
+**Q: Why does `[NaN].indexOf(NaN)` return `-1`?**
+`indexOf` uses `===`, and `NaN === NaN` is false. `includes` uses SameValueZero, which treats `NaN` as equal to
+itself, so `[NaN].includes(NaN)` is `true`. Use `Number.isNaN` to test a single value.
+
+**Q: In what order does `Object.keys({ b: 1, 2: 1, a: 1, 1: 1 })` list the keys?**
+`['1', '2', 'b', 'a']`: integer-like keys come first in ascending order, then string keys in insertion order. A
+`Map` keeps pure insertion order and the original key types (`['b', 2, 'a', 1]`), so use it when order or numeric
+keys matter.
+
 ## Practise it
 
 **Practice:** Implement `debounce(fn, ms)` in TypeScript in under 15 minutes, while talking. Keep the arguments'
