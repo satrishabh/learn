@@ -2103,9 +2103,9 @@
       "question": "A teammate adds a `topic_name` column to `lessons` to avoid a join. What risk does normalization warn about?",
       "options": [
         "A topic rename must touch many rows, and a missed row contradicts the rest",
-        "The foreign key on `topic_id` stops working",
-        "Queries on `lessons` can no longer use the primary key",
-        "PostgreSQL refuses to store the same text in two tables"
+        "The foreign key on `topic_id` stops working once the copy exists",
+        "Queries on `lessons` can no longer use the primary key index for any lookup",
+        "PostgreSQL refuses to store the same text in two different tables"
       ],
       "answer": 0,
       "explain": "Copying a fact into many rows means every copy must change together; normalization stores each fact once."
@@ -2138,8 +2138,8 @@
       "question": "A topic has 3 lessons and 5 completions. After joining topics, lessons and completions, why might `COUNT(l.id)` report 5 lessons?",
       "options": [
         "The second one-to-many join repeats each lesson once per completion",
-        "`COUNT` includes `NULL` values from the left join",
-        "`GROUP BY` counts each lesson twice by default",
+        "`COUNT` includes `NULL` values from the left join as extra lessons",
+        "`GROUP BY` counts each lesson twice by default when three tables are joined",
         "The window function runs before the aggregate"
       ],
       "answer": 0,
@@ -2148,7 +2148,7 @@
     {
       "question": "Why can't you filter on `RANK() OVER (...)` in the same query's `WHERE` clause?",
       "options": [
-        "Window functions can only appear in the `ORDER BY` clause",
+        "Window functions may only appear in the `ORDER BY` clause, never in `SELECT`",
         "`WHERE` only accepts columns that have an index",
         "`RANK()` returns text, which `WHERE` cannot compare",
         "Window functions are evaluated after `WHERE`, `GROUP BY` and `HAVING`"
@@ -2172,7 +2172,7 @@
     {
       "question": "Inside a PostgreSQL transaction, one `UPDATE` fails a `CHECK` constraint. What happens to the next `SELECT` in the same transaction?",
       "options": [
-        "It runs and sees the changes made before the error",
+        "It runs and sees the changes made before the error, but not the failed row",
         "It runs and sees the data as it was before `BEGIN`",
         "It waits until another session commits",
         "It fails: the transaction is aborted until you end it with `ROLLBACK`"
@@ -2208,7 +2208,7 @@
       "question": "Why should heavy reports not run on your OLTP primary database?",
       "options": [
         "They slow down user traffic, so copy changes to a warehouse instead",
-        "OLTP databases cannot run `GROUP BY` queries",
+        "OLTP databases cannot run `GROUP BY` queries over more than one table",
         "Reports on the primary break foreign key constraints",
         "The primary database only stores the last 90 days"
       ],
@@ -2266,7 +2266,7 @@
     {
       "question": "What does an `UPDATE` do to a row's storage in PostgreSQL?",
       "options": [
-        "It overwrites the row in place and logs the old value in WAL",
+        "It overwrites the row in place and keeps the old version only in the WAL record",
         "It moves the old row to a separate history table automatically",
         "It writes a new row version and marks the old one dead for `VACUUM` to clear",
         "It locks the whole table until the next `VACUUM` has run"
@@ -3992,7 +3992,7 @@
       "question": "With Intel VT-x or AMD-V, what happens when guest code tries a privileged operation such as changing page tables?",
       "options": [
         "The guest kernel reboots so the change can be applied",
-        "It runs directly on the host CPU with no checks at all",
+        "It runs directly on the host CPU with no checks, like any other guest code",
         "The CPU traps to the hypervisor, which handles it and resumes the guest",
         "A virtio driver inside the guest emulates the operation"
       ],
@@ -4015,7 +4015,7 @@
     {
       "question": "What is the safest way to give yourself SSH access to a cloud VM?",
       "options": [
-        "Open port 22 to `0.0.0.0/0` and use a strong password",
+        "Open port 22 to `0.0.0.0/0` and rely on a strong password for the account",
         "Keep the `default` network's SSH rule as it is",
         "Move SSH to port 2222 so bots do not find it",
         "Avoid public SSH and connect through IAP, Session Manager or Bastion"
@@ -4041,7 +4041,7 @@
       "options": [
         "Every time someone logs in over SSH",
         "On first boot, using user data from the metadata service",
-        "While the image is built, before any VM exists",
+        "While the image is built by Packer, before any VM exists from it",
         "When Ansible connects to the VM"
       ],
       "answer": 1,
@@ -4051,9 +4051,9 @@
       "question": "Your VMs take four minutes to become healthy because cloud-init installs Java on every boot. What is the best fix?",
       "options": [
         "Install Java with an Ansible playbook after each VM has booted",
-        "Raise the health check grace period to ten minutes so VMs pass",
+        "Raise the health check grace period to ten minutes so new VMs pass the check",
         "Move Java from `packages` to `runcmd` so it installs in parallel",
-        "Bake Java into an image with Packer; keep cloud-init for per-instance settings"
+        "Bake Java into a Packer image; keep cloud-init for per-instance settings"
       ],
       "answer": 3,
       "explain": "A baked golden image boots ready to serve and does not depend on a package mirror at boot. cloud-init then only handles per-instance settings."
@@ -4077,7 +4077,7 @@
         "Stateful VMs cannot pass the group's health check",
         "Scaling in deletes VMs, so anything stored only on one VM is lost",
         "Instance templates cannot include a disk",
-        "Load balancers only send traffic to stateless VMs"
+        "Load balancers will only send traffic to VMs that keep no local state"
       ],
       "answer": 1,
       "explain": "When load falls the group removes VMs. Sessions, carts and data must live elsewhere so nothing is lost when a VM goes."
@@ -4085,9 +4085,9 @@
     {
       "question": "Why is a CPU target of about 60% usually better than 90%?",
       "options": [
-        "Clouds bill a premium for any VM that runs above 60% CPU",
-        "Autoscalers can't read CPU values above 80%, so they stall",
-        "A high target makes the group scale in too soon after a spike",
+        "Clouds bill a premium rate for any VM that runs above 60% CPU for long",
+        "Autoscalers cannot read CPU values above 80%, so a 90% target never triggers",
+        "A 90% target stops the group from ever scaling in again",
         "New VMs take minutes to start, so a lower target leaves headroom meanwhile"
       ],
       "answer": 3,
