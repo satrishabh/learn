@@ -214,8 +214,9 @@ an instance attribute that shadows the class one (`"count" in vars(a)` is `True`
 
 **Q: How can a base class register every subclass automatically?**
 With `__init_subclass__`, which runs when a subclass is created. Class keyword arguments are passed to it, so
-`class Csv(Plugin, name="csv")` let `Plugin` build `{'csv': <class 'Csv'>, 'json': <class 'Json'>}` with no
-decorator or metaclass. Call `super().__init_subclass__(**kw)` so it stays cooperative.
+`class Csv(Plugin, name="csv")` let `Plugin` build
+`{'csv': <class '__main__.Csv'>, 'json': <class '__main__.Json'>}` with no decorator or metaclass. Call
+`super().__init_subclass__(**kw)` so it stays cooperative.
 
 **Q: What's the difference between `__getattr__` and `__getattribute__`?**
 `__getattribute__` runs on **every** attribute access; `__getattr__` runs only when normal lookup fails. A class
