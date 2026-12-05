@@ -149,7 +149,8 @@ values. Map the absence to a real value, or collect with `HashMap::new` and `put
 
 **Q: Why can `reduce(10, Integer::sum)` give different answers sequentially and in parallel?**
 Sequentially, `1, 2, 3` gives `16`. In parallel it gave `36`, and `1..8` gave `116`: the "identity" `10` was added once
-per chunk. The first argument must be a true identity for the operation (`0` for sum, `1` for product), and the
+per chunk. The count of chunks depends on the machine: with a one-thread common pool, as in a one-CPU container,
+`1..8` gave `76`. The first argument must be a true identity for the operation (`0` for sum, `1` for product), and the
 function must be associative. Add constants after the reduction: `reduce(0, Integer::sum) + 10`.
 
 ## Practise it
