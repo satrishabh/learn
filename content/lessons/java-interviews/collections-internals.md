@@ -147,9 +147,9 @@ No. Each call is thread-safe, but the read-then-write pair isn't atomic. Eight t
 ended with 539,877 to 661,462 instead of 800,000. `map.merge(k, 1, Integer::sum)` got 800,000 every time; `compute` is
 atomic in the same way. For hot counters the `ConcurrentHashMap` Javadoc suggests `LongAdder` values.
 
-**Q: Why does `Map.of("a", 1, "b", 2, ...)` print in a different order on each run?**
+**Q: Why can `Map.of("a", 1, "b", 2, ...)` print in a different order from one run to the next?**
 The immutable `Map.of` and `Set.of` collections randomise their iteration order per JVM run, using a salt chosen at
-startup; three runs printed three different orders. This stops code from depending on an order that was never
+startup from `System.nanoTime()`; three runs printed three different orders, though two runs can also agree by chance. This stops code from depending on an order that was never
 promised. Use `LinkedHashMap` for insertion order, or `TreeMap` for sorted order.
 
 ## Practise it
