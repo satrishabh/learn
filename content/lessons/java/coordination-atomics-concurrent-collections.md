@@ -62,8 +62,8 @@ call `Future.get()` on each producer, so its exception is not silently lost.
 | `CyclicBarrier(n)` | `n` threads wait for each other at a point, then all continue; repeats each round | Yes |
 | `Phaser` | Like a barrier, but parties can register and leave between phases | Yes |
 
-In Java 21 an `ExecutorService` can be used in try-with-resources: `close()` waits for submitted tasks to finish.
-The worked example relies on that.
+Since Java 19 an `ExecutorService` can be used in try-with-resources: `close()` waits for submitted tasks to finish.
+The worked example relies on that, with fixed thread pools, which always wait.
 
 ## Worked example
 Save as `CoordinationDemo.java` and run it with `java CoordinationDemo.java`. Every line prints a fact that
