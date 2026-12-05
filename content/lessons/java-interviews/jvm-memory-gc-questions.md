@@ -18,7 +18,7 @@ flag names.
 container limit on threads or memory.
 
 **In containers**, the JVM reads the container's memory limit. Without `-Xmx`, the maximum heap defaults to 25%
-of it. Set `-XX:MaxRAMPercentage` (often 50 to 75), and leave room for metaspace, thread stacks, direct buffers
+of it from 512 MB up; smaller limits get a larger share. Set `-XX:MaxRAMPercentage` (often 50 to 75), and leave room for metaspace, thread stacks, direct buffers
 and the code cache. A container killed with exit code 137 (OOMKilled) usually means total process memory exceeded
 the limit, not that the heap was full.
 

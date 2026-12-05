@@ -38,7 +38,7 @@ of "it is the same class, why does the cast fail?" bugs.
 ## Memory areas and what runs out
 | Area | Holds | Sized by | Error when exhausted |
 |---|---|---|---|
-| Heap | Objects and arrays | `-Xmx`, or `-XX:MaxRAMPercentage` (default 25% of the memory available, container limits included) | `OutOfMemoryError: Java heap space` |
+| Heap | Objects and arrays | `-Xmx`, or `-XX:MaxRAMPercentage` (default 25% of the memory available from 512 MB up, a larger share below it; container limits included) | `OutOfMemoryError: Java heap space` |
 | Thread stacks | One frame per call: local variables and an operand stack | `-Xss` per platform thread | `StackOverflowError` |
 | Metaspace | Class metadata (native memory, since Java 8) | `-XX:MaxMetaspaceSize`, unlimited by default | `OutOfMemoryError: Metaspace` |
 | Code cache | JIT-compiled machine code | `-XX:ReservedCodeCacheSize` (240 MB with tiered compilation) | Warning, and the JIT stops compiling |

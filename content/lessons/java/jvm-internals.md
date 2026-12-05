@@ -41,7 +41,7 @@ are padded to a multiple of 8 bytes. So many small objects (for example boxed `I
 far more memory than the values they hold.
 
 **Containers:** the JVM reads the container's memory limit. Without `-Xmx`, the maximum heap defaults to 25% of
-it. Set `-XX:MaxRAMPercentage` (often 50 to 75), and leave room for the non-heap areas above. The operating
+it from 512 MB up; smaller limits get a larger share (half of 200 MB, but only about 126 MB of 400 MB). Set `-XX:MaxRAMPercentage` (often 50 to 75), and leave room for the non-heap areas above. The operating
 system kills the whole process if the **total** goes over the limit, even when the heap has space.
 
 ## How garbage collection works, in brief
