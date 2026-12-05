@@ -55,7 +55,9 @@ The interview favourites follow from this:
 - **Visibility.** `private` methods are never proxied. Spring 6 proxies `protected` and package-private methods
   on class-based proxies, but `public` is the safe choice.
 - **Rollback rules.** By default a transaction rolls back on unchecked exceptions and `Error`s, **not** on checked
-  exceptions. Use `rollbackFor = Exception.class` if a checked exception should roll back.
+  exceptions. Use `rollbackFor = Exception.class` if a checked exception should roll back, or, since Spring
+  Framework 6.2, switch the whole application with `@EnableTransactionManagement(rollbackOn =
+  RollbackOn.ALL_EXCEPTIONS)`, which its Javadoc recommends unless you rely on checked exceptions that commit.
 - **Swallowed exceptions.** Catching the exception inside the transactional method means the proxy sees success
   and commits.
 - **Propagation.** `REQUIRED` (the default) joins an existing transaction. `REQUIRES_NEW` suspends it and starts a

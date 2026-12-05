@@ -61,7 +61,8 @@ codes land in different buckets, so `contains` and `get` miss them.
 
 **Q: (Spring) Why might a `@Transactional` method not roll back?**
 It was called from the same class (self-invocation bypasses the proxy), the exception was checked (no rollback by
-default), or the method caught the exception, so the proxy saw success.
+default: add `rollbackFor`, or since Spring Framework 6.2 set `rollbackOn = RollbackOn.ALL_EXCEPTIONS` on
+`@EnableTransactionManagement`), or the method caught the exception, so the proxy saw success.
 
 **Q: (GenAI) How do you stop the model inventing answers in a RAG system?**
 Retrieve well (hybrid search, re-ranking), instruct the model to answer only from numbered sources and cite them,
