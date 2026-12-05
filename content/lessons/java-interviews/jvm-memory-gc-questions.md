@@ -136,8 +136,10 @@ object.
 
 **Q: A container has a 1 GB memory limit and you set no `-Xmx`. How large can the heap grow?**
 256 MB: `MaxRAMPercentage` defaults to 25. `java -XX:MaxRAM=1g -XX:+PrintFlagsFinal -version` reports `MaxHeapSize`
-as 256 MB, and 768 MB with `-XX:MaxRAMPercentage=75`. Below about 250 MB of memory, `MinRAMPercentage` (50) applies
-instead, so 200 MB gave a 100 MB heap. Print the flags in the real container rather than guessing.
+as 256 MB, and 768 MB with `-XX:MaxRAMPercentage=75`. Small limits behave differently. Below about 250 MB of memory,
+`MinRAMPercentage` (50) applies instead, so 200 MB gave a 100 MB heap. From there up to 512 MB the heap stayed at
+about 126 MB, the built-in default, so 400 MB also gave 126 MB, not 100; 25% takes over only above 512 MB. Print the
+flags in the real container rather than guessing.
 
 **Q: How do you find out which garbage collector the JVM chose?**
 Run with `-Xlog:gc`; the first line says it, for example `Using G1`. With `-XX:ActiveProcessorCount=1` the same
