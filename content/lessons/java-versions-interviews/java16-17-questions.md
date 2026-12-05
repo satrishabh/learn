@@ -9,7 +9,7 @@
 | 16 | Records | 395 |
 | 16 | Pattern matching for `instanceof` | 394 |
 | 16 | JDK internals strongly encapsulated by default | 396 |
-| 16 | Warnings for value-based classes (`new Integer(5)` deprecated for removal) | 390 |
+| 16 | Warnings for value-based classes (`new Integer(5)` deprecated for removal; Java 25 keeps it deprecated but no longer for removal) | 390 |
 | 16 | `jpackage`, Unix-domain socket channels, elastic metaspace | 392, 380, 387 |
 | 17 | Sealed classes | 409 |
 | 17 | JDK internals strongly encapsulated, `--illegal-access` gone | 403 |
@@ -84,7 +84,7 @@ A sealed interface `Payment` with a record per kind, and handlers written as swi
 Internals change between releases, so code that reached into them broke on upgrades, and it blocked the JDK from changing its own implementation safely. It also improves security, because code can't reach privileged internals. The cost was a migration wave: frameworks had to move to supported APIs such as `MethodHandles.Lookup`, and teams carried `--add-opens` flags for a while.
 
 **Q: Deprecated for removal in 17: what would you check in an old codebase?**
-The Security Manager (JEP 411): any `System.setSecurityManager` or policy files, often in plugin systems or old test harnesses. Applets (JEP 398): only legacy desktop code. `new Integer(...)` and similar boxing constructors (JEP 390): replace with `valueOf`. Run `jdeprscan --for-removal` over the JARs to list them.
+The Security Manager (JEP 411): any `System.setSecurityManager` or policy files, often in plugin systems or old test harnesses. From Java 24 it is permanently disabled (JEP 486), and `setSecurityManager` throws `UnsupportedOperationException`. Applets (JEP 398): only legacy desktop code. `new Integer(...)` and similar boxing constructors (JEP 390): replace with `valueOf`. Run `jdeprscan --for-removal` over the JARs to list them, using the JDK you're moving to: Java 25 dropped "for removal" from the boxing constructors (JDK-8354335), so its `jdeprscan --for-removal` no longer reports them, though they're still deprecated.
 
 ## Worked example
 
