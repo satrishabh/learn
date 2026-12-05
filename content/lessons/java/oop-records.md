@@ -142,7 +142,8 @@ The second `add` returns `false` because the compact constructor stripped the fi
 have equal components, and records compare by value.
 
 ## Practice and self-review
-- Remove `title = title.strip();` and run again. Which line changes, and why?
+- Remove `title = title.strip();` and run again. Three lines of output change. Why does the second `add`
+  now succeed, and why does that make the third one fail?
 - Change `books()` to return `books` directly. Write two lines of caller code that break the capacity rule.
 - Add a `remove(String isbn)` method to `Shelf`. Should it be on the record or the class? Why?
 - Add an `EmailNotifier` that only collects messages in a list, and use it to test `sendAll` without printing.
