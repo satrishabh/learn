@@ -11,7 +11,7 @@ Do not rely on default outbound access, the implicit internet access Azure gives
 ## Network security groups
 A **network security group** (NSG) attaches to a subnet, a network interface, or both. With both, traffic must pass both. Rules have a priority from 100 to 4096. Lower numbers are checked first, and the first match wins. NSGs are stateful, so replies to allowed traffic pass.
 
-Default rules at priorities 65000 and above allow traffic within the VNet and from the Azure load balancer, allow outbound internet, and deny other inbound traffic. **Service tags** such as `Internet` stand in for IP ranges.
+Default rules at priorities 65000 and above allow traffic within the VNet and from the Azure load balancer, allow outbound internet, and deny everything else in both directions. **Service tags** such as `Internet` stand in for IP ranges.
 
 ## Private endpoints and load balancing
 A **private endpoint** gives one PaaS resource, such as a storage account, a private IP in your subnet. You also need a private DNS zone, such as `privatelink.blob.core.windows.net`, so the usual name resolves to that private IP. Then turn off public network access.
