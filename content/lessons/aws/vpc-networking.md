@@ -14,7 +14,7 @@ AWS reserves five addresses in every subnet: the first four and the last. A `/24
 - A **public subnet** has a route `0.0.0.0/0` to an **Internet Gateway**, and its instances need public IP addresses.
 - A **private subnet** sends `0.0.0.0/0` to a **NAT Gateway**. Instances can connect out, but nothing can connect in.
 
-A NAT Gateway is zonal by default: it sits in a public subnet in one AZ, so you need one per AZ for resilience. A **regional** NAT Gateway (`--availability-mode regional`) spans the VPC's AZs and needs no public subnet. Either way it is billed per hour and per GB processed. It is a common surprise cost. Free gateway endpoints keep S3 and DynamoDB traffic off it.
+A NAT Gateway is zonal by default: it sits in a public subnet in one AZ, so you need one per AZ for resilience. A **regional** NAT Gateway (`--availability-mode regional`) needs no public subnet: it expands to each AZ where your workloads run, and contracts from AZs that have none. Either way it is billed per hour and per GB processed. It is a common surprise cost. Free gateway endpoints keep S3 and DynamoDB traffic off it.
 
 ## Security groups and network ACLs
 A **security group** is attached to a network interface. It is stateful, so return traffic is allowed automatically. It has allow rules only. A new group denies all inbound and allows all outbound. A rule can name another group as its source: "the database group allows port 5432 from the app group".
