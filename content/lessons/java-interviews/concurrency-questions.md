@@ -60,7 +60,7 @@ A thread dump (`jstack <pid>` or `jcmd <pid> Thread.print`) reports Java-level d
   In production, build a `ThreadPoolExecutor` with a bounded queue and a rejection policy you chose on purpose.
 - **Sizing:** for CPU-bound work, about the number of cores. For I/O-bound work, more threads, limited by what
   the downstream (such as a database connection pool) can handle.
-- Shut executors down. Since Java 19, `ExecutorService` is `AutoCloseable`, and `close()` waits for submitted tasks.
+- Shut executors down. Since Java 19, `ExecutorService` is `AutoCloseable`, and `close()` waits for submitted tasks (on Java 21, a virtual-thread-per-task executor stops waiting for cancelled ones: JDK-8347039, fixed in 25).
 - `ThreadLocal` values in a pooled thread live as long as the thread. Clear them in `finally`, or they leak data
   between requests.
 

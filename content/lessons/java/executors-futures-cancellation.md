@@ -56,7 +56,10 @@ the overload for minutes.
 `shutdown()` stops accepting tasks and lets queued ones finish. `shutdownNow()` also interrupts running tasks
 and returns the queued tasks that never started. `awaitTermination(timeout)` waits for both to complete. Since
 Java 19, `close()` does `shutdown()` and waits, which is why a pool in try-with-resources finishes its tasks
-before the block exits; a task that ignores interruption can delay that indefinitely.
+before the block exits; a task that ignores interruption can delay that indefinitely. One Java 21 exception: a
+`newVirtualThreadPerTaskExecutor()` stops waiting for a task once its `Future` is cancelled, so `close()` returns
+while a cancelled task that ignores interruption is still running. Java 25 fixed that (JDK-8347039); thread
+pools such as `newFixedThreadPool` always wait.
 
 ## Worked example
 Save as `FuturesDemo.java` and run it with `java FuturesDemo.java`:
