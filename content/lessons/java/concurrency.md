@@ -6,7 +6,7 @@ You will run tasks through an executor and learn when Java 21 virtual threads he
 ## Threads and executors
 Threads in one JVM share the heap, so two threads can change the same object. That sharing brings both the speed-up and the bugs.
 
-An `ExecutorService` separates what to run from how it runs, so you do not track threads by hand. You `submit` a task and get a `Future`. Its `get()` waits for the result, or throws an `ExecutionException` that wraps the task's exception. In Java 21, `ExecutorService` is `AutoCloseable`: try-with-resources shuts it down and waits for submitted tasks.
+An `ExecutorService` separates what to run from how it runs, so you do not track threads by hand. You `submit` a task and get a `Future`. Its `get()` waits for the result, or throws an `ExecutionException` that wraps the task's exception. Since Java 19, `ExecutorService` is `AutoCloseable`, so in Java 21 try-with-resources shuts it down and waits for submitted tasks.
 
 ## Platform threads and virtual threads
 A platform thread wraps an operating-system thread and costs real memory, so servers pool a few hundred. When every pooled thread is blocked on a database call, new requests queue while the CPU sits idle.
