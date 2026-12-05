@@ -95,7 +95,7 @@ code to use when that change is unwanted. For click counting and deletable links
 
 **Q: "What TTL would you put on the redirect cache?" Turn it into a trade-off.**
 A longer TTL takes more load off the database but serves deleted or changed links for longer. In a 10-minute
-simulation starting with an empty cache, a 1-second TTL gave a 43% hit rate (2,225 database reads a second), 10
+simulation starting with an empty cache, a 1-second TTL gave a 43% hit rate (2,226 database reads a second), 10
 seconds gave 59% (1,605), 60 seconds 71% (1,134) and 600 seconds 84% (628). Long TTLs come out low here, because the
 run starts cold. Then decide: "60 seconds. Destinations never change, and a deleted link that keeps working for up
 to a minute is acceptable. If we needed deletion to take effect instantly, I'd delete the cache entry along with the
