@@ -9,7 +9,7 @@ How to map HTTP requests to Java methods, return correct status codes, and rejec
 Return `ResponseEntity` when status or headers vary. `ResponseEntity.created(uri)` gives `201` with a `Location` header; `ResponseEntity.of(optional)` gives `200`, or `404` when empty.
 
 ## Validate at the boundary
-Annotate the request record with constraints such as `@NotBlank` or `@Size`, and the parameter with `@Valid`. Spring checks them before your method runs and answers `400 Bad Request` on failure. Shaping that error body is covered in *Global error handling and API design*. Use a separate request type, not your entity, so clients cannot set fields such as `id`.
+Annotate the request record with constraints such as `@NotBlank` or `@Size`, and the parameter with `@Valid`. Spring checks them before your method runs and answers `400 Bad Request` on failure. By default the body is only `{"timestamp":"…","status":400,"error":"Bad Request","path":"/books"}`; which field failed, and why, appears only in the server log as a `MethodArgumentNotValidException`. A path variable that isn't a number, or JSON that doesn't parse, also gets a `400`. Shaping that error body is covered in *Global error handling and API design*. Use a separate request type, not your entity, so clients cannot set fields such as `id`.
 
 ## Keep controllers thin
 A controller translates HTTP into a method call. Business rules belong in a `@Service`, which tests and message consumers can reuse without HTTP.
