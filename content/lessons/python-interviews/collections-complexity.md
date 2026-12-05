@@ -133,8 +133,8 @@ age, and the result was the same.
 
 **Q: What is `Counter(apples=1, pears=4) - Counter(apples=3, pears=1)`?**
 `Counter({'pears': 3})`: the `-` operator drops counts that end at zero or below, so `apples` disappears.
-`c.subtract(other)` keeps them, leaving `Counter({'apples': -2})`. Use `-` for "what's left" and `subtract` when a
-negative balance is meaningful.
+`c.subtract(other)` keeps them, leaving `Counter({'pears': 3, 'apples': -2})`. Use `-` for "what's left" and
+`subtract` when a negative balance is meaningful.
 
 **Q: What does `x = items.sort()` put in `x`?**
 `None`. `list.sort()` sorts in place and returns `None`, the convention for methods that mutate. `sorted(items)`
@@ -165,4 +165,4 @@ do the job instead, and what it can't do.
 - [`collections`: container datatypes](https://docs.python.org/3.15/library/collections.html)
 - [`heapq`: heap queue algorithm](https://docs.python.org/3.15/library/heapq.html)
 - [`bisect`: array bisection algorithm](https://docs.python.org/3.15/library/bisect.html)
-- [Time complexity of operations on built-in types](https://docs.python.org/3.15/library/time-complexity.html)
+- [Time complexity of operations on built-in types](https://docs.python.org/3.15/builtins/time-complexity.html)
