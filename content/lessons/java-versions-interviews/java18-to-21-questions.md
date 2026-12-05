@@ -20,7 +20,7 @@ Java 21 is the LTS that most "modern Java" questions are about. Its headline fea
 | 21 | Warnings when agents are loaded into a running JVM | 451 |
 | 21 | Key encapsulation mechanism API | 452 |
 
-Previews in 21, not final: string templates (430, later withdrawn), unnamed patterns and variables (443, final in 22), unnamed classes and instance main methods (445, final in 25 as compact source files), scoped values (446, final in 25) and structured concurrency (453, still a preview in 25). Small APIs: `Math.clamp`, `StringBuilder.repeat`, `Character.isEmoji` (21).
+Previews in 21, not final: string templates (430, later withdrawn), unnamed patterns and variables (443, final in 22), unnamed classes and instance main methods (445, final in 25 as compact source files), scoped values (446, final in 25) and structured concurrency (453, still a preview in 25 and 27; JEP 543 makes it final in 28, due March 2027). Small APIs: `Math.clamp`, `StringBuilder.repeat`, `Character.isEmoji` (21).
 
 ## Pattern matching for `switch` and record patterns
 
