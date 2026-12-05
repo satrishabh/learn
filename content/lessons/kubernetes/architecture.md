@@ -37,10 +37,10 @@ Now watch the chain of components react:
 
 ```bash
 kubectl create deployment hello --image=nginx:1.27
-kubectl get events --sort-by=.lastTimestamp
+kubectl events
 ```
 
-Read the events in order: the deployment controller scales a ReplicaSet, the ReplicaSet controller creates a pod, `default-scheduler` reports `Scheduled`, and the kubelet reports `Pulling`, `Created` and `Started`. Clean up with `kind delete cluster --name demo`.
+Read the events in order: the deployment controller scales a ReplicaSet, the ReplicaSet controller creates a pod, `default-scheduler` reports `Scheduled`, and the kubelet reports `Pulling`, `Pulled`, `Created` and `Started`. `kubectl events` sorts by each event's latest time. The older `kubectl get events --sort-by=.lastTimestamp` would list `Scheduled` first: the scheduler records its events through the newer `events.k8s.io` API, which leaves `lastTimestamp` empty, and kubectl sorts empty values first. Clean up with `kind delete cluster --name demo`.
 
 ## Practice and self-review
 1. Delete the `hello` pod with `kubectl delete pod -l app=hello`. Which controller brings it back?
