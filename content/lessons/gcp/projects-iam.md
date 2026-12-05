@@ -38,7 +38,7 @@ gcloud projects get-iam-policy <project-id> \
   --format="table(bindings.role)"
 ```
 
-The last command prints `ROLE` and `roles/storage.objectViewer`. If the project already has conditional bindings, the CLI asks about a condition; add `--condition=None`. Service accounts and IAM are free. Clean up with `gcloud projects remove-iam-policy-binding` using the same member and role, then `gcloud iam service-accounts delete lesson-reader@<project-id>.iam.gserviceaccount.com`.
+A new service account can take 60 seconds or more to become visible, so if the binding fails with a "does not exist" error, wait and retry. The last command prints `ROLE` and `roles/storage.objectViewer`. If the project already has conditional bindings, the CLI asks about a condition; add `--condition=None`. Service accounts and IAM are free. Clean up with `gcloud projects remove-iam-policy-binding` using the same member and role, then `gcloud iam service-accounts delete lesson-reader@<project-id>.iam.gserviceaccount.com`.
 
 ## Practice and self-review
 1. Grant the same role on a folder instead. Which projects does it reach?
