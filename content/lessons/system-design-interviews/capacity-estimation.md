@@ -153,9 +153,9 @@ average. One post by an account with 50 million followers is 50 million inserts 
 usually fan out on write for most accounts and merge posts from very large accounts when the feed is read.
 
 **Q: You'll copy each day's new photos to a second region over a 1 Gbit/s link. Will it keep up?**
-No. A day's new photos is 25 TB, which is 200,000 terabits ÷ 1 Gbit/s = 200,000 seconds, about 2.3 days. The average
-alone needs more than two such links, before peaks or retries. Converting bytes to bits (× 8) is the step people
-skip.
+No. A day's new photos is 25 TB, which is 200 terabits (200,000 gigabits). At 1 Gbit/s that takes 200,000 seconds,
+about 2.3 days. The average alone needs more than two such links, before peaks or retries. Converting bytes to bits
+(× 8) is the step people skip.
 
 **Q: Your estimate says 9.1 PB. The storage dashboard says 8.1. Who's right?**
 Both, if the dashboard uses binary units. 9.125 × 10^15 bytes is 8.1 PiB, because a PiB is 2^50 bytes, about 12.6%
