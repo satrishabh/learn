@@ -44,6 +44,9 @@ A `Callable<V>` is work that returns a value or throws. `executor.submit` return
 - **Cancellation:** `cancel(true)` interrupts the task. It stops only if the task reacts to interruption, as
   `Thread.sleep` and most blocking I/O do.
 - **Shutdown:** closing the executor in try-with-resources waits for every task. A stuck task holds up the close.
+  One Java 21 exception: `newVirtualThreadPerTaskExecutor()` stops waiting for a task as soon as it is
+  cancelled, so a cancelled task that ignores interruption keeps running after `close()` returns, and can still
+  change shared state later. Java 25 fixed this (JDK-8347039); a fixed thread pool always waits.
 
 When threads share mutable state, write down the **synchronisation policy**: which lock guards which data. Then
 look at the workflow, not just each method. "Is the copy on loan? If not, record the loan" is two calls. Each
@@ -224,7 +227,8 @@ so `c2` was still free, and the program finished without waiting five seconds.
 - Remove the `gap.run()` line and run the program ten times. How often does the unsafe workflow go wrong now?
   Why is "it passed on my machine" no proof for concurrent code?
 - Replace `Thread.sleep(5_000)` with a busy loop that ignores interruption. What happens to `cancel(true)` and to
-  the closing of the executor?
+  the closing of the executor? Print the time the try-with-resources block takes, run it on Java 21 and on
+  Java 25, and explain the difference.
 - Add a `returnCopy(copyId, member)` operation that succeeds only for the current borrower. Which lock must it
   hold, and why?
 - Add a third `LoanResult`, `Waitlisted`. Which line fails to compile, and why is that helpful?
