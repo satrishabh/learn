@@ -19,9 +19,9 @@ see that you understand **how Go behaves**, so that you can predict code you hav
 
 ## Know which Go you are talking about
 
-Go ships two major releases a year, in February and August. Each release is supported until two newer major
-releases exist, so while Go 1.27 is the newest release, Go 1.27 and Go 1.26 get security fixes. Many teams still run older versions, so say which
-version a detail depends on.
+Go ships two major releases a year, in February and August. Each release is supported until two newer major releases
+exist, so while Go 1.27 is the newest release, Go 1.27 and Go 1.26 get security fixes. Many teams still run older
+versions, so say which version a detail depends on.
 
 | Release | Changes interviewers still ask about |
 |---|---|
