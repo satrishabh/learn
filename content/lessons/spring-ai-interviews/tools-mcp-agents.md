@@ -17,11 +17,11 @@ Since 2.0, `ChatModel.call()` no longer runs this loop; it returns the raw tool 
 
 ## MCP in Spring AI
 
-The **Model Context Protocol** standardises how an application (the host) discovers and calls tools, reads resources and uses prompt templates from servers. Its current revision, 2026-07-28, is stateless: no initialisation handshake, and each request carries its protocol version.
+The **Model Context Protocol** standardises how an application (the host) discovers and calls tools, reads resources and uses prompt templates from servers. Its current revision, 2026-07-28, is stateless: no initialisation handshake and no session, and each request is self-contained, with capabilities negotiated per request.
 
 | | Spring AI 2.1 |
 |---|---|
-| Client starters | `spring-ai-starter-mcp-client` (STDIO, Streamable HTTP, stateless Streamable HTTP, SSE), `spring-ai-starter-mcp-client-webflux` |
+| Client starters | `spring-ai-starter-mcp-client` (STDIO, plus Streamable HTTP and SSE over the JDK `HttpClient`), `spring-ai-starter-mcp-client-webflux` (STDIO, plus Streamable HTTP, stateless Streamable HTTP and SSE over WebFlux) |
 | Server starters | `spring-ai-starter-mcp-server` (STDIO), `spring-ai-starter-mcp-server-webmvc`, `spring-ai-starter-mcp-server-webflux` |
 | Choosing the protocol | `spring.ai.mcp.server.protocol=STREAMABLE` (the default), `STATELESS`, `MODERN` (the 2026-07-28 revision) or the legacy `SSE`; clients opt in per connection with `protocol: MODERN` |
 | Server annotations | `@McpTool` with `@McpToolParam`, `@McpResource`, `@McpPrompt`, `@McpComplete` |
@@ -90,7 +90,7 @@ A workflow when the steps are known: it is cheaper, faster, testable and easier 
 Tool-call limits, a token budget in an advisor, timeouts, idempotent tools, and confirmation for side effects. Trace every step so a runaway loop is visible.
 
 **Q: Why might you drive the tool loop yourself with `ToolCallingManager`?**
-To inspect or veto each call, persist state between steps, or report progress. It bypasses observability and advisor composition, so a custom advisor is usually simpler.
+To own each iteration: gate a call on an external approval step, stream intermediate progress over SSE or WebSocket, apply logic between turns, or stop on a side-channel signal. Opt out per call with `AdvisorParams.toolCallingAdvisorAutoRegister(false)`, then detect the tool calls in each `ChatResponse` and run them with `ToolCallingManager`. When the only need is a person approving single calls, `@Tool(requiresConfirmation = true)` keeps the built-in loop and just pauses it.
 
 ## Final-round questions
 
