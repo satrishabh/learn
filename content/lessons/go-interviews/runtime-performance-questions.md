@@ -188,8 +188,10 @@ percentage that keeps rising, or a live heap that only grows, is where to start.
 
 **Q: Does looking up `m[string(b)]` with a `[]byte` key allocate?**
 No: the compiler recognises the conversion inside a map index and doesn't copy, so it measured `0` allocations with
-a 36-byte key. Converting first, `k := string(b); m[k]`, measured `1`. The same optimisation applies to comparisons
-such as `string(b) == "x"` and to `for range []byte(s)`, so you rarely need `unsafe` to avoid these copies.
+a 36-byte key. Converting first, `k := string(b); m[k]`, also measured `0` when `k` was used only as the key, but
+`1` as soon as `k` was used for anything else, such as `len(k)` or storing it. The same optimisation applies to
+comparisons such as `string(b) == "x"` and to `for range []byte(s)`, so you rarely need `unsafe` to avoid these
+copies.
 
 **Q: Does storing an `int` in an `any` allocate?**
 Sometimes. With values known only at run time, `any(7)` measured `0` allocations, `any(70000)` measured `1`, and a
