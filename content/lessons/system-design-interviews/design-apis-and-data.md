@@ -132,14 +132,15 @@ process of creating those billion links, the birthday estimate n² / 2N gives ab
 That's why the design inserts and retries on a unique-key error, instead of checking first.
 
 **Q: How long is a sequential id encoded in base 62?**
-Short: id 1,000,000,000 encoded as `15ftgG`, six characters, because 62^5 is only about 916 million. Five
-characters last up to id 916,132,831 (`zzzzz`). Short and collision-free, but anyone can count your links or walk
+Short: with the alphabet `0-9A-Za-z`, id 1,000,000,000 encoded as `15ftgG`, six characters, because 62^5 is only
+about 916 million. Five characters last up to id 916,132,831 (`zzzzz`). Short and collision-free, but anyone can count your links or walk
 through them, which is the trade-off against random codes.
 
 **Q: Why use a cursor instead of `OFFSET` for "my links"?**
-`OFFSET 190000 LIMIT 50` read 190,050 index entries to return 50, and took 27 ms here; the keyset query
-`(created_at, code) < (cursor)` read exactly 50 and took 0.59 ms. `EXPLAIN ANALYZE` showed an index-only scan
-for both, but only the keyset query could start at the right place. Offset pages also shift when new links arrive
+`OFFSET 190000 LIMIT 50` read 190,050 index entries to return 50, and took about 115 ms here; the keyset query
+`(created_at, code) < (cursor)` read exactly 50 and took about 0.1 ms. `EXPLAIN ANALYZE` showed an index scan on
+`links_by_owner` for both, but only the keyset query could start at the right place. (Not an index-only scan:
+`deleted_at` isn't in the index, so each entry still visits the table.) Offset pages also shift when new links arrive
 between requests, so a user sees a row twice or misses one.
 
 **Q: Why does the cursor include `code`, not just `created_at`?**
@@ -155,9 +156,10 @@ collide on a unique key, and a lookup could return the wrong link. Use a binary 
 code column there, or generate codes from one case only (base 36).
 
 **Q: How much storage does a link need?**
-Measure instead of guessing: 200,000 links with 61-character URLs took 22 MB of table and 23 MB of indexes, about
-237 bytes per link including the primary key and the owner index. At 1 billion links that's roughly 240 GB before
-replicas and backups, and real URLs are often longer. Indexes can cost as much as the data, so count them in the
+Measure instead of guessing: 200,000 links with random codes and 61-character URLs took 22 MB of table and 19 to
+23 MB of indexes across runs (random inserts split the primary key's pages differently), about 220 to 240 bytes
+per link including the primary key and the owner index. At 1 billion links that's roughly 240 GB before replicas
+and backups, and real URLs are often longer. Indexes can cost as much as the data, so count them in the
 estimate.
 
 ## Practise it
