@@ -70,7 +70,9 @@ In 2.1, with session memory advisors and a session id on every call. Compaction 
 ## Intermediate questions
 
 **Q: In what order do advisors run, and why does it matter?**
-Lowest order first on the request, last on the response. A logging advisor placed first sees the request before any advisor changes it; placed last, it sees exactly what the model received. Since 2.0, the chat-memory advisors run at `HIGHEST_PRECEDENCE + 200`, outside `ToolCallingAdvisor` (`+300`), so memory stores the final exchange rather than every tool round trip.
+Lowest order first on the request, last on the response. A logging advisor placed first sees the request before any advisor changes it; placed last, it sees exactly what the model received. Since 2.0, the chat-memory advisors run at `HIGHEST_PRECEDENCE + 200`, outside `ToolCallingAdvisor` (`+300`), so memory stores the final exchange rather than every tool round trip. Session memory in 2.1 splits the job:
+`SessionTurnAdvisor` (`+200`) wraps the whole turn and runs compaction, while `SessionMemoryAdvisor` (`+1000`) runs
+inside the tool loop, once per round, so the session log also records tool calls and their results.
 
 **Q: `.entity()` sometimes fails to parse. What do you do?**
 Find out why: markdown fences, extra text, a truncated reply (`FinishReasonCategory.TRUNCATED` in 2.1) or a filtered one. Then use `useProviderStructuredOutput()` where supported, `validateSchema()` for self-correcting retries, a larger output limit, and an explicit fallback path.
