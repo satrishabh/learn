@@ -198,8 +198,8 @@ function that owns the channel, so callers can't break the "only the sender clos
 
 **Q: A `select` loop keeps receiving from a channel after it was closed. What happens?**
 A closed channel is always ready, so its case wins every time and returns the zero value. A loop that ignored `ok`
-received 119,006 zero values in 10 ms, spinning a CPU core. Check `v, ok := <-ch`, and when `ok` is false, return
-or set the channel variable to `nil` so its case is never chosen again.
+received over 100,000 zero values in 10 ms (119,006 in one run, 398,111 in another), spinning a CPU core. Check `v,
+ok := <-ch`, and when `ok` is false, return or set the channel variable to `nil` so its case is never chosen again.
 
 **Q: Two cases in a `select` are always ready. Does the first one win?**
 No. In 100,000 rounds with both channels ready, `a` won 50,098 times and `b` 49,902: the choice is uniformly
@@ -207,8 +207,8 @@ random. To give one channel priority, check it first in its own `select` with a 
 the combined `select`.
 
 **Q: How much does a blocked goroutine cost?**
-Here 100,000 goroutines waiting on a channel used 8 KiB of stack each, about 8.8 KiB of process memory in total.
-The runtime's minimum stack is 2 KiB, plus 4 KiB that Windows reserves (`stackSystem` in `runtime/stack.go`),
+Here 100,000 goroutines waiting on a channel used 8 KiB of stack each, and about 8.7 to 8.8 KiB of process memory
+each. The runtime's minimum stack is 2 KiB, plus 4 KiB that Windows reserves (`stackSystem` in `runtime/stack.go`),
 rounded up to 8 KiB, so on Linux the minimum is smaller. Either way, goroutines are cheap but not free: 1,000,000
 leaked ones is gigabytes.
 
