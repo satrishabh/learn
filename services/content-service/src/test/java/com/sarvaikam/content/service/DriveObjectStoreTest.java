@@ -116,7 +116,9 @@ class DriveObjectStoreTest {
         try (var file = service.stream(ticket.id(), Long.parseLong(m.group(1)), m.group(2)).body()) {
             assertArrayEquals(new byte[]{1, 2, 3, 4}, file.readAllBytes());
         }
-        assertThrows(ResponseStatusException.class, () -> service.stream(ticket.id(), Long.parseLong(m.group(1)), "00" + m.group(2).substring(2)));
+        String sig = m.group(2);
+        String tampered = (sig.charAt(0) == '0' ? "1" : "0") + sig.substring(1); // always differs from the real signature
+        assertThrows(ResponseStatusException.class, () -> service.stream(ticket.id(), Long.parseLong(m.group(1)), tampered));
         long past = Instant.now().getEpochSecond() - 1;
         assertThrows(ResponseStatusException.class, () -> service.stream(ticket.id(), past, service.sign(ticket.id(), past)));
     }
