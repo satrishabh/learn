@@ -13,7 +13,7 @@ A Secret is **base64-encoded, not encrypted**. Anyone who can read the object ca
 ## Readiness, liveness and startup probes
 The kubelet probes each container:
 
-- **Readiness:** should this pod get traffic? On failure the pod leaves its Service's endpoints. It is not restarted.
+- **Readiness:** should this pod get traffic? On failure the pod is marked not ready in its Service's EndpointSlices and gets no traffic. It is not restarted.
 - **Liveness:** is this container stuck? On failure the kubelet restarts it.
 - **Startup:** holds off the other two until a slow-starting app is up. If it never succeeds, the kubelet kills the
   container and its restart policy applies.
