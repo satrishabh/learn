@@ -31,9 +31,11 @@ Anything synchronous that takes a long time delays **every** request, timer and 
 
 - `*Sync` APIs such as `fs.readFileSync` and `crypto.pbkdf2Sync` in a request path (fine at start-up);
 - `JSON.parse` or `JSON.stringify` of a multi-megabyte payload;
-- a regular expression with catastrophic backtracking on user input (**ReDoS**). On Node 24,
-  `/(a+)+b/.test('a'.repeat(26) + '!')` took about a second and 28 characters took three to four, all of it with
-  the event loop blocked. Java's engine has handled this particular pattern quickly since JDK 9, so don't assume one
+- a regular expression with catastrophic backtracking on user input (**ReDoS**). On Node 24.22.3, once V8 had
+  compiled the regex, `/(a+)+b/.test('a'.repeat(26) + '!')` took about a second and 28 characters took three to
+  four: each extra character roughly doubles the time, all of it with the event loop blocked. A regex's first
+  execution runs in V8's slower regex interpreter, so a cold first call with 26 characters took about 5.6 seconds.
+  Java's engine has handled this particular pattern quickly since JDK 9 (under 1 ms on JDK 21), so don't assume one
   platform's regex behaviour from another's;
 - large loops, sorts, or synchronous compression.
 
@@ -187,10 +189,11 @@ These answers were run on Node.js 24.22.3, on a 12-core Windows machine.
 
 **Q: Eight `crypto.pbkdf2` calls start at once. Why do they finish in two batches?**
 Async `crypto`, `zlib`, `fs` and `dns.lookup` work runs on the **libuv threadpool**, which has 4 threads by
-default. Eight 200,000-iteration hashes finished at about 140 ms (four) and 350 ms (the other four). With
-`UV_THREADPOOL_SIZE=8`, all eight ran at once but each took longer, and the last still finished at about 385 ms:
-more threads help only when there are idle cores and the pool is the bottleneck. Set the variable before Node starts,
-and measure. Network sockets don't use the pool.
+default. Eight 200,000-iteration hashes finished in two batches: over three runs, four at about 170 to 230 ms and
+the other four at about 370 to 530 ms. With `UV_THREADPOOL_SIZE=8`, all eight ran at once but each took longer, and
+the last finished at about 400 to 425 ms: about the same as the second batch, sometimes a little sooner. More threads
+help only when there are idle cores and the pool is the bottleneck. Set the variable before Node starts, and
+measure. Network sockets don't use the pool.
 
 **Q: What does `MaxListenersExceededWarning` mean?**
 An emitter got an 11th listener for one event: `Possible EventEmitter memory leak detected. 11 data listeners added
