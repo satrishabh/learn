@@ -4,7 +4,7 @@
 How to choose a managed database, and how CloudWatch, CloudTrail and billing tools show what your system does, who changed it, and what it costs.
 
 ## Managed databases
-- **RDS** runs PostgreSQL, MySQL, MariaDB, Oracle, SQL Server or Db2. AWS patches the engine and takes automated backups, kept 1 to 35 days, so you can restore to any second in that window. **Multi-AZ** keeps a standby in another AZ and fails over automatically, typically in one to two minutes.
+- **RDS** runs PostgreSQL, MySQL, MariaDB, Oracle, SQL Server or Db2. AWS patches the engine and takes automated backups, kept 1 to 35 days, so you can restore to a point in that window as a new DB instance. RDS ships transaction logs to S3 every five minutes, so the latest restorable time is usually a few minutes behind. **Multi-AZ** keeps a standby in another AZ and fails over automatically, typically in one to two minutes.
 - **Aurora** is MySQL- and PostgreSQL-compatible. It keeps six copies of your data across three AZs.
 - **DynamoDB** is a key-value and document store. You design keys around your access patterns.
 - **ElastiCache** is an in-memory cache (Valkey, Redis OSS, Memcached).
