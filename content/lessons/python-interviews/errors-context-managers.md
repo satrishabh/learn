@@ -53,8 +53,9 @@ Since 3.11 you can also call `e.add_note("while loading row 7")` and re-raise; t
 ## Exception groups and `except*`
 
 Python 3.11 added `ExceptionGroup`, which carries several unrelated exceptions at once, and `except*`, which
-handles each matching type in the group. You meet them with `asyncio.TaskGroup`: when tasks fail, it cancels the rest
-and raises an `ExceptionGroup` holding the errors, even if only one task failed. Each `except*` clause can run, and anything not matched is re-raised.
+handles each matching type in the group. You meet them with `asyncio.TaskGroup`: when tasks fail, it cancels the
+rest and raises an `ExceptionGroup` holding the errors, even if only one task failed. Each `except*` clause can
+run, and anything not matched is re-raised.
 
 ## Custom exceptions
 
