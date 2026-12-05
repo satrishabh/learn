@@ -6,7 +6,7 @@ How a Service gives a changing set of pods one stable address, which Service typ
 ## Why pods need a Service
 Pods are replaced all the time: during a rollout, after a crash, when a node drains. Each replacement gets a new IP, and clients cannot track that.
 
-A **Service** gives a stable virtual IP and DNS name: `web` in the same namespace, or `web.<namespace>.svc.cluster.local` anywhere in the cluster. It selects pods by label. Kubernetes keeps an **EndpointSlice** of the matching pods that are ready, and kube-proxy spreads connections across them. A pod failing its readiness probe leaves that list and stops getting traffic. `port` is what clients call; `targetPort` is where the container listens.
+A **Service** gives a stable virtual IP and DNS name: `web` in the same namespace, or `web.<namespace>.svc.cluster.local` anywhere in the cluster. It selects pods by label. Kubernetes keeps an **EndpointSlice** listing the matching pods, with a `ready` condition for each, and kube-proxy spreads connections across the ready ones. A pod failing its readiness probe stays in the list, marked not ready, and stops getting traffic. `port` is what clients call; `targetPort` is where the container listens.
 
 ## Service types
 - **ClusterIP** (default): reachable only inside the cluster.

@@ -62,8 +62,11 @@ kubectl logs content-service-7d9f8c6b5-x2k4q -n prod --previous
 **4. Is traffic reaching only ready pods?**
 
 ```bash
-kubectl get endpointslices -n prod -l kubernetes.io/service-name=content-service
+kubectl describe endpointslices -n prod -l kubernetes.io/service-name=content-service
 ```
+
+Each endpoint shows its pod and `Ready: true` or `false`. A pod failing its readiness probe stays listed, marked not
+ready, and gets no traffic. `kubectl get endpointslices` lists every address either way, so it can't tell you this.
 
 **5. Mitigate, then verify.** Suppose the logs show `missing required setting DATABASE_URL`: the new version expects
 configuration that was never added. The quickest safe step is to roll back, then fix the configuration and roll
@@ -214,8 +217,8 @@ exits 143 was asked to stop and did, which is normal during a rollout or scale-d
 **Q: A pod shows `Running` and `0/1` ready, with no restarts. Is something wrong?**
 Its readiness probe is failing, so it gets no Service traffic, but nothing restarts it: CI saw `running=true`,
 `ready=false` and 0 restarts, and the same 20 seconds later. Only **liveness** and **startup** probe failures
-restart a container. Check the probe's events in `kubectl describe pod`, and whether the pod is missing from the
-EndpointSlices.
+restart a container. Check the probe's events in `kubectl describe pod`, and whether its endpoint shows
+`Ready: false` in `kubectl describe endpointslices`.
 
 **Q: A pod is `Pending` with `CreateContainerConfigError`. Where do you look?**
 At what the container references. CI saw `phase=Pending`, the container waiting with
