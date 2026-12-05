@@ -42,5 +42,5 @@ The name must be 3-24 lowercase letters and digits, globally unique. Owning the 
 2. Orders are read mostly by customer. Why is `customerId` a better Cosmos DB partition key than `country`?
 
 ## References
-- [Azure Database for PostgreSQL flexible server](https://learn.microsoft.com/azure/postgresql/flexible-server/overview)
-- [Azure Monitor overview](https://learn.microsoft.com/azure/azure-monitor/overview)
+- [Azure Database for PostgreSQL flexible server](https://learn.microsoft.com/azure/postgresql/overview)
+- [Azure Monitor overview](https://learn.microsoft.com/azure/azure-monitor/fundamentals/overview)
