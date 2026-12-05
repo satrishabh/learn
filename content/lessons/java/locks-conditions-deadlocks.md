@@ -32,8 +32,9 @@ so always wait in a loop: `while (queue.isEmpty()) notEmpty.await();`. The threa
 ## Read-write and stamped locks
 `ReentrantReadWriteLock` lets many readers in at once, or one writer alone. It only helps when reads dominate and
 critical sections are long enough for the extra bookkeeping to pay off: measure. A writer may downgrade to a read
-lock (take the read lock, then release the write lock), but a reader cannot upgrade: two readers trying to upgrade
-wait for each other forever.
+lock (take the read lock, then release the write lock), but a reader cannot upgrade. The write lock waits until
+every read lock is released, including the caller's own, so even a single thread that calls `writeLock().lock()`
+while holding the read lock waits forever.
 
 `StampedLock` adds optimistic reads: `tryOptimisticRead()` returns a stamp without locking, you read the fields,
 and `validate(stamp)` tells you whether a writer interfered; if it did, fall back to a real read lock. It is not
