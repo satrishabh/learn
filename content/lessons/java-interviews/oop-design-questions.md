@@ -67,7 +67,8 @@ new shape then breaks the build in every place that must handle it, instead of f
 ## Interview questions
 
 **Q: A class implements two interfaces with the same `default` method. What happens?**
-It doesn't compile: "class AB inherits unrelated defaults for hi() from types A and B". The class must override the
+It doesn't compile: "types A and B are incompatible; class AB inherits unrelated defaults for hi() from types A and
+B". The class must override the
 method, and it can call either version explicitly: `A.super.hi() + B.super.hi()`. A class method, inherited or
 declared, always wins over an interface default.
 
