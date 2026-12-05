@@ -34,7 +34,7 @@ a preview in 21).
 ## Collections and Optional
 - `List.of`, `Set.of`, `Map.of` and `copyOf` give unmodifiable collections: changes throw
   `UnsupportedOperationException`. Return them from methods so callers cannot change your state.
-- Java 21's `SequencedCollection` adds `getFirst()`, `getLast()` and `reversed()` to lists, deques and
+- Java 21's `SequencedCollection` adds `getFirst()`, `getLast()` and `reversed()` to lists, deques, sorted sets and
   `LinkedHashSet`, replacing `list.get(list.size() - 1)`.
 - Use `Optional` for a meaningful optional result: a lookup that may find nothing. Do not use it for fields or
   parameters, and never return `null` from a method declared to return `Optional`. Distinguish absence from
