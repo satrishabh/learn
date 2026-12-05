@@ -44,8 +44,11 @@ A text block (`"""` ... `"""`) is a multi-line string literal for SQL, JSON or t
 - **Never build SQL by inserting user input into a text block.** Use `PreparedStatement` parameters.
 
 ## Sequenced collections (Java 21)
-`List`, `Deque`, `LinkedHashSet`, `LinkedHashMap` and sorted collections now share `getFirst()`, `getLast()`,
-`addFirst()`, `addLast()` and `reversed()`. `reversed()` returns a view, not a copy.
+`List`, `Deque`, `LinkedHashSet` and sorted sets now share `getFirst()`, `getLast()` and `reversed()`.
+`addFirst()` and `addLast()` work on lists, deques and `LinkedHashSet`, but a `TreeSet` throws
+`UnsupportedOperationException`, because its comparator decides the order. Maps have their own versions:
+`LinkedHashMap` and sorted maps offer `firstEntry()`, `lastEntry()` and `reversed()`, and `LinkedHashMap` adds
+`putFirst()` and `putLast()`. `reversed()` returns a view, not a copy.
 
 ## `var`
 `var` infers a local variable's type from its initialiser. Use it when the type is obvious from the right-hand
