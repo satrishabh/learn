@@ -111,9 +111,9 @@ such spare. This is why ranking the qualities matters: one quality costs real mo
 
 **Q: "Click counts may lag by a minute." What does that buy?**
 It lets you count asynchronously and in batches. At 3,900 redirects a second, a minute brings about 231,000 clicks.
-Assuming popularity follows a Zipf distribution over a million active links, those clicks touched about 73,000
-distinct links. Adding up counts per link per minute turns 231,000 writes into about 73,000, off the redirect path. A
-redirect never waits for analytics, and an analytics outage doesn't break links.
+Assuming popularity follows a Zipf distribution (exponent 1) over a million active links, those clicks touched
+about 73,000 distinct links. Adding up counts per link per minute turns 231,000 writes into about 73,000, off the
+redirect path. A redirect never waits for analytics, and an analytics outage doesn't break links.
 
 **Q: How much storage does this need, and does it shape the design?**
 Ten years at 12 billion links, with an assumed 500 bytes per link including indexes, is about 6 TB. That's large for
