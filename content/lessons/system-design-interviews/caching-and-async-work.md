@@ -156,10 +156,11 @@ With 0 to 10 seconds of random jitter, the busiest second had 1,041 expiries: ab
 Keys written together (after a deploy, a cache flush or a batch job) are the usual cause of a synchronised expiry.
 
 **Q: Why retry with exponential backoff *and* jitter?**
-Backoff alone (100 ms, doubled each time, capped at 5 s: 0.1, 0.2, 0.4, 0.8, 1.6, 3.2, 5.0, 5.0 seconds) spaces
-out one client's retries, but 1,000 clients that failed together still retry together: all 1,000 fourth retries
-landed at exactly 0.8 s. With full jitter, each client waits a random time between 0 and the backoff, and the
-busiest 100 ms slot held 143 of them. Cap the number of retries too, then send the work to a dead-letter queue.
+Backoff alone (100 ms, doubled each time, capped at 5 s: 0.1, 0.2, 0.4, 0.8, 1.6, 3.2, 5.0, 5.0 seconds) spaces out
+one client's retries, but 1,000 clients that failed together still retry together: all 1,000 waited exactly 0.8 s
+before their fourth retry, so those retries arrived in the same instant. With full jitter, each client waits a
+random time between 0 and the backoff, and the busiest 100 ms slot of those waits held 143 of the 1,000. Cap the
+number of retries too, then send the work to a dead-letter queue.
 
 **Q: How does the server detect a retried request with the same idempotency key?**
 Insert the key under a unique constraint: `INSERT ... ON CONFLICT (key) DO NOTHING RETURNING key` returned the key
