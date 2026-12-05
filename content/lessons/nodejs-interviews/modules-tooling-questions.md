@@ -163,8 +163,9 @@ properties (`exports.hello = ...`) or assign `module.exports = { hello }`.
 
 **Q: How do you import a JSON file in an ES module?**
 With an import attribute: `import cfg from './config.json' with { type: 'json' };` worked. Without it, Node throws
-`TypeError [ERR_IMPORT_ATTRIBUTE_MISSING]: Module "./config.json" needs an import attribute of "type: json"`. The
-attribute makes it explicit that the file is data, not code. In CommonJS, `require('./config.json')` works as it is.
+`TypeError [ERR_IMPORT_ATTRIBUTE_MISSING]: Module "file:///.../config.json" needs an import attribute of
+"type: json"`, naming the file by its full resolved URL. The attribute makes it explicit that the file is data,
+not code. In CommonJS, `require('./config.json')` works as it is.
 
 **Q: Your code moved to ESM and `__dirname` now throws. What replaces it?**
 `ReferenceError: __dirname is not defined in ES module scope`. Use `import.meta.dirname` and
