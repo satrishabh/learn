@@ -184,6 +184,10 @@ The second read is served from the cache, so the database line doesn't appear. T
 read back to the database, and it returns the new name. The first two calls to the progress service fail and
 `@Retryable` tries again after 100 ms and then 200 ms; the third attempt succeeds, so the breaker stays closed.
 
+A trap worth knowing for interviews: a Resilience4j `fallbackMethod` runs whenever the call throws, not only
+when the circuit is open. If all three attempts fail, `summary` returns "progress unavailable" while the
+breaker is still `CLOSED` with one failed call recorded, because it needs four calls before it can open.
+
 ## Practice and self-review
 - Call `getTopic` from a new method inside `TopicService` and run again. Why does the cache stop working?
 - Change `attempt < 3` to `attempt < 10`. What does `summary` return now, and which component decided that?
