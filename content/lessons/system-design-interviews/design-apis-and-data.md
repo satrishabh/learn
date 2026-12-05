@@ -133,8 +133,8 @@ That's why the design inserts and retries on a unique-key error, instead of chec
 
 **Q: How long is a sequential id encoded in base 62?**
 Short: with the alphabet `0-9A-Za-z`, id 1,000,000,000 encoded as `15ftgG`, six characters, because 62^5 is only
-about 916 million. Five characters last up to id 916,132,831 (`zzzzz`). Short and collision-free, but anyone can count your links or walk
-through them, which is the trade-off against random codes.
+about 916 million. Five characters last up to id 916,132,831 (`zzzzz`). Short and collision-free, but anyone can
+count your links or walk through them, which is the trade-off against random codes.
 
 **Q: Why use a cursor instead of `OFFSET` for "my links"?**
 `OFFSET 190000 LIMIT 50` read 190,050 index entries to return 50, and took about 115 ms here; the keyset query

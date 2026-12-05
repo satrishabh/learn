@@ -116,10 +116,10 @@ WHERE event_id = $2
 ```
 
 If the number of rows updated is less than the number of seats asked for, roll back and return 409. Under
-PostgreSQL's default Read Committed level, a second transaction updating the same row waits for the first to
-finish. If the first commits, the second re-evaluates the `WHERE` clause against the new version of the row. The
-seat is now `HELD`, so the second update skips it. Two holds can't both win. Two holds over overlapping seats can deadlock; PostgreSQL
-detects that and aborts one, which you return as 409. Locking seats in a consistent order (for example
+PostgreSQL's default Read Committed level, a second transaction updating the same row waits for the first to finish.
+If the first commits, the second re-evaluates the `WHERE` clause against the new version of the row. The seat is now
+`HELD`, so the second update skips it. Two holds can't both win. Two holds over overlapping seats can deadlock;
+PostgreSQL detects that and aborts one, which you return as 409. Locking seats in a consistent order (for example
 `SELECT … ORDER BY seat_id FOR UPDATE` first) avoids most deadlocks.
 
 **Hold expiry.** Expired holds count as available in the `WHERE` clause above, so expiry needs no timer to be
