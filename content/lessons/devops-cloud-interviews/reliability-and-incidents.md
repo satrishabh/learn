@@ -69,9 +69,10 @@ that is what you fix.
 - **T:** "I was the first responder, so I took incident commander until someone more senior joined."
 - **A:** "I declared a severity-2 incident and posted in the incident channel. The errors started twelve minutes
   after a deploy, and only new pods logged them, so I asked a colleague to roll back. Meanwhile I posted updates
-  every fifteen minutes. The error rate was back to normal eight minutes after the rollback. About 25 minutes at
-  8% errors is two minutes of full outage, so we'd used roughly 5% of the month's 43-minute error budget. In the postmortem we found that the new version opened a database connection
-  per request. Load tests hadn't caught it, because staging had a tenth of production's traffic."
+  every fifteen minutes. The error rate was back to normal eight minutes after the rollback. About 25 minutes at 8%
+  errors is two minutes of full outage, so we'd used roughly 5% of the month's 43-minute error budget. In the
+  postmortem we found that the new version opened a database connection per request. Load tests hadn't caught it,
+  because staging had a tenth of production's traffic."
 - **R:** "We added a connection-pool metric with an alert, a canary step that compares error rates before full
   rollout, and a load test at production volume. Each action had an owner and a date, and all three were done
   within a month. A similar bug a quarter later stopped at the canary with no user impact."
