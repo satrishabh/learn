@@ -132,8 +132,9 @@ javac reports "generic array creation". An array checks its element type at run 
 `List` to check, so the array couldn't stop a `List<Integer>` being stored in it. Use `List<List<String>>`.
 
 **Q: What warning does `static void all(List<String>... lists)` produce, and what does `@SafeVarargs` promise?**
-"Possible heap pollution from parameterized vararg type List<String>": varargs are passed as an array, which can't
-check the type argument. `@SafeVarargs` is your promise that the method neither stores into that array nor lets it
+"Possible heap pollution from parameterized vararg type List<String>", with `-Xlint:unchecked`; by default javac
+prints only the note "uses unchecked or unsafe operations". Varargs are passed as an array, which can't check the
+type argument. `@SafeVarargs` is your promise that the method neither stores into that array nor lets it
 escape. It is allowed only where the method can't be overridden: static, final and (since Java 9) private methods,
 and constructors.
 
