@@ -54,7 +54,7 @@ class KnowledgeBaseTools {
 }
 ```
 
-The `ToolCallingAdvisor` runs the loop, and Spring AI caps it: by default 40 calls per tool and 150 tool calls in total per turn (`spring.ai.tools.limits.*`). Apply the tenant filter **inside** the tool, from the authenticated user, never from an argument the model supplies.
+The `ToolCallingAdvisor` runs the loop, and Spring AI caps it: by default 40 calls per tool and 150 tool calls in total per turn (`spring.ai.tools.limits.*`). Past a limit it throws `ToolCallLimitExceededException`, unless `on-limit-exceeded` is `RETURN_ERROR_RESPONSE`, which tells the model about the rejection instead. Apply the tenant filter **inside** the tool, from the authenticated user, never from an argument the model supplies.
 
 ## Starter questions
 
