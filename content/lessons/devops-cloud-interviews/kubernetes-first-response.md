@@ -199,10 +199,11 @@ The cluster answers below come from this site's CI, which applies the five Pods 
 1.37) and records the state it sees; the signal exit codes were checked in a local shell.
 
 **Q: A pod is in `CrashLoopBackOff`. What is its phase?**
-`Running`. The phase describes the Pod, and the waiting reason describes its container: CI saw `phase=Running` with
-the container waiting in `CrashLoopBackOff`, its last state `Error` with exit code 1, and 4 restarts. So a
-dashboard that counts "Running" pods can look healthy while every container is crashing. Look at readiness and
-restart counts too.
+`Running`. The phase describes the Pod, and the waiting reason describes its container: in every CI run the phase
+was `Running`, with the last state `Error` and exit code 1. Depending on when CI looked, the container was waiting
+in `CrashLoopBackOff` or between restarts, after 1 or 3 restarts, and once it had just started again and showed
+`ready=true`, because the Pod has no readiness probe. So a dashboard that counts "Running" pods can look healthy
+while every container is crashing. Look at restart counts and the last state too.
 
 **Q: The last state says `OOMKilled`, exit code 137. What happened, and what is 143?**
 The container went over its memory limit and the kernel killed it: the 32 MiB Pod above showed exactly that, and
@@ -212,8 +213,9 @@ exits 143 was asked to stop and did, which is normal during a rollout or scale-d
 
 **Q: A pod shows `Running` and `0/1` ready, with no restarts. Is something wrong?**
 Its readiness probe is failing, so it gets no Service traffic, but nothing restarts it: CI saw `running=true`,
-`ready=false` and 0 restarts, and the same 20 seconds later. Only **liveness** and **startup** probe failures restart a container. Check
-the probe's events in `kubectl describe pod`, and whether the pod is missing from the EndpointSlices.
+`ready=false` and 0 restarts, and the same 20 seconds later. Only **liveness** and **startup** probe failures
+restart a container. Check the probe's events in `kubectl describe pod`, and whether the pod is missing from the
+EndpointSlices.
 
 **Q: A pod is `Pending` with `CreateContainerConfigError`. Where do you look?**
 At what the container references. CI saw `phase=Pending`, the container waiting with
