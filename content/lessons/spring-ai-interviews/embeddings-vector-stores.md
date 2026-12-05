@@ -10,7 +10,7 @@
 
 `SearchRequest.builder()` takes `query`, `topK` (default 4), `similarityThreshold` (default 0.0, which accepts everything) and `filterExpression`, as the worked example shows.
 
-The **filter expression** is a portable, SQL-like language over metadata: `==`, `!=`, `>`, `>=`, `<`, `<=`, `AND`/`&&`, `OR`/`||`, `IN`, `NIN` and `NOT`. Each store translates it to its native query. `FilterExpressionBuilder` builds the same thing type-safely: `b.and(b.eq("genre", "drama"), b.gte("year", 2020)).build()`.
+The **filter expression** is a portable, SQL-like language over metadata: `==`, `!=`, `>`, `>=`, `<`, `<=`, `AND`/`&&`, `OR`/`||`, `IN`, `NIN`, `NOT`, `IS NULL` and `IS NOT NULL`. Each store translates it to its native query. `FilterExpressionBuilder` builds the same thing type-safely: `b.and(b.eq("genre", "drama"), b.gte("year", 2020)).build()`.
 
 Filters are your **access control** in RAG: put tenant and visibility in metadata at ingestion and filter on them at query time. Never rely on the prompt to hide documents.
 
@@ -20,11 +20,11 @@ The `spring-ai-starter-vector-store-pgvector` starter needs PostgreSQL with the 
 
 | Property | Default |
 |---|---|
-| `spring.ai.vectorstore.pgvector.index-type` | `HNSW` (also `IVFFlat`, `NONE` for exact search) |
+| `spring.ai.vectorstore.pgvector.index-type` | `HNSW` (also `IVFFLAT`, and `NONE` for exact search) |
 | `spring.ai.vectorstore.pgvector.distance-type` | `COSINE_DISTANCE` |
 | `spring.ai.vectorstore.pgvector.initialize-schema` | `false` (it used to be on by default) |
 
-Traps: PGvector supports at most **2000 dimensions for HNSW indexes**, and changing dimensions means re-creating the table. In production, own the schema with Flyway or Liquibase.
+Traps: pgvector's HNSW and IVFFlat indexes accept at most **2,000 dimensions** for the `vector` type (half-precision indexing raises that to 4,000), and changing dimensions means re-creating the table. In production, own the schema with Flyway or Liquibase.
 
 ## The ETL pipeline
 
