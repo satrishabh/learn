@@ -78,7 +78,8 @@ the client's connection pool, sized to the provider's concurrency and rate limit
 
 **Q: Python 3.14 removed the GIL, didn't it?**
 No. 3.14 made the free-threaded build officially supported but optional (PEP 779). The default build still has
-the GIL, and 3.15 still ships free-threading as a separate build with its own ABI. C extensions must support it.
+the GIL, and 3.15 still ships free-threading as a separate build. C extensions must support it: a build for the
+free-threaded ABI (`cp315t`), or, new in 3.15, the free-threaded Stable ABI `abi3t` (PEP 803), which needs source changes.
 
 **Q: What do compact object headers change for you?**
 Each object header shrinks from 96 to 64 bits on 64-bit platforms. It's a product option in 25
