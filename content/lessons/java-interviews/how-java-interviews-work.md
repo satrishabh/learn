@@ -20,7 +20,9 @@ in code you will write.
 
 Java has changed a lot since Java 8, and interviewers notice when an answer is ten years out of date.
 
-- **LTS releases:** 8, 11, 17, 21 and 25 (September 2025). Many companies run 17 or 21 in production.
+- **LTS releases:** 8, 11, 17, 21 and 25 (September 2025). Many companies run 17 or 21 in production. Java 26
+  (March 2026) and 27 (September 2026) are non-LTS feature releases; the next LTS, Java 29, is planned for
+  September 2027.
 - **Java 8:** lambdas, streams, `Optional`, default methods.
 - **Java 9 to 17:** modules, `var`, `List.of`, switch expressions, text blocks, records, sealed classes.
 - **Java 21:** virtual threads, pattern matching for `switch` and record patterns, sequenced collections.
