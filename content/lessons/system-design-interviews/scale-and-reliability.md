@@ -101,8 +101,9 @@ most 10% to traffic".
 
 **Q: The database is at 50% utilisation and responds in 20 ms. What happens at 90%?**
 Latency doesn't grow in proportion to load; it climbs steeply near capacity. In a simple single-server queue
-(M/M/1) with a 10 ms average service time, simulated response times were 20 ms at 50%, 50 ms at 80%, 99 ms at 90%
-and 220 ms at 95%, matching the formula 10 ms ÷ (1 − utilisation). Plan to run well below capacity, and shed load
+(M/M/1) with a 10 ms average service time, the formula 10 ms ÷ (1 − utilisation) gives 20 ms at 50%, 50 ms at
+80%, 100 ms at 90% and 200 ms at 95%. A simulation of 400,000 requests gave 20, 50, 101 and 218 ms: close to the
+formula, and noisier near capacity, where queues swing the most. Plan to run well below capacity, and shed load
 before you reach it.
 
 **Q: How much of the read traffic will a cache of the top 1% of links absorb?**
