@@ -151,8 +151,11 @@ On a large table it still counts every matching row, so it costs as much as a se
 
 **Q: How do you show each group's share of the grand total after `GROUP BY`?**
 Nest the aggregate in a window: `SUM(salary) / SUM(SUM(salary)) OVER ()`. The inner `SUM` is the group total, and
-the window adds up those totals. Department 10 came to 55.2% and department 20 to 44.8% (of 5,800). Multiply by
-`100.0`, not `100`, or integer division rounds every share down to 0.
+the window adds up those totals. Department 10 came to 55.2% and department 20 to 44.8% (of 5,800). Here the
+division is exact even with `100`, because `SUM` of an `int` is a `bigint` and `SUM` of a `bigint` is `numeric`.
+Without the nesting it isn't: `salary / SUM(salary) OVER (PARTITION BY department_id)` divides an `int` by a
+`bigint` and gave 0 on every row, and `100 * salary / ...` gave 28, 25, 25, 21. Multiply by `100.0` (or cast to
+`numeric`) whenever both sides are integers.
 
 **Q: What's the difference between `PERCENT_RANK` and `CUME_DIST`?**
 For department 10 ordered by salary, `PERCENT_RANK` gave 0, 0.333, 0.333 and 1: `(rank - 1) / (rows - 1)`, so the
