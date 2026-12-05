@@ -6,14 +6,14 @@ How to choose between EC2, Lambda, ECS on Fargate and EKS, how S3, EBS and EFS d
 ## Choosing compute
 Start with the most managed option that fits, and move down only when you need control:
 
-- **Lambda** runs a function per event. You pay per request and per millisecond of run time. One invocation can run for at most 30 minutes (raised from 15). The *Serverless* lesson goes deeper.
+- **Lambda** runs a function per event. You pay per request and per millisecond of run time. Run on demand (the default), one invocation can last at most 30 minutes, raised from 15 in November 2026. The *Serverless* lesson goes deeper.
 - **ECS on Fargate** runs containers without servers to manage. You pay for the vCPU and memory each task requests.
 - **EKS** gives you the Kubernetes API. It adds an hourly charge per cluster, and you still own upgrades and add-ons.
 - **EC2** is a virtual machine. You patch the OS. Linux instances are billed per second while running.
 
 ## Block, file and object storage
 - **EBS** is a block volume, like a disk, attached to one instance. It lives in one AZ and survives a stop. A root volume is deleted on terminate by default. Snapshots back it up.
-- **EFS** is a shared NFS file system. Many instances in several AZs mount it at once, and you pay for the GB stored.
+- **EFS** is a shared NFS file system. Many instances in several AZs mount it at once. You pay for the GB stored and, in the default Elastic throughput mode, for each GB read or written.
 - **S3** stores objects in buckets over an HTTPS API. It is not a file system: `notes/` is a key prefix, not a folder. Bucket names are globally unique. To avoid clashes, you can create a bucket in your account regional namespace: its name ends in `-<account-id>-<region>-an`, which only your account can use. Reads after writes are strongly consistent. New buckets block public access and encrypt objects by default.
 
 ## Worked example
