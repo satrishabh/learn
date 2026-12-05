@@ -177,7 +177,7 @@ the expression and falls back to a default guess of 0.5% of the table. Compare l
 
 **Q: You add an index on `status`. Why does `WHERE status = 'paid'` still do a sequential scan?**
 90% of the rows are `paid`, and reading the table in order is cheaper than jumping through an index to almost every
-row. The planner costed the `Seq Scan` at 2,308; with sequential scans disabled, the bitmap plan cost 3,190. For
+row. The planner costed the `Seq Scan` at 2,084; with sequential scans disabled, the bitmap plan cost about 2,970. For
 `refunded` (10%) it did use the index, but `Heap Blocks: exact=834` means it still read every page of the table,
 because refunded orders are spread across all of them. Selectivity matters, and so does how the matching rows are
 spread across pages.
