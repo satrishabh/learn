@@ -9,7 +9,7 @@ At start.spring.io, choose Maven, Java and the current Spring Boot version, and 
 ## Auto-configuration
 A **starter** is one dependency that pulls in a tested set of libraries; the web starter (`spring-boot-starter-webmvc` in Spring Boot 4) brings Spring MVC, Jackson and embedded Tomcat. `@SpringBootApplication` turns on auto-configuration: at startup Spring Boot inspects the classpath and your properties and creates the beans you would otherwise write, here a server on port 8080 with JSON support.
 
-Each auto-configuration is conditional and backs off when you define your own bean. This also explains a common first failure: add **Spring Data JPA** with no `spring.datasource.url` and no embedded database, and startup fails because there is nothing to connect to. Start with `--debug` to see which conditions matched.
+Each auto-configuration is conditional and backs off when you define your own bean. This also explains a common first failure: add **Spring Data JPA** with no `spring.datasource.url` and no embedded database, and startup fails because there is nothing to connect to: "Failed to configure a DataSource: 'url' attribute is not specified and no embedded datasource could be configured." Start with `--debug` to print the conditions evaluation report, which shows, for example, that `DataSourceAutoConfiguration` matched because `javax.sql.DataSource` is on the classpath.
 
 ## Configuration and profiles
 Properties come from `application.yml`, environment variables and command-line arguments, in increasing priority. A **profile** such as `dev` loads `application-dev.yml` on top. Keep secrets out of these files and pass them as environment variables.
