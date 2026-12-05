@@ -143,8 +143,8 @@ spreads the load, but reads now merge 8 partitions. Use it only for the keys tha
 **Q: You're at 4 shards with `hash mod N`. Why might you go to 8 rather than 5?**
 Fewer keys move. 4 to 5 moved 80% of keys; 4 to 8 moved 50%, and each key either stays or moves to exactly one new
 shard (`hash mod 8` is `hash mod 4` or that plus 4), so each old shard splits in two. 16 to 17 moved 94%; 16 to 32
-moved 50%. Consistent hashing with virtual nodes moves only the share the new nodes take over (about one fifth when a fifth node joins), for any growth step,
-which is why stores that rebalance often use it.
+moved 50%. Consistent hashing with virtual nodes moves only the share the new nodes take over (about one fifth when
+a fifth node joins), for any growth step, which is why stores that rebalance often use it.
 
 **Q: A query by a non-key field asks all 16 shards. Why is it slow even though each shard is fast?**
 The query waits for the slowest shard. If each shard is slow on 1% of requests, at least one of 16 is slow with
