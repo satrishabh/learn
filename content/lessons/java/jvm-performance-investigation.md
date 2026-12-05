@@ -47,6 +47,11 @@ The JFR events that answer the usual questions, with the values from the JDK's t
 | How often, and how long, does the GC run? | `jdk.GarbageCollection`, `jdk.GCPhasePause`; pair with the GC log | Every collection |
 | Is the thread blocked on I/O? | `jdk.SocketRead`, `jdk.FileRead` | Calls over 20 ms / 10 ms |
 
+The values are those of JDK 21. JDK 25 added rate-limited events (JDK-8351594), and its settings files record
+`jdk.SocketRead` and `jdk.FileRead` calls over 1 ms, at most 100 / 300 per second, so that more than the extreme
+outliers show up. Check the `.jfc` files in your JDK's `lib/jfr` directory before reading too much into a missing
+event.
+
 ## Memory budgets in containers
 A container budget includes heap, metaspace, code cache, thread stacks, direct buffers, GC structures, and other
 native memory. An explicit `-Xmx` fixes the heap cap; `MaxRAMPercentage` supplies an ergonomic percentage when an
