@@ -86,7 +86,7 @@ Free: no `synchronized` pinning for virtual threads (24), generational ZGC by de
 The context becomes immutable and is bound once at the request entry point with `where(...).run(...)`. Code that called `set` midway must instead rebind for a nested scope. Work forked through `StructuredTaskScope` sees the binding automatically, but work handed to a plain executor doesn't, so those hand-offs must pass the context explicitly. The benefits are no leaks between pooled requests and cheap inheritance across many virtual threads.
 
 **Q: An interviewer asks whether string templates are in Java 25. What do you say?**
-No. They were previews in 21 and 22 (JEPs 430 and 459), then removed: JEP 465, which would have previewed them a third time, was withdrawn. Use `formatted`, `String.format` or a `MessageFormat`, and never build SQL by string concatenation anyway.
+No. They were previews in 21 and 22 (JEPs 430 and 459). JEP 465 proposed making them final in 23 with no further changes, but it was withdrawn and the feature was removed from JDK 23, so no release after 22 has them, not even as a preview. Use `formatted`, `String.format` or a `MessageFormat`, and never build SQL by string concatenation anyway.
 
 ## Worked example
 
