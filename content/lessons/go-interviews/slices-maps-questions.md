@@ -172,9 +172,12 @@ rounds up to its memory size classes, so the numbers vary by element size and Go
 size, `make([]T, 0, n)` avoids every reallocation.
 
 **Q: You delete every key from a map of 1,000,000 entries. Is the memory freed?**
-No. The map used 287 MiB, and after deleting every key it still used 287 MiB with `len` 0. `clear(m)` didn't
-release it either, and the map stayed at 287 MiB after inserting one key. Only replacing it with a new map dropped
-the heap to 0 MiB. A map never shrinks, so rebuild long-lived maps that were once large.
+No. A `map[int][128]byte` with a million entries used 287 MiB, and after deleting every key it still used 287 MiB
+with `len` 0. `clear(m)` didn't release it either, and the map stayed at 287 MiB after inserting one key. Only
+replacing it with a new map dropped the heap to 0 MiB. A `map[int]int` behaved the same way at 36 MiB. The table
+never shrinks, so rebuild long-lived maps that were once large. One detail: keys and values larger than 128 bytes
+are stored outside the table, so deleting those entries frees the values. A `map[int][256]byte` fell from 280 MiB
+to 36 MiB, the size of the table that remained.
 
 **Q: You change an element inside `for i, v := range x`. Does `v` see the change?**
 It depends on whether `x` is an array or a slice. Ranging over an **array** copies the array first, so setting
