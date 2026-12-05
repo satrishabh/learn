@@ -61,7 +61,8 @@ in order of priority:
 why they work as callbacks inside methods.
 
 **Trap:** passing a method as a callback, such as `setTimeout(user.greet, 10)`, loses `this`, because the call is
-no longer `user.greet()`. Fix it with `bind`, an arrow wrapper, or a class field holding an arrow function.
+no longer `user.greet()`. In Node, the timer calls it with `this` set to its `Timeout` object, so `this.name` is
+`undefined` rather than an error. Fix it with `bind`, an arrow wrapper, or a class field holding an arrow function.
 
 At the top level of a CommonJS module, `this` is `module.exports`. At the top level of an ES module, it is
 `undefined`.
