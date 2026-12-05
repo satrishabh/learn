@@ -52,7 +52,7 @@ USER node
 CMD ["node", "dist/main.js"]
 ```
 
-This project's `auth-service` and `progress-service` images are built this way.
+This project's `auth-service` image is built this way, with one more stage that installs only the production dependencies. `progress-service` is written in Go and follows the worked example below.
 
 ## Worked example
 A small health endpoint, like the one in `progress-service`. Save as `main.go`:
