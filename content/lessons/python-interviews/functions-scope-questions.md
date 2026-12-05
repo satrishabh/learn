@@ -191,7 +191,8 @@ name inside the block if you need it later.
 **Q: What does `functools.lru_cache` need from its arguments?**
 They must be hashable, because they form the cache key: calling with a tuple worked and the second call was a hit
 (`CacheInfo(hits=1, misses=1, ...)`), but a list raised `TypeError: unhashable type: 'list'`. Convert to a tuple at
-the call site, and remember that the cache keeps every distinct argument alive unless `maxsize` is set.
+the call site. The cache also keeps its arguments alive: `@lru_cache` holds the 128 most recent by default
+(`maxsize=128`), while `functools.cache` and `maxsize=None` keep every distinct argument until `cache_clear()`.
 
 **Q: How does `functools.cached_property` differ from `property`?**
 It runs once and stores the result in the instance's `__dict__` under the same name; later reads don't call the
