@@ -4,7 +4,7 @@
 How Spring Data JPA turns a repository interface into queries, and why Flyway migrations, not Hibernate, should own your schema.
 
 ## Entities and repositories
-An `@Entity` class maps to a table; `@Id` marks the primary key, and `IDENTITY` lets the database assign it. Extend `JpaRepository<Book, Long>` and Spring implements `save`, `findById`, `count` and paging. It also derives queries from method names: `findByTitleContainingIgnoreCaseOrderByTitle` becomes a case-insensitive `LIKE` with `ORDER BY`.
+An `@Entity` class maps to a table; `@Id` marks the primary key, and `IDENTITY` lets the database assign it. Extend `JpaRepository<Book, Long>` and Spring implements `save`, `findById`, `count` and paging. It also derives queries from method names: `findByTitleContainingIgnoreCaseOrderByTitle` becomes a case-insensitive `LIKE` with `ORDER BY`. With `spring.jpa.show-sql=true`, Hibernate 7.4 logs `where upper(b1_0.title) like upper(?) escape '\' order by b1_0.title`, and the parameter is bound as `%java%`. The leading wildcard and the `upper(...)` call mean an ordinary index on `title` can't narrow the search, so on a large table this scans every row: fine for small tables, but use full-text search for real search features.
 
 ## Migrations own the schema
 `ddl-auto: update` alters tables from your entities, but cannot rename columns and keeps no history. Use **Flyway**: numbered SQL files in `db/migration`, applied in order and recorded in `flyway_schema_history`. Never edit a migration that has run; add a new one. Set `ddl-auto: validate` so startup fails if entities and tables disagree. In Spring Boot 4, add `spring-boot-starter-flyway`, plus `flyway-database-postgresql` for PostgreSQL.
