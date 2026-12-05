@@ -59,15 +59,15 @@ in a block of code: the block cannot exit until every child has finished, a fail
 cancelling the owner cancels the children. Thread dumps show the parent-child tree.
 
 It is still a preview API, and its shape has changed in nearly every release since Java 21: JDK 25 replaced the
-constructors with `StructuredTaskScope.open(...)` factory methods, and JDK 27 changed how `join()` reports failures.
-JEP 543, integrated for JDK 28 (due in March 2027), makes this JDK 27 shape final without further change. In JDK 27
-(`--enable-preview`), the shape is:
+constructors with `StructuredTaskScope.open(...)` factory methods, and JDK 27 made `join()` throw
+`ExecutionException`, with the failed subtask's exception as its cause. JEP 543, integrated for JDK 28 (due in
+March 2027), makes this JDK 27 shape final without further change. In JDK 27 (`--enable-preview`), the shape is:
 
 ```text
 try (var scope = StructuredTaskScope.open()) {      // default policy: fail if any subtask fails
     Subtask<Account> account = scope.fork(() -> findAccount(id));
     Subtask<Prefs> prefs = scope.fork(() -> findPrefs(id));
-    scope.join();                                    // waits; throws if a subtask failed
+    scope.join();                                    // throws ExecutionException if a subtask failed
     return render(account.get(), prefs.get());
 }                                                    // closing the scope cancels anything still running
 ```
