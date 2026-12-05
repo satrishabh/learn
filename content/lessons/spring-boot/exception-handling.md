@@ -33,7 +33,9 @@ JSON, a wrong HTTP method, an unsupported content type, failed `@Valid` checks) 
   "Ambiguous @ExceptionHandler method mapped".
 - A catch-all `@ExceptionHandler(Exception.class)` also catches exceptions you didn't mean to handle, such as
   the `AccessDeniedException` from method security, and turns a 403 into a 500. Log unexpected errors and
-  return a generic 500, but let security exceptions through.
+  return a generic 500, but let security exceptions through: declare the handler `throws Exception` and start
+  it with `if (ex instanceof AccessDeniedException || ex instanceof AuthenticationException) throw ex;`, so
+  Spring Security's own handling still answers 401 or 403.
 
 Without an advice of your own, `spring.mvc.problemdetails.enabled=true` makes Spring Boot register one for the
 built-in exceptions.
