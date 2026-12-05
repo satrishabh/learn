@@ -66,16 +66,16 @@ Each day takes about an hour: read one lesson, run its worked example, and answe
 | 1 | How Java interviews work (step 1) | Record three answers using the four moves |
 | 2 | Equality, strings and pass-by-value (step 2) | Practice exercise: the key lost in a `HashMap` |
 | 3 | OOP and immutability (step 3) | Practice exercise: an immutable `Money` type |
-| 4 | Exceptions (step 4) | The file-to-database exception review |
+| 4 | Exceptions (step 4) | The file-to-database exception review, then the practice exercise: the exception `close()` swallowed |
 | 5 | Collections internals (step 5) | Build the `LinkedHashMap` LRU cache |
-| 6 | Generics (step 6) | Write `moveAll` with the right wildcards |
+| 6 | Generics (step 6) | Practice exercise: a generic copy method with the right wildcards |
 | 7 | Rest, or redo the weakest day so far | Mock interview Parts 1 and 2 |
 | 8 | Streams and `Optional` (step 7) | Practice exercise: order report with streams |
 | 9 | Coding rounds (step 8) | Two Coding Interviews exercises, solved in Java |
 | 10 | Concurrency (step 9) | Practice exercise: a bounded producer-consumer |
-| 11 | JVM and GC (step 10) | Read a GC log and a heap dump |
+| 11 | JVM and GC (step 10) | Practice exercise: p99 spikes from a GC log |
 | 12 | Spring and Spring Boot (step 11) | Practice exercise: the transaction that didn't roll back |
-| 13 | Production scenarios (step 12) | Practice exercise: a memory leak |
+| 13 | Production scenarios (step 12) | Practice exercise: a memory leak, or why virtual threads exhausted the database |
 | 14 | The full mock interview | Compare your scores with day 7, and choose next week's focus |
 
 ## Practise it
