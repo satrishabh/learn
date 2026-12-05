@@ -39,7 +39,7 @@ curl -s "https://<fqdn>" | head -n 5
 az containerapp revision list -n ca-hello -g rg-lesson --query "[].name" -o tsv
 ```
 
-The CLI may offer to install the `containerapp` extension. Creating the environment takes a few minutes. The `up` command prints an address such as `ca-hello.<id>.eastus.azurecontainerapps.io`. `curl` returns the start of an HTML welcome page, and the revision list shows one revision.
+The CLI may offer to install the `containerapp` extension. Creating the environment takes a few minutes. The `up` command prints an address such as `ca-hello.<id>.eastus.azurecontainerapps.io`. `curl` prints the first lines of the sample's HTML page, starting with `<html lang="en">`, and the revision list shows one revision.
 
 The consumption plan has a monthly free grant; the Log Analytics workspace that `up` creates bills for ingested logs. Delete it all with `az group delete --name rg-lesson --yes`.
 
