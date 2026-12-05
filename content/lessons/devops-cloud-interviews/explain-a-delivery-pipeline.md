@@ -41,7 +41,9 @@ an artifact, so a deploy step can refuse images that didn't come from your pipel
   **expand and contract**: add the new column, deploy code that uses it, and drop the old one only in a later
   release.
 - **Rollback:** a rollback is a redeploy of the previous digest. Practise it. With GitOps (Flux or Argo CD), roll
-  back by reverting the commit in Git, because the controller will undo manual changes to the cluster.
+  back by reverting the commit in Git. A manual change to the cluster leaves Git saying otherwise, and the
+  controller may undo it: Flux corrects drift on every reconcile, and Argo CD does when self-heal is turned on (it
+  is off by default).
 
 ## Weak and strong answers
 
