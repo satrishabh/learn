@@ -96,8 +96,9 @@ These answers were run on CPython 3.15.2 with `unittest.mock` and `typing`.
 
 **Q: A test calls `fake.assert_called_once_wiht("EUR")` (a typo). Does it pass silently?**
 No. A `Mock` creates any attribute you ask for, so this used to be a silent no-op. Now names that start with
-`assert`, or with the misspellings `assret`, `asert`, `aseert` and `assrt`, raise `AttributeError: 'assert_called_once_wiht' is not a valid assertion.
-Use a spec for the mock if ... is meant to be an attribute`.
+`assert`, or with the misspellings `assret`, `asert`, `aseert` and `assrt`, raise `AttributeError`:
+`'assert_called_once_wiht' is not a valid assertion. Use a spec for the mock if 'assert_called_once_wiht' is meant
+to be an attribute`.
 
 **Q: Why use `create_autospec` (or `autospec=True`) instead of a plain `Mock`?**
 A plain `Mock` accepts any call: `plain("EUR", "extra", 1, 2)` succeeded. An autospecced mock checks the real
