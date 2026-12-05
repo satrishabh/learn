@@ -7,7 +7,7 @@ You will build a small API for `content-service` lessons: API Gateway calls a La
 Lambda runs your **handler** inside an **execution environment**. The first request to a new environment pays a **cold start**: Lambda loads your code and runs everything outside the handler. Later requests reuse the environment, so create SDK clients outside the handler, or lazily on first use. Never keep per-request data in globals.
 
 Limits that shape the design:
-- The function timeout defaults to 3 seconds and can be raised to 30 minutes. An HTTP API waits at most 30 seconds for its integration, so a synchronous API call must finish well inside that.
+- The function timeout defaults to 3 seconds and can be raised to 30 minutes on demand (the default). An HTTP API waits at most 30 seconds for its integration, so a synchronous API call must finish well inside that.
 - Concurrency is shared by every function in a region. The default quota is 1,000, and new accounts start lower. Give critical functions **reserved concurrency**, so a noisy neighbour can't starve them.
 - To cut cold starts, use **provisioned concurrency**, or **SnapStart** (Java 11+, Python 3.12+ and .NET 8+, on published versions only).
 
