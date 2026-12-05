@@ -44,7 +44,9 @@ SQL that PostgreSQL rejects, and the reverse.
 ## Observability: Actuator and Micrometer
 Add `spring-boot-starter-actuator`. Only `/actuator/health` is exposed over HTTP by default. Expose more with
 `management.endpoints.web.exposure.include`, and keep everything except health behind authentication.
-Micrometer times every request as `http.server.requests`, tagged with method, URI, status and outcome. Add
+Micrometer times every request as `http.server.requests`, tagged with method, URI, status, outcome, exception
+and error. A request that Spring Security refuses never reaches a controller, so it is tagged `uri=UNKNOWN`
+rather than `/lessons`: filter dashboards on `status`, not on `uri`, to count 401s and 403s. Add
 `micrometer-registry-prometheus` for a Prometheus endpoint, or `spring-boot-starter-opentelemetry` to export
 traces and metrics over OTLP.
 
