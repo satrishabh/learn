@@ -184,10 +184,11 @@ deferred `recover` didn't catch it. The usual cause is an `Unlock` on a path tha
 `defer mu.Unlock()` added next to an explicit `Unlock`.
 
 **Q: What goes wrong when `wg.Add(1)` is called inside the goroutine?**
-`Wait` can run before some goroutines have called `Add`, so it returns early: with 100 goroutines, runs reported
-only 98, 93 and 97 finished when `Wait` returned. `go vet` (since Go 1.25) catches it: `WaitGroup.Add called from
-inside new goroutine`. Call `Add` before `go`, or use `wg.Go`. The opposite mistake, one `Done` too many, panics
-with `sync: negative WaitGroup counter`.
+`Wait` can run before some goroutines have called `Add`, so it returns early. How early depends on scheduling: with
+100 goroutines that each slept 1 ms, `Wait` returned before any of them had finished in about two runs out of three,
+and on another machine runs reported 98, 93 and 97 finished. `go vet` (since Go 1.25) catches it: `WaitGroup.Add
+called from inside new goroutine`. Call `Add` before `go`, or use `wg.Go`. The opposite mistake, one `Done` too
+many, panics with `sync: negative WaitGroup counter`.
 
 **Q: A value was stored with `context.WithValue(ctx, ctxKey("user"), "ana")`. Why does `ctx.Value("user")` return `nil`?**
 Keys are compared with `==`, which includes the type. `ctxKey("user")` and the string `"user"` have different
