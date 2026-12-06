@@ -48,7 +48,7 @@ torch.Size([8, 16, 16, 16])
 torch.Size([4, 15, 20]) torch.Size([1, 4, 20])
 ```
 
-The convolution needs 448 parameters (16 filters of 3x3x3 plus 16 biases); the dense layer needs over 50 million. The LSTM returns an output for every time step, plus each sequence's final hidden state.
+The convolution needs 448 parameters (16 filters of 3x3x3 plus 16 biases); the dense layer needs over 50 million. The LSTM returns an output for every time step, plus each sequence's final hidden state. `batch_first=True` applies only to the input and `out`. The hidden and cell states stay (layers, batch, hidden), which is why `h` is `[1, 4, 20]`.
 
 ## Practice and self-review
 1. Change `padding=1` to `padding=0`. Predict the shape after pooling, then run it.
