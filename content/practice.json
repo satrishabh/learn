@@ -3470,6 +3470,42 @@
     ]
   },
   {
+    "id": "kafka-partition-increase",
+    "category": "System design",
+    "title": "Explain out-of-order events after adding partitions",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "kafka",
+    "prompt": "lesson-progress has 3 partitions, and Java producers key every event by user ID. To add consumers, the team ran `kafka-topics --alter --partitions 6` during the day. For the next few minutes the progress consumer logged \"lesson-completed before lesson-started\" for about half of all active users, and then the errors stopped. Explain what happened, why only some users were affected, and how you would do the next increase without breaking per-user order.",
+    "constraints": [
+      "Events for one user must be processed in the order they were sent.",
+      "The topic stays online; a short pause in producing is acceptable.",
+      "Kafka cannot reduce a topic's partition count, so rolling back is not an option."
+    ],
+    "hints": [
+      "How does the Java producer choose a partition for a key, and what in that formula changed?",
+      "Does a consumer read different partitions in any order relative to each other?"
+    ],
+    "criteria": [
+      "I explained that the default partitioner takes the key's murmur2 hash modulo the partition count, so changing the count moves some keys to a new partition.",
+      "I explained why order broke: a user's older events were still waiting in the old partition while newer ones were in the new partition, and Kafka orders events only within a partition.",
+      "I explained why it was about half the users and why it stopped: going from 3 to 6, a key either stays on partition p or moves to p+3, and the errors end once the old partitions are read to the end.",
+      "My plan drains the topic before the increase, so that no key has unread events in two partitions.",
+      "I said how I'd make the consumer safe even if order breaks, for example with a per-user sequence number."
+    ],
+    "outline": [
+      "The Java client's default partitioner sends a keyed event to `murmur2(key) % partitions` (taken as positive). Change the count and the result changes for many keys. With the Java client 4.4, 534 of the keys `user-1` to `user-1000` moved when the count went from 3 to 6.",
+      "Going from 3 to 6, `h % 6` is either `h % 3` or `h % 3 + 3`, so each key stays put or moves to p+3. That is why roughly half the users were affected.",
+      "A moved user's older events were still unread in partition p while their new events went to p+3. A consumer reads each partition on its own, often on different consumers, so the new events could be processed first.",
+      "Producers also discover the new partitions at different times: on their next metadata refresh, which `metadata.max.age.ms` forces every 5 minutes by default. For a while, two producers can send the same key to different partitions.",
+      "The errors stopped once the consumers had read the old partitions to the end. From then on, all of a user's new events were in one partition again.",
+      "Safer increase: pause the producers, wait until consumer lag is 0 on every partition, run `--alter`, restart the producers so they start with fresh metadata, then resume. No key then has unread events in two partitions.",
+      "Alternative: create a new topic with the partition count you want, drain the old topic, and switch producers and consumers over.",
+      "Make the consumer defensive anyway: a per-user sequence number (or version) lets it detect an out-of-order event and hold or reject it, instead of corrupting state.",
+      "Prevent it: choose the partition count with room to grow when you create a keyed topic, because you can add partitions but never remove them."
+    ]
+  },
+  {
     "id": "tf-refactor-without-destroy",
     "category": "Cloud & DevOps",
     "title": "Refactor Terraform without destroying production",
