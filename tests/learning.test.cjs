@@ -277,6 +277,28 @@ test("every lesson has at least three well-formed quick checks", () => {
   }
 });
 
+test("lessons refer to other lessons by their exact catalog titles", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const catalog = require("../content/catalog.json");
+  const titles = new Set();
+  const files = [];
+  for (const c of catalog)
+    for (const t of c.topics)
+      for (const l of t.lessons) {
+        titles.add(l.title);
+        files.push(`${t.slug}/${l.slug}`);
+      }
+  for (const lesson of files) {
+    const body = fs.readFileSync(path.join(__dirname, "../content/lessons", `${lesson}.md`), "utf8");
+    // Quoted text on the Prerequisites line names lessons, as do phrases such as: the lesson "Title".
+    const prerequisites = /Prerequisites:\*\*(.*)/.exec(body.split("\n", 1)[0])?.[1] ?? "";
+    const refs = [...prerequisites.matchAll(/"([^"]+)"/g), ...body.matchAll(/(?:lesson|deep dive),? "([^"]+)"/g)];
+    for (const [, title] of refs)
+      assert.ok(titles.has(title), `${lesson}: "${title}" is not the title of any lesson in the catalog`);
+  }
+});
+
 const { snippetParts } = require("../.cache/learning-tests/search.js");
 
 test("search snippets split into plain and matched text without HTML", () => {
