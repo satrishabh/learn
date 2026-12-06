@@ -2873,6 +2873,41 @@
     ]
   },
   {
+    "id": "spring-cache-misses",
+    "category": "Coding",
+    "title": "Find why a Spring cache never helps",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "spring-boot",
+    "prompt": "A Spring Boot 4.2 catalog service caches topics in Redis: `TopicService.getTopic(slug)` has `@Cacheable(cacheNames = \"topics\", key = \"#slug\")`, and `@EnableCaching` is on a configuration class. Two complaints follow. The database still gets one query per page view, and every page view goes through `TopicService.getTopicPage(slug)`, which calls `getTopic(slug)` in the same class. And when an admin renames a topic through `AdminTopicService.rename(slug, name)`, the site keeps showing the old name. Find both causes and fix them.",
+    "constraints": [
+      "A page view must not query the database when the topic is already cached.",
+      "A rename must show on the next read, on every replica.",
+      "Prove both fixes with a test, not by reading logs."
+    ],
+    "hints": [
+      "How does Spring add caching to a bean, and what does a call on `this` go around?",
+      "List every code path that changes a topic. Which of them touches the cache?"
+    ],
+    "criteria": [
+      "I explained that caching runs in a proxy around the bean, so the call from `getTopicPage` to `getTopic` on `this` never reaches the cache.",
+      "I moved the cached method into its own bean and called it from there, so a second page view no longer queries the database.",
+      "Every write path evicts (or updates) the entry, using the same cache name and key as the `@Cacheable` method.",
+      "I set a time-to-live as a safety net for a missed eviction, not as the fix.",
+      "A test counts database calls: two reads make one query, and a read after a rename returns the new name."
+    ],
+    "outline": [
+      "Spring applies `@Cacheable` through a proxy (the default mode). Only calls that come in through the proxy are intercepted, so `getTopicPage` calling `getTopic` on `this` runs the method directly: every page view is a cache miss.",
+      "Fix it by moving `getTopic` into a separate bean, such as `TopicReader`, and injecting that into the page code. Other options are injecting the bean into itself with `@Lazy`, or `@EnableCaching(mode = AdviceMode.ASPECTJ)`, which needs AspectJ weaving set up; a separate bean is the easiest to read.",
+      "The second cause: `rename` writes the database, but nothing removes the cached entry, and Redis cache entries never expire by default. Add `@CacheEvict(cacheNames = \"topics\", key = \"#slug\")` to it, or `@CachePut` with the same key to store the new value. A different cache name or key evicts nothing.",
+      "Find every other writer too: batch imports, message consumers, scripts. Code outside Spring's proxies can evict through `CacheManager.getCache(\"topics\").evict(slug)`.",
+      "Because the cache is Redis, one eviction clears the entry for every replica. A local cache per replica (such as Caffeine) would need each replica told about the change.",
+      "Set `spring.cache.redis.time-to-live` so a missed eviction heals itself after a known time.",
+      "If the rename runs in a transaction, the eviction can happen before the commit, and a concurrent read can cache the old row again. Spring's `TransactionAwareCacheManagerProxy` delays puts and evictions until after a successful commit.",
+      "Test with `@SpringBootTest` and a spy on the repository (`@MockitoSpyBean`): call the page twice and verify one query; rename, read, and check the new name. Clear the cache between tests so they don't depend on each other."
+    ]
+  },
+  {
     "id": "nest-email-queue",
     "category": "Coding",
     "title": "Move welcome emails onto a queue",
