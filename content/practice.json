@@ -3404,6 +3404,40 @@
     ]
   },
   {
+    "id": "databricks-recomputed-notebook",
+    "category": "Coding",
+    "title": "Speed up a notebook that does the same work three times",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "databricks",
+    "prompt": "A PySpark notebook builds `clean = raw.withColumn(\"topic\", normalise_udf(\"topic\")).filter(\"minutes > 0\")`, where `normalise_udf` is a Python UDF that strips spaces and lower-cases the text. It then runs three reports on `clean`: distinct topics, rows per topic, and minutes per topic. Finally it calls `rows = clean.collect()` and adds up minutes per learner in a Python loop. The notebook takes three times longer than the analyst expected, and on a full month the driver runs out of memory. Explain both problems and rewrite the notebook.",
+    "constraints": [
+      "The results must not change.",
+      "The notebook must work on a month of data, about two billion rows.",
+      "Say what changes if it runs on serverless compute."
+    ],
+    "hints": [
+      "Transformations are lazy. What does Spark run each time an action is called on `clean`?",
+      "Where do the rows end up after `collect()`, and is there a built-in function that does what the UDF does?"
+    ],
+    "criteria": [
+      "I explained that `clean` is only a plan, so each action re-runs the scan, the UDF and the filter.",
+      "I replaced the Python UDF with built-in functions (`F.lower(F.trim(...))`), which run in the JVM without sending rows to Python.",
+      "I reused the cleaned data with `cache()` (then `unpersist()`), or by writing it once to a table, and said why.",
+      "I replaced `collect()` and the Python loop with `groupBy(\"user\").agg(F.sum(\"minutes\"))` in Spark, writing or displaying only the result.",
+      "I checked that the results match, and noted the serverless limits on caching."
+    ],
+    "outline": [
+      "`withColumn` and `filter` only record steps. Every action (`count`, `collect`, `show`, `write`) optimises and runs the whole plan from the source. In a local PySpark 4.3 run on 1,000 rows, three actions that each used `topic` called the UDF 2,898 times (966 rows that pass the filter × 3). With `clean.cache()` first, it was 966.",
+      "The optimiser helps where it can: it ran the `minutes > 0` filter before the UDF, and a `count()` over a selection without `topic` called the UDF 0 times. It can't reuse work across separate actions.",
+      "Replace the UDF: `F.lower(F.trim(\"topic\"))` gave the same values. Its plan is a plain `Project` in the JVM; the UDF plan has a `BatchEvalPython` step that ships every row to a Python worker and back.",
+      "Reuse: `clean = (...).cache()` on classic compute, then `clean.unpersist()` at the end. Cache only what several actions reuse and what fits; otherwise write the cleaned data to a Delta table once and read it in each report.",
+      "On serverless, `df.cache()` and `df.persist()` work only on environment version 5 and above with the DataFrame caching Public Preview enabled, and `CACHE TABLE` and `spark.catalog.cacheTable()` raise an exception. Writing a table works everywhere.",
+      "`collect()` copies every row to the driver, so two billion rows can't fit. Aggregate in Spark: `clean.groupBy(\"user\").agg(F.sum(\"minutes\").alias(\"minutes\"))`, then write that small result or `display` it.",
+      "Check: compare the old and new per-topic and per-user results on a sample day, and compare run times and the query profile (or Spark UI on classic compute)."
+    ]
+  },
+  {
     "id": "snowflake-pii-access",
     "category": "SQL",
     "title": "Give analysts access without exposing emails",
