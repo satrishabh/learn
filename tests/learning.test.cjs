@@ -262,6 +262,21 @@ test("quick-check answers are not guessable from their position", () => {
     assert.ok(count / total > 0.18 && count / total < 0.32, `option ${i + 1} is the right answer ${count} of ${total} times`);
 });
 
+test("always picking the longest quick-check option does not pay off more than it does today", () => {
+  // A blind guess scores 25%. Picking the longest option scored 42% in December 2026 because right answers tend to be
+  // the most carefully worded. Distractors are being rewritten topic by topic; lower this ceiling as they are, towards 30%.
+  const CEILING = 0.415;
+  const checks = Object.values(require("../content/quick-checks.json")).flat();
+  let expected = 0;
+  for (const q of checks) {
+    const lengths = q.options.map((o) => o.length);
+    const longest = lengths.flatMap((n, i) => (n === Math.max(...lengths) ? [i] : []));
+    if (longest.includes(q.answer)) expected += 1 / longest.length; // ties: the guesser picks one of them at random
+  }
+  const score = expected / checks.length;
+  assert.ok(score <= CEILING, `picking the longest option scores ${(score * 100).toFixed(1)}%, above the ${CEILING * 100}% ceiling`);
+});
+
 test("every lesson has at least three well-formed quick checks", () => {
   const checks = require("../content/quick-checks.json");
   const catalog = require("../content/catalog.json");

@@ -2079,7 +2079,7 @@
     {
       "question": "What does gradient descent do with each parameter at every step?",
       "options": [
-        "Sets it to the value that gave the lowest loss on any earlier step",
+        "Sets it to whichever value gave the lowest loss on any earlier training step",
         "Replaces it with a new random value whenever the loss goes up",
         "Moves it towards the average of all other weights in its layer",
         "Moves it a small step against its gradient, scaled by the learning rate"
@@ -2103,7 +2103,7 @@
     {
       "question": "Why does every training step start with `opt.zero_grad()`?",
       "options": [
-        "It resets the weights to their starting values before each batch",
+        "It resets the weights to their starting values before each new batch of data",
         "It switches dropout and batch norm into training behaviour",
         "It moves the model's parameters back from the GPU to the CPU",
         "Gradients add up across `backward()` calls unless they are cleared"
@@ -2126,7 +2126,7 @@
       "question": "What do `model.eval()` and `torch.no_grad()` each do during evaluation?",
       "options": [
         "`eval()` switches layers like dropout to inference mode; `no_grad()` stops recording the graph",
-        "`eval()` computes the test accuracy; `no_grad()` freezes the weights so they cannot change",
+        "`eval()` computes the test accuracy; `no_grad()` freezes the weights so the optimiser cannot change them",
         "`eval()` stops recording the graph; `no_grad()` switches dropout to inference mode",
         "`eval()` loads the best checkpoint; `no_grad()` clears the stored gradients"
       ],
@@ -2161,7 +2161,7 @@
       "question": "Besides handling long context better, why did transformers replace RNNs on GPUs?",
       "options": [
         "Transformers always need far fewer parameters than an equal RNN",
-        "RNNs can't be trained with backpropagation, so they learn slowly",
+        "RNNs can't be trained with backpropagation at all, so they learn far more slowly",
         "An RNN needs step t-1 before step t; attention computes all positions at once",
         "Transformers replace the hidden state with convolutions over time"
       ],
@@ -2195,7 +2195,7 @@
     {
       "question": "Why does `float16` mixed precision need a `GradScaler` while `bfloat16` doesn't?",
       "options": [
-        "bfloat16 is only used on CPUs, where gradients are always computed in float64",
+        "bfloat16 is only used on CPUs, where gradients are always computed in full float64 precision",
         "float16 has a smaller range, so small gradients can round to zero without scaling",
         "float16 cannot represent negative numbers, so the scaler shifts every value",
         "bfloat16 stores two copies of every weight, so it never loses precision"
@@ -2230,7 +2230,7 @@
     {
       "question": "Which trap remains after you set `requires_grad = False` on a backbone with BatchNorm layers?",
       "options": [
-        "The frozen layers still receive weight updates from the optimiser",
+        "The frozen layers still receive weight updates from the optimiser at every training step",
         "The new head can no longer receive gradients during training",
         "The model can no longer be exported with `torch.export`",
         "In train mode, BatchNorm still updates its running mean and variance"
@@ -2255,7 +2255,7 @@
       "question": "What is mode collapse in a GAN?",
       "options": [
         "The generator produces only a few kinds of output and ignores the rest of the data",
-        "The discriminator's loss reaches zero, so the generator learns faster",
+        "The discriminator's loss reaches zero, so the generator gets stronger gradients and learns faster",
         "The latent space becomes smooth enough to sample from directly",
         "The forward process adds so much noise that no signal remains"
       ],
@@ -2265,7 +2265,7 @@
     {
       "question": "Why can you sample from a VAE but not reliably from a plain autoencoder?",
       "options": [
-        "Its decoder is a GAN generator, which is trained to produce sharp samples",
+        "Its decoder is a GAN generator, which is trained adversarially to produce sharp samples",
         "It stores every training example, so sampling just returns one of them",
         "Its KL term pulls the latent space towards a normal distribution with no gaps",
         "It runs many denoising steps, which fill the gaps in the latent space"
