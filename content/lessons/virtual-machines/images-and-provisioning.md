@@ -38,7 +38,7 @@ multipass exec web -- curl -s localhost
 multipass delete --purge web
 ```
 
-`cloud-init status --wait` blocks until first boot finishes, then prints `status: done`. `curl` prints `<h1>built by cloud-init</h1>`. On `status: error`, read the output log inside the VM.
+`cloud-init status --wait` blocks until first boot finishes, then prints `status: done`. While it waits it prints a dot every quarter of a second on the same line, so you may see `....status: done`. `curl` prints `<h1>built by cloud-init</h1>`. On `status: error`, read the output log inside the VM.
 
 In the cloud, pass the same file as user data: `--user-data file://cloud-init.yaml` with `aws ec2 run-instances`, or `--metadata-from-file=user-data=cloud-init.yaml` with `gcloud compute instances create` on an Ubuntu image.
 
