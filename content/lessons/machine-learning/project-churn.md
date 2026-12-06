@@ -31,7 +31,8 @@ costs, not the default 0.5: lower thresholds miss fewer churners but send more e
 `TunedThresholdClassifierCV` can search for a threshold with cross-validation.
 
 **Permutation importance** shuffles one feature at a time on held-out data and measures the drop in score. It works
-for any model, but correlated features share the credit. The third-party SHAP library explains single predictions.
+for any model. But when two features are correlated, each can look less important than it is, because the model
+still sees the other when one is shuffled. The third-party SHAP library explains single predictions.
 
 To ship, save the whole fitted pipeline as one artefact. Then monitor input drift and the share of learners
 flagged. Labels arrive 30 days late, so true accuracy lags a month. The MLOps topic covers this in depth.
