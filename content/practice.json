@@ -4852,6 +4852,40 @@
     ]
   },
   {
+    "id": "mlops-reproduce-production-model",
+    "category": "AI engineering",
+    "title": "Make a model run reproducible",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "mlops",
+    "prompt": "An auditor asks which data and settings produced the drop-out model in production, which reported ROC-AUC 0.86. The notebook reads `latest.csv`, which a nightly export overwrites, and calls `train_test_split` and `RandomForestClassifier` without `random_state`. Libraries are installed with unpinned `pip install`. Rerunning the notebook today gives 0.84, and rerunning it again gives a different number. Explain why the result can't be reproduced, and describe what every training run must record from now on.",
+    "constraints": [
+      "Someone else must be able to rebuild the same model months later.",
+      "Don't rely on anyone's laptop or memory.",
+      "Keep it lightweight: this team is at MLOps level 0."
+    ],
+    "hints": [
+      "Which inputs to the run changed between the original training and today, and which change on every run?",
+      "What would you need to write down to answer the auditor in one minute?"
+    ],
+    "criteria": [
+      "I separated the causes: the data changed (an overwritten file), the run is random (no seeds), and the environment may have changed (unpinned libraries).",
+      "I fixed the randomness with `random_state` on the split and the model, and checked that two runs then give identical scores.",
+      "I trained from an immutable data snapshot and recorded its location and a content hash, so a changed file is detected.",
+      "I pinned dependencies with a lock file and recorded the Git commit of the training code.",
+      "I logged parameters, metrics, data, code version and the model together, for example as one MLflow run, and said the old model's inputs may be lost for good."
+    ],
+    "outline": [
+      "Three inputs moved. The data: `latest.csv` was overwritten, so the original rows are gone unless something kept them. The randomness: with no seed, the split and the forest differ every run; on one fixed synthetic dataset, five unseeded runs with scikit-learn 1.9 scored ROC-AUC from 0.882 to 0.930. The environment: an unpinned library upgrade can change defaults or results.",
+      "Seeds: pass `random_state` to `train_test_split`, the model and anything else random. With `random_state=42`, two runs gave the identical AUC to six decimal places. GPU deep-learning training can need more than seeds (deterministic algorithm settings); this scikit-learn run on a CPU was exact.",
+      "Data: train from a dated, read-only snapshot (an object-store path, a DVC version, or a Delta table version) and record its location plus a content hash. A SHA-256 of the data changed when one value changed by 1e-9.",
+      "Environment: commit a lock file (`uv.lock`, `requirements.txt` with exact versions, or a container image digest), and record the Git commit of the training code.",
+      "Record everything as one run: MLflow `log_params`, `log_metrics`, `log_input` with a dataset (MLflow 3.18 stored its digest with the run), a Git commit tag, and the model itself. Then the auditor's question is one lookup.",
+      "Be honest about the current model: if no copy of the original `latest.csv` exists, its exact training data can't be recovered. Retrain from a recorded snapshot, validate it against the current model, and replace it.",
+      "This is the habit that MLOps level 1 automates: once a pipeline trains from versioned inputs, every retrain is reproducible by construction."
+    ]
+  },
+  {
     "id": "vector-search-quiet-failures",
     "category": "AI engineering",
     "title": "Fix a semantic search that quietly fails",
