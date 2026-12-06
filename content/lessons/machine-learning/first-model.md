@@ -106,7 +106,8 @@ single noisy number with cross-validation and better metrics.
 ## Practice and self-review
 1. Swap in `RandomForestClassifier(random_state=0)` from `sklearn.ensemble`. Which lines change?
 2. Try `n_neighbors=1` and `n_neighbors=50`. What happens to train and test accuracy, and why?
-3. Remove `stratify=y`, then print `np.bincount(y_te)` for a few seeds. What changes?
+3. Remove `stratify=y`, then print `np.bincount(y_te)` for a few seeds (add `import numpy as np` first). What
+   changes?
 4. Call `model.predict([6.1, 2.8, 4.7, 1.2])`. Read the error, then fix the call.
 5. Explain in one sentence why the train accuracy is not the number to report.
 
