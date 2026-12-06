@@ -35,7 +35,7 @@ resource "aws_s3_bucket" "notes" {
 }
 ```
 
-By default, S3 bucket names are shared across all AWS accounts, so a copied name will clash with someone else's.
+By default, S3 bucket names are shared across all AWS accounts, so a copied name will clash with someone else's. Since March 2026 you can opt in to your **account regional namespace** instead: the name ends in your account ID, Region and `-an`, such as `notes-123456789012-eu-west-2-an`, and no other account can create it. In the AWS provider (6.37 and later), set `bucket_namespace = "account-regional"` on the bucket.
 
 ## Version constraints and the lock file
 `~> 6.0` means "6.0 or newer, but below 7.0". Major versions of a provider can break your code, so always pin at least the major version. Without a constraint, `init` takes the newest release.
@@ -111,3 +111,4 @@ random_pet.suffix
 - [Dependency lock file](https://developer.hashicorp.com/terraform/language/files/dependency-lock)
 - [Version constraints](https://developer.hashicorp.com/terraform/language/expressions/version-constraints)
 - [Core Terraform workflow](https://developer.hashicorp.com/terraform/intro/core-workflow)
+- [Namespaces for S3 general purpose buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/gpbucketnamespaces.html)
