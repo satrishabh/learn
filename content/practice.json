@@ -2741,6 +2741,39 @@
     ]
   },
   {
+    "id": "python-decorator-generator-review",
+    "category": "Coding",
+    "title": "Find three silent bugs in a Python report script",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "python",
+    "prompt": "A nightly report script has three problems, and none raises an error. `load(path)` is decorated with `@retry`, where `retry(times=3)` is a decorator factory; `load` now returns a function instead of the CSV lines. `summarise(rows)` is decorated with `@timed`, whose inner `wrapper` has no `functools.wraps`; every timing metric is labelled `wrapper` and `help(summarise)` shows no docstring. And `rows = read_rows(lines)` is a generator: the script logs `sum(1 for _ in rows)` as the row count, then passes `rows` to `summarise`, which returns `{}`. Explain each bug and fix it.",
+    "constraints": [
+      "Keep `retry` able to take arguments, as in `@retry(times=5)`.",
+      "Don't read the file twice.",
+      "Add a test for each bug that fails before the fix."
+    ],
+    "hints": [
+      "`@retry` above `def load` means `load = retry(load)`. What is `times` then, and what does `retry` return?",
+      "What happens the second time you loop over the same generator object?"
+    ],
+    "criteria": [
+      "I explained that `@retry` without parentheses passes `load` as `times` and returns the inner decorator, so calling `load(path)` decorates `path` and returns a wrapper function.",
+      "I fixed it with `@retry()` (or made `retry` work both with and without arguments).",
+      "I added `@functools.wraps(func)` to the timing wrapper, which copies `__name__`, `__doc__` and `__qualname__` and sets `__wrapped__`.",
+      "I explained that a generator is single-use: the count used it up, so `summarise` saw no rows, with no error.",
+      "I fixed it by materialising once (`list(...)`) when the data fits, or by computing the count inside the same single pass, and tested each fix."
+    ],
+    "outline": [
+      "`@retry` is `load = retry(load)`. Inside, `times` is the function `load`, and `retry` returns `decorator`. Calling `load(\"progress.csv\")` runs `decorator(\"progress.csv\")`, which returns `wrapper`. On Python 3.15 the script printed `<function retry.<locals>.decorator.<locals>.wrapper ...>` as the loaded data.",
+      "Fix: write `@retry()` or `@retry(times=3)`. To allow both forms, as `functools.lru_cache` accepts both `@lru_cache` and `@lru_cache(maxsize=...)`, check in `retry` whether the first argument is callable.",
+      "Without `functools.wraps`, the replacement function is named `wrapper` and has no docstring, so metrics, logs, `help()` and tracebacks all name the wrong function. `@functools.wraps(func)` copies the name, qualified name, docstring and module, and adds `__wrapped__` so tools and tests can reach the original.",
+      "A generator runs once. `sum(1 for _ in rows)` consumed every row, so the second loop got nothing and `summarise` returned `{}`. Python raises no error for looping over an exhausted generator.",
+      "Fix: `rows = list(read_rows(lines))` when the data fits in memory, or count while summarising in one pass. `itertools.tee` keeps a buffer that grows as one copy runs ahead of the other, so it doesn't save memory here.",
+      "Tests: `assert isinstance(load(path), list)`; `assert summarise.__name__ == \"summarise\"`; and a test that the summary of a three-row input is not empty and the count is 3."
+    ]
+  },
+  {
     "id": "go-generic-dedupe",
     "category": "Coding",
     "title": "Write and test a generic DedupeBy",
