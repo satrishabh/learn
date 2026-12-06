@@ -3889,7 +3889,7 @@
       "question": "You run `terraform apply` and then `terraform plan` without changing any file. What does the plan report?",
       "options": [
         "One more resource to add, because apply always creates",
-        "One resource to replace, because the ID is regenerated",
+        "One resource to replace, because the resource ID is regenerated on every run",
         "No changes, because the state already records the resource",
         "An error, because a plan cannot follow an apply"
       ],
@@ -3946,7 +3946,7 @@
       "question": "What does the version constraint `~> 6.0` allow?",
       "options": [
         "Exactly version 6.0.0 and nothing else",
-        "Any version from 6.0 upwards, including 7.x",
+        "Any version from 6.0 upwards, including 7.x and later major versions",
         "Any version below 6.0",
         "Any version from 6.0 up to, but not including, 7.0"
       ],
@@ -3960,7 +3960,7 @@
       "options": [
         "`staging`, because `terraform.tfvars` beats `TF_VAR_` variables",
         "`qa`, because environment variables always win",
-        "The variable's `default`, because the two sources conflict",
+        "The variable's `default` value, because the two sources conflict with each other",
         "Terraform stops and asks you to choose one"
       ],
       "answer": 0,
@@ -3969,7 +3969,7 @@
     {
       "question": "Why is `for_each` usually safer than `count` for named resources?",
       "options": [
-        "`for_each` creates its resources in parallel, faster than `count`",
+        "`for_each` creates its resources in parallel, so it runs faster than `count`",
         "`count` can't take its value from a variable or expression",
         "Instances are keyed by name, so removing one does not shift the others",
         "`for_each` keeps no state for its instances, so nothing drifts"
@@ -3995,7 +3995,7 @@
       "options": [
         "Delete `terraform.tfstate` and apply again",
         "Run `terraform init -upgrade` before planning",
-        "Add `prevent_destroy = true` to the provider block",
+        "Add `prevent_destroy = true` to the provider block before planning",
         "Add a `moved` block from the old address to the new one"
       ],
       "answer": 3,
@@ -4063,7 +4063,7 @@
     {
       "question": "Since Terraform 1.9, what can a variable's `validation` condition do that it couldn't before?",
       "options": [
-        "Replace a bad value with a safe default instead of failing",
+        "Replace a bad value with the variable's safe default instead of failing the plan",
         "Run after apply and destroy resources that break the rule",
         "Refer to other variables, such as checking `replicas` against `env`",
         "Turn a failed check into a warning so the plan continues"
@@ -4122,7 +4122,7 @@
       "options": [
         "The configuration has a syntax error and can't be planned",
         "The plan succeeded and there are changes: the real world has drifted",
-        "The plan succeeded and nothing changed since the last apply",
+        "The plan succeeded and nothing in the real world has changed since the last apply",
         "Another run holds the state lock, so the plan was skipped"
       ],
       "answer": 1,
@@ -4147,7 +4147,7 @@
         "Workspaces can't call modules, so every environment repeats code",
         "Workspaces share one backend and credentials, and the active one isn't in code",
         "Workspaces only work with the local backend, never with S3",
-        "Separate folders make terraform plan run faster in each environment"
+        "Separate folders make `terraform plan` run noticeably faster in each environment"
       ],
       "answer": 1,
       "explain": "Workspaces give weak isolation and make it easy to apply to the wrong one. HashiCorp says they are not suited to deployments needing separate credentials."
