@@ -97,6 +97,6 @@ says what the range depends on.
 - Write the one-paragraph recommendation (expand, change scope or stop) for the customer's finance director, with
   the range and the one risk most likely to change it.
 
-## Further reading
+## References
 
 - [FDE Academy: forward deployed engineer playbook](https://fde.academy/blog/forward-deployed-engineer-playbook)

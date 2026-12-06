@@ -43,7 +43,7 @@ If one of these is missing, keep iterating. A prototype that works for one perso
 
 Do not skip the rollback path. It is often the reason a customer agrees to try the next change.
 
-## Further reading
+## References
 
 - [Scaler: the forward deployed engineer playbook](https://www.scaler.com/topics/the-forward-deployed-engineer-playbook/)
 - [Rocketlane: the FDE blueprint for professional services leaders](https://www.rocketlane.com/blogs/fde-blueprint)

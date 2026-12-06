@@ -45,7 +45,7 @@ A project that fails on access in week one is a cheap failure. The same failure 
 
 Do not start a proof of value without a named sponsor, agreed access, and a success measure written down. Without those, a successful prototype will still not get used.
 
-## Further reading
+## References
 
 - [Perspective AI: how forward deployed engineers run customer discovery](https://getperspective.ai/blog/how-forward-deployed-engineers-run-customer-discovery-2026)
 - [FDE Academy: project lifecycle from discovery to deployment](https://fde.academy/blog/fde-project-lifecycle-from-discovery-to-deployment)

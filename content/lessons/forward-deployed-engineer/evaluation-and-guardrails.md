@@ -38,7 +38,7 @@ Re-run the evaluation set whenever the prompt, the model version, the retrieval 
 
 Record the input, the version of every component involved, the output, and the reason for any routing decision. Mask sensitive fields before logging. When a customer reports a wrong result, you need to reproduce it in minutes, not days.
 
-## Further reading
+## References
 
 - [FullStack: the seven skills that define a forward-deployed engineer](https://www.fullstack.com/blog/the-seven-skills-that-define-a-forward-deployed-engineer)
 - [Beetroot: forward deployed engineering, the role between AI pilots and production](https://beetroot.co/ai-ml/forward-deployed-engineering-the-role-between-ai-pilots-and-production/)

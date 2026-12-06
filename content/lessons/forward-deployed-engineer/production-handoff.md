@@ -46,7 +46,7 @@ After go-live, review every customization. Each should end in one of three place
 
 If the FDE team keeps rescuing troubled deployments, the cause is usually upstream: the product, the sales process, the implementation plan, or support. A rescue should lead to a root-cause fix, not to a habit.
 
-## Further reading
+## References
 
 - [Google SRE book: reliable product launches at scale (launch checklists)](https://sre.google/sre-book/reliable-product-launches/)
 - [Google SRE book: the evolving SRE engagement model (production readiness reviews)](https://sre.google/sre-book/evolving-sre-engagement-model/)

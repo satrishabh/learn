@@ -36,7 +36,7 @@ Working directly with customers is the most common duty in FDE job postings: Blo
 - Treating the first demo as the finish line
 - Taking every request from the most vocal customer and losing the thread of the success measure
 
-## Further reading
+## References
 
 - [Bloomberry: analysis of forward deployed engineer job postings](https://bloomberry.com/blog/i-analyzed-1000-forward-deployed-engineer-jobs-what-i-learned/)
 - [FullStack: the seven skills that define a forward-deployed engineer](https://www.fullstack.com/blog/the-seven-skills-that-define-a-forward-deployed-engineer)

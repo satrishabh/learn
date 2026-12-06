@@ -32,6 +32,6 @@ State each assumption and how confident you are in it. "We tested this on 200 re
 
 Raise disagreements in a working session before the meeting where the decision is announced. Once the decision is made, deliver it well, and record your concern so the outcome can be reviewed later.
 
-## Further reading
+## References
 
 - [FullStack: the seven skills that define a forward-deployed engineer](https://www.fullstack.com/blog/the-seven-skills-that-define-a-forward-deployed-engineer)

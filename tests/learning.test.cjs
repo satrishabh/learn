@@ -299,6 +299,23 @@ test("lessons refer to other lessons by their exact catalog titles", () => {
   }
 });
 
+test("every lesson ends with References that cite at least one https source", () => {
+  const catalog = require("../content/catalog.json");
+  for (const c of catalog)
+    for (const t of c.topics)
+      for (const l of t.lessons) {
+        const lesson = `${t.slug}/${l.slug}`;
+        const body = fs.readFileSync(path.join(__dirname, "../content/lessons", `${lesson}.md`), "utf8").replace(/\r\n/g, "\n");
+        const prose = body.replace(/```[\s\S]*?```/g, ""); // a "## " line inside a code block is not a heading
+        const headings = [...prose.matchAll(/^## (.*)$/gm)];
+        const last = headings.at(-1);
+        assert.equal(last?.[1], "References", `${lesson}: the last section is "## References"`);
+        const references = prose.slice(last.index);
+        assert.match(references, /\]\(https:\/\/[^)\s]+\)/, `${lesson}: References links at least one source`);
+        assert.doesNotMatch(prose, /\]\(http:\/\//, `${lesson}: links use https`);
+      }
+});
+
 const { snippetParts } = require("../.cache/learning-tests/search.js");
 
 test("search snippets split into plain and matched text without HTML", () => {

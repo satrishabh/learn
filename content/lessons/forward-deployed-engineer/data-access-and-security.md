@@ -34,7 +34,7 @@ Expect the customer's security team to review the design before go-live. Bring a
 
 Ask early how changes reach production in the customer's environment: which approvals they need, which windows they allow, and how rollbacks are handled. A solution that is ready on Friday but cannot pass change control until next quarter is not ready.
 
-## Further reading
+## References
 
 - [OWASP Authorization Cheat Sheet: least privilege and deny by default](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
 - [OWASP Secrets Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)
