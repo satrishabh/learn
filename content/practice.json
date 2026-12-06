@@ -4657,6 +4657,39 @@
     ]
   },
   {
+    "id": "hf-long-review-sentiment",
+    "category": "AI engineering",
+    "title": "Fix a sentiment pipeline that misreads course reviews",
+    "difficulty": "Intermediate",
+    "minutes": 25,
+    "topic": "transformers",
+    "prompt": "A teammate tags course reviews with `pipeline(\"sentiment-analysis\", model=\"distilbert/distilbert-base-uncased-finetuned-sst-2-english\")`. Long reviews crashed it with `RuntimeError: The size of tensor a (798) must match the size of tensor b (512)`, so they added `truncation=True`. Now the crash is gone, but a long review ending \"Overall it was a waste of money and I would not recommend it\" is tagged POSITIVE at 0.95. Also, \"The lesson is 20 minutes long.\" is tagged NEGATIVE at 0.98, though it states a fact. Explain all three behaviours and how you would make the tags trustworthy.",
+    "constraints": [
+      "Reviews can be several thousand words long.",
+      "Product wants three tags: positive, negative and neutral.",
+      "Show evidence on your own labelled reviews before switching the dashboard."
+    ],
+    "hints": [
+      "What is the model's maximum sequence length, and which part of the text does `truncation=True` keep?",
+      "What labels does this model have, and what does its score mean when the right answer is \"neither\"?"
+    ],
+    "criteria": [
+      "I explained that the model accepts at most 512 tokens, so a 798-token input fails, and `truncation=True` keeps only the first 512, dropping the verdict at the end.",
+      "I handled long reviews deliberately: keep the end with `truncation_side=\"left\"`, or score overlapping chunks and combine them with a stated rule.",
+      "I explained that this model has only NEGATIVE and POSITIVE, trained on movie-review sentences, so it must pick one even for a neutral statement, and its score is not a probability of being right.",
+      "I chose a model whose labels include neutral (checking `config.id2label` and the model card), or fine-tuned one on our reviews.",
+      "I evaluated on a labelled sample of our own reviews, including long and neutral ones, and pinned the model name and revision."
+    ],
+    "outline": [
+      "The tokenizer reports `model_max_length` 512. The model has 512 position embeddings (`max_position_embeddings`), so without truncation the 798-token review failed with the tensor-size error. With `truncation=True`, only the first 512 tokens are used. On Transformers 5.25 with PyTorch 2.15, the long review (description first, verdict last) came out POSITIVE 0.949, while its final sentence alone was NEGATIVE 0.9998.",
+      "Keep the part that matters: `AutoTokenizer.from_pretrained(name, truncation_side=\"left\")` keeps the last 512 tokens, and the same review became NEGATIVE 0.993. That suits reviews whose verdict comes last, but it is a guess about structure.",
+      "Score everything: split the token IDs into overlapping windows (for example 400 tokens with a 300-token step), classify each and combine them. The three chunks here were POSITIVE 0.965, POSITIVE 0.967 and NEGATIVE 0.999, so averaging would still say positive. Decide the rule from labelled data, such as weighting the last chunk or flagging any strongly negative one.",
+      "`config.id2label` is `{0: NEGATIVE, 1: POSITIVE}`. Softmax over two labels always gives one a high score, so plain statements came out NEGATIVE 0.98 and POSITIVE 0.94 to 0.98. The model was fine-tuned on SST-2 movie-review sentences, not course reviews.",
+      "For three tags, pick a model trained with a neutral class (read its card and `id2label`) or fine-tune on a few thousand of your labelled reviews. Treat scores as rankings until you have checked calibration.",
+      "Evaluate before switching: a labelled sample with long, short and neutral reviews, per-class precision and recall, and a pinned `revision` so the model can't change under you."
+    ]
+  },
+  {
     "id": "llm-agent-tool-safety",
     "category": "AI engineering",
     "title": "Make a tool-using assistant safe",
