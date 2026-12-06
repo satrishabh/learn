@@ -1404,7 +1404,7 @@
       "question": "Two Book records are created with the same isbn and title. What does equals return?",
       "options": [
         "false, because they are different objects",
-        "It depends on whether you overrode hashCode",
+        "It depends on whether you overrode hashCode in the record",
         "It does not compile",
         "true, because records compare all components"
       ],
@@ -1440,7 +1440,7 @@
       "options": [
         "It falls into an implicit default and returns null",
         "The switch no longer compiles until the new case is handled",
-        "It compiles, and values of the new record are ignored",
+        "It compiles, and values of the new record are silently ignored at run time",
         "Nothing changes until someone adds a default branch"
       ],
       "answer": 1,
@@ -1476,7 +1476,7 @@
         "The JVM ignores -Xmx for large primitive arrays",
         "Young collections reclaim chunks that are no longer reachable",
         "The chunks are allocated on the thread's stack",
-        "Metaspace holds whatever no longer fits in the heap"
+        "Metaspace quietly holds whatever no longer fits in the 256 MB heap"
       ],
       "answer": 1,
       "explain": "Only reachable objects need heap space. Unreferenced chunks are reclaimed by young collections."
@@ -5906,7 +5906,7 @@
       "question": "Why commit the Maven or Gradle wrapper (`mvnw` or `gradlew`) to version control?",
       "options": [
         "So the project can be built without a JDK installed",
-        "So downloaded dependencies are stored in the repository",
+        "So the downloaded dependencies are stored in the repository too",
         "So tests run in parallel across machines",
         "So everyone, including CI, runs the same build tool version"
       ],
@@ -5932,7 +5932,7 @@
         "`v1-2-3`, because `replaceAll` treats its argument as plain text",
         "`v1.2.3`, because a dot is never replaced without escaping",
         "`------`, because the argument is a regex and `.` matches any character",
-        "Nothing: it throws, because `.` is not a valid regular expression"
+        "Nothing: it throws, because a lone `.` is not a valid regular expression"
       ],
       "answer": 2,
       "explain": "`replaceAll`, `split` and `matches` take regular expressions. Use `replace` for literal text, or wrap the text in `Pattern.quote`."
@@ -6013,7 +6013,7 @@
         "It stays alphabetical, because strings always sort themselves on insert",
         "It is no longer guaranteed, because `HashSet` defines no iteration order",
         "It becomes the order in which the words were inserted into the set",
-        "It becomes reverse alphabetical, the opposite of the TreeSet's order"
+        "It becomes reverse alphabetical, the exact opposite of the TreeSet's order"
       ],
       "answer": 1,
       "explain": "`HashSet` defines no iteration order. Use `TreeSet` for sorted order or `LinkedHashSet` for insertion order."
