@@ -2779,7 +2779,7 @@
     {
       "question": "Why does the task include `WHEN SYSTEM$STREAM_HAS_DATA('events_stream')`?",
       "options": [
-        "It makes the task run continuously instead of every 5 minutes",
+        "It makes the task run continuously instead of on its 5-minute schedule",
         "It skips runs when the stream is empty, so the warehouse stays off",
         "It resumes the task automatically when it is created",
         "It copies the stream's contents into a backup table"
@@ -2805,7 +2805,7 @@
       "options": [
         "Python UDFs move the data out of Snowflake to run it",
         "DataFrame code becomes SQL the optimizer understands; a UDF is opaque",
-        "DataFrame operations run on your laptop, which costs nothing",
+        "DataFrame operations run locally on your laptop, so they cost no credits",
         "Python UDFs can only be applied to one row in each query"
       ],
       "answer": 1,
@@ -2850,7 +2850,7 @@
       "question": "Why use `IS_ROLE_IN_SESSION('PII_READER')` rather than `CURRENT_ROLE() = 'PII_READER'` in a masking policy?",
       "options": [
         "It runs without a warehouse, so evaluating it costs nothing",
-        "It masks the data permanently in storage, not just in results",
+        "It masks the data permanently in storage, not just in the query results",
         "It works only for users whose role is `ACCOUNTADMIN`",
         "It also matches roles that inherit `PII_READER` through the hierarchy"
       ],
@@ -4355,7 +4355,7 @@
       "question": "Why use the exec form `CMD [\"node\", \"server.js\"]` rather than the shell form?",
       "options": [
         "It runs the command at build time and caches the result",
-        "It lets the command expand shell variables such as `$PORT`",
+        "It lets the command expand shell variables such as `$PORT` at container start",
         "The app runs as PID 1 and receives `SIGTERM` when the container stops",
         "It makes the image start without a base image"
       ],
@@ -4436,7 +4436,7 @@
       "question": "What is the difference between `docker compose down` and `docker compose down -v`?",
       "options": [
         "`down` deletes named volumes; `-v` keeps them",
-        "`down` stops containers but keeps them; `-v` removes them",
+        "`down` stops the containers but keeps them; `-v` removes the containers as well",
         "`down` keeps named volumes such as `pgdata`; `-v` deletes them too",
         "`-v` only adds verbose output"
       ],
@@ -4448,7 +4448,7 @@
     {
       "question": "Two containers run on the default bridge network. Why can't one reach the other by container name?",
       "options": [
-        "Container names only resolve inside Docker Compose projects",
+        "Container names only resolve inside Docker Compose projects, not plain docker run",
         "The default bridge has no name DNS; a user-defined network does",
         "The other container must publish its port with `-p` first",
         "Names resolve only when both use the `host` network driver"
