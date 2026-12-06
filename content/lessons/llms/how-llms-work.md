@@ -55,7 +55,7 @@ At 0.2, "Paris" gets almost all the probability; at 1.0 about 0.90; at 2.0 about
 
 ## Practice and self-review
 1. Try temperature 0.01. Why do many APIs treat temperature 0 as "pick the top token"?
-2. With `AutoTokenizer.from_pretrained("gpt2")`, count tokens for an English sentence and a JSON object of similar length.
+2. With `AutoTokenizer.from_pretrained("openai-community/gpt2")`, count tokens for an English sentence and a JSON object of similar length.
 3. Using pre-training and context window, explain why a model may be wrong about a recent event.
 
 ## References
