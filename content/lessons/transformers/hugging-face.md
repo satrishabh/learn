@@ -1,4 +1,4 @@
-**Baseline:** Python 3.15, PyTorch 2.15, Transformers 5.25. **Prerequisites:** "Encoder, decoder and positional encoding" in this topic, and `pip install transformers torch`.
+**Baseline:** Python 3.15, PyTorch 2.15, Transformers 5.26. **Prerequisites:** "Encoder, decoder and positional encoding" in this topic, and `pip install transformers torch`.
 
 ## What you will learn
 How to run a pretrained model in a few lines with `pipeline`, what happens underneath, and how to choose models from the Hugging Face Hub.
