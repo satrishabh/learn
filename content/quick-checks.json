@@ -2473,15 +2473,15 @@
       "explain": "The GIN index serves containment and path operators. `jsonb_path_ops` doesn't support `?`, and `->>` comparisons need an expression index."
     },
     {
-      "question": "Why does a session left `idle in transaction` for hours worry an operator?",
+      "question": "A session ran an `UPDATE`, then sat `idle in transaction` for hours. Why does that worry an operator?",
       "options": [
         "It stops PostgreSQL accepting any new connections",
-        "It holds back the oldest snapshot, so vacuum can't remove dead rows",
+        "It holds back the cleanup horizon, so vacuum can't remove dead rows",
         "It forces every other query to use a sequential scan",
         "It pauses write-ahead logging until the transaction ends"
       ],
       "answer": 1,
-      "explain": "Vacuum can only remove row versions that no open snapshot might still need."
+      "explain": "Its transaction ID is still running, so vacuum must keep every row version that died after it began. It also keeps its row locks."
     }
   ],
   "databricks/lakehouse": [

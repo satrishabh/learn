@@ -17,8 +17,10 @@ The cost is **dead row versions**. Once no snapshot can see an old version, `VAC
 32-bit transaction IDs can wrap around safely.
 
 Traps to watch for:
-- **Long transactions.** A session left `idle in transaction` for hours holds back the oldest snapshot, so
-  vacuum can't remove anything newer. Tables and indexes bloat. Set `idle_in_transaction_session_timeout`.
+- **Long transactions.** A session left `idle in transaction` for hours, after it has written a row or while it
+  holds a Repeatable Read snapshot, holds back the cleanup horizon: vacuum can't remove row versions that died
+  after it began. It also keeps every lock it took. Tables and indexes bloat. Set
+  `idle_in_transaction_session_timeout`.
 - **Hot, frequently updated rows** (counters, queues). If no indexed column changes and the page has room, PostgreSQL
   makes a **HOT** (heap-only tuple) update, which skips index maintenance. Indexing a column you update often
   prevents this.
@@ -156,7 +158,8 @@ equivalent `->>` query falls back to a sequential scan. The partitioned query re
    again. Explain what you see.
 2. Add `CREATE INDEX ON lesson_events ((payload -> 'client' ->> 'app'))`, run `ANALYZE`, and check the second plan.
 3. Run `SELECT count(*) FROM page_views WHERE lesson_id = 7` with `EXPLAIN`. How many partitions does it scan?
-4. In one `psql` session run `BEGIN; SELECT 1;` and leave it open. Why does this worry an on-call engineer?
+4. In one `psql` session run `BEGIN; UPDATE lesson_stats SET views = views + 1;` and leave it open. Why does this
+   worry an on-call engineer? Would `BEGIN; SELECT 1;` under Read Committed worry them as much?
 5. Explain why PITR needs both a base backup and continuous WAL archiving.
 
 ## References
