@@ -10152,7 +10152,7 @@
       "question": "A skills-map area scores 2 at the week 8 self-assessment. What does the plan do with it?",
       "options": [
         "Skips it, since there isn't time left",
-        "Waits for the final mock loop to see if it improves",
+        "Waits for the final mock loop to see whether it improves by itself",
         "Moves it into the next week's work before new material",
         "Replaces it with an easier area"
       ],
@@ -10176,7 +10176,7 @@
       "question": "What did Python 3.14 change about the GIL?",
       "options": [
         "It removed the GIL from the standard build",
-        "It made the free-threaded build the default on every platform",
+        "It made the free-threaded build the default on every platform and installer",
         "Nothing; free-threading is still experimental",
         "It made the free-threaded build officially supported but still optional"
       ],
@@ -10212,7 +10212,7 @@
       "options": [
         "The scores are on different, incomparable scales, and RRF uses only ranks",
         "RRF is the only fusion method Spring AI's retrievers support",
-        "Adding scores is slower, because every document needs both scores",
+        "Adding scores is much slower, because every document then needs both of its scores",
         "RRF removes the need to build a vector index at all"
       ],
       "answer": 0,
@@ -10282,7 +10282,7 @@
       "options": [
         "More reading on the topic, since depth comes first",
         "Answering ten questions aloud, recorded, to practise structure",
-        "Nothing; structure doesn't count when the content is right",
+        "Nothing; structure doesn't count at all when the content is right",
         "A new capstone project to show more breadth"
       ],
       "answer": 1,
