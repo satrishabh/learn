@@ -3046,7 +3046,7 @@
   ],
   "behavioral-interviews/build-your-story-bank": [
     {
-      "question": "In a STAR answer, which part should take about half of your time?",
+      "question": "In a STAR answer, which part should take the largest share of your time?",
       "options": [
         "Situation",
         "Task",
@@ -3054,7 +3054,7 @@
         "Result"
       ],
       "answer": 2,
-      "explain": "The Action is the evidence: what you did, the options you weighed and why. Keep the Situation to a sentence or two."
+      "explain": "The Action is the evidence: what you did, the options you weighed and why. MIT's guide gives it about 60% of the answer; keep the Situation to a sentence or two."
     },
     {
       "question": "Why keep each story as bullet notes rather than a memorised script?",

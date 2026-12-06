@@ -26,12 +26,13 @@ interrupts with a follow-up.
 
 ## STAR, and where the time goes
 
-**STAR** is a memory aid that keeps a story in order:
+**STAR** is a memory aid that keeps a story in order. The shares of time below are the rough guide MIT's career
+office gives:
 
-- **Situation** (about 15%): only the context the listener needs. One or two sentences.
+- **Situation** (about 20%): only the context the listener needs. One or two sentences.
 - **Task** (about 10%): your responsibility or goal.
-- **Action** (about 50%): what **you** did, the options you weighed and why you chose one. This is the evidence.
-- **Result** (about 25%): the outcome with a number or a clear before-and-after, plus what you learned.
+- **Action** (about 60%): what **you** did, the options you weighed and why you chose one. This is the evidence.
+- **Result** (about 10%): the outcome with a number or a clear before-and-after, plus what you learned.
 
 Aim for about two minutes, then stop. Say "I" for your own actions and "we" for the team's outcome. If you can't
 share a figure, describe the change instead: "releases went from monthly to weekly".
@@ -79,7 +80,7 @@ Good interviewers dig into one part of the story. For each story, note answers t
 ## Practise it
 
 **Practice:** Make a table with six rows: story, competencies, your key action, result. Tell one story aloud in
-two minutes and record it. Check that the Action takes about half the time. Then write three likely follow-up
+two minutes and record it. Check that the Action takes more than half the time. Then write three likely follow-up
 questions for that story and answer each in two sentences.
 
 ## References
