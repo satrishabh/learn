@@ -31,7 +31,7 @@ curl -s "$URL" | head -n 5
 gcloud run revisions list --service=hello --region=us-central1
 ```
 
-The deploy command prints a `Service URL` ending in `run.app`. `curl` returns the start of an HTML page from Google's sample container, and the revisions list shows one revision serving all traffic. If your organization blocks public services, deploy without `--allow-unauthenticated` and send a token from `gcloud auth print-identity-token`.
+The deploy command prints a `Service URL` ending in `run.app`. `curl` prints the first lines of the sample container's HTML page, starting with `<!doctype html>` (its title, "Congratulations | Cloud Run", comes just after), and the revisions list shows one revision serving all traffic. If your organization blocks public services, deploy without `--allow-unauthenticated` and send a token from `gcloud auth print-identity-token`.
 
 A few requests fit within Cloud Run's free tier. Clean up with `gcloud run services delete hello --region=us-central1`.
 
