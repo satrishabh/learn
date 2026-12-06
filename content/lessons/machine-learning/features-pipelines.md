@@ -61,7 +61,8 @@ For tabular data, gradient boosting (`HistGradientBoostingClassifier`, XGBoost o
 
 ## Practice and self-review
 1. Swap in `HistGradientBoostingClassifier`. Does ROC-AUC change?
-2. Write the leaky version: scale `df` before cross-validation. Why is it wrong even if the score barely moves?
+2. Write the leaky version: fit `StandardScaler` on the two numeric columns of the whole `df` before
+   cross-validation. Why is it wrong even if the score barely moves?
 3. Add `inactive = days_since_active > 30` as a feature and compare scores.
 
 ## References
