@@ -1,4 +1,4 @@
-**Baseline:** a behavioural round, using the STAR stories from step 1. **Who this is for:** engineers who
+**Baseline:** a behavioural round, using the STAR stories from the lesson "Build a story bank with STAR". **Who this is for:** engineers who
 want conflict and feedback answers that sound mature rather than defensive.
 
 ## What interviewers check
