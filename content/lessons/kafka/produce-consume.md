@@ -1,4 +1,10 @@
-**Baseline:** Apache Kafka 4.4 (the `apache/kafka:4.4.0` image, in KRaft mode) and the Python client `confluent-kafka` 2.16.
+**Baseline:** Apache Kafka 4.4 (the `apache/kafka:4.4.0` image, in KRaft mode) and the Python client `confluent-kafka` 2.16. **Prerequisites:** "Topics, partitions and consumer groups", Docker, and
+basic Python.
+
+## What you will learn
+How to send keyed events to a topic from Python and read them back with a consumer group: how the key picks the
+partition, why Python and Java clients can disagree about it, how committed offsets let a group resume, and why a
+second group reads every event again.
 
 ## Produce and consume
 
