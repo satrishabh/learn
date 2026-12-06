@@ -1,6 +1,6 @@
 **Baseline:** concepts only; no version-specific commands.
 
-When a solution uses a language model or another probabilistic component, you need evidence that it is good enough for the task, and a plan for when it is not. Evaluation is what turns a promising demo into something a customer can depend on. One skills framework for FDE work groups evals and guardrails as core skills alongside software engineering, which reflects how much AI deployments depend on them.
+When a solution uses a language model or another probabilistic component, you need evidence that it is good enough for the task, and a plan for when it is not. Evaluation is what turns a promising demo into something a customer can depend on. FullStack's list of seven FDE skills makes "evals and guardrails" one of them, next to production code, enterprise integration, and cloud and security, which reflects how much AI deployments depend on them.
 
 ## Build the evaluation set
 
@@ -40,5 +40,6 @@ Record the input, the version of every component involved, the output, and the r
 
 ## Further reading
 
+- [FullStack: the seven skills that define a forward-deployed engineer](https://www.fullstack.com/blog/the-seven-skills-that-define-a-forward-deployed-engineer)
 - [Beetroot: forward deployed engineering, the role between AI pilots and production](https://beetroot.co/ai-ml/forward-deployed-engineering-the-role-between-ai-pilots-and-production/)
 - [Perspective AI: forward deployed engineer tech stack in 2026](https://getperspective.ai/blog/fde-tech-stack-2026-tools-forward-deployed-engineers-actually-ship)
