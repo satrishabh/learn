@@ -15,8 +15,9 @@ A request passes through Nest's pieces in a fixed order:
 5. The **handler** runs.
 6. **Exception filters** turn anything thrown along the way into a response.
 
-Because guards run before pipes, an anonymous request with a broken body gets 401, not 400. That's what you
-want: don't tell strangers how your payloads are validated.
+Because guards run before pipes, an anonymous request whose body fails validation gets 401, not 400. That's
+what you want: don't tell strangers how your payloads are validated. Malformed JSON is different: the body
+parser is middleware, so it answers 400 before any guard runs.
 
 ## Guards for authentication and roles
 Split the job in two, as Spring Security does:
@@ -201,7 +202,7 @@ Expected output (your timings will differ):
 ```
 
 ## Practice and self-review
-- Swap the order to `@UseGuards(RolesGuard, JwtAuthGuard)`. Which test fails, and why?
+- Swap the order to `@UseGuards(RolesGuard, JwtAuthGuard)`. Which tests now fail, and why? (Look at what `request.user` holds when `RolesGuard` runs.)
 - Sign a token with a different secret and send it. Which line of `JwtAuthGuard` rejects it?
 - Write a `TimingInterceptor` that logs how long each handler took. Where in the request order does it run?
 - Make `JwtAuthGuard` global with `APP_GUARD` and add a `@Public()` decorator for `GET /lessons`.

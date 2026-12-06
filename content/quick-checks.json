@@ -7386,7 +7386,7 @@
   ],
   "typescript-nestjs/auth-testing": [
     {
-      "question": "An anonymous request has a broken JSON body. Why does it get 401 rather than 400?",
+      "question": "An anonymous request sends a body that fails validation (an empty title). Why does it get 401 rather than 400?",
       "options": [
         "Pipes ignore anonymous requests",
         "Guards run before pipes",
