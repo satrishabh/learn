@@ -52,8 +52,9 @@ def raw_gib(n, dims, bytes_per_dim):
 
 
 def hnsw_links_gib(n, m):
-    # Layer 0 keeps up to 2*m neighbour ids per vector, 4 bytes each;
-    # upper layers add a little more, so treat this as a lower bound.
+    # Layer 0 keeps up to 2*m neighbour ids per vector, at least 4 bytes each
+    # (pgvector stores 6-byte tuple ids); upper layers add a little more,
+    # so treat this as a lower bound.
     return n * 2 * m * 4 / 2**30
 
 
