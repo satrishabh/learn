@@ -100,7 +100,7 @@ warehouse (remote spill) or better pruning. Query 5 returns JSON. A low `average
    it worked?
 2. Thirty analysts complain that dashboards queue every Monday at 09:00. Scale up or out? Why?
 3. Why can't a resource monitor stop a runaway Automatic Clustering bill? What would you use?
-4. Run the same `SELECT` twice, then once with an extra space. Which runs reuse the result cache?
+4. Run the same `SELECT` twice, then once with its keywords in lower case. Which runs reuse the result cache?
 5. Add `ALTER SESSION SET QUERY_TAG = 'stats-service';` to a job and group query 3 by tag instead.
 
 ## References
