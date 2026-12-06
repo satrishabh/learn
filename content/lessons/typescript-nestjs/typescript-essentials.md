@@ -4,7 +4,7 @@
 How TypeScript checks code before it runs, and the types you will use daily in NestJS: object shapes, unions, narrowing, generics and utility types.
 
 ## Checked, then erased
-The compiler, `tsc`, checks your types and outputs plain JavaScript. Types do not exist at runtime, so data from an HTTP request still needs runtime validation (see *DTO validation and persistence*). Enable `"strict": true` in every project. It includes `strictNullChecks`, which makes `undefined` a separate type and catches many real bugs.
+The compiler, `tsc`, checks your types and outputs plain JavaScript. Types do not exist at runtime, so data from an HTTP request still needs runtime validation (see *DTO validation and persistence*). Keep `"strict": true` on in every project. It has been the default since TypeScript 6.0, but writing it in `tsconfig.json` makes it explicit for older compilers. It includes `strictNullChecks`, which makes `undefined` a separate type and catches many real bugs.
 
 ## Shapes, unions and narrowing
 - An `interface` or `type` describes an object. `?` marks an optional property, whose type includes `undefined`.
