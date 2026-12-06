@@ -14,7 +14,7 @@ How to describe a workload by its access pattern, and how that pattern points to
 - **Wide-column** (Cassandra): huge write volume, partitioned by a key chosen up front.
 - **Vector** (pgvector or a dedicated store): similarity search; see *Vector Databases & Semantic Search*.
 
-Most give up joins and multi-record transactions for speed on queries you plan in advance. An unplanned query can be slow or impossible.
+Most give up joins for speed on queries you plan in advance, and an unplanned query can be slow or impossible. Transactions across records are limited or missing: MongoDB and DynamoDB offer them, but both document a higher cost than single-record writes (DynamoDB does two writes per item and allows up to 100 actions).
 
 ## A practical default
 Start with PostgreSQL. It covers transactions, `JSONB` documents, full-text search and vectors well enough for most products. Add another system only when you can name the access pattern it serves better and have measured the problem, because each one adds backups, monitoring and data to keep in sync.
@@ -68,7 +68,7 @@ Expected results:
 The transaction touches one row through the primary key; the report reads all 90,000.
 
 ## Practice and self-review
-1. Prefix both queries with `EXPLAIN ANALYZE` and compare scan types.
+1. Prefix the two `SELECT` queries with `EXPLAIN ANALYZE` and compare scan types. (On the `UPDATE` it would run the change too.)
 2. Choose a store for a shopping cart, a finance dashboard and a session store, naming the deciding access pattern.
 
 ## References
