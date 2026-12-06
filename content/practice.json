@@ -3206,6 +3206,39 @@
     ]
   },
   {
+    "id": "sql-inactive-learners",
+    "category": "SQL",
+    "title": "Fix an empty inactive-learners report",
+    "difficulty": "Intermediate",
+    "minutes": 15,
+    "topic": "databases-sql",
+    "prompt": "`users (id, name)` and `completions (user_id, lesson_id)`, where `completions.user_id` is NULL for guests who finished a lesson without signing in. The weekly email to learners who have never completed a lesson uses `SELECT name FROM users WHERE id NOT IN (SELECT user_id FROM completions)`. Since guest completions shipped it returns no rows at all. A second report, `SELECT u.name, COUNT(*) FROM users u LEFT JOIN completions c ON c.user_id = u.id GROUP BY u.name`, says every inactive learner has completed one lesson. Explain both results and fix the queries.",
+    "constraints": [
+      "Guest completions must stay in the table.",
+      "Learners with no completions must appear in both reports.",
+      "The fix must work on PostgreSQL."
+    ],
+    "hints": [
+      "What is `3 NOT IN (1, NULL)`: true, false or something else?",
+      "After a `LEFT JOIN`, what does a learner with no completions look like, and what does `COUNT(*)` count?"
+    ],
+    "criteria": [
+      "I explained that `x NOT IN (list)` means `x <> each item`, and `x <> NULL` is NULL, so one NULL in the subquery makes the condition NULL for every user that isn't in the list.",
+      "I rewrote the first query with `NOT EXISTS` (or filtered `WHERE user_id IS NOT NULL` inside the subquery).",
+      "I explained that the `LEFT JOIN` gives an unmatched learner one row with NULL completion columns, and `COUNT(*)` counts that row.",
+      "I counted a column from the right-hand table, `COUNT(c.lesson_id)`, so learners without completions show 0.",
+      "I checked both fixes on a small data set that includes a guest row."
+    ],
+    "outline": [
+      "`id NOT IN (SELECT user_id ...)` is true only if `id <> v` is true for every `v`. With a NULL in the list, `id <> NULL` is NULL, so the whole condition is false or NULL, never true, and `WHERE` keeps no rows. On PostgreSQL 19, `SELECT 3 NOT IN (1, NULL)` returns NULL.",
+      "Use `WHERE NOT EXISTS (SELECT 1 FROM completions c WHERE c.user_id = u.id)`. It asks whether a matching row exists, which NULLs can't confuse, and PostgreSQL can run it as an anti-join.",
+      "`NOT IN (SELECT user_id FROM completions WHERE user_id IS NOT NULL)` also works, but every future `NOT IN` on that column needs the same guard. Prefer `NOT EXISTS`.",
+      "`IN` is safe: a NULL in the list never makes a match true, so `IN` just ignores it. The trap is the negation.",
+      "For the counts, the left join keeps an unmatched learner as one row whose `c.*` columns are NULL. `COUNT(*)` counts rows, so it reports 1. `COUNT(c.lesson_id)` counts non-NULL values and reports 0.",
+      "Test with users asha (two completions), ben and chen (none), plus one guest row: the fixed reports return ben and chen, with counts 2, 0 and 0. The original `NOT IN` returns no rows and `COUNT(*)` gives 2, 1 and 1."
+    ]
+  },
+  {
     "id": "databricks-idempotent-silver",
     "category": "SQL",
     "title": "Remove duplicates from a Silver table",
