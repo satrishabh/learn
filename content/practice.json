@@ -3242,6 +3242,39 @@
     ]
   },
   {
+    "id": "redis-weekly-leaderboard",
+    "category": "System design",
+    "title": "Redesign a weekly leaderboard in Redis",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "redis",
+    "prompt": "The weekly leaderboard keeps every learner's points as one JSON string under `leaderboard`. On each lesson completion, a replica does `GET`, adds the points in Python and `SET`s the string back. The top-ten page loads the whole string and sorts it in Python. A Monday job runs `KEYS leaderboard*` and deletes what it finds. Learners report missing points, the page gets slower every week, and Redis stalls briefly on Mondays. Explain each problem and redesign it with the right Redis type.",
+    "constraints": [
+      "Three replicas update points at the same time.",
+      "The top ten and \"your rank\" must each be one Redis command.",
+      "Last week's board must stay readable until the end of the following week, then disappear without a cleanup job."
+    ],
+    "hints": [
+      "Two replicas read the same JSON, each adds its points and writes back. What does the second write do to the first?",
+      "Which Redis type returns members already ordered by a score?"
+    ],
+    "criteria": [
+      "I explained the lost update: `GET`, change and `SET` are three steps, so a concurrent write replaces the other replica's change.",
+      "I used a sorted set per week, such as `leaderboard:2026-W49`, with `ZINCRBY` for points, which is a single atomic command.",
+      "I read the top ten with `ZRANGE key 0 9 REV WITHSCORES` and a learner's place with `ZREVRANK`, without loading the whole board.",
+      "I replaced the Monday `KEYS` job with a new key each week plus `EXPIRE`, and explained why `KEYS` stalls Redis.",
+      "I said how ties are ordered and how to change that if the business wants a different rule."
+    ],
+    "outline": [
+      "Lost update: replicas A and B both read `{\"asha\": 10}`; A writes asha 15, then B writes back its copy with ben 3 and asha still 10. Run against fakeredis 2.41 with redis-py 8.2, the board ended as `{\"asha\": 10, \"ben\": 3}`: A's 5 points were gone, with no error.",
+      "Redis runs each command atomically, so do the arithmetic in Redis: `ZINCRBY leaderboard:2026-W49 5 asha`. No read-modify-write, no lock.",
+      "Top ten: `ZRANGE leaderboard:2026-W49 0 9 REV WITHSCORES` (`ZREVRANGE` is deprecated since Redis 6.2). A learner's place: `ZREVRANK leaderboard:2026-W49 ben` (0 is first) and `ZSCORE` for points. Both cost O(log n) plus what they return, instead of loading and sorting everything.",
+      "Weekly reset: write to a key named for the ISO week and set `EXPIRE` to about 14 days on it, so last week's board stays readable and then disappears. No job has to find old keys.",
+      "`KEYS` scans the whole keyspace in one command, and Redis runs one command at a time, so every client waits. If you ever must find keys, use `SCAN` in batches.",
+      "Ties: members with the same score are ordered by name, and `REV` reverses that, so with 15 points each the run returned dev, chen, asha. If ties should go to whoever got there first, fold a time component into the score, keeping it within the integers a double stores exactly (up to 2^53)."
+    ]
+  },
+  {
     "id": "sql-lost-update",
     "category": "SQL",
     "title": "Stop two purchases overspending credits",
