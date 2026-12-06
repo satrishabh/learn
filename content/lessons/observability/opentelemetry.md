@@ -152,13 +152,14 @@ Run `go mod init example.com/tracedemo`, then `go mod tidy` to fetch the modules
 ```text
 server received traceparent: 00-c3060d14e1388bfce8573c5fed15d188-549cc75c57532eca-01
 GET             kind=server   trace=c3060d14e1388bfce8573c5fed15d188 span=14fc55e6c9c172e6 parent=549cc75c57532eca
-HTTP GET        kind=client   trace=c3060d14e1388bfce8573c5fed15d188 span=549cc75c57532eca parent=f31162f3793252d1
+GET             kind=client   trace=c3060d14e1388bfce8573c5fed15d188 span=549cc75c57532eca parent=f31162f3793252d1
 load-dashboard  kind=internal trace=c3060d14e1388bfce8573c5fed15d188 span=f31162f3793252d1 parent=0000000000000000
 ```
 
 All three spans share one trace ID. The header carries the **client** span's ID (`549c...`), and the server span
 names it as its parent. `load-dashboard` is the root, so its parent is all zeros. Spans are printed as they end,
-innermost first.
+innermost first. Both HTTP spans are named `GET`: since `otelhttp` 0.73 the client span is named after the method,
+as the HTTP semantic conventions say. Older releases named it `HTTP GET`.
 
 ## Practice and self-review
 - Remove the `otel.SetTextMapPropagator` line and run again. What does the server receive, and how many traces are
