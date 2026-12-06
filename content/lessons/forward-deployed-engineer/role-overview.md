@@ -8,7 +8,7 @@ The model is usually traced to Palantir, which used embedded engineers early on 
 
 ## What the job is, in practice
 
-Working directly with customers is the top duty in most job descriptions, and the role is an engineering position rather than a sales one. A FDE typically does four kinds of work:
+Working directly with customers is the most common duty in FDE job postings: Bloomberry's analysis of about 1,000 of them found it in 55%. Most of those postings (about 60%) describe an engineering role that writes production code, though about 30% are sales or solutions engineering jobs under the new title. An FDE typically does four kinds of work:
 
 - **Discovery**: learn how the work really gets done, including the workarounds nobody documents
 - **Build**: connect systems, write code, and configure the product for one environment
@@ -38,5 +38,5 @@ Working directly with customers is the top duty in most job descriptions, and th
 
 ## Further reading
 
-- [Bloomberry: analysis of forward deployed engineer job postings](https://bloomberry.com/blog/?p=2502)
+- [Bloomberry: analysis of forward deployed engineer job postings](https://bloomberry.com/blog/i-analyzed-1000-forward-deployed-engineer-jobs-what-i-learned/)
 - [FullStack: the seven skills that define a forward-deployed engineer](https://www.fullstack.com/blog/the-seven-skills-that-define-a-forward-deployed-engineer)
