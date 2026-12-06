@@ -9351,7 +9351,7 @@
         "The prototype was injected once, when the singleton was built",
         "`ObjectProvider` returned the same instance twice",
         "Prototype beans are cached after their first use",
-        "`@Scope(\"prototype\")` is ignored on `@Component` classes"
+        "`@Scope(\"prototype\")` is silently ignored on `@Component` classes"
       ],
       "answer": 0,
       "explain": "Injection happens once per singleton. Only `ObjectProvider.getObject()` asks the container for a new prototype each time."
@@ -9386,7 +9386,7 @@
         "The `SHOP_TIMEOUT` environment variable outranks both properties files",
         "A command-line argument set it, and arguments are read last",
         "`Duration` properties default to 5 seconds when unset",
-        "The `prod` profile file set it, and profile files always win"
+        "The `prod` profile file set it, and profile-specific files always win over everything"
       ],
       "answer": 0,
       "explain": "OS environment variables beat config data files, and relaxed binding maps `SHOP_TIMEOUT` to `shop.timeout`."
@@ -9464,7 +9464,7 @@
     {
       "question": "An inner `@Transactional` method (default propagation) throws a runtime exception, and the outer method catches it and returns. What happens at commit?",
       "options": [
-        "The outer work commits and only the inner method's work rolls back",
+        "The outer work commits normally, and only the inner method's own work rolls back",
         "Everything commits, because the exception was caught in time",
         "The inner method's work commits in its own new transaction",
         "`UnexpectedRollbackException`: the shared transaction was marked rollback-only"
@@ -9546,7 +9546,7 @@
       "question": "Why did `CatalogApiTest` delete its own data instead of relying on rollback?",
       "options": [
         "`RestTestClient` commits the test method's transaction on exit",
-        "`@SpringBootTest` turns test-managed transactions off entirely",
+        "`@SpringBootTest` turns test-managed transactions off entirely for every test",
         "H2 in-memory databases don't support transaction rollback",
         "The request ran on a server thread in a separate, committed transaction"
       ],
@@ -9572,7 +9572,7 @@
         "Items 1 to 6 had been deleted from the input file before run 2",
         "The skip policy skipped six items that failed validation",
         "The reader resumed from the position saved after the last committed chunk",
-        "Run 2 used new job parameters, so it was a fresh job instance"
+        "Run 2 used new identifying job parameters, so it was a fresh job instance"
       ],
       "answer": 2,
       "explain": "`FlatFileItemReader` stores its read count in the step's `ExecutionContext`, and a restart reopens it there."
@@ -9699,7 +9699,7 @@
         "Events are never published inside transactions",
         "The listener threw an exception",
         "The transaction rolled back, and the listener's default phase is after commit",
-        "`UnexpectedRollbackException` disables event publishing for the context"
+        "`UnexpectedRollbackException` disables event publishing for the whole application context"
       ],
       "answer": 2,
       "explain": "The default phase is `AFTER_COMMIT`, so a rolled-back transaction never triggers it."
