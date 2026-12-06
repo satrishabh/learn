@@ -16,7 +16,8 @@ The **trigger** sets when a micro-batch runs:
 - `processingTime="1 minute"`: one micro-batch per interval.
 - `availableNow=True`: process everything that has arrived, possibly in several batches, then stop. Schedule it
   as a job to get streaming's bookkeeping at batch cost. It replaces the deprecated `once=True`, and it is the
-  recommended trigger on serverless compute, which doesn't support the continuously running triggers.
+  recommended trigger on serverless compute, whose notebooks and jobs support only `availableNow` and the deprecated
+  `once` (Lakeflow pipelines have their own continuous mode).
 
 ## Checkpoints and exactly-once
 Each streaming query has its own **checkpoint location**. It stores the source offsets of every micro-batch and
@@ -118,7 +119,7 @@ What to check after the first run:
 ## Worked example
 The Silver stream's logic in Spark local mode, with the plain `json` file source in place of Auto Loader and a
 `foreachBatch` sink in place of a table. It runs three times, like three runs of a scheduled job, sharing one
-checkpoint. Install `pip install pyspark==4.3.0` (Java 17 or 21 must be installed; on Windows, Spark also needs
+checkpoint. Install `pip install pyspark==4.3.0` (Java 17, 21 or 25 must be installed; on Windows, Spark also needs
 Hadoop's native `winutils`), then save as `stream_runs.py`:
 
 ```python
