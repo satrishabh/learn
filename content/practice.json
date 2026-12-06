@@ -3768,6 +3768,40 @@
     ]
   },
   {
+    "id": "docker-slow-stop",
+    "category": "Cloud & DevOps",
+    "title": "Find why a container ignores docker stop",
+    "difficulty": "Intermediate",
+    "minutes": 15,
+    "topic": "docker",
+    "prompt": "lessons-web's image ends with `ENTRYPOINT /app/entrypoint.sh` (shell form). The script runs `./migrate.sh` and then `npm start`, which starts `node server.js`. The server closes its listener and exits when it gets `SIGTERM`, but that code never runs: every `docker stop` takes exactly 10 seconds, the exit code is 137, and requests in flight are cut off. Explain what happens to the signal, and fix the image so the server shuts down cleanly.",
+    "constraints": [
+      "The migration must still run before the server starts.",
+      "`docker stop` must reach the server's `SIGTERM` handler.",
+      "Don't fix it by lowering the stop timeout."
+    ],
+    "hints": [
+      "With the shell form, which process is PID 1, and does it pass signals on?",
+      "After `docker stop` sends `SIGTERM`, what does it send 10 seconds later, and which exit code does that give?"
+    ],
+    "criteria": [
+      "I explained that `docker stop` sends `SIGTERM` to PID 1 and, after 10 seconds by default, `SIGKILL`, which gives exit code 137 (128 + 9).",
+      "I explained that the shell form runs under `/bin/sh -c`, so a shell is PID 1 and the server never receives the signal; `npm start` adds another process in between.",
+      "I used the exec form for `ENTRYPOINT`, and ended the script with `exec node server.js` instead of `npm start`.",
+      "I said what PID 1 changes for the app: it must handle `SIGTERM` itself, or run under an init such as `docker run --init`.",
+      "I checked the fix: `docker stop` returns quickly, the exit code is the app's own, and the shutdown log line appears."
+    ],
+    "outline": [
+      "`docker stop` sends `SIGTERM` (or the image's `STOPSIGNAL`) to the container's main process, PID 1, then `SIGKILL` after a grace period: 10 seconds for Linux containers by default. Exit code 137 is 128 + 9, killed by `SIGKILL`.",
+      "The Dockerfile reference says the shell form starts the `ENTRYPOINT` as a subcommand of `/bin/sh -c`, \"which does not pass signals\". So a shell is PID 1, the script runs under it, and `npm` runs under that.",
+      "`npm start` is a further layer: the Node.js Docker guide recommends running `node` directly so `SIGTERM` and `SIGINT` reach the Node.js process instead of npm swallowing them.",
+      "Fix: `ENTRYPOINT [\"/app/entrypoint.sh\"]` (exec form) and, in the script, run the migration and then `exec node server.js`. `exec` replaces the shell with node, so node keeps PID 1, the PID the signal is sent to.",
+      "As PID 1, an app doesn't get the default signal behaviour; the Node.js guide warns that Node as PID 1 won't respond to `SIGINT` and similar signals. Keep the explicit `SIGTERM` handler, or run with `docker run --init` (an init that forwards signals and reaps processes).",
+      "In Kubernetes the same rule applies, with a default grace period of 30 seconds before `SIGKILL`.",
+      "Check: `docker stop` returns in well under 10 seconds, `docker inspect -f '{{.State.ExitCode}}'` shows the app's exit code rather than 137, and the logs show the shutdown message."
+    ]
+  },
+  {
     "id": "k8s-lock-down-namespace",
     "category": "Cloud & DevOps",
     "title": "Lock down a shared namespace",
