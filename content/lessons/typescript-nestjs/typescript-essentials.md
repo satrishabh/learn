@@ -15,7 +15,7 @@ The compiler, `tsc`, checks your types and outputs plain JavaScript. Types do no
 `first<T>(items: T[]): T | undefined` works for any array and keeps the element type. `Partial<T>` makes every property optional, `Pick<T, K>` keeps some, and `Record<K, V>` maps keys to values. Build update payloads from them instead of copying interfaces.
 
 ## Worked example
-Save as `essentials.ts`:
+In an empty folder outside any project, save as `essentials.ts`. (`tsc` refuses file names on the command line when it finds a `tsconfig.json` in that folder or above it; `--ignoreConfig` skips the check.)
 
 ```typescript
 type Level = 'STARTER' | 'INTERMEDIATE' | 'ADVANCED';
