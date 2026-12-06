@@ -21,7 +21,7 @@ Avoid `collect()` on large data. It pulls every row to the driver, which can run
 
 ## Worked example
 The same job runs on your machine in local mode: Spark starts inside one JVM and uses threads as executors. Install
-it with `pip install pyspark==4.3.0` (Java 17 or 21 must be installed), then save as `completions.py`:
+it with `pip install pyspark==4.3.0` (Java 17, 21 or 25 must be installed), then save as `completions.py`:
 
 ```python
 import contextlib
@@ -93,7 +93,7 @@ On Databricks the `spark` session already exists, and the data comes from a Unit
 ```python
 from pyspark.sql import functions as F
 
-events = spark.read.json("/Volumes/main/raw/events")   # a Unity Catalog volume
+events = spark.read.json("/Volumes/main/raw/landing/events/")   # the volume from "The lakehouse concept"
 
 completions = (events
     .filter(F.col("event") == "lesson_complete")
@@ -103,6 +103,7 @@ completions = (events
 
 completions.explain()      # print the plan; nothing has run yet
 completions.show(5)        # action: runs the job
+spark.sql("CREATE SCHEMA IF NOT EXISTS main.gold")
 completions.write.mode("overwrite").saveAsTable("main.gold.topic_completions")
 ```
 
