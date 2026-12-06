@@ -4,7 +4,7 @@
 How to turn a domain into tables, keys and constraints, and how normalization keeps each fact in one place.
 
 ## Tables and keys
-Each table holds one kind of thing, and each row one instance. A **primary key** identifies a row and never changes; usually it is generated, with natural identifiers such as `slug` kept `UNIQUE`. A **foreign key** records a relationship: `REFERENCES topics (id)` means each lesson's topic exists. The database rejects orphans and refuses to delete a referenced topic unless you choose `ON DELETE CASCADE`.
+Each table holds one kind of thing, and each row one instance. A **primary key** identifies a row and never changes; usually it is generated, with natural identifiers such as `slug` kept `UNIQUE`. A **foreign key** records a relationship: `REFERENCES topics (id)` means each lesson's topic exists. The database rejects orphans and, by default, refuses to delete a referenced topic. Another `ON DELETE` action changes that: `CASCADE` deletes the lessons too, and `SET NULL` clears their `topic_id`.
 
 ## Relationships
 - **One-to-many**: a topic has many lessons, so the foreign key goes on `lessons`.
