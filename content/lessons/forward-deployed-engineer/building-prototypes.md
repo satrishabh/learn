@@ -16,7 +16,7 @@ A working screen or a real sample output gets better feedback than a slide. Demo
 
 ## Build an evaluation harness early
 
-Before the prototype grows, write down the cases it must get right. Collect real examples with known correct outcomes, including the hard ones, and run the prototype against them every time it changes. The harness is what lets you change things without guessing whether you broke something. The evaluation and guardrails lesson covers this in depth.
+Before the prototype grows, write down the cases it must get right. Collect real examples with known correct outcomes, including the hard ones, and run the prototype against them every time it changes. The harness is what lets you change things without guessing whether you broke something. The lesson "Evaluate AI solutions before customers rely on them" covers this in depth.
 
 ## Mark what is disposable
 
