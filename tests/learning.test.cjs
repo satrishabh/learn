@@ -277,6 +277,24 @@ test("always picking the longest quick-check option does not pay off more than i
   assert.ok(score <= CEILING, `picking the longest option scores ${(score * 100).toFixed(1)}%, above the ${CEILING * 100}% ceiling`);
 });
 
+test("ruling out absolute words, then picking the longest option, does not pay off more than it does today", () => {
+  // Test-wise readers cross out options with "always", "never", "only" and the like, then take the longest one left.
+  // That scored 36.5% in December 2026, partly because lengthened distractors picked up such words. Lower towards 32%.
+  const CEILING = 0.366;
+  const absolute = /\b(always|never|only|every|all|any|none|nothing|cannot|can't)\b/i;
+  const checks = Object.values(require("../content/quick-checks.json")).flat();
+  let expected = 0;
+  for (const q of checks) {
+    let left = q.options.flatMap((o, i) => (absolute.test(o) ? [] : [i]));
+    if (left.length === 0) left = [0, 1, 2, 3];
+    const longest = Math.max(...left.map((i) => q.options[i].length));
+    const picks = left.filter((i) => q.options[i].length === longest);
+    if (picks.includes(q.answer)) expected += 1 / picks.length;
+  }
+  const score = expected / checks.length;
+  assert.ok(score <= CEILING, `ruling out absolutes, then picking the longest, scores ${(score * 100).toFixed(1)}%, above the ${CEILING * 100}% ceiling`);
+});
+
 test("every lesson has at least three well-formed quick checks", () => {
   const checks = require("../content/quick-checks.json");
   const catalog = require("../content/catalog.json");
