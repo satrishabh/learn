@@ -50,7 +50,8 @@ CREATE TABLE completions_dev CLONE completions;
 
 ## Practice and self-review
 1. Insert a test event, run `EXECUTE TASK load_completions`, then check that `events_stream` returns no rows.
-2. Delete rows from `completions_dev`, then query it with `AT(OFFSET => -300)` to see them again.
+2. Delete rows from `completions_dev`, then run `SELECT * FROM completions_dev BEFORE(STATEMENT => LAST_QUERY_ID())` to
+   see them again. Why would `AT(OFFSET => -300)` fail if you created the clone less than five minutes ago?
 3. Explain why a task without a `WHEN` condition can cost more.
 
 ## References
