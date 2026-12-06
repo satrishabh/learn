@@ -3142,6 +3142,40 @@
     ]
   },
   {
+    "id": "ms-event-contract-change",
+    "category": "System design",
+    "title": "Ship an event change without breaking consumers",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "microservices",
+    "prompt": "progress-service publishes `LessonCompleted { userId, lessonId, durationSec }` to a topic read by stats-service and certificates-service. A release renamed `durationSec` to `durationSeconds` and added an optional `device` field. Since then stats-service reports 0 minutes of study for every new event, with no errors, and certificates-service rejects every event from iOS with \"unknown field: device\". Explain what broke in each consumer, and describe how the team should have shipped the change, and how to prevent it next time.",
+    "constraints": [
+      "Consumers deploy on their own schedules; you can't release all three services at once.",
+      "Events already on the topic, in the old shape, must still be readable.",
+      "No event may be lost or counted twice while you fix it."
+    ],
+    "hints": [
+      "From a consumer's point of view, what is a rename made of?",
+      "Which of the two changes would have been safe for a tolerant reader?"
+    ],
+    "criteria": [
+      "I explained that a rename is a breaking change (a removed field plus a new one), so stats-service silently read a missing field as 0.",
+      "I explained that adding an optional field is compatible, and certificates-service broke only because it rejects unknown fields; it should ignore them.",
+      "I described an expand-and-contract rollout: publish both fields, move consumers to the new name, then stop sending the old one, or publish a new event version beside the old.",
+      "I proposed a written schema with compatibility checks in CI or a schema registry, and consumer contract tests.",
+      "I made stats-service fail loudly or alert on a missing required field, instead of defaulting it to 0, and planned a backfill for the affected period."
+    ],
+    "outline": [
+      "To stats-service, `durationSec` disappeared and an unknown `durationSeconds` appeared. Code like `e.durationSec ?? 0` turns that into zeros with no error: a Node.js 24 run of such a reader summed 720 seconds for two old events and 0 for two new ones.",
+      "Adding `device` is compatible under the usual rules. certificates-service broke only because it rejected unknown fields. A tolerant reader ignores fields it doesn't know, so producers can add them freely.",
+      "Expand and contract: (1) publish `durationSec` and `durationSeconds` together; (2) move each consumer to read `durationSeconds ?? durationSec`; (3) when every consumer has moved and old events have aged out of retention or been reprocessed, stop sending `durationSec`. For a large change, publish `LessonCompleted.v2` beside v1 instead.",
+      "Prevent it with a written contract checked in CI. Confluent Schema Registry's default mode is BACKWARD: consumers on the new schema must read data written with the previous one, and consumers upgrade first. Under it, adding a field without a default is rejected, so a rename made that way fails the check before release.",
+      "Add consumer-driven contract tests, so each consumer states the fields it relies on and the producer's build runs them.",
+      "Make missing required data visible: validate the fields you need and send bad events to a dead-letter topic with an alert, rather than defaulting to 0.",
+      "Repair: once the reader is fixed, replay the topic from the release time (offsets reset or a backfill job) with idempotent writes, so the corrected totals don't double-count."
+    ]
+  },
+  {
     "id": "redis-nightly-lock",
     "category": "System design",
     "title": "Make the nightly certificate job run once",
