@@ -4707,6 +4707,38 @@
     ]
   },
   {
+    "id": "fde-hand-off-deployment",
+    "category": "AI engineering",
+    "title": "Hand off a live deployment without staying attached",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "forward-deployed-engineer",
+    "prompt": "Your exception-matching workflow has been live for six weeks. The customer's team still messages you directly whenever a match looks wrong, you restart a stuck job about twice a week, and three customer-specific tweaks exist only in your branch. Your manager wants you on a new customer in two weeks. Plan the handoff.",
+    "constraints": [
+      "You leave in two weeks, and nobody on the customer's side has run the system without you yet.",
+      "The workflow must keep meeting its success measure after you go.",
+      "The product team will not accept code it can't support."
+    ],
+    "hints": [
+      "What would have to be true, in writing, for the work to count as handed off?",
+      "For each of the three tweaks, where should it end up: removed, owned configuration, or a product request?"
+    ],
+    "criteria": [
+      "I wrote exit criteria, including a named customer owner and the operators running the exception path without me.",
+      "I split the work between the implementation lead and the FDE so I don't become the project manager.",
+      "I handed over the runbook, evaluation set, known limitations and integration notes, and rehearsed one failure.",
+      "I sent each customization to one place: removed, kept as configuration with an owner, or a product request with evidence.",
+      "I set up monitoring of the business outcome, not only uptime, with alerts when it drifts from the baseline."
+    ],
+    "outline": [
+      "List what only you do today: answering match questions, restarting jobs, the branch-only tweaks.",
+      "Write the exit criteria and get the customer owner to accept them by name.",
+      "Fix or document the stuck-job restart so the support path doesn't depend on you.",
+      "Decide where each tweak goes and file the product requests with evidence.",
+      "Run a handover session, rehearse one failure, and agree who owns each component in writing."
+    ]
+  },
+  {
     "id": "jver-validator-composition",
     "category": "Coding",
     "title": "Compose validators that explain why they failed",
