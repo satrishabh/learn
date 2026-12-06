@@ -6643,7 +6643,7 @@
         "setImmediate, because the check phase comes straight after the poll phase",
         "setTimeout, because timers always run before every other phase",
         "Either one, because the order is random in every situation",
-        "Both run together, because zero-delay callbacks share one phase"
+        "Both run together, because zero-delay callbacks always share one event-loop phase"
       ],
       "answer": 0,
       "explain": "After poll, the loop runs the check phase (setImmediate) before it wraps round to timers. In the main module the order isn't fixed."
@@ -6723,7 +6723,7 @@
     {
       "question": "Why should CI run npm ci instead of npm install?",
       "options": [
-        "It upgrades every dependency to the newest version allowed by the ranges",
+        "It upgrades every dependency to the newest version allowed by the semver ranges in package.json",
         "It skips dev dependencies unless a flag asks for them",
         "It installs exactly what the lockfile says and fails if package.json disagrees",
         "It runs npm audit and stops the build on any vulnerability"
@@ -6783,7 +6783,7 @@
         "Run every hash in an async function, which moves it to a worker",
         "Keep a fixed pool of workers, sized to the CPU cores, and queue jobs to it",
         "Raise UV_THREADPOOL_SIZE, which turns sync calls into worker jobs",
-        "Start a new Worker for every request, so each hash has its own thread"
+        "Start a new Worker for every request, so each hash gets its own fresh thread"
       ],
       "answer": 1,
       "explain": "Starting a worker costs time and memory. A fixed pool, for example with piscina, reuses workers."
@@ -6806,7 +6806,7 @@
       "options": [
         "Without the separator, a sibling folder such as lessons-private would pass",
         "path.resolve removes the separator, so the shorter check always fails",
-        "The separator makes the check ignore upper and lower case on Windows",
+        "The separator makes the comparison ignore upper and lower case on Windows drives",
         "Without the separator, files directly inside the folder are rejected"
       ],
       "answer": 0,
@@ -6815,7 +6815,7 @@
     {
       "question": "Which way of storing passwords does the lesson recommend?",
       "options": [
-        "SHA-256 with a single application-wide salt kept in the source code",
+        "SHA-256 with one application-wide salt, kept in the source code for every user",
         "AES encryption with a key stored in an environment variable",
         "Plain text in a database column that only administrators can read",
         "A slow, salted, memory-hard hash such as argon2id, compared in constant time"
