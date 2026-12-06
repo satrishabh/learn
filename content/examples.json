@@ -900,6 +900,23 @@
       "No changes. Your infrastructure matches the configuration."
     ]
   },
+  "terraform/modules-and-workflows": {
+    "project": {
+      "files": {
+        "1": "modules/service-config/main.tf",
+        "2": "main.tf"
+      },
+      "setup": [
+        "terraform init -input=false -no-color >/dev/null"
+      ],
+      "run": "terraform apply -auto-approve -input=false -no-color"
+    },
+    "contains": [
+      "module.service[\"content-service\"].local_file.this: Creation complete after 0s [id=a1c69520e2c50a298caffed0a4198dc133f2c5a0]",
+      "module.service[\"progress-service\"].local_file.this: Creation complete after 0s [id=c453cc22a7164ca65b0eece2b4a57b3359aae97c]",
+      "Apply complete! Resources: 2 added, 0 changed, 0 destroyed.\n\nOutputs:\n\nfiles = {\n  \"content-service\" = {\n    \"file\" = \"./out/dev/content-service.env\"\n  }\n  \"progress-service\" = {\n    \"file\" = \"./out/dev/progress-service.env\"\n  }\n}"
+    ]
+  },
   "terraform/state-and-backends": {
     "project": {
       "files": {
