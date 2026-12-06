@@ -6129,7 +6129,7 @@
       "question": "A transfer runs with auto-commit off. The debit succeeds, then the credit fails. What should the code do?",
       "options": [
         "Roll back, so the debit is undone too, and rethrow the original failure",
-        "Commit the debit, then retry the credit as a separate transaction",
+        "Commit the debit first, then retry the failed credit as a separate transaction",
         "Turn auto-commit back on, which undoes both updates automatically",
         "Close the statement, which discards any uncommitted changes"
       ],
@@ -6142,7 +6142,7 @@
         "JDBC retries the update automatically until the balance is correct",
         "The database checks and changes the row in one step under a row lock",
         "The CHECK constraint makes the database run transfers sequentially",
-        "Prepared statements always run one at a time across all connections"
+        "Prepared statements always run one at a time, across all of the connections"
       ],
       "answer": 1,
       "explain": "Reading in Java and writing back loses updates. A conditional update reads and writes atomically, and 0 updated rows means \"refused\"."
@@ -6151,7 +6151,7 @@
       "question": "What does a PreparedStatement placeholder protect against when a user types asha' OR '1'='1?",
       "options": [
         "The statement is compiled again for every new user input",
-        "The driver removes quote characters from every string parameter",
+        "The driver silently removes quote characters from every string parameter",
         "The value is sent separately from the SQL, so it can't change the query",
         "The database rejects any value that contains SQL keywords"
       ],
@@ -6164,7 +6164,7 @@
       "question": "Two threads run `count++` on a shared `volatile int`. Why can updates still be lost?",
       "options": [
         "`volatile` hides each thread's writes from the other threads",
-        "`volatile` fields are reset to zero whenever a thread finishes",
+        "`volatile` fields are reset to zero whenever any one of the threads finishes",
         "The JIT removes volatile updates it considers redundant",
         "`count++` is a read-modify-write, and `volatile` does not make it atomic"
       ],
@@ -6280,7 +6280,7 @@
       "question": "In an Author and Book mapping, which side does Hibernate use to write the author_id column?",
       "options": [
         "Author.books, because it is marked with mappedBy",
-        "Whichever side was changed most recently in the transaction",
+        "Whichever side was changed most recently in the current transaction",
         "Both sides, which Hibernate merges before it flushes",
         "Book.author, the owning side with @ManyToOne and @JoinColumn"
       ],
@@ -6290,7 +6290,7 @@
     {
       "question": "Why can't a query page parents correctly with a join fetch on a collection?",
       "options": [
-        "Jakarta Persistence forbids setMaxResults on any query with a join",
+        "Jakarta Persistence forbids calling setMaxResults on any query that has a join",
         "The join multiplies rows, so Hibernate loads everything and pages in memory",
         "The database ignores LIMIT whenever a query contains a JOIN",
         "Collections can only be loaded lazily, never with a join fetch"
