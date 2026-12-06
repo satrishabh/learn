@@ -1881,7 +1881,7 @@
       "question": "Why does the ML workflow end with monitoring rather than deployment?",
       "options": [
         "The world changes, so a model trained on old data slowly gets worse",
-        "Deployed models keep retraining themselves on live traffic",
+        "Deployed models keep retraining themselves automatically on live traffic",
         "Monitoring is the only way to find the model's parameters",
         "The test split is only scored after the model is deployed"
       ],
@@ -1896,7 +1896,7 @@
         "To pre-train weights that the k-NN model then starts from",
         "To find the best value of `n_neighbors` for the real model",
         "To get a know-nothing score that the real model must clearly beat",
-        "To remove outlier flowers from the training rows before fitting"
+        "To remove outlier flowers from the training rows before fitting k-NN"
       ],
       "answer": 2,
       "explain": "The baseline always predicts the most common class. A real model that can't clearly beat it points to a problem with the data, features or code."
@@ -1931,7 +1931,7 @@
         "Accuracy can't be computed at all on imbalanced data",
         "95% accuracy always means the model is overfitting",
         "Always predicting \"no churn\" scores 95% and catches no churners",
-        "Accuracy only applies to regression problems, not classes"
+        "Accuracy only applies to regression problems, not to predicting classes"
       ],
       "answer": 2,
       "explain": "On imbalanced data a trivial majority-class model gets high accuracy, so you must measure the minority class with precision and recall."
@@ -2021,7 +2021,7 @@
       "question": "Why does DBSCAN separate the two half-moons when K-Means cannot?",
       "options": [
         "It grows clusters through dense regions, so it can follow curved shapes",
-        "It runs K-Means many times and keeps the result with the best score",
+        "It runs K-Means many times with new seeds and keeps the result with the best score",
         "It projects the data with PCA first, which straightens the curves",
         "It is told the true number of clusters, so it never splits a shape"
       ],
@@ -2045,7 +2045,7 @@
       "question": "How is the decision threshold chosen in the worked example?",
       "options": [
         "By keeping the default 0.5, because predicted probabilities are calibrated",
-        "By picking the threshold that gives the highest accuracy on the test month",
+        "By picking whichever threshold gives the highest accuracy on the held-out test month",
         "By comparing the total cost of missed churners and emails on the validation month",
         "By flagging exactly as many learners as churned in the training months"
       ],

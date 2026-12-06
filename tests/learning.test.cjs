@@ -265,7 +265,7 @@ test("quick-check answers are not guessable from their position", () => {
 test("always picking the longest quick-check option does not pay off more than it does today", () => {
   // A blind guess scores 25%. Picking the longest option scored 42% in December 2026 because right answers tend to be
   // the most carefully worded. Distractors are being rewritten topic by topic; lower this ceiling as they are, towards 30%.
-  const CEILING = 0.375;
+  const CEILING = 0.369;
   const checks = Object.values(require("../content/quick-checks.json")).flat();
   let expected = 0;
   for (const q of checks) {
