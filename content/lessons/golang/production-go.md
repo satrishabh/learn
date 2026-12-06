@@ -13,7 +13,8 @@ instead of finishing work nobody will read.
 
 - Set a timeout on everything that waits: `http.Client{Timeout: ...}`, or `context.WithTimeout` per call. The
   zero-value `http.Client` and `http.DefaultClient` never time out.
-- Always `defer cancel()`. Forgetting it leaks the timer until the parent context ends.
+- Always `defer cancel()`. Forgetting it keeps the context and its timer alive until the deadline passes or the
+  parent is cancelled. For a `WithCancel` context, that can be the life of the process.
 - Use context values only for request-scoped data such as a trace ID, never for optional parameters.
 - To keep a request's values but outlive its cancellation, for example to finish an audit write, use
   `context.WithoutCancel(ctx)`.
