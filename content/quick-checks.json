@@ -2631,7 +2631,7 @@
         "The new column is silently dropped from every file that arrives later on",
         "The stream deletes the files that contain the new column",
         "The stream fails with `UnknownFieldException`; a restart adds the column",
-        "Auto Loader rewrites every earlier file so that it also has the new column"
+        "Auto Loader rewrites each earlier file so that it also has the new column"
       ],
       "answer": 2,
       "explain": "With `addNewColumns`, Auto Loader updates the stored schema and stops on purpose; the retry picks up the new schema."
@@ -2639,7 +2639,7 @@
     {
       "question": "Why is writing inside `foreachBatch` not exactly-once by default?",
       "options": [
-        "`foreachBatch` skips the checkpoint, so progress is never saved between batches",
+        "`foreachBatch` skips the checkpoint, so progress is not saved between batches",
         "`foreachBatch` can only write to files, never to tables",
         "Each micro-batch runs on the driver only, outside Spark",
         "A replayed batch runs the function again, so the write must be idempotent"
@@ -2954,7 +2954,7 @@
     {
       "question": "In the consumer loop, when does the code print a message?",
       "options": [
-        "Every second, whether or not a message arrived from the broker",
+        "Once a second, whether or not a message arrived from the broker",
         "Only after the producer calls `flush`",
         "When `poll` returns a message and that message has no error",
         "Only when the topic has three partitions ready"
@@ -3001,7 +3001,7 @@
       "question": "A transactional producer aborts a transaction. Which downstream consumers will still see the aborted events?",
       "options": [
         "Consumers using `isolation.level=read_committed`",
-        "No consumers, because aborted events are never written to the partition log",
+        "No consumers, because aborted events are not written to the partition log",
         "Consumers using the default `isolation.level=read_uncommitted`",
         "Only consumers in the same group as the producer"
       ],
@@ -3317,7 +3317,7 @@
       "options": [
         "It treats a risky action as a gap in the system",
         "It is written without any names or dates",
-        "It is shared only with the on-call engineer who handled it",
+        "It is shared just with the on-call engineer who handled it",
         "It records human error as the root cause"
       ],
       "answer": 0,
@@ -3444,7 +3444,7 @@
     {
       "question": "Why write down integration contracts, including units, time zones and what \"empty\" means?",
       "options": [
-        "Security reviews only accept integrations that come with a written contract per field",
+        "Security reviews accept just the integrations that come with a written contract per field",
         "Many integration bugs are disagreements on these details, testable once written",
         "It lets you keep the credentials alongside the field list for reference",
         "Once written down, the integration no longer needs testing against real data"
@@ -3619,7 +3619,7 @@
     {
       "question": "In the worked example, why does the unclarified version return \"The\"?",
       "options": [
-        "\"The\" appears more often than any other word",
+        "\"The\" appears more often than the other words",
         "Capital letters always sort ahead of others",
         "Punctuation is stripped before counting",
         "Four words tie, and \"The\" was seen first"
@@ -3657,7 +3657,7 @@
         "O(n) extra memory for the dict",
         "O(n log n) time to sort first",
         "It only works on sorted input",
-        "It cannot handle duplicate values"
+        "It fails when the list has duplicate values"
       ],
       "answer": 0,
       "explain": "The baseline uses O(1) extra space. The dict trades O(n) memory for the time saving."
@@ -3797,7 +3797,7 @@
         "BFS can't handle cycles, so it never terminates on a weighted graph",
         "BFS needs recursion, which overflows the stack on large graphs",
         "A path with fewer edges may cost more; use Dijkstra with a heap",
-        "BFS only works on trees, so it fails as soon as a node has two parents"
+        "BFS works just on trees, so it fails as soon as a node has two parents"
       ],
       "answer": 2,
       "explain": "BFS minimises the number of edges, not the total weight."
@@ -3805,7 +3805,7 @@
     {
       "question": "In Kahn's algorithm, how do you know the dependencies contain a cycle?",
       "options": [
-        "The queue never empties, so the loop runs forever",
+        "The queue doesn't empty, so the loop runs forever",
         "A task's in-degree becomes negative",
         "The recursion limit is reached",
         "Fewer tasks end up in the order than exist"
@@ -3864,7 +3864,7 @@
     {
       "question": "With coins [1, 3, 4] and amount 6, why is greedy wrong?",
       "options": [
-        "Greedy can't make 6 at all with coins 1, 3 and 4, so it fails",
+        "Greedy fails to reach 6 with coins 1, 3 and 4, so it gives up",
         "Greedy uses more than six coins to reach 6",
         "Greedy uses 4 + 1 + 1 (three coins), but 3 + 3 uses two",
         "Greedy is right here: 3 + 3 is what it picks"
@@ -3889,7 +3889,7 @@
       "question": "You run `terraform apply` and then `terraform plan` without changing any file. What does the plan report?",
       "options": [
         "One more resource to add, because apply always creates",
-        "One resource to replace, because the resource ID is regenerated on every run",
+        "One resource to replace, because the resource ID is regenerated on each run",
         "No changes, because the state already records the resource",
         "An error, because a plan cannot follow an apply"
       ],
@@ -4050,7 +4050,7 @@
     {
       "question": "In the team workflow, what do reviewers read before approving an infrastructure pull request?",
       "options": [
-        "Only the code diff, because the plan just repeats what it shows",
+        "Just the code diff, because the plan repeats what the code shows",
         "The state file from the last apply",
         "The `terraform plan` output posted by CI, as well as the code",
         "The provider's changelog for every version"
@@ -4122,7 +4122,7 @@
       "options": [
         "The configuration has a syntax error and can't be planned",
         "The plan succeeded and there are changes: the real world has drifted",
-        "The plan succeeded and nothing in the real world has changed since the last apply",
+        "The plan succeeded and the real world is unchanged since the last apply",
         "Another run holds the state lock, so the plan was skipped"
       ],
       "answer": 1,
@@ -4191,7 +4191,7 @@
       "question": "With Intel VT-x or AMD-V, what happens when guest code tries a privileged operation such as changing page tables?",
       "options": [
         "The guest kernel reboots so the change can be applied",
-        "It runs directly on the host CPU with no checks, like any other guest code",
+        "It runs directly on the host CPU with no checks, like the rest of the guest code",
         "The CPU traps to the hypervisor, which handles it and resumes the guest",
         "A virtio driver inside the guest emulates the operation"
       ],

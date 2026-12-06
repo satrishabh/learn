@@ -279,8 +279,8 @@ test("always picking the longest quick-check option does not pay off more than i
 
 test("ruling out absolute words, then picking the longest option, does not pay off more than it does today", () => {
   // Test-wise readers cross out options with "always", "never", "only" and the like, then take the longest one left.
-  // That scored 36.5% in December 2026, partly because lengthened distractors picked up such words. Lower towards 32%.
-  const CEILING = 0.336;
+  // That scored 36.5% in December 2026, partly because lengthened distractors picked up such words; rewording brought it to 31.9%.
+  const CEILING = 0.319;
   const absolute = /\b(always|never|only|every|all|any|none|nothing|cannot|can't)\b/i;
   const checks = Object.values(require("../content/quick-checks.json")).flat();
   let expected = 0;
