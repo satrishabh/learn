@@ -703,7 +703,7 @@
     {
       "question": "What does recall@10 measure for an ANN index?",
       "options": [
-        "The time it takes to return the top 10 results",
+        "The time it takes the index to return the top 10 results for a query",
         "The share of the true top 10 neighbours that it returned",
         "The memory used by the 10 largest index lists",
         "How often the top result is the same as last time"
@@ -739,7 +739,7 @@
       "question": "Why does a 3,072-dimension model need halfvec for an HNSW index in pgvector?",
       "options": [
         "HNSW indexes on vector accept at most 2,000 dimensions",
-        "The vector type stores at most 2,000 dimensions",
+        "The vector column type itself can store at most 2,000 dimensions per value",
         "Cosine distance only works with 16-bit floats",
         "halfvec is required for any embedding model"
       ],
@@ -775,7 +775,7 @@
       "options": [
         "BM25 and cosine scores are on different scales",
         "Ranks are faster to store in a vector index",
-        "Raw scores are not returned by search engines",
+        "Raw scores are not returned by most search engines or vector stores",
         "Ranks make the re-ranker unnecessary"
       ],
       "answer": 0,
@@ -795,7 +795,7 @@
     {
       "question": "Which query does keyword search handle better than vector search?",
       "options": [
-        "A question phrased with synonyms",
+        "A question phrased with different synonyms for the same idea",
         "An exact error code such as ERR_CONN_RESET",
         "A paraphrase of a document's title",
         "A question in a different word order"
@@ -2910,7 +2910,7 @@
       "options": [
         "Send every event without a key, so Kafka keeps them in order",
         "Create a separate topic for each type of learner event",
-        "Raise the topic's replication factor so nothing is reordered",
+        "Raise the topic's replication factor so no event is ever reordered in transit",
         "Use the learner's ID as the key, so the events share a partition"
       ],
       "answer": 3,
@@ -2992,7 +2992,7 @@
         "At-least-once: a crash before the commit means reprocessing",
         "At-most-once: a crash can lose events",
         "Exactly-once for every external side effect",
-        "No guarantee, because offsets are ignored after a restart"
+        "No guarantee, because committed offsets are ignored after a consumer restarts"
       ],
       "answer": 0,
       "explain": "Committing after processing never skips an event but can repeat one, so processing should be idempotent."
@@ -3001,7 +3001,7 @@
       "question": "A transactional producer aborts a transaction. Which downstream consumers will still see the aborted events?",
       "options": [
         "Consumers using `isolation.level=read_committed`",
-        "No consumers, because aborted events are never written",
+        "No consumers, because aborted events are never written to the partition log",
         "Consumers using the default `isolation.level=read_uncommitted`",
         "Only consumers in the same group as the producer"
       ],
@@ -3038,7 +3038,7 @@
         "Its local state store is backed up to a changelog topic in Kafka",
         "It recounts every event from a database snapshot",
         "It stores counts only in the consumer's offsets",
-        "It needs a separate processing cluster that holds the state"
+        "It needs a separate processing cluster, such as Flink or Spark, that holds the state"
       ],
       "answer": 0,
       "explain": "State stores are rebuilt from their changelog topics, so a restarted instance recovers its state."
