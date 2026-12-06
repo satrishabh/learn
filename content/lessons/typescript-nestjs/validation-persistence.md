@@ -161,7 +161,7 @@ Compile with `npx tsc -p tsconfig.build.json`, then run `node dist/demo.js`. Exp
 200 [{"id":1,"slug":"dto-validation","title":"DTO validation","step":3,"stage":"INTERMEDIATE"}]
 ```
 
-The second request fails all four rules at once, so the client can fix everything in one go. Its `step` was the
+The second request breaks a rule on every field, and all five messages come back together, so the client can fix everything in one go. Its `step` was the
 string `"3"`, and `transform: true` didn't convert it. The third request never reached the service.
 
 ## Practice and self-review
