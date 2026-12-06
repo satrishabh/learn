@@ -2512,6 +2512,38 @@
     ]
   },
   {
+    "id": "java-book-list-n-plus-one",
+    "category": "Coding",
+    "title": "Find the N+1 in a book list",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "java",
+    "prompt": "A Spring Boot endpoint returns a page of 20 books with each author's name. Book has a LAZY @ManyToOne to Author. With SQL logging on, one request sends up to 21 statements, and the count grows with the page size. Explain where the statements come from, fix the endpoint, and make sure the problem can't come back unnoticed.",
+    "constraints": [
+      "The endpoint pages with setFirstResult and setMaxResults, ordered by book id.",
+      "Keep Book.author LAZY; don't switch it to EAGER.",
+      "The response must not expose JPA entities or lazy proxies."
+    ],
+    "hints": [
+      "When does Hibernate run a query for a lazy proxy, and which authors are already in the persistence context?",
+      "Compare a fetch join, an entity graph, @BatchSize and a DTO projection by how many SQL statements each sends for one page."
+    ],
+    "criteria": [
+      "I explained the 1 + N pattern: one query for the page, then one per author not yet loaded.",
+      "I chose a fix that loads the page in one or two statements and said why.",
+      "I explained why a fetch join on a collection, such as reviews, can't be paged in SQL.",
+      "I mapped the result to DTOs inside the transaction instead of relying on open-in-view.",
+      "I added a test that asserts the statement count, so the N+1 can't return unnoticed."
+    ],
+    "outline": [
+      "Turn on the org.hibernate.SQL logger and count the statements for one page.",
+      "Walk through the loop: reading book.getAuthor().getName() initialises each proxy.",
+      "Fix with select b from Book b join fetch b.author order by b.id, or a DTO projection.",
+      "If a collection is needed too, page the IDs first, then fetch those books with their collection.",
+      "Enable hibernate.generate_statistics in a test and assert getPrepareStatementCount() for one page."
+    ]
+  },
+  {
     "id": "node-graceful-shutdown",
     "category": "Coding",
     "title": "Stop deploys from dropping requests",
