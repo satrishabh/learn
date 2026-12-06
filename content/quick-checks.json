@@ -4555,7 +4555,7 @@
       "options": [
         "Creates a new ReplicaSet and shifts pods to it gradually",
         "Edits the running pods' image in place",
-        "Deletes all pods, then creates new ones at once",
+        "Deletes all the old pods, then creates the new ones all at once",
         "Creates a new Deployment with a version suffix"
       ],
       "answer": 0,
@@ -4601,7 +4601,7 @@
       "options": [
         "The pod is removed from the EndpointSlice and gets no traffic",
         "The Service restarts the pod",
-        "The Service keeps sending it traffic and logs the errors",
+        "The Service keeps sending it traffic and records each failed probe as an event",
         "The Service is deleted until the pod recovers"
       ],
       "answer": 0,
@@ -4635,7 +4635,7 @@
       "question": "A container's readiness probe fails but its liveness probe passes. What happens?",
       "options": [
         "The kubelet restarts the container",
-        "The pod is deleted and rescheduled on another node",
+        "The pod is deleted and then rescheduled onto a different node",
         "Nothing happens until the startup probe also fails",
         "The pod leaves its Service's endpoints but is not restarted"
       ],
@@ -4787,7 +4787,7 @@
       "options": [
         "It checks only the YAML syntax, not field names or value types",
         "It validates against the API schema only, not against a registry or cluster",
-        "It needs a running cluster to compare against before it reports errors",
+        "It needs a running cluster to compare the manifest against before it reports errors",
         "It skips Deployments and only validates Service manifests"
       ],
       "answer": 1,
