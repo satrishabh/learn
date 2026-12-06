@@ -21,7 +21,19 @@ You pay per token in credits, so test on `LIMIT 100` first, and spot-check resul
 **Cortex Search** adds hybrid keyword and vector search, the retrieval half of RAG. **Cortex Analyst** answers natural-language questions by generating SQL over a **semantic view** that describes your tables and business terms.
 
 ## Worked example
-In a Snowflake notebook:
+First create a few learner reviews to work with, in a SQL worksheet or notebook cell:
+
+```sql
+CREATE OR REPLACE TABLE learn.public.reviews (
+  review_id INT, topic STRING, rating INT, review_text STRING);
+INSERT INTO learn.public.reviews VALUES
+  (1, 'kafka', 1, 'The consumer example fails: the topic name in the code is wrong.'),
+  (2, 'kafka', 2, 'The video stutters and the audio drifts out of sync after three minutes.'),
+  (3, 'snowflake', 5, 'Clear explanation of micro-partitions. Thank you!'),
+  (4, 'snowflake', 2, 'The hint for practice question 2 gives the wrong answer.');
+```
+
+Then, in a Snowflake notebook:
 
 ```python
 from snowflake.snowpark.context import get_active_session
