@@ -67,7 +67,7 @@ bq query --use_legacy_sql=false \
 
 What to look for:
 1. Each dry run reports the bytes it would process. The `SELECT *` query reports more, even with `LIMIT 10`, because it reads the `state` and `gender` columns too.
-2. The table is created empty. Its details show daily partitioning and the two clustering columns.
+2. The table is created empty. Its details show daily partitioning and the two clustering columns. In the sandbox, every table and partition expires after 60 days, so the 400-day setting only matters once billing is enabled.
 3. The query is rejected, because it can't prune partitions. Add `AND event_ts >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 DAY)` and it runs.
 4. Lists the bytes billed per user. `INFORMATION_SCHEMA.JOBS` keeps 180 days of history.
 
