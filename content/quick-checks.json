@@ -5440,7 +5440,7 @@
       "question": "Why should production run the same image that was tested in staging, rather than a fresh build?",
       "options": [
         "A rebuild can differ from what was tested, so you would ship something you never tested",
-        "A fresh build is slower, and production deploys must finish within a fixed time limit",
+        "A fresh build is much slower, and production deploys must finish within a fixed time limit",
         "Container registries refuse to store two images built from the same commit",
         "Staging images already contain the production secrets, so rebuilding would leak them"
       ],
@@ -5465,7 +5465,7 @@
       "options": [
         "One after the other, in the order they appear in the file",
         "In parallel, each on its own fresh runner that shares no files with the other",
-        "In parallel on one runner, sharing the checked-out files between them",
+        "In parallel on one shared runner, so both jobs can see the same checked-out files",
         "Only the first job runs unless the second one is started by hand"
       ],
       "answer": 1,
@@ -5547,7 +5547,7 @@
         "Rename it in one release, because a rolling update replaces every pod within seconds",
         "Expand then contract: add the new column and write to both, then drop the old one in a later release",
         "Use blue/green instead, because the new version gets its own copy of the database",
-        "Rename it during the release and roll back the database if any old pod reports an error"
+        "Rename it during the release, then restore the database from a backup if any old pod reports an error"
       ],
       "answer": 1,
       "explain": "Old and new versions run together during the rollout, so the old column must stay until no running version reads it."
@@ -5555,7 +5555,7 @@
     {
       "question": "Why does the example's rollback step use a condition on the rollout and smoke steps, not plain `if: failure()`?",
       "options": [
-        "Plain `failure()` only runs when the whole workflow fails, which is too late to roll back",
+        "Plain `failure()` only runs after the whole workflow has failed, which is far too late to roll back",
         "GitHub refuses to run `kubectl` in a step that uses `failure()` on its own",
         "If an earlier step such as login fails, undo would replace the healthy version with an older one",
         "Plain `failure()` would skip the rollback when the smoke test is the step that failed"
@@ -7634,7 +7634,7 @@
       "question": "Which Redis type fits a leaderboard that shows the top ten and any learner's rank?",
       "options": [
         "Hash (learner to score)",
-        "List (pushed in score order)",
+        "List (with learners pushed in score order)",
         "Set (of learner IDs)",
         "Sorted set (a score per learner)"
       ],
@@ -7680,7 +7680,7 @@
       "question": "What is a cache stampede?",
       "options": [
         "Redis evicting keys when memory is full",
-        "A write that updates the cache before the database",
+        "A write that updates the cache before it updates the database",
         "Many readers missing at once and all querying the database",
         "Two caches holding different values for a key"
       ],
@@ -7705,7 +7705,7 @@
       "options": [
         "Redis rejects EXPIRE on a key that has no value",
         "It makes the counter increase by one per window",
-        "It lets the limiter count requests from every user",
+        "It lets the limiter count requests from every user in a single key",
         "A crash between them could leave a key that never expires"
       ],
       "answer": 3,
