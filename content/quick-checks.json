@@ -39,7 +39,7 @@
       "question": "Why create a virtual environment for each project?",
       "options": [
         "To make Python run faster",
-        "To share one set of packages across all projects",
+        "To share one set of packages across your projects",
         "To avoid writing a pyproject.toml",
         "To isolate each project's packages"
       ],
@@ -399,7 +399,7 @@
     {
       "question": "How does grouped-query attention reduce the size of the KV cache?",
       "options": [
-        "It stores only the keys and recomputes the matching values whenever they are needed",
+        "It stores just the keys and recomputes the matching values whenever they are needed",
         "It drops the oldest tokens from the cache once the context is full",
         "Several query heads share one key/value head, so fewer keys and values are stored",
         "It quantises the cache to 4 bits while keeping every head separate"
@@ -550,7 +550,7 @@
     {
       "question": "Which agent actions does the lesson say should need human approval?",
       "options": [
-        "Every tool call, including read-only searches",
+        "Each tool call, including searches that just read data",
         "Only calls made to models running on your own GPUs",
         "Actions that change data or spend money",
         "Only the first step of each agent run"
@@ -855,7 +855,7 @@
       "question": "Why does logging a RandomForestClassifier need skops_trusted_types in MLflow 3.18?",
       "options": [
         "MLflow saves scikit-learn models with skops, which refuses untrusted types",
-        "Random forests cannot be registered in the model registry without an extra licence",
+        "Random forests need an extra licence before they can be registered in the model registry",
         "The tree type is too large to store as an artifact",
         "The model signature cannot be inferred for tree models"
       ],
@@ -1018,7 +1018,7 @@
     {
       "question": "A record has a `List<String> items` component. How do you make instances truly immutable?",
       "options": [
-        "Nothing: record components are always deeply immutable by design",
+        "No change: record components are already deeply immutable by design",
         "Declare the record final so its list can't be replaced",
         "Mark the list component volatile so changes are visible",
         "Copy the list with List.copyOf in the compact constructor"
@@ -1040,7 +1040,7 @@
     {
       "question": "A parent constructor calls `describe()`, which the child overrides to print its field `label = \"set\"`. What does `new Child()` print?",
       "options": [
-        "`label=set`, because field initialisers run before any constructor",
+        "`label=set`, because field initialisers run before the parent constructor",
         "`label=null`, because the child's fields aren't initialised yet",
         "Nothing: an overridable call in a constructor doesn't compile",
         "`label=set`, but only when the child class is declared `final`"
@@ -1064,7 +1064,7 @@
     {
       "question": "You catch InterruptedException and can't rethrow it. What should you do?",
       "options": [
-        "Ignore it, since the thread is still running and nothing was lost",
+        "Ignore it, since the thread is still running and no work was lost",
         "Call System.exit so the process stops cleanly",
         "Wrap it in an Error and throw that instead of returning",
         "Call Thread.currentThread().interrupt() to restore the flag"
@@ -1196,7 +1196,7 @@
         "It's noticeably slower than calling Integer.compare",
         "The subtraction can overflow and return the wrong sign",
         "It sorts in descending order instead of ascending",
-        "Lambdas can't implement Comparator, so it won't compile"
+        "A lambda doesn't implement Comparator, so it won't compile"
       ],
       "answer": 1,
       "explain": "Integer.MIN_VALUE - 1 overflows to a large positive number. Integer.compare never overflows."
@@ -1206,7 +1206,7 @@
       "options": [
         "Sort all n items with a merge sort, then take the last k of them",
         "A max-heap holding all n items, then popped k times from the top",
-        "A HashSet of all the items, scanned k times for the current maximum",
+        "A HashSet holding the n items, scanned k times for the current maximum",
         "A min-heap of size k that evicts its smallest when it grows past k"
       ],
       "answer": 3,
@@ -1369,7 +1369,7 @@
       "question": "In the scoring rubric, what earns a 3?",
       "options": [
         "A correct one-line definition, given without hesitation",
-        "Any correct answer that is delivered within the time limit for the question",
+        "A correct answer that is delivered within the time limit for the question",
         "Naming the right class and the package it lives in",
         "Correct, with the mechanism, a trade-off or trap, and when to use it"
       ],
@@ -1510,7 +1510,7 @@
       "options": [
         "JS runs on one main thread; libuv's pool handles work like most fs calls",
         "Every incoming HTTP request gets its own operating system thread",
-        "Node.js can't use more than one CPU core, even when you start worker_threads",
+        "Node.js is limited to a single CPU core, even when you start worker_threads",
         "Network sockets are read by threads in the libuv thread pool"
       ],
       "answer": 0,
@@ -1601,7 +1601,7 @@
       "question": "At the top level of the main script, `setTimeout(x, 0)` and `setImmediate(y)` are scheduled. What can you say about their order?",
       "options": [
         "x always runs first, because its timer has a delay of 0",
-        "y always runs first, because the check phase comes before timers",
+        "y runs first, because the check phase comes before the timers phase",
         "It is not guaranteed; it depends on timing when the loop starts",
         "They run at the same time, on two different threads"
       ],
@@ -1848,7 +1848,7 @@
         "Which lines are guaranteed, and which may vary",
         "Only the final line, since order is never guaranteed",
         "The output from running the code, pasted in",
-        "The exact output, since Node always prints in one order"
+        "The exact output, since Node prints in one fixed order"
       ],
       "answer": 0,
       "explain": "Some orderings are guaranteed (microtasks before the next timer) and some are not (setTimeout 0 against setImmediate in the main module); say which is which."
