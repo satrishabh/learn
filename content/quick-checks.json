@@ -2300,7 +2300,7 @@
     {
       "question": "Why put `NOT NULL`, `UNIQUE` and foreign key rules in the database rather than only in application code?",
       "options": [
-        "They make every query run faster than checks in application code",
+        "They make every query run faster than the same checks would in application code",
         "Application code can't see the data, so it can't validate it",
         "They hold for every writer, including batch jobs, and can't lose a race",
         "They remove the need for a primary key on the table"
@@ -2315,7 +2315,7 @@
       "options": [
         "They stay in the result, with a completion count of 0",
         "They are dropped, because their `NULL` date fails the `WHERE` condition",
-        "They stay in the result, with `NULL` in every completion column",
+        "They stay in the result, with `NULL` in every column that comes from completions",
         "PostgreSQL rejects it: WHERE can't filter a LEFT JOIN"
       ],
       "answer": 1,
@@ -2373,7 +2373,7 @@
         "Add a B-tree index on the balance column to serialise writes",
         "Write `SET balance = balance - 20` so the database does the arithmetic",
         "Run `EXPLAIN ANALYZE` before each update to check the plan",
-        "Set the isolation level to Read Uncommitted for both sessions"
+        "Set the isolation level to Read Uncommitted for both sessions before they read"
       ],
       "answer": 1,
       "explain": "In Read Committed, the second update waits for the first and then re-reads the committed row, so no change is lost."
@@ -2420,7 +2420,7 @@
       "options": [
         "Which BI tool will query it, and how",
         "Its grain: what exactly one row represents",
-        "How many indexes it will need for reports",
+        "How many indexes it will need for the reports",
         "Which columns should be stored as JSON"
       ],
       "answer": 1,
@@ -2478,7 +2478,7 @@
         "It stops PostgreSQL accepting any new connections",
         "It holds back the cleanup horizon, so vacuum can't remove dead rows",
         "It forces every other query to use a sequential scan",
-        "It pauses write-ahead logging until the transaction ends"
+        "It pauses write-ahead logging for the whole cluster until the transaction ends"
       ],
       "answer": 1,
       "explain": "Its transaction ID is still running, so vacuum must keep every row version that died after it began. It also keeps its row locks."
