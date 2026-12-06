@@ -15,7 +15,7 @@ of the fields it needs, updated from events. And you can't run one **ACID transa
 is where the patterns below come in.
 
 ## The dual-write problem and the outbox
-content-service must save a completion *and* tell other services about it. Two separate writes, one to the
+progress-service must save a completion *and* tell other services about it. Two separate writes, one to the
 database and one to the broker, can't be atomic:
 - commit, then crash before publishing: the event is lost for ever;
 - publish, then the commit fails: consumers react to something that never happened.
@@ -62,23 +62,23 @@ Two in-memory SQLite databases stand in for two services. Save as `outbox.mjs`:
 ```javascript
 import { DatabaseSync } from 'node:sqlite';
 
-// ---- content-service: its own database, with an outbox table ----
-const content = new DatabaseSync(':memory:');
-content.exec(`
+// ---- progress-service: its own database, with an outbox table ----
+const progress = new DatabaseSync(':memory:');
+progress.exec(`
   CREATE TABLE lesson_completion (user_id TEXT, lesson_id INTEGER, PRIMARY KEY (user_id, lesson_id));
   CREATE TABLE outbox (id INTEGER PRIMARY KEY, type TEXT NOT NULL, payload TEXT NOT NULL, published INTEGER DEFAULT 0);
 `);
 
 function completeLesson(userId, lessonId) {
-  content.exec('BEGIN');
+  progress.exec('BEGIN');
   try {
-    content.prepare('INSERT INTO lesson_completion VALUES (?, ?)').run(userId, lessonId);
-    content.prepare('INSERT INTO outbox (type, payload) VALUES (?, ?)')
+    progress.prepare('INSERT INTO lesson_completion VALUES (?, ?)').run(userId, lessonId);
+    progress.prepare('INSERT INTO outbox (type, payload) VALUES (?, ?)')
       .run('LessonCompleted', JSON.stringify({ userId, lessonId }));
-    content.exec('COMMIT'); // both rows, or neither
+    progress.exec('COMMIT'); // both rows, or neither
     console.log(`saved ${userId}/${lessonId} with its event`);
   } catch (e) {
-    content.exec('ROLLBACK');
+    progress.exec('ROLLBACK');
     console.log(`rejected ${userId}/${lessonId}: ${e.message}`);
   }
 }
@@ -87,36 +87,36 @@ function completeLesson(userId, lessonId) {
 const broker = []; // stands in for a Kafka topic
 
 function relay({ crashBeforeMarking = false } = {}) {
-  const rows = content.prepare('SELECT id, type, payload FROM outbox WHERE published = 0 ORDER BY id').all();
+  const rows = progress.prepare('SELECT id, type, payload FROM outbox WHERE published = 0 ORDER BY id').all();
   for (const row of rows) {
     broker.push({ eventId: row.id, type: row.type, ...JSON.parse(row.payload) });
     if (crashBeforeMarking) {
       console.log(`relay: sent event ${row.id}, then crashed before marking it`);
       return;
     }
-    content.prepare('UPDATE outbox SET published = 1 WHERE id = ?').run(row.id);
+    progress.prepare('UPDATE outbox SET published = 1 WHERE id = ?').run(row.id);
     console.log(`relay: sent event ${row.id}`);
   }
 }
 
-// ---- progress-service: its own database, with an idempotent consumer ----
-const progress = new DatabaseSync(':memory:');
-progress.exec(`
+// ---- stats-service: its own database, with an idempotent consumer ----
+const stats = new DatabaseSync(':memory:');
+stats.exec(`
   CREATE TABLE processed_event (event_id INTEGER PRIMARY KEY);
   CREATE TABLE completed_count (user_id TEXT PRIMARY KEY, n INTEGER NOT NULL);
 `);
 
 function consume(event) {
-  progress.exec('BEGIN');
-  const seen = progress.prepare('INSERT OR IGNORE INTO processed_event VALUES (?)').run(event.eventId);
+  stats.exec('BEGIN');
+  const seen = stats.prepare('INSERT OR IGNORE INTO processed_event VALUES (?)').run(event.eventId);
   if (seen.changes === 0) {
-    progress.exec('ROLLBACK');
+    stats.exec('ROLLBACK');
     console.log(`consumer: skipped duplicate event ${event.eventId}`);
     return;
   }
-  progress.prepare(`INSERT INTO completed_count VALUES (?, 1)
+  stats.prepare(`INSERT INTO completed_count VALUES (?, 1)
                     ON CONFLICT(user_id) DO UPDATE SET n = n + 1`).run(event.userId);
-  progress.exec('COMMIT'); // the dedupe row and the effect commit together
+  stats.exec('COMMIT'); // the dedupe row and the effect commit together
   console.log(`consumer: applied event ${event.eventId}`);
 }
 
@@ -126,7 +126,7 @@ completeLesson('asha', 136); // a retry of the first request
 relay({ crashBeforeMarking: true });
 relay(); // after the restart: event 1 is sent again
 broker.forEach(consume);
-const row = progress.prepare('SELECT n FROM completed_count WHERE user_id = ?').get('asha');
+const row = stats.prepare('SELECT n FROM completed_count WHERE user_id = ?').get('asha');
 console.log(`asha has completed ${row.n} lessons`);
 ```
 
