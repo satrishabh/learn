@@ -2576,6 +2576,38 @@
     ]
   },
   {
+    "id": "java-record-shared-list",
+    "category": "Coding",
+    "title": "Stop an order from changing after it is created",
+    "difficulty": "Intermediate",
+    "minutes": 15,
+    "topic": "java",
+    "prompt": "record Order(String id, List<String> items) {} is built from an ArrayList that the caller keeps using. Later the caller adds an item to that list, the order's items change with it, and an order stored earlier in a HashSet<Order> can no longer be found with contains. Explain both effects, then make Order safe to share.",
+    "constraints": [
+      "Keep Order a record with the same two components.",
+      "Callers may still pass in any List, including an ArrayList they go on changing.",
+      "An order must reject a null id and a null list when it is created."
+    ],
+    "hints": [
+      "Which fields does a record make final, and is the list behind the reference final too?",
+      "What are a record's equals and hashCode based on, and what happens to a HashSet entry whose hashCode changes?"
+    ],
+    "criteria": [
+      "I explained that a record is only shallowly immutable: the reference is final, the ArrayList is not.",
+      "I explained that hashCode uses all components, so changing the list moves the order to a different hash and contains fails.",
+      "I copied the list in a compact constructor with List.copyOf, which also rejects null elements.",
+      "I showed that the accessor's list can't be modified, so callers get UnsupportedOperationException.",
+      "I wrote a test that changes the caller's list after creation and checks the order and the set are unaffected."
+    ],
+    "outline": [
+      "Reproduce it: create the order, add it to a HashSet, add to the caller's list, call contains.",
+      "Explain shallow immutability and the record's generated equals and hashCode.",
+      "Add a compact constructor: Objects.requireNonNull(id); items = List.copyOf(items);",
+      "Check the elements' type too: String is immutable, but a mutable element type would need the same treatment.",
+      "Test that later changes to the caller's list leave the order and the set unchanged."
+    ]
+  },
+  {
     "id": "node-graceful-shutdown",
     "category": "Coding",
     "title": "Stop deploys from dropping requests",
