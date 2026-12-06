@@ -256,10 +256,15 @@
     "project": {
       "template": "nest",
       "npm": [
-        "@nestjs/microservices@^12.6.3"
+        "@nestjs/microservices@^12.6.3",
+        "@nestjs/bullmq@^12.0.2",
+        "bullmq@^6.7.12"
       ],
       "files": {
         "1": "src/progress.ts"
+      },
+      "snippets": {
+        "src/emails.ts": 1
       },
       "setup": [
         "npm install --no-audit --no-fund --silent",

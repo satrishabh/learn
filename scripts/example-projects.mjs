@@ -10,6 +10,8 @@
 //   app        false when the lesson writes its own @SpringBootApplication class; appAnnotations adds to ours
 //   npm        extra npm packages for the "nest" template
 //   files      { "<n>": "<path>" }: the n-th code block of the worked example (text blocks not counted) goes there
+//   snippets   { "<path>": <n> }: the n-th code block of the whole lesson (text blocks not counted), for a snippet
+//              outside the worked example that the setup steps should still compile
 //   write      { "<path>": "<content>" }: files the lesson describes in words, e.g. a module registration
 //   borrow     { "<path>": "<topic>/<lesson>#<n>" }: a code block from an earlier lesson the example builds on
 //   setup      shell commands that must succeed, in order (build, test)
@@ -26,14 +28,18 @@ const isWin = process.platform === "win32";
 const bash = process.env.BASH ?? "bash";
 const templates = join(import.meta.dirname, "example-projects");
 
+/** Every fenced block in some Markdown, in order: [{ lang, code }]. */
+function fencedBlocks(text) {
+  return [...text.matchAll(/```(\w*)\n([\s\S]*?)```/g)].map((m) => ({ lang: m[1] || "plain", code: m[2] }));
+}
+
 /** Every fenced block of the worked example, in order: [{ lang, code }]. */
 export function workedBlocks(md) {
   md = md.replace(/\r\n/g, "\n");
   const start = md.indexOf("\n## Worked example");
   if (start < 0) return [];
   const end = md.indexOf("\n## ", start + 5);
-  const section = md.slice(start, end < 0 ? undefined : end);
-  return [...section.matchAll(/```(\w*)\n([\s\S]*?)```/g)].map((m) => ({ lang: m[1] || "plain", code: m[2] }));
+  return fencedBlocks(md.slice(start, end < 0 ? undefined : end));
 }
 
 function sh(cmd, cwd, timeout = 900_000) {
@@ -121,6 +127,13 @@ export async function runProject(key, md, p, work) {
   for (const [n, path] of Object.entries(p.files ?? {})) {
     const block = code[Number(n) - 1];
     if (!block) return { ok: false, why: `examples.json: there is no code block ${n} in the worked example` };
+    mkdirSync(dirname(join(dir, path)), { recursive: true });
+    writeFileSync(join(dir, path), block.code);
+  }
+  const lessonCode = fencedBlocks(md.replace(/\r\n/g, "\n")).filter((b) => b.lang !== "text");
+  for (const [path, n] of Object.entries(p.snippets ?? {})) {
+    const block = lessonCode[Number(n) - 1];
+    if (!block) return { ok: false, why: `examples.json: there is no code block ${n} in the lesson` };
     mkdirSync(dirname(join(dir, path)), { recursive: true });
     writeFileSync(join(dir, path), block.code);
   }
