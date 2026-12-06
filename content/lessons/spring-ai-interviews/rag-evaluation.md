@@ -1,4 +1,4 @@
-**Baseline:** Java 21, standard library only, for the worked example; Spring AI 2.1.0 evaluator API. **Prerequisites:** steps 4 and 5 of this topic. The LLMs topic ("LLMOps") covers golden sets and CI gates in general; this lesson is the RAG-specific, Java version.
+**Baseline:** Java 21, standard library only, for the worked example; Spring AI 2.1.0 evaluator API. **Prerequisites:** steps 4 and 5 of this topic. The LLMs topic ("LLMOps: evaluation, serving and cost") covers golden sets and CI gates in general; this lesson is the RAG-specific, Java version.
 
 ## Evaluate the two halves separately
 

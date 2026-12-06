@@ -1,4 +1,4 @@
-**Baseline:** Spring AI 2.1.0 (MCP Java SDK 2.2.0) on Spring Boot 4.2.x; MCP specification revision 2026-07-28. The worked example runs on Java 21 with a scripted model. **Prerequisites:** steps 2 and 4 of this topic. The LLMs topic ("Agents and MCP") explains MCP with the Python SDK.
+**Baseline:** Spring AI 2.1.0 (MCP Java SDK 2.2.0) on Spring Boot 4.2.x; MCP specification revision 2026-07-28. The worked example runs on Java 21 with a scripted model. **Prerequisites:** steps 2 and 4 of this topic. The LLMs topic ("Tool calling, agents and MCP") explains MCP with the Python SDK.
 
 ## How tool calling works in Spring AI
 
