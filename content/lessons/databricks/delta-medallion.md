@@ -21,14 +21,20 @@ Delta is the default table format on Databricks.
 Each layer reads the one before it. When a cleaning rule changes, you rebuild Silver and Gold from Bronze without touching the source system. "Structured Streaming and Auto Loader" shows how to fill Bronze incrementally.
 
 ## Worked example
+The source is `main.bronze.events`, the Bronze table that "Structured Streaming and Auto Loader" fills. Auto Loader
+infers a JSON timestamp as a string unless a schema hint says otherwise, so the MERGE casts it. Any Bronze table with these columns works.
+
 ```sql
+CREATE SCHEMA IF NOT EXISTS main.silver;
+CREATE SCHEMA IF NOT EXISTS main.gold;
+
 CREATE TABLE IF NOT EXISTS main.silver.events (
   event_id STRING, user_id STRING, topic STRING, event STRING, event_ts TIMESTAMP
 ) CLUSTER BY (user_id);
 
 MERGE INTO main.silver.events AS t
 USING (
-  SELECT event_id, user_id, topic, event, event_ts
+  SELECT event_id, user_id, topic, event, CAST(event_ts AS TIMESTAMP) AS event_ts
   FROM main.bronze.events
   WHERE user_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (PARTITION BY event_id ORDER BY event_ts DESC) = 1
