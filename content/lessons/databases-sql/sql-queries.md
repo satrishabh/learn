@@ -165,7 +165,8 @@ for each learner has no previous row, so `LAG` returns `NULL`, which psql prints
 2. Rewrite query 2 with the date condition in the second `ON` clause. Do you get the same result as query 3?
 3. Add `HAVING COUNT(c.lesson_id) > 0` to query 1. Which rows go, and why couldn't this be a `WHERE`?
 4. Return only each learner's most recent completion, using `ROW_NUMBER()` in a CTE.
-5. Change `RANK()` to `DENSE_RANK()`. Which rank changes, if any? Add a fifth topic with no lessons and try again.
+5. Change `RANK()` to `DENSE_RANK()`. Which rank changes, if any, and why? Then let all three learners complete
+   lesson 30, so `snowflake` ties with `kafka`, and compare the two functions again.
 
 ## References
 - [PostgreSQL: table expressions and joins](https://www.postgresql.org/docs/current/queries-table-expressions.html)
