@@ -3445,7 +3445,7 @@
       "question": "Why write down integration contracts, including units, time zones and what \"empty\" means?",
       "options": [
         "Security reviews only accept integrations that come with a written contract per field",
-        "Most integration bugs are disagreements on these details, testable once written",
+        "Many integration bugs are disagreements on these details, testable once written",
         "It lets you keep the credentials alongside the field list for reference",
         "Once written down, the integration no longer needs testing against real data"
       ],
