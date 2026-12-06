@@ -11,10 +11,10 @@ If 95% of users never churn, a model that always says "no churn" is 95% accurate
 - **F1**: the harmonic mean of the two.
 - **ROC-AUC**: how well the model ranks positives above negatives.
 
-Choose from the cost of errors. Missed fraud is expensive, so favour recall. A spam filter that hides real email annoys people, so favour precision. For regression, use **MAE** or **RMSE**, which punishes large errors more.
+Choose from the cost of errors. Missed fraud is expensive, so favour recall. A spam filter that hides real email annoys people, so favour precision. For regression, use **MAE**, or **RMSE** when large errors should count more: it squares each error before averaging.
 
 ## Validate honestly
-One split gives one noisy number. **Cross-validation** trains k times on k folds and scores each held-out fold, so you see the average and the spread. Keep a separate **test set** and use it once, at the end. Tuning against it makes it optimistic.
+One split gives one noisy number. **Cross-validation** splits the training data into k folds, then trains k times: each time on k-1 folds, scoring on the one left out. You see the average and the spread. Keep a separate **test set** and use it once, at the end. Tuning against it makes it optimistic.
 
 A model **overfits** when it memorizes training data: the training score is far above the validation score. Add data, regularize, or simplify the model. If both scores are low, it **underfits** and needs better features or more capacity.
 
