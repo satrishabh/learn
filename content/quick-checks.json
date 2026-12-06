@@ -5711,7 +5711,7 @@
         "A trace of a slow or failed request",
         "The error-rate metric that fired",
         "A CPU utilisation dashboard",
-        "The count of log lines per minute"
+        "The count of log lines written per minute"
       ],
       "answer": 0,
       "explain": "Metrics say that something is wrong, a trace shows where in the request path it happens, and logs from that span explain why."
@@ -5765,7 +5765,7 @@
     {
       "question": "Why does the lesson prefer a histogram over a summary for content-service latency?",
       "options": [
-        "Histograms give exact quantiles while summaries only give estimates",
+        "Histograms give exact quantiles, while summaries can only ever give estimates",
         "Summaries cannot record durations measured in seconds",
         "Histogram buckets from many pods can be added before computing a quantile",
         "Histograms use less memory than counters on every pod"
@@ -5825,7 +5825,7 @@
       "question": "In a multiwindow burn-rate alert, what is the short window (such as 5 minutes next to 1 hour) for?",
       "options": [
         "It shows the problem is still happening, so the alert clears soon after a fix",
-        "It makes the alert fire before the long window has seen any errors",
+        "It makes the alert fire early, before the long window has seen any errors at all",
         "It lowers the burn-rate threshold so smaller problems also page",
         "It replaces the long window during nights and weekends"
       ],
