@@ -2120,7 +2120,7 @@
         "Class indices as integers, produced by calling `argmax` on the scores"
       ],
       "answer": 1,
-      "explain": "CrossEntropyLoss applies log-softmax internally and takes class indices as int64 targets. Adding your own softmax makes training worse."
+      "explain": "CrossEntropyLoss applies log-softmax internally, then compares the result with the targets: usually class indices as int64. Adding your own softmax makes training worse."
     },
     {
       "question": "What do `model.eval()` and `torch.no_grad()` each do during evaluation?",

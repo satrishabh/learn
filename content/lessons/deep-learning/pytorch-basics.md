@@ -24,7 +24,9 @@ A model is a class that subclasses `nn.Module`. You create layers in `__init__` 
 `nn.CrossEntropyLoss` is the standard loss for classes, and it has two traps:
 - It expects **raw scores (logits)**, not probabilities. It applies log-softmax internally, so adding your own
   softmax layer makes training worse.
-- Targets are **class indices** as `int64` (`torch.long`), such as `tensor([0, 2, 1])`, not one-hot vectors.
+- Targets are usually **class indices** as `int64` (`torch.long`), such as `tensor([0, 2, 1])`. It also accepts
+  **class probabilities** as `float32` with the same shape as the logits, for blended labels or label smoothing. An
+  `int64` one-hot tensor is neither, so convert it with `argmax(dim=1)`.
 
 The **optimiser** updates weights from gradients. `Adam` is a forgiving default; plain `SGD` with momentum is
 also common.
