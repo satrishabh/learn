@@ -4800,7 +4800,7 @@
       "options": [
         "Yes, because the more specific action wins",
         "No, because an explicit `Deny` wins over every `Allow`",
-        "Yes, because the policy attached first wins",
+        "Yes, because the policy that was attached to the role first wins",
         "Only if the request comes from the same region"
       ],
       "answer": 1,
@@ -4855,7 +4855,7 @@
     {
       "question": "Why is \"allow 5432 from the app security group\" better than \"allow 5432 from `10.0.0.0/16`\"?",
       "options": [
-        "Security group rules are evaluated faster than CIDR rules",
+        "Security group rules are evaluated faster than CIDR-based rules by the VPC",
         "CIDR rules do not work for database ports",
         "It allows only instances in the app group, not everything in the VPC",
         "It also opens port 5432 to the internet for backups"
@@ -4903,7 +4903,7 @@
     {
       "question": "Someone runs a bad `DELETE` on a Multi-AZ RDS database. What gets the data back?",
       "options": [
-        "Failing over to the Multi-AZ standby, which has the old rows",
+        "Failing over to the Multi-AZ standby, which still has the old rows on it",
         "Rebooting the primary so it rolls back the last transaction",
         "Reading the deleted rows back out of CloudTrail",
         "Restoring from automated backups to a point before the `DELETE`"
@@ -4963,7 +4963,7 @@
         "It makes the write create-only, so an existing lesson is never overwritten",
         "It makes the write faster by skipping the table's index updates",
         "It converts Python floats into Decimal values before writing",
-        "It retries the write automatically when DynamoDB throttles the request"
+        "It retries the write automatically, with backoff, whenever DynamoDB throttles it"
       ],
       "answer": 0,
       "explain": "put_item overwrites by default. With the condition, a second write with the same id fails with ConditionalCheckFailedException, which the handler turns into a 409."
@@ -4984,7 +4984,7 @@
     {
       "question": "You tagged resources with project yesterday, but Cost Explorer can't group spend by project. What is the likely cause?",
       "options": [
-        "Cost Explorer can only group spend by service and account",
+        "Cost Explorer can only group spend by service, account and Region",
         "Tags only work on resources created by CloudFormation",
         "The budget for the account has no FORECASTED notification",
         "The tag key hasn't been activated as a cost allocation tag yet"
