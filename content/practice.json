@@ -4739,6 +4739,38 @@
     ]
   },
   {
+    "id": "fde-data-access-request",
+    "category": "AI engineering",
+    "title": "Get data access the safe way on day two",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "forward-deployed-engineer",
+    "prompt": "On day two of an insurance deployment, the customer's database administrator offers you the production admin password over chat so you can \"move fast\". You need the claims and policy tables, which include customer names and bank details, and your product team wants a sample of real claims. Plan how you get the access and the data you need.",
+    "constraints": [
+      "Customer data must stay in the customer's environment unless their agreement allows otherwise.",
+      "The customer's security team will review the design before go-live.",
+      "Your prototype needs to read claims in its first week, but it never needs to write them."
+    ],
+    "hints": [
+      "What is the smallest access that lets the prototype do its job, and who should approve it?",
+      "Which fields does the task actually need, and what has to happen to a sample before anyone outside the environment sees it?"
+    ],
+    "criteria": [
+      "I declined the admin password and asked for read-only access to a sandbox or a copy, recording each grant with its purpose and approver.",
+      "I identified the sensitive fields and removed or masked the ones the task doesn't need.",
+      "I kept credentials in the customer's secret manager, never in code or chat.",
+      "I only let a sample leave after redacting it and checking the redaction a second time, if the agreement allows it at all.",
+      "I listed what the security review document will contain: data flows, what is stored and for how long, the access list, failure modes and who can turn the system off."
+    ],
+    "outline": [
+      "Reply to the administrator: thank them, decline the shared password, and ask for a named read-only account.",
+      "List the fields the task needs and mark which are personal or financial.",
+      "Write the integration contract: field names, types, units, time zones and what \"empty\" means.",
+      "Decide what the product team can see: aggregates, or a redacted sample checked twice.",
+      "Draft the security review outline and ask early how changes reach production."
+    ]
+  },
+  {
     "id": "jver-validator-composition",
     "category": "Coding",
     "title": "Compose validators that explain why they failed",
