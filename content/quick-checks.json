@@ -5232,7 +5232,7 @@
         "No; an allow policy cannot take it away, so you need a deny policy",
         "Yes, by binding the same role with no members",
         "Yes, project policies always override folder policies",
-        "No; inherited roles can only be removed by deleting the project"
+        "No; inherited roles can only ever be removed by deleting the whole project"
       ],
       "answer": 0,
       "explain": "A child cannot take away a role granted higher up. Separate deny policies exist for that."
@@ -5240,7 +5240,7 @@
     {
       "question": "Why avoid downloaded service account key files?",
       "options": [
-        "They expire after one hour, which breaks any deployment that runs longer",
+        "They expire after one hour, which breaks any deployment that runs for longer than that",
         "They only work on your laptop, never on Compute Engine or Cloud Run",
         "They're long-lived secrets; attached accounts get short-lived credentials",
         "They grant the service account the basic Owner role"
@@ -5288,7 +5288,7 @@
     {
       "question": "Your container listens on port 3000 and Cloud Run's deploy fails its health check. What is one fix?",
       "options": [
-        "Add `--allow-unauthenticated` so the health check can reach it",
+        "Add `--allow-unauthenticated` so that Cloud Run's startup health check can reach it",
         "Set the minimum instances to 1 so the container stays warm",
         "Make the app listen on the port in the `PORT` environment variable",
         "Deploy it as a Cloud Run job instead of a service"
@@ -5360,7 +5360,7 @@
       "options": [
         "LIMIT is applied before the columns are read from storage",
         "BigQuery still reads the full columns; LIMIT only trims the result",
-        "On-demand billing charges a fixed price for every query",
+        "On-demand billing charges the same fixed price for every query, whatever it reads",
         "LIMIT turns off partition pruning for the whole query"
       ],
       "answer": 1,
@@ -5393,7 +5393,7 @@
     {
       "question": "Why does Google require an attribute condition on a Workload Identity Federation provider for GitHub?",
       "options": [
-        "Without it, gcloud can't read the provider's resource name",
+        "Without it, gcloud can't read the provider's full resource name during authentication",
         "Without it, tokens from any GitHub repository could enter the pool",
         "It turns the short-lived token into a long-lived key file",
         "It removes the need for id-token: write in the workflow"
@@ -5405,7 +5405,7 @@
       "question": "In a new organisation, creating a service account key fails. What is the recommended response?",
       "options": [
         "Use Workload Identity Federation or attached service accounts instead",
-        "Ask an admin to remove the key-creation constraint for the project",
+        "Ask an organization admin to remove the key-creation constraint for the project",
         "Create the key in a different region where the policy doesn't apply",
         "Store the key in Secret Manager so the constraint allows it"
       ],
