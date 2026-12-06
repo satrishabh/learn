@@ -4675,6 +4675,38 @@
     ]
   },
   {
+    "id": "fde-mid-project-request",
+    "category": "Behavioral",
+    "title": "Handle a big request in the middle of a deployment",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "forward-deployed-engineer",
+    "prompt": "Three weeks into an eight-week deployment of an exception-matching workflow, the customer's most vocal operations manager asks you to add a chat bot that answers questions about any shipment. The sponsor is copied. The agreed success measure is how long the team takes to clear its exception backlog. Decide what you recommend, then write the reply.",
+    "constraints": [
+      "The scope and dates were confirmed in writing at the start.",
+      "There is no spare engineering time in this phase.",
+      "The operations manager's team must adopt the workflow for the project to succeed."
+    ],
+    "hints": [
+      "Classify the request first: product gap, reusable pattern, customer-specific extension, services work or out of scope.",
+      "Compare two or three options on time to value, ongoing effort, main risk and whether the choice can be reversed."
+    ],
+    "criteria": [
+      "I classified the request and said where it goes as a result.",
+      "I compared two or three options on the same terms and recommended one, tied to the success measure.",
+      "I said \"not in this phase\" without dismissing the need behind the request.",
+      "I raised the trade-off with the sponsor that week, with a proposal rather than only the problem.",
+      "Every follow-up in my reply has an owner and a date."
+    ],
+    "outline": [
+      "Find the need behind the request: which questions do operators ask about shipments today, and how often?",
+      "Classify it, and check whether it moves the backlog-clearing measure at all.",
+      "Options: add it now and move the date, log it for the next phase, or meet the core need with a smaller change.",
+      "Recommend one in a short table, with the risk and whether it can be reversed.",
+      "Write the reply: what you heard, the recommendation, what happens next, who owns it and by when."
+    ]
+  },
+  {
     "id": "jver-validator-composition",
     "category": "Coding",
     "title": "Compose validators that explain why they failed",
