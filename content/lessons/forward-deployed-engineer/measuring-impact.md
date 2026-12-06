@@ -31,7 +31,7 @@ The customer cares about the number they already report: cases closed, invoices 
 
 ## Report what did not work
 
-A report that lists only successes will not be trusted. Include the cases the solution handled badly, how often human review was needed, and what the team changed in response. Customers who see the limits clearly are more likely to expand the project.
+A report that lists only successes will not be trusted. Include the cases the solution handled badly, how often human review was needed, and what the team changed in response. Being open about the limits builds the trust a request to expand the project depends on.
 
 ## Decide what happens next
 
