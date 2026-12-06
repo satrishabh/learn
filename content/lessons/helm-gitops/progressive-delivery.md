@@ -39,8 +39,10 @@ An AnalysisTemplate runs a query, checks a condition and counts results:
 - `failureLimit` is how many failed measurements are tolerated. The default is 0.
 
 If an analysis step fails, the Rollout **aborts**: the canary weight goes back to zero, the stable version takes
-all traffic again, and the Rollout is marked `Degraded`. Nobody needs to wake up to roll back. A metric with no
-conditions is **inconclusive**, which pauses the Rollout for a human.
+all traffic again, and the Rollout is marked `Degraded`. Nobody needs to wake up to roll back. A measurement is
+**inconclusive** when you set both a `successCondition` and a `failureCondition` and neither is true, and an
+inconclusive run pauses the Rollout for a human. Set at least one condition: a metric with neither counts every
+measurement as a success unless the query fails.
 
 Three traps:
 
