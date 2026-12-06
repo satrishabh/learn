@@ -14,7 +14,7 @@ Embeddings pass through a stack of identical blocks, each with **self-attention*
 Need a label or a vector? Use an encoder. Need open-ended text? Use a decoder.
 
 ## Why positions must be added
-Nothing in the attention formula depends on where a token sits. Attention on its own ignores word order, so "dog bites man" and "man bites dog" look the same.
+Nothing in the attention formula depends on where a token sits. Reorder the tokens and attention just reorders its outputs: in "dog bites man" and "man bites dog", each word gets exactly the same output vector. Attention on its own ignores word order.
 
 Positional encodings inject where each token sits. The original transformer added fixed **sinusoidal** vectors; BERT and GPT-2 learned one vector per position. **RoPE**, used by Llama and many recent models, rotates each query and key by an angle that depends on its position, so attention scores reflect relative distance.
 
@@ -59,3 +59,4 @@ You should see `True`, then `False`: only positional encodings tell the sentence
 ## References
 - [Hugging Face Transformers documentation](https://huggingface.co/docs/transformers/index)
 - [Attention Is All You Need (original paper)](https://arxiv.org/abs/1706.03762)
+- [RoFormer: Enhanced Transformer with Rotary Position Embedding (the RoPE paper)](https://arxiv.org/abs/2104.09864)
