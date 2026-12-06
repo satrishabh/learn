@@ -3,3 +3,4 @@
 # Known test fixtures are allowed by path in .gitleaks.toml.
 # OpenTelemetry lesson: a random trace ID in the example's printed output, not a credential.
 31eb2174647b9d9a0c06068f6f5b40bc8eda9a26:content/lessons/observability/opentelemetry.md:generic-api-key:155
+eb83ae2cde59d1fbaa0dece5438de66343694385:content/lessons/observability/opentelemetry.md:generic-api-key:155
