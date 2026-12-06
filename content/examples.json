@@ -870,6 +870,18 @@
       "content_service_file = \"./out/sarvaikam-staging-content-service.env\"\nprefix = \"sarvaikam-staging\"\nlocal_file.service_env[\"content-service\"]\nlocal_file.service_env[\"progress-service\"]"
     ]
   },
+  "terraform/what-is-terraform": {
+    "project": {
+      "files": {
+        "1": "main.tf"
+      },
+      "setup": [
+        "terraform init -input=false -no-color >/dev/null"
+      ],
+      "run": "terraform apply -auto-approve -input=false -no-color > out.txt && terraform plan -input=false -no-color >> out.txt && sed '/./,$!d' out.txt"
+    },
+    "ignore": ["[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"]
+  },
   "terraform/first-configuration": {
     "project": {
       "files": {
