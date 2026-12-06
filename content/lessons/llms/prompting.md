@@ -35,8 +35,11 @@ FIELDS = {"category": str, "priority": int, "summary": str}
 
 def parse_ticket(raw: str) -> dict:
     data = json.loads(raw)                    # raises on invalid JSON
+    if not isinstance(data, dict):            # valid JSON can still be a list or a number
+        raise ValueError("reply is not a JSON object")
     for key, kind in FIELDS.items():
-        if not isinstance(data.get(key), kind):
+        value = data.get(key)
+        if not isinstance(value, kind) or isinstance(value, bool):   # bool is a subclass of int
             raise ValueError(f"bad or missing field: {key}")
     if data["category"] not in {"bug", "billing", "question"}:
         raise ValueError("unknown category")
@@ -57,7 +60,9 @@ Expected output:
 rejected: bad or missing field: priority
 ```
 
-You should see the first ticket as a dictionary and `rejected: bad or missing field: priority` for the second. Broken JSON raises `JSONDecodeError`, a `ValueError`, so it is rejected too.
+You should see the first ticket as a dictionary and `rejected: bad or missing field: priority` for the second. Broken JSON raises `JSONDecodeError`, a `ValueError`, so it is rejected too. Two checks are easy to miss. Valid JSON
+such as `[]` is not an object, and without the `dict` check `data.get` would crash with `AttributeError`. And Python
+treats `bool` as a subclass of `int`, so `"priority": true` would pass a plain `isinstance(value, int)` test.
 
 ## Practice and self-review
 1. Check that `priority` is between 1 and 3, and add a test case that fails it.
