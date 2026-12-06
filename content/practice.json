@@ -2544,6 +2544,38 @@
     ]
   },
   {
+    "id": "java-memory-restarts",
+    "category": "Coding",
+    "title": "Find out why the service keeps running out of memory",
+    "difficulty": "Advanced",
+    "minutes": 25,
+    "topic": "java",
+    "prompt": "A Java 21 service runs in a container with a 1 GiB memory limit and restarts every few hours. Sometimes its log ends with java.lang.OutOfMemoryError: Java heap space. Other times the container is killed with exit code 137 and no Java error at all. Explain what each failure points to, and how you would find the cause of each.",
+    "constraints": [
+      "Raising the container limit is not an accepted fix on its own.",
+      "The service can't be paused for long in production.",
+      "Use the JDK's own tools: GC logs, jcmd and JFR."
+    ],
+    "hints": [
+      "Which memory does -Xmx cap, and which memory does the container limit count?",
+      "In the GC log, does the heap used just after each collection keep climbing over hours?"
+    ],
+    "criteria": [
+      "I explained that a heap OutOfMemoryError means live objects filled the heap, while exit 137 is the kernel killing the whole process for exceeding the container limit.",
+      "I used GC logs to check whether the live heap after collections grows over time.",
+      "I found the retention path with a heap dump or class histogram and named likely culprits, such as an unbounded cache or a ThreadLocal.",
+      "I used Native Memory Tracking to see where non-heap memory goes for the exit 137 case.",
+      "I set the heap size so measured non-heap memory still fits under the container limit."
+    ],
+    "outline": [
+      "Separate the two failures: Java heap space versus a kill by the container's memory limit.",
+      "Turn on -Xlog:gc* and -XX:+HeapDumpOnOutOfMemoryError, then compare the heap after each GC over a few hours.",
+      "Take jcmd <pid> GC.class_histogram twice, some time apart, and open a heap dump in a heap analyser to find what holds the objects.",
+      "Start with -XX:NativeMemoryTracking=summary and read jcmd <pid> VM.native_memory summary: metaspace, threads, code cache, direct buffers.",
+      "Fix the leak, then budget the heap (-Xmx or MaxRAMPercentage) with measured headroom for everything else."
+    ]
+  },
+  {
     "id": "node-graceful-shutdown",
     "category": "Coding",
     "title": "Stop deploys from dropping requests",
