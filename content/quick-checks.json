@@ -1975,7 +1975,7 @@
       "question": "What does wrapping preprocessing and the model in one `Pipeline` give you?",
       "options": [
         "Each fold fits preprocessing on its own training rows; production reuses the steps",
-        "Faster training, because preprocessing is skipped inside every cross-validation fold",
+        "Faster training, because preprocessing is skipped inside each cross-validation fold",
         "Automatic feature engineering from domain knowledge",
         "A model that no longer needs numeric inputs"
       ],
@@ -2069,7 +2069,7 @@
       "question": "What happens if you stack linear layers with no activation function between them?",
       "options": [
         "Each layer doubles the number of patterns the network can learn",
-        "Training fails because gradients cannot pass through linear layers",
+        "Training fails because gradients don't flow back through linear layers",
         "They collapse into a single linear layer, however many there are",
         "The network becomes a classifier that can learn XOR on its own"
       ],
@@ -2079,7 +2079,7 @@
     {
       "question": "What does gradient descent do with each parameter at every step?",
       "options": [
-        "Sets it to whichever value gave the lowest loss on any earlier training step",
+        "Sets it to whichever value gave the lowest loss on an earlier training step",
         "Replaces it with a new random value whenever the loss goes up",
         "Moves it towards the average of all other weights in its layer",
         "Moves it a small step against its gradient, scaled by the learning rate"
@@ -2126,7 +2126,7 @@
       "question": "What do `model.eval()` and `torch.no_grad()` each do during evaluation?",
       "options": [
         "`eval()` switches layers like dropout to inference mode; `no_grad()` stops recording the graph",
-        "`eval()` computes the test accuracy; `no_grad()` freezes the weights so the optimiser cannot change them",
+        "`eval()` computes the test accuracy; `no_grad()` freezes the weights so the optimiser won't change them",
         "`eval()` stops recording the graph; `no_grad()` switches dropout to inference mode",
         "`eval()` loads the best checkpoint; `no_grad()` clears the stored gradients"
       ],
@@ -2195,7 +2195,7 @@
     {
       "question": "Why does `float16` mixed precision need a `GradScaler` while `bfloat16` doesn't?",
       "options": [
-        "bfloat16 is only used on CPUs, where gradients are always computed in full float64 precision",
+        "bfloat16 is used just on CPUs, where gradients are computed in full float64 precision",
         "float16 has a smaller range, so small gradients can round to zero without scaling",
         "float16 cannot represent negative numbers, so the scaler shifts every value",
         "bfloat16 stores two copies of every weight, so it never loses precision"
@@ -2219,7 +2219,7 @@
     {
       "question": "In stage 2, why does `layer4` get a learning rate ten times lower than the head?",
       "options": [
-        "Because frozen layers can only be trained with a lower learning rate",
+        "Because frozen layers must be trained with a lower learning rate first",
         "Because AdamW requires every parameter group to use a different rate",
         "So the pretrained features shift gently instead of being wiped out",
         "So the head finishes training before `layer4` starts to change at all"
@@ -2230,7 +2230,7 @@
     {
       "question": "Which trap remains after you set `requires_grad = False` on a backbone with BatchNorm layers?",
       "options": [
-        "The frozen layers still receive weight updates from the optimiser at every training step",
+        "The frozen layers still receive weight updates from the optimiser at each training step",
         "The new head can no longer receive gradients during training",
         "The model can no longer be exported with `torch.export`",
         "In train mode, BatchNorm still updates its running mean and variance"
@@ -2291,7 +2291,7 @@
       "options": [
         "A topic rename must touch many rows, and a missed row contradicts the rest",
         "The foreign key on `topic_id` stops working once the copy exists",
-        "Queries on `lessons` can no longer use the primary key index for any lookup",
+        "Queries on `lessons` stop using the primary key index for their row lookups",
         "PostgreSQL refuses to store the same text in two different tables"
       ],
       "answer": 0,
@@ -2315,7 +2315,7 @@
       "options": [
         "They stay in the result, with a completion count of 0",
         "They are dropped, because their `NULL` date fails the `WHERE` condition",
-        "They stay in the result, with `NULL` in every column that comes from completions",
+        "They stay in the result, with `NULL` in each column that comes from completions",
         "PostgreSQL rejects it: WHERE can't filter a LEFT JOIN"
       ],
       "answer": 1,
@@ -2335,7 +2335,7 @@
     {
       "question": "Why can't you filter on `RANK() OVER (...)` in the same query's `WHERE` clause?",
       "options": [
-        "Window functions may only appear in the `ORDER BY` clause, never in `SELECT`",
+        "Window functions may appear in the `ORDER BY` clause but not in `SELECT`",
         "`WHERE` only accepts columns that have an index",
         "`RANK()` returns text, which `WHERE` cannot compare",
         "Window functions are evaluated after `WHERE`, `GROUP BY` and `HAVING`"
@@ -2395,7 +2395,7 @@
       "question": "Why should heavy reports not run on your OLTP primary database?",
       "options": [
         "They slow down user traffic, so copy changes to a warehouse instead",
-        "OLTP databases cannot run `GROUP BY` queries over more than one table",
+        "OLTP databases refuse to run `GROUP BY` queries over more than one table",
         "Reports on the primary break foreign key constraints",
         "The primary database only stores the last 90 days"
       ],
@@ -2453,7 +2453,7 @@
     {
       "question": "What does an `UPDATE` do to a row's storage in PostgreSQL?",
       "options": [
-        "It overwrites the row in place and keeps the old version only in the WAL record",
+        "It overwrites the row in place and keeps the old version just in the WAL record",
         "It moves the old row to a separate history table automatically",
         "It writes a new row version and marks the old one dead for `VACUUM` to clear",
         "It locks the whole table until the next `VACUUM` has run"
@@ -2570,7 +2570,7 @@
       "question": "A cleaning rule changes. Why does the medallion layout make this easy to fix?",
       "options": [
         "Gold tables update their own cleaning rules automatically",
-        "Bronze is deleted after each run, so the new rule applies to fresh data only",
+        "Bronze is deleted after each run, so the new rule applies just to fresh data",
         "Silver reads straight from the source, so you simply rerun it",
         "You rebuild Silver and Gold from Bronze without touching the source system"
       ],
