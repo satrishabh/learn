@@ -4358,6 +4358,40 @@
     ]
   },
   {
+    "id": "dl-cnn-shape-mismatch",
+    "category": "AI engineering",
+    "title": "Fix a CNN that crashes on its first batch",
+    "difficulty": "Intermediate",
+    "minutes": 15,
+    "topic": "deep-learning",
+    "prompt": "A screenshot classifier takes 3×64×64 images and has five classes. The model is `Conv2d(3, 16, 3)`, ReLU, `MaxPool2d(2)`, `Conv2d(16, 32, 3)`, ReLU, `MaxPool2d(2)`, `Flatten()`, `Linear(32*16*16, 5)`. On the first batch of 8, PyTorch 2.15 raises `mat1 and mat2 shapes cannot be multiplied (8x6272 and 8192x5)`. Work out the shape after every layer, fix the model two ways, and then explain to a teammate why this network needs far fewer parameters than a fully connected one on the same images.",
+    "constraints": [
+      "Show the shape arithmetic, not just the fix.",
+      "Keep five outputs, one per class.",
+      "Compare parameter counts with numbers, not adjectives."
+    ],
+    "hints": [
+      "With no padding and stride 1, how much does a 3×3 convolution shrink each side? What does `MaxPool2d(2)` do to an odd size?",
+      "How many weights does a 3×3 filter have, and how many times is it reused?"
+    ],
+    "criteria": [
+      "I traced the shapes: 64 → 62 (conv) → 31 (pool) → 29 (conv) → 14 (pool), so `Flatten` gives 32 × 14 × 14 = 6,272 features, not 8,192.",
+      "I fixed it one way by changing the shapes (`padding=1` keeps 64 → 64 → 32 → 32 → 16, which makes 8,192 right) and another by not hard-coding the size (`LazyLinear`, or one dummy forward pass to measure it).",
+      "I counted parameters: 448 and 4,640 for the two convolutions, 40,965 for the final layer, 46,053 in total.",
+      "I compared that with a fully connected layer from 12,288 pixels to 256 units: 3,145,984 parameters in that layer alone.",
+      "I explained weight sharing and local connectivity as the reason, and noted that most of the CNN's parameters sit in the final linear layer."
+    ],
+    "outline": [
+      "Output size of a convolution or pooling layer: `floor((n + 2·padding − kernel) / stride) + 1`. Conv 3×3 with no padding: 64 → 62. `MaxPool2d(2)`: 62 → 31. Conv: 31 → 29. Pool: 29 → 14 (floor). So the tensor before `Flatten` is (8, 32, 14, 14), and flattening gives 6,272 features. The error message says exactly that: 8×6272 against a weight of 8192×5.",
+      "Fix 1: `padding=1` on both convolutions keeps the size through each convolution (64 → 64 → 32 → 32 → 16), so `32*16*16 = 8,192` becomes correct. This was probably the author's intent.",
+      "Fix 2: let the model measure it. `nn.LazyLinear(5)` infers `in_features` (6,272 here) on the first forward pass. Or run one dummy tensor through the convolutional part and read the size.",
+      "Debug habit: print the shape after each layer for one batch, or step through `nn.Sequential` in a loop. Shape errors point at the layer that consumes the bad shape, not the one that made it.",
+      "Parameters with `padding=1`: conv1 has 16 filters of 3×3×3 weights plus 16 biases = 448; conv2 has 32 × (3×3×16) + 32 = 4,640; the linear layer has 8,192 × 5 + 5 = 40,965. Total 46,053.",
+      "A fully connected layer from the 3 × 64 × 64 = 12,288 input values to 256 units has 12,288 × 256 + 256 = 3,145,984 parameters, before any output layer.",
+      "Why: each filter looks at a small patch (local connectivity) and the same few weights are reused at every position (weight sharing). Most of the CNN's parameters are in the final linear layer; global average pooling (`AdaptiveAvgPool2d(1)`) before it would cut that layer to 32 × 5 + 5 = 165."
+    ]
+  },
+  {
     "id": "transformer-causal-mask-bug",
     "category": "AI engineering",
     "title": "Debug a mini GPT that learns too fast",
