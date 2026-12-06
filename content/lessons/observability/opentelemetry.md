@@ -1,4 +1,4 @@
-**Baseline:** OpenTelemetry Go SDK 1.47 with `otelhttp` 0.72 on Go 1.27, the OpenTelemetry Collector 0.166, and
+**Baseline:** OpenTelemetry Go SDK 1.48 with `otelhttp` 0.73 on Go 1.27, the OpenTelemetry Collector 0.166, and
 the Java agent 2.x. **Prerequisites:** the *Metrics, logs and traces* and *Prometheus and Grafana* lessons, and
 basic Go or Java.
 
@@ -147,7 +147,7 @@ func main() {
 ```
 
 Run `go mod init example.com/tracedemo`, then `go mod tidy` to fetch the modules (this lesson used `otel` and
-`otel/sdk` v1.47.0 and `otelhttp` v0.72.0), then `go run .`. Expected output (the IDs are random, so yours differ, but the pattern is the same):
+`otel/sdk` v1.48.0 and `otelhttp` v0.73.0), then `go run .`. Expected output (the IDs are random, so yours differ, but the pattern is the same):
 
 ```text
 server received traceparent: 00-c3060d14e1388bfce8573c5fed15d188-549cc75c57532eca-01
