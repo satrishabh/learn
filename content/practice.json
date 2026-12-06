@@ -4227,6 +4227,40 @@
     ]
   },
   {
+    "id": "ml-learner-segments",
+    "category": "AI engineering",
+    "title": "Rescue a learner segmentation",
+    "difficulty": "Intermediate",
+    "minutes": 25,
+    "topic": "machine-learning",
+    "prompt": "Marketing wants learner segments to send a different nudge to each. An analyst ran `KMeans(n_clusters=3, n_init=1, init=\"random\")` on three raw columns: days active in the last 30, lessons completed, and minutes of video watched (0 to 6,000). They picked k=3 from an elbow plot. The three segments differ only in minutes watched, and rerunning the notebook reshuffles which learners land where. Explain what went wrong and how you would produce segments marketing can rely on.",
+    "constraints": [
+      "There are no labels; you can't score the clusters against a known answer.",
+      "Each segment must be explainable in one sentence to marketing.",
+      "Rerunning the analysis must give the same segments."
+    ],
+    "hints": [
+      "K-Means uses Euclidean distance. Which column dominates a distance when one runs to 6,000 and another to 30?",
+      "Does every column tell you something about the nudge you would send?"
+    ],
+    "criteria": [
+      "I explained that unscaled minutes, in the thousands, dominate the distance, so K-Means split on minutes alone.",
+      "I standardised the features, and asked whether each one helps the decision, dropping those that don't.",
+      "I chose k with the silhouette score across several values, and didn't rely on the elbow alone.",
+      "I used several starts (`n_init=10`) and a fixed `random_state`, and checked that the segments are stable across reruns and subsamples.",
+      "I described each segment by its average feature values in the original units, so marketing can name it."
+    ],
+    "outline": [
+      "K-Means assigns rows by Euclidean distance. A difference of 3,000 minutes outweighs any difference in days (at most 30), so the clusters are slices of the minutes axis. On synthetic data with three real behaviour groups and random minutes, the unscaled clusters matched the real groups with an adjusted Rand index (ARI) of 0.001: chance level.",
+      "Standardise with `StandardScaler` (in a `Pipeline`). Scaling alone isn't enough when a column carries no signal: in the same test, scaling raised the ARI to 0.498, and dropping the noise column too gave 1.0. Choose features that relate to the nudge.",
+      "Inertia always falls as k grows, so an elbow is often a judgement call. Compare silhouette scores for k = 2 to 6; on the cleaned data the best was k=3 (0.738), and with the noise column left in it was k=2.",
+      "One random start can stop at a poor solution: ten single starts on the same data agreed with each other with an ARI as low as 0.443. Use `n_init=10` (the default `\"auto\"` runs one k-means++ start) and fix `random_state`.",
+      "Check stability: refit on bootstrap samples or another month's data and compare the labels with ARI. Segments that move a lot are not ready for a campaign.",
+      "Describe each cluster by its mean days, lessons and minutes in original units (for example \"active most days, many lessons\"), and check that the sizes are usable.",
+      "If clusters aren't round or have different densities, try DBSCAN or HDBSCAN, which also mark outliers as noise."
+    ]
+  },
+  {
     "id": "dl-fix-training-loop",
     "category": "AI engineering",
     "title": "Fix a training loop that barely learns",
