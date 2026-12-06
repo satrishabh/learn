@@ -3213,7 +3213,7 @@
         "Without it, kubectl follows the logs forever",
         "It is required whenever --since is used",
         "With a selector it shows only 10 lines per pod by default",
-        "It stops kubectl from reading previous containers"
+        "It stops kubectl from reading logs from previous, crashed containers"
       ],
       "answer": 2,
       "explain": "--tail defaults to all lines for one pod, but to 10 lines per pod when a selector is given."
@@ -3317,7 +3317,7 @@
       "options": [
         "It treats a risky action as a gap in the system",
         "It is written without any names or dates",
-        "It is shared only with the on-call engineer",
+        "It is shared only with the on-call engineer who handled it",
         "It records human error as the root cause"
       ],
       "answer": 0,
@@ -5582,7 +5582,7 @@
         "Releases belong to a namespace, so without it Helm looks in your current context's namespace",
         "Helm refuses to run any command unless a namespace flag is given",
         "The flag sets the chart's name, which Helm otherwise reads from the directory name",
-        "It turns on server-side apply, which Helm 4 needs before it can contact the cluster"
+        "It turns on server-side apply, which Helm 4 needs before it can contact the Kubernetes cluster"
       ],
       "answer": 0,
       "explain": "A release lives in one namespace. Without -n, helm list shows nothing and an upgrade can miss the release or install a second copy."
@@ -5687,7 +5687,7 @@
         "The Rollout pauses at the current step until someone promotes it",
         "The Rollout skips to 100% and alerts the on-call engineer",
         "The Rollout aborts: canary weight returns to zero and stable takes all traffic",
-        "The Rollout deletes the stable version and keeps the canary running"
+        "The Rollout deletes the stable version and keeps the canary running at full weight"
       ],
       "answer": 2,
       "explain": "A failed analysis aborts the Rollout and marks it Degraded. Pausing for a human is what an inconclusive result does."
