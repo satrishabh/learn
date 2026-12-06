@@ -985,6 +985,14 @@
       "run": "bash rules-demo.sh"
     }
   },
+  "observability/slos-alerting": {
+    "project": {
+      "files": {
+        "1": "slo-demo.sh"
+      },
+      "run": "bash slo-demo.sh"
+    }
+  },
   "helm-gitops/helm-basics": {
     "project": {
       "files": {

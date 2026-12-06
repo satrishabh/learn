@@ -123,7 +123,8 @@ Processing test file: slo-test.yml
 
 At 60 minutes both ratios are 0.02, above the 0.0144 threshold, so the page fires. At 80 minutes the 1-hour ratio
 is still about 0.0167, because 50 of its 60 minutes had errors, but the 5-minute ratio is 0. The short window
-clears the alert minutes after the fix. A 1-hour window alone would keep paging for most of another hour.
+clears the alert minutes after the fix. A 1-hour window alone would keep paging until about minute 87, as long
+as more than 43 of its 60 minutes still hold errors.
 
 ## Practice and self-review
 - Add the 6-hour/30-minute page from the table, with its two recording rules, and a test showing it firing at 60m.
