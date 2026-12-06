@@ -2673,6 +2673,40 @@
     ]
   },
   {
+    "id": "node-async-foreach",
+    "category": "Coding",
+    "title": "Fix an email job that reports success and then crashes",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "nodejs",
+    "prompt": "A Node.js 24 job emails a weekly summary to every learner: `async function notifyAll(users) { users.forEach(async (u) => { await sendEmail(u); }); return { sent: users.length }; }`. It always logs that every email was sent, and it finishes in milliseconds. A few seconds later the process sometimes exits with code 1 and a stack trace from `sendEmail`. Explain both symptoms and rewrite `notifyAll` so it waits for the sends, reports real counts and failures, and doesn't overload the mail API.",
+    "constraints": [
+      "One failed email must not stop the others or crash the process.",
+      "Send at most 10 emails at a time.",
+      "Return how many were sent and which users failed, with the reason."
+    ],
+    "hints": [
+      "What does `forEach` do with the promise its callback returns?",
+      "What happens in Node 24 when a promise rejects and nothing is waiting for it?"
+    ],
+    "criteria": [
+      "I explained that `forEach` ignores the callback's returned promise, so `notifyAll` returns before any email is sent and the count is just the list length.",
+      "I explained that a failing `sendEmail` then rejects a promise nobody awaits, an unhandled rejection, which ends the process with a non-zero exit code by default.",
+      "I processed users in batches of 10 with `Promise.allSettled`, counting fulfilled results and collecting rejected ones with the user and reason.",
+      "I explained why not `Promise.all` (it rejects on the first failure and loses the other outcomes) and why not one `await` per user in a loop (correct but slow).",
+      "I tested it with a fake `sendEmail` that fails for one user, checking the counts and that the process exits with code 0."
+    ],
+    "outline": [
+      "`Array.prototype.forEach` calls the callback and throws away its return value. An async callback returns a promise, so nothing waits for it. On Node 24.22, the buggy job returned `{ sent: 4 }` while 0 emails had been sent.",
+      "When one send failed about 50 ms later, its promise rejected with no handler. Node's default (`--unhandled-rejections=throw`) treats that as an uncaught exception: the run printed `Error: mailbox full: u3` and exited with code 1.",
+      "Rewrite: loop over the list in slices of 10; for each slice, `await Promise.allSettled(batch.map(sendEmail))`; count `status === \"fulfilled\"` and push `{ user, reason: r.reason.message }` for each rejection. With 100 users and one failure it returned `sent: 99` and one failure, in about 0.6 s.",
+      "`Promise.all` rejects as soon as one promise rejects, so you lose the results of the rest. It doesn't stop them either: they keep running.",
+      "`for (const u of users) await sendEmail(u)` is correct but sends one at a time; 20 users took 1.2 s in the same test. Batches keep the rate bounded without being serial.",
+      "A worker pool (a fixed number of workers pulling the next user) avoids waiting for the slowest email in each batch. `p-limit` is a common package for this.",
+      "Make the top-level call safe too: `notifyAll(users).then(report).catch((err) => { console.error(err); process.exitCode = 1; })`."
+    ]
+  },
+  {
     "id": "python-pandas-report",
     "category": "Coding",
     "title": "Fix a learner report with wrong totals",
