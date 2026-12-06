@@ -283,7 +283,7 @@
     {
       "question": "What does `pipeline(\"sentiment-analysis\")` give you?",
       "options": [
-        "A labelled dataset of reviews to fine-tune on",
+        "A labelled dataset of movie reviews to fine-tune a model on",
         "A ready-to-use classifier from a pretrained model",
         "A training loop for your own sentiment model",
         "A tokenizer only, with no model attached"
@@ -306,7 +306,7 @@
       "question": "In a text-classification pipeline, what turns the model's logits into a label name?",
       "options": [
         "Softmax, then the top index mapped through the model's config",
-        "The tokenizer, which reads the label from the `[CLS]` token",
+        "The tokenizer, which decodes the label text from the `[CLS]` token",
         "The model itself, which outputs the label text directly",
         "The Hub, which looks up each prediction over the network"
       ],
@@ -330,7 +330,7 @@
       "question": "Why does LoRA initialise the matrix `B` to zeros?",
       "options": [
         "So the adapter uses no memory until the first optimiser step runs",
-        "So the update can be merged into the base weights during training",
+        "So the update can be merged into the frozen base weights during training",
         "So the adapted model starts out exactly the same as the pretrained one",
         "So the rank of the update can grow automatically during training"
       ],
@@ -342,7 +342,7 @@
       "options": [
         "Retrieval (RAG), which puts relevant documents into the prompt",
         "Full fine-tuning on the new facts every time they change",
-        "Training a LoRA adapter with a very high rank on the facts",
+        "Training a LoRA adapter with a very high rank on the new facts each time",
         "Quantising the model so it has room to store more facts"
       ],
       "answer": 0,
@@ -399,7 +399,7 @@
     {
       "question": "How does grouped-query attention reduce the size of the KV cache?",
       "options": [
-        "It stores only the keys and recomputes the values whenever they are needed",
+        "It stores only the keys and recomputes the matching values whenever they are needed",
         "It drops the oldest tokens from the cache once the context is full",
         "Several query heads share one key/value head, so fewer keys and values are stored",
         "It quantises the cache to 4 bits while keeping every head separate"
