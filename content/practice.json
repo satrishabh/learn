@@ -4313,6 +4313,38 @@
     ]
   },
   {
+    "id": "llm-rag-stale-answer",
+    "category": "AI engineering",
+    "title": "Find why the handbook bot quotes an old policy",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "llms",
+    "prompt": "The refund window in the handbook changed from 14 to 30 days, and the document was re-ingested. Since then the RAG bot answers \"30 days\" on some runs and \"14 days\" on others, citing refunds.md in both cases. Find the cause, fix it, and make sure a change like this can't silently break answers again.",
+    "constraints": [
+      "The handbook is re-ingested whenever a document changes.",
+      "Answers must cite the chunks they used.",
+      "The fix must not require re-embedding the whole handbook by hand."
+    ],
+    "hints": [
+      "Run the question and list the chunk_ids and text that retrieval returns. How many chunks from refunds.md are there?",
+      "What should ingestion do with a document's old chunks before it inserts the new ones?"
+    ],
+    "criteria": [
+      "I inspected the retrieved chunks before changing the prompt or the model.",
+      "I found the stale chunks: re-ingestion added new ones without deleting the old ones for that source.",
+      "I made ingestion replace a document's chunks atomically: delete by source, then insert, in one transaction.",
+      "I checked that every cited chunk_id is one of the retrieved chunks.",
+      "I added the refund question to the golden set and track recall@k, so the next policy change is caught."
+    ],
+    "outline": [
+      "Reproduce: ask the question several times and log the retrieved chunk_ids and their text.",
+      "Query the chunks table for source = 'refunds.md' and compare old and new bodies.",
+      "Fix ingestion: DELETE FROM chunks WHERE source = %s, then the inserts, inside one transaction.",
+      "Clean up the existing stale rows by re-ingesting refunds.md with the fixed code.",
+      "Add a golden question whose evidence must contain \"30 days\" and re-run the evaluation."
+    ]
+  },
+  {
     "id": "mlops-notebook-to-registry",
     "category": "AI engineering",
     "title": "Take a model from notebook to registry",
