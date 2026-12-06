@@ -1,4 +1,4 @@
-| done 2026-12-03 || done 2026-12-03 || done 2026-12-03 || done 2026-12-03 |# Learn: static site on GitHub Pages
+# Learn: static site on GitHub Pages
 
 Updated 2026-11-30. Learn is a static site with no server, like Beltaly. The content is in `content/`; the
 [Pages workflow](.github/workflows/pages.yml) builds and deploys every push to `main`. The repo is public
