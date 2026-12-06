@@ -3663,6 +3663,38 @@
     ]
   },
   {
+    "id": "k8s-autoscaler-not-scaling",
+    "category": "Cloud & DevOps",
+    "title": "Find out why autoscaling didn't absorb a traffic spike",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "kubernetes",
+    "prompt": "During a traffic spike, two Deployments with CPU-based HorizontalPodAutoscalers (70% target, maxReplicas 10) didn't keep up. For search, kubectl get hpa showed <unknown>/70% in the TARGETS column. For lessons, CPU was at 210% of the request across 4 replicas; the HPA raised the replica count, but 4 of the new pods stayed Pending. Explain each case and fix both.",
+    "constraints": [
+      "The cluster runs metrics-server, and other HPAs in it work.",
+      "Node capacity is fixed today; adding nodes needs a change you must propose.",
+      "Don't remove the HPAs or set fixed replica counts as the fix."
+    ],
+    "hints": [
+      "CPU utilization is a percentage of what, per pod? Look at the search Deployment's containers.",
+      "Work out what the HPA wants for lessons with desired = ceil(current × metric / target), then compare it with maxReplicas and with the room on the nodes."
+    ],
+    "criteria": [
+      "I explained that <unknown> for search most likely means its containers have no CPU request, so there is no utilization to compute, and I set requests.",
+      "I calculated that lessons wants ceil(4 × 210 / 70) = 12 replicas, capped at maxReplicas 10.",
+      "I explained that the HPA adds pods, not nodes, so Pending pods need room: a node autoscaler such as Cluster Autoscaler or Karpenter, or smaller requests.",
+      "I used kubectl describe on the HPA and on a Pending pod and read the events to confirm each cause.",
+      "I said whether maxReplicas should rise, and what it would cost in node capacity."
+    ],
+    "outline": [
+      "kubectl get hpa and kubectl describe hpa for both; read the conditions and events.",
+      "search: check resources.requests.cpu on every container, add a request, and watch TARGETS show a percentage.",
+      "lessons: apply the formula, note the maxReplicas cap, and describe a Pending pod to see why it can't be scheduled.",
+      "Propose node autoscaling, or review the requests if they are larger than the pods use.",
+      "Test with a load generator and watch kubectl get hpa -w and kubectl get pods together."
+    ]
+  },
+  {
     "id": "aws-serverless-review",
     "category": "Cloud & DevOps",
     "title": "Review a serverless lessons API",
