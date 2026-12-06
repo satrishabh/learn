@@ -94,7 +94,7 @@ What to look for:
 
 ## Worked example
 The join part in Spark local mode, run with and without the broadcast hint. Automatic broadcasting is turned off
-so that only the hint decides. Install `pip install pyspark==4.3.0` (Java 17 or 21 must be installed), then save
+so that only the hint decides. Install `pip install pyspark==4.3.0` (Java 17, 21 or 25 must be installed), then save
 as `join_plans.py`:
 
 ```python
