@@ -5009,7 +5009,7 @@
       "question": "A managed identity has Reader on a resource group. What changes if you assign Reader at the subscription instead?",
       "options": [
         "Nothing, because roles apply only to the scope named",
-        "It can read the subscription's billing data but no resources",
+        "It can read the subscription's billing data, but none of its resources",
         "It can read every resource group and resource in the subscription",
         "It loses access to the original resource group"
       ],
@@ -5056,7 +5056,7 @@
       "options": [
         "A NAT gateway on the VM's subnet for outbound traffic",
         "An NSG rule allowing outbound 443 from the VM's subnet",
-        "A second private endpoint for the account in another region",
+        "A second private endpoint for the storage account in another region",
         "A private DNS zone such as `privatelink.blob.core.windows.net`"
       ],
       "answer": 3,
@@ -5208,7 +5208,7 @@
         "Policies assigned high up apply to every new subscription automatically",
         "Each subscription gets its own Entra ID tenant for isolation",
         "Resources in different management groups can't share a region",
-        "Budgets set on a management group stop resources when exceeded"
+        "Budgets set on a management group stop all its resources when they are exceeded"
       ],
       "answer": 0,
       "explain": "Assign security and tagging initiatives once on the top management groups, and every subscription placed below them is governed from the moment it is created."
@@ -6863,7 +6863,7 @@
     {
       "question": "You change `%w` to `%v` in `load`. Which branch runs for `rust-101`?",
       "options": [
-        "`missing:`, because the message still contains \"not found\"",
+        "`missing:`, because the error message still contains the text \"not found\"",
         "`found:`, because `%v` drops the error",
         "None, because the code no longer compiles",
         "`failed:`, because the returned error no longer wraps `ErrNotFound`"
@@ -6920,7 +6920,7 @@
     {
       "question": "What happens when a goroutine sends on an unbuffered channel?",
       "options": [
-        "It stores the value and continues straight away",
+        "It stores the value in the channel and continues straight away",
         "It drops the value if no one is receiving",
         "It waits until another goroutine receives the value",
         "It panics if no receiver is ready"
@@ -6992,7 +6992,7 @@
       "options": [
         "Memory allocations are reported without needing -benchmem",
         "The benchmark runs in parallel on every CPU core automatically",
-        "The benchmark runs once only, so its result is exactly repeatable",
+        "The benchmark body runs once only, so its result is exactly repeatable every time",
         "Setup before the loop isn't timed, and calls inside it aren't optimised away"
       ],
       "answer": 3,
@@ -7004,7 +7004,7 @@
       "question": "What does srv.Shutdown(ctx) do with a request that is already being handled?",
       "options": [
         "It ignores the request and lets main exit straight away",
-        "It cancels the request at once and returns 503 to the client",
+        "It cancels the request at once and returns a 503 status to the client",
         "It moves the request to a new listener on another port",
         "It waits for the request to finish, up to the context's deadline"
       ],
