@@ -179,4 +179,6 @@ next lesson covers the KV cache and other tricks that make generation fast.
 ## References
 - [PyTorch: scaled_dot_product_attention](https://pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html)
 - [Attention Is All You Need (original paper)](https://arxiv.org/abs/1706.03762)
-- [nanoGPT: a minimal GPT training repository](https://github.com/karpathy/nanoGPT)
+- [nanoGPT: a minimal GPT training repository](https://github.com/karpathy/nanoGPT) (still readable, but its author
+  marked it deprecated in November 2025)
+- [nanochat: nanoGPT's successor, a full small chat model pipeline](https://github.com/karpathy/nanochat)
