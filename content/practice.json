@@ -4750,6 +4750,39 @@
     ]
   },
   {
+    "id": "kustomize-overlay-fixes",
+    "category": "Cloud & DevOps",
+    "title": "Fix two Kustomize overlay surprises",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "helm-gitops",
+    "prompt": "lessons-api is deployed by CI with `kubectl apply -k deploy/overlays/prod`. Last week someone changed `LOG_LEVEL` from `info` to `debug` in `base/configmap.yaml`, a plain ConfigMap that the Deployment reads with `envFrom`. The apply succeeded, but the pods still log at `info`. Today a pull request adds `commonLabels: {team: lessons}` to the prod overlay for cost reports, and the apply fails on the Deployment with `field is immutable`. Explain both and fix the overlay.",
+    "constraints": [
+      "A configuration change must reach the running pods without anyone running `kubectl rollout restart`.",
+      "The running Deployment must not be deleted or recreated to add the label.",
+      "Render and review the output before applying."
+    ],
+    "hints": [
+      "Which fields does `commonLabels` write to, besides `metadata.labels`?",
+      "What in a Deployment has to change for Kubernetes to roll out new pods?"
+    ],
+    "criteria": [
+      "I explained that environment variables from a ConfigMap are read when a container starts, and changing the ConfigMap doesn't change the pod template, so nothing restarted.",
+      "I replaced the plain ConfigMap with `configMapGenerator`, which adds a content hash to the name and rewrites the Deployment's reference, so a change rolls out new pods.",
+      "I explained that `commonLabels` also adds the label to `spec.selector`, and a Deployment's selector can't be changed after creation (apps/v1).",
+      "I used `labels` with `pairs` instead, which leaves selectors alone unless `includeSelectors: true` is set.",
+      "I checked the change with `kubectl kustomize` (and `kubectl diff -k`) before applying."
+    ],
+    "outline": [
+      "Pods take `envFrom` values when the container starts. Updating the ConfigMap changes nothing in the Deployment's pod template, so no rollout happens and the old value stays until pods are recreated.",
+      "Move the values into `configMapGenerator` (`literals` or `files`). Kustomize names the ConfigMap `lessons-config-<hash>` and updates every reference to it. A new value gives a new hash, which changes the pod template, which rolls out new pods. Rendering with kubectl 1.37's Kustomize 5.8.1 showed the name change from `-hf678c7m2b` to `-47668c6k28` when `LOG_LEVEL` changed.",
+      "`commonLabels` adds its labels to `metadata.labels`, the pod template and `spec.selector.matchLabels`. In apps/v1 a Deployment's selector is immutable after creation, so the API server rejects the update.",
+      "Use `labels: [{pairs: {team: lessons}}]`. It adds the label to the objects (and, with `includeTemplates: true`, to the pod template, which cost tools often read) without touching selectors. `commonLabels` is deprecated anyway.",
+      "Render first: `kubectl kustomize deploy/overlays/prod`, then `kubectl diff -k deploy/overlays/prod` against the cluster. A selector change in the diff is the warning sign.",
+      "Generated ConfigMaps leave the old hashed copies behind, because `kubectl apply` doesn't delete objects removed from the output. A GitOps tool with pruning (Argo CD) cleans them up."
+    ]
+  },
+  {
     "id": "observability-broken-traces",
     "category": "Cloud & DevOps",
     "title": "Find where a slow request spends its time",
