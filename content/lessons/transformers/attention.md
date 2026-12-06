@@ -12,7 +12,9 @@ In "the cat sat because it was tired", the query for "it" may match the key of "
 Stack the vectors into matrices Q, K and V, one row per token.
 
 1. `QK^T` scores every pair of tokens.
-2. Divide by `sqrt(d)`, the key dimension. Dot products grow with d; unscaled, the softmax saturates.
+2. Divide by `sqrt(d)`, where d is the key dimension. If the query and key entries have mean 0 and variance 1, their
+   dot product has variance d, so its typical size grows like `sqrt(d)`. Unscaled, large scores saturate the
+   softmax and its gradients become tiny.
 3. `softmax` turns each row into weights that are positive and sum to 1.
 4. Multiply by V. The weights are used to mix the values, so each output is a weighted average of all value vectors.
 
