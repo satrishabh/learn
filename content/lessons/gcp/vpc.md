@@ -11,7 +11,7 @@ A network is **auto mode**, with a subnet in every region, or **custom mode**, w
 ## Firewall rules
 VPC firewall rules belong to the network, not to a subnet. Each rule picks its **targets**: all instances, instances with a **network tag**, or instances running as a **service account**. Rules are stateful and have a priority from 0 to 65535; the lower number wins.
 
-Every network has two implied rules at the lowest priority: deny all ingress and allow all egress. You cannot delete them. The `default` network adds broad allow rules; review them.
+If no rule matches, the firewall falls back to an **implied action**: for VMs, deny ingress and allow egress. You cannot delete it, only override it with rules. The `default` network adds broad allow rules; review them.
 
 Prefer service-account targets for sensitive rules. Anyone who can edit a VM can change its tags.
 
@@ -33,7 +33,7 @@ gcloud compute firewall-rules list --filter="network:lesson-vpc" \
   --format="table(name,direction,priority,sourceRanges.list())"
 ```
 
-The list shows one rule at the default priority, 1000, allowing SSH only from Identity-Aware Proxy's range. The implied rules are not listed. Networks, subnets and firewall rules are free. Clean up in reverse order with `gcloud compute firewall-rules delete`, `gcloud compute networks subnets delete` and `gcloud compute networks delete`.
+The list shows one rule at the default priority, 1000, allowing SSH only from Identity-Aware Proxy's range. The implied actions are not listed. Networks, subnets and firewall rules are free. Clean up in reverse order with `gcloud compute firewall-rules delete`, `gcloud compute networks subnets delete` and `gcloud compute networks delete`.
 
 ## Practice and self-review
 1. Add a second subnet in `europe-west1` on the same network. What routing did you have to set up?
