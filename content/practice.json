@@ -5051,6 +5051,40 @@
     ]
   },
   {
+    "id": "observability-p95-query",
+    "category": "Cloud & DevOps",
+    "title": "Fix a p95 latency panel that hides slow requests",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "observability",
+    "prompt": "lessons-api runs three pods behind a load balancer. Pods a and b each serve 10 requests per second, all under 0.1 s. Pod c, on a noisy node, serves 100 per second, and 20 of those take 1 to 2.5 s. The Grafana p95 panel uses `avg by (job) (histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])))` and shows about 0.77 s, so nobody worries. An engineer's \"fix\", `histogram_quantile(0.95, sum by (job) (rate(http_request_duration_seconds_bucket[5m])))`, shows no data at all. Explain both, write the correct query, and work out the real p95 from the bucket counts.",
+    "constraints": [
+      "The panel must show one p95 for the whole service.",
+      "Show the arithmetic for the real p95, using the buckets `le` = 0.1, 0.5, 1, 2.5 and +Inf.",
+      "Prove the query with `promtool test rules` before changing the dashboard."
+    ],
+    "hints": [
+      "Is the average of three pods' p95 values the p95 of all their requests? What weight does each pod get?",
+      "Which label does `histogram_quantile` need to read the buckets?"
+    ],
+    "criteria": [
+      "I explained that averaging per-pod quantiles weights each pod equally, not by traffic, so the busy slow pod counts for a third.",
+      "I explained that `histogram_quantile` needs the `le` label, so summing it away leaves nothing to interpolate.",
+      "I wrote `histogram_quantile(0.95, sum by (job, le) (rate(http_request_duration_seconds_bucket[5m])))`: `rate` first, then sum the buckets across pods keeping `le`.",
+      "I calculated the real p95, about 2.05 s, by linear interpolation in the 1 to 2.5 s bucket.",
+      "I tested the old and new queries with promtool against series like these, and said that the answer is an estimate whose accuracy depends on the bucket boundaries."
+    ],
+    "outline": [
+      "Per pod: a and b have p95 ≈ 0.095 s; c, with 20 of 100 requests slow, has p95 ≈ 2.125 s. Their plain average is (0.095 + 0.095 + 2.125) / 3 ≈ 0.77 s, though 20 of the service's 120 requests per second take over 1 s.",
+      "`sum by (job)` removes `le`, so `histogram_quantile` has no buckets and returns no series. That is why the panel went empty.",
+      "Correct: `histogram_quantile(0.95, sum by (job, le) (rate(http_request_duration_seconds_bucket[5m])))`. Bucket counts are additive across pods; quantiles are not.",
+      "By hand: 120 requests per second in total; the 95th percentile is request number 0.95 × 120 = 114. The first 100 are in the bucket up to 0.1 s; requests 101 to 120 are in the 1 to 2.5 s bucket. 114 is 14 of those 20, so p95 = 1 + 14/20 × 1.5 = 2.05 s.",
+      "promtool 3.16 on these series returned 0.7717 for the averaged query, no samples for the one without `le`, and 2.05 for the corrected one.",
+      "The result is interpolated inside a bucket, so it is only as precise as the buckets. Put boundaries near your SLO threshold, or use native histograms.",
+      "For an SLO, also alert on the fraction of requests slower than the threshold (from the `le=\"1\"` bucket against `+Inf`), which is exact rather than interpolated."
+    ]
+  },
+  {
     "id": "fde-discovery-plan",
     "category": "AI engineering",
     "title": "Run discovery for a vague AI request",
