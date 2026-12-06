@@ -3466,6 +3466,38 @@
     ]
   },
   {
+    "id": "tf-count-to-for-each",
+    "category": "Cloud & DevOps",
+    "title": "Remove one bucket without touching the others",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "terraform",
+    "prompt": "Three S3 buckets are created with count over var.names = [\"assets\", \"logs\", \"backups\"], each named from var.names[count.index]. You remove \"logs\" from the list, and the plan wants to change bucket[1] and destroy bucket[2], which would replace the backups bucket. Explain the plan, then remove only the logs bucket and stop it happening again.",
+    "constraints": [
+      "The assets and backups buckets hold production data and must not be destroyed or replaced.",
+      "Keep one resource block for all the buckets, driven by a variable.",
+      "The change must go through a reviewed plan, with no manual state edits."
+    ],
+    "hints": [
+      "count identifies instances by position. What happens to the positions after the removed item?",
+      "Look at for_each with toset(var.names), and at moved blocks from an index to a key."
+    ],
+    "criteria": [
+      "I explained that count instances are keyed by index, so removing a middle item shifts every later one.",
+      "I explained why bucket[1] would be replaced: changing an S3 bucket's name forces a new bucket.",
+      "I switched to for_each so instances are keyed by name.",
+      "I added moved blocks from bucket[0] to bucket[\"assets\"] and from bucket[2] to bucket[\"backups\"], so the plan moves them and destroys only logs.",
+      "I read the plan before applying and checked it says 0 to add, 0 to change, 1 to destroy."
+    ],
+    "outline": [
+      "Read the plan line by line and map each index to the bucket it holds today.",
+      "Rewrite the block with for_each = toset(var.names) and each.key as the name.",
+      "Add a moved block for each bucket that stays.",
+      "Plan: two moves and one destroy for logs, nothing else.",
+      "Add a team rule: use for_each for anything identified by name."
+    ]
+  },
+  {
     "id": "vm-rebuild-as-code",
     "category": "Cloud & DevOps",
     "title": "Rebuild a hand-built server as code",
