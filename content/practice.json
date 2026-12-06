@@ -2806,6 +2806,41 @@
     ]
   },
   {
+    "id": "go-graceful-shutdown",
+    "category": "Coding",
+    "title": "Stop a Go service dropping requests on deploy",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "golang",
+    "prompt": "A Go HTTP service runs on Kubernetes. Every deploy, clients see a burst of connection resets, and each old pod logs `http: Server closed` and exits with status 1. `main` starts a goroutine that waits for `SIGTERM` and calls `srv.Shutdown(context.Background())`, then ends with `log.Fatal(srv.ListenAndServe())`. Explain why requests are cut off even though the code calls `Shutdown`, and rewrite `main` so a deploy drops no request that arrived before shutdown.",
+    "constraints": [
+      "Requests already in flight when `SIGTERM` arrives must finish, if they finish within the grace period.",
+      "The process must exit before Kubernetes sends `SIGKILL` (30 seconds after `SIGTERM` by default).",
+      "A clean shutdown must exit with status 0."
+    ],
+    "hints": [
+      "What does `ListenAndServe` return, and when, once `Shutdown` starts?",
+      "Which goroutine has to wait for `Shutdown` to return before `main` ends?"
+    ],
+    "criteria": [
+      "I explained that `ListenAndServe` returns `http.ErrServerClosed` as soon as `Shutdown` starts, so `log.Fatal` exits the process while requests are still running.",
+      "I treated `http.ErrServerClosed` as the normal result, not an error.",
+      "`main` waits for `Shutdown` to return before it exits.",
+      "`Shutdown` has its own timeout, shorter than the grace period, and the process exits when it runs out.",
+      "I showed it works: a slow request started before the signal still gets `200 OK`."
+    ],
+    "outline": [
+      "`Shutdown` closes the listeners first, and at that moment `ListenAndServe` returns `http.ErrServerClosed`. `log.Fatal` then calls `os.Exit(1)`, which ends every goroutine, including the requests `Shutdown` was waiting for. That is the connection reset and the status 1.",
+      "Turn `SIGTERM` and `os.Interrupt` into a context with `signal.NotifyContext`.",
+      "Run `ListenAndServe` in a goroutine, and fail only when its error is not `http.ErrServerClosed` (`errors.Is`).",
+      "In `main`, wait for the signal context, then call `srv.Shutdown` with `context.WithTimeout`, for example 20 seconds when the grace period is 30. Log the error if the timeout runs out, then return.",
+      "`Shutdown` refuses new connections and waits for in-flight requests and idle connections. It does not wait for hijacked connections such as WebSockets; track and close those yourself (`RegisterOnShutdown` can notify them).",
+      "Pass `r.Context()` into the handlers' database and HTTP calls, so work for a client that has gone stops too.",
+      "On Kubernetes, removing the pod from the Service's endpoints happens at the same time as `SIGTERM`, so a few new requests can still arrive. A common fix is a short `preStop` sleep, so the endpoints update before the listener closes.",
+      "Test it: start a slow request, send the signal (or cancel the context) while it runs, and check that it gets `200 OK`, a new connection is refused, and the exit status is 0."
+    ]
+  },
+  {
     "id": "spring-security-rules",
     "category": "Coding",
     "title": "Find why learners can publish lessons",
