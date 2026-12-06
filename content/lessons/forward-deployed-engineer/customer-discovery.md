@@ -1,6 +1,6 @@
 **Baseline:** concepts only; no version-specific commands.
 
-The first version of a customer problem is rarely the real one. Discovery is the work of finding the problem worth solving, proving you can access what it needs, and agreeing on how success will be measured. Most failed deployments trace back to a weak discovery, not a weak build.
+The first version of a customer problem is often not the real one. Discovery is the work of finding the problem worth solving, proving you can access what it needs, and agreeing on how success will be measured. When a deployment fails, the cause is often a weak discovery rather than a weak build.
 
 ## Start with the workflow, not the wish
 
@@ -19,7 +19,7 @@ The person who asked for the project is often not the person who will live with 
 
 ## Write a value hypothesis
 
-Before building, state the change you expect in one sentence: "If we automate matching of shipment exceptions, the team clears backlog in two days instead of six, saving about 40 hours a week." A value hypothesis forces you to name the metric, the baseline, the expected change, and the owner of the result. It also tells you quickly if the project is not worth doing.
+Before building, state the change you expect in one sentence: "If we automate matching of shipment exceptions, the team clears backlog in two days instead of six, saving about 40 hours a week, and the exceptions team lead owns that result." A value hypothesis forces you to name the metric, the baseline, the expected change, and the owner of the result. It also tells you quickly if the project is not worth doing.
 
 Record the current value of the metric before any change. A baseline taken during an unusually quiet or busy period will mislead you later.
 
