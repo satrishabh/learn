@@ -48,4 +48,5 @@ If the FDE team keeps rescuing troubled deployments, the cause is usually upstre
 
 ## Further reading
 
-- [Google SRE book: reliable product launches at scale (launch checklists and readiness reviews)](https://sre.google/sre-book/reliable-product-launches/)
+- [Google SRE book: reliable product launches at scale (launch checklists)](https://sre.google/sre-book/reliable-product-launches/)
+- [Google SRE book: the evolving SRE engagement model (production readiness reviews)](https://sre.google/sre-book/evolving-sre-engagement-model/)
