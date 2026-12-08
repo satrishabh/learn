@@ -76,6 +76,104 @@ their expected output is written down.
 `D:\2026\.tools-bin` (`jdk`, `python`, `go-sdk`, Node 24) and SQL on PGlite, and the output must match the
 lesson's `text` block exactly. Every reference link must return HTTP 200.
 
+## Java and Spring: zero to senior (from 2026-12-08)
+
+Requested 2026-12-08: make the Java material world-class, and cover the whole Spring ecosystem (Core, Boot, Web,
+Data, Security, testing, messaging, Batch, Cloud, microservices, AI and the rest). One ordered path from complete
+beginner to senior. Every Java version's new features are taught, each marked with the release it arrived in.
+All other Learn work is paused until this is done or the user says otherwise.
+
+**Standard for every lesson** (new or rewritten):
+- No unchecked facts. Every version, default, API name, flag and behaviour is checked against an official source
+  the day it is written (openjdk.org JEPs, docs.oracle.com JDK API and tool docs, the JLS, docs.spring.io reference
+  docs, spring.io project pages, the project's GitHub releases) and that source is in References. If it can't be
+  checked, it doesn't go in.
+- Language and API features carry "since Java N" with the JEP. Preview and incubator features are labelled as
+  such, with the JDK they preview in, and never presented as final.
+- Every code block that is meant to compile does: the worked example runs in CI with its output checked, and other
+  snippets are compiled locally before commit. Java examples run on JDK 25 (the current LTS); where behaviour
+  differs on 21, the lesson says so.
+- Shape: Baseline line, What you will learn, concept sections with short code, Common mistakes, Worked example
+  (runnable, checked output), Practice and self-review, References. About 900 to 1,800 words. Five quick checks
+  that pass the C17 and C18 tests. At least one practice exercise per new lesson.
+- Relevant to work: examples use one running domain (the Learn platform: lessons, learners, progress), and each
+  lesson says where the topic shows up in real projects and interviews.
+
+**Target structure** (topic slugs; the path "Java and Spring: zero to senior" lists them in this order):
+1. `java`: Java foundations (from first program to tested, built code).
+2. `java-modern`: new: what each release added, Java 8 to 25 and the releases after, by version.
+3. `java-concurrency`: new topic holding the existing concurrency lessons.
+4. `jvm`: new topic holding the JVM, GC and performance lessons, plus benchmarking with JMH.
+5. `spring-core`: new: IoC and DI, configuration and profiles, proxies and AOP, events and bean lifecycle.
+6. `spring-boot`: existing, expanded: auto-configuration, configuration properties, Actuator, packaging.
+7. `spring-web`: new: MVC, validation, errors, RestClient and HTTP interface clients, WebFlux basics, GraphQL.
+8. `spring-data`: new: JDBC and JdbcClient, transactions, JPA and Hibernate, migrations, Data Redis and Mongo.
+9. `spring-security`: new: authentication, authorisation, OAuth2 and JWT resource servers, method security.
+10. `spring-testing`: new: unit, slice and integration tests, Testcontainers, contract tests.
+11. `spring-messaging`: new: Kafka, RabbitMQ, Spring Cloud Stream, Spring Integration basics.
+12. `spring-batch`: new: jobs, steps, chunks, restart, partitioning, scheduling.
+13. `spring-cloud`: new: Config, Gateway, service discovery and LoadBalancer, CircuitBreaker, Kubernetes.
+14. `spring-microservices`: new: decomposition, Spring Modulith, sagas and outbox, observability, a capstone.
+15. `spring-ai`: new: ChatClient, structured output, RAG, tools and MCP, evaluation, production.
+16. `spring-production`: new: Actuator and Micrometer observability, native images and CDS, containers, deploy.
+17. `java-projects`: the existing full-stack lessons as guided projects.
+Then the interview topics that already exist (java-interviews, java-versions-interviews, spring-interviews,
+spring-ai-interviews, crack-java-ai-interview).
+
+**Work list.** One row per scheduled run, top to bottom. A row too big for one run is split into new rows in
+place, and the first part done. Status is `open`, or `done YYYY-MM-DD: what was checked`.
+
+| # | Task | Status |
+|---|---|---|
+| J1 | Redirects for moved lessons: `content/redirects.json` (old topic/lesson to new), the router sends old URLs to new ones, the build rejects a redirect whose target doesn't exist, a learning test covers it | open |
+| J2 | JDK 25 by default: run every Java worked example on the local JDK 25; make 25 the CI default for Java lessons; fix any output that differs and note 21 differences in the lesson | open |
+| J3 | Move without rewriting: create `java-concurrency` (concurrency, thread-lifecycle-memory-model, executors-futures-cancellation, locks-conditions-deadlocks, coordination-atomics-concurrent-collections, java21-virtual-threads, async-composition-structured-concurrency), `jvm` (jvm-internals, jvm-execution-memory-deep-dive, gc-mechanics-collector-selection, jvm-performance-investigation) and `java-projects` (the full-stack-* lessons; decide where full-stack-frontend-foundations belongs, since it is JavaScript). Fix step and stage order so they agree. Redirects for every moved URL. Update paths.json and examples.json keys | open |
+| J4 | Path "Java and Spring: zero to senior" in paths.json, priority 0, with the topics that exist so far; each later row adds its topic | open |
+| J5 | java: rewrite setup-basics for JDK 25: install, jshell, the source launcher (single file, and multi-file since 22, JEP 458), compact source files and instance main methods (final in 25, JEP 512) | open |
+| J6 | java: new lesson, types, variables and operators (primitives, wrappers and autoboxing, `var` since 10, integer overflow, floating point, casting) | open |
+| J7 | java: new lesson, control flow and methods (if, loops, switch statements and switch expressions since 14, methods, overloading, varargs, recursion) | open |
+| J8 | java: new lesson, strings and text (immutability, the String API, StringBuilder, text blocks since 15, formatting, Unicode and char pitfalls) | open |
+| J9 | java: classes and objects (fields, constructors, `this`, static, encapsulation, packages, access modifiers, flexible constructor bodies since 25, JEP 513) | open |
+| J10 | java: interfaces, inheritance and polymorphism (abstract classes, default and private interface methods, overriding rules, composition over inheritance) | open |
+| J11 | java: records, enums and sealed types (merge oop-records and modern-patterns where they overlap; records since 16, sealed since 17, pattern matching for switch since 21, record patterns since 21) | open |
+| J12 | java: exceptions (checked and unchecked, try-with-resources, custom exceptions, chaining, what not to catch) | open |
+| J13 | java: generics (type parameters, bounded types, wildcards and PECS, erasure and its limits) | open |
+| J14 | java: collections framework (List, Set, Map, Queue, Deque, choosing one, equals and hashCode contracts, immutable collections, sequenced collections since 21, JEP 431); replaces collections-streams and folds in what full-stack-collections-lab teaches | open |
+| J15 | java: lambdas and functional interfaces (method references, java.util.function, effectively final, composition) | open |
+| J16 | java: streams and Optional (pipelines, collectors, laziness, parallel streams and when not to, Optional rules, stream gatherers since 24, JEP 485) | open |
+| J17 | java: dates and times with java.time (Instant, LocalDate, ZonedDateTime, Duration and Period, time zones, formatting, testing with Clock) | open |
+| J18 | java: files and I/O (java.nio.file Path and Files, reading and writing text, streams of lines, charsets, try-with-resources, serialisation pitfalls) | open |
+| J19 | java: testing with JUnit (check the current JUnit major version first), assertions, parameterised tests, test doubles with Mockito, test structure | open |
+| J20 | java: build tools, rewrite: Maven and Gradle side by side, dependencies and scopes, the wrapper, multi-module builds, reproducible builds | open |
+| J21 | java: debugging and logging (debugger basics, stack traces, System.Logger, SLF4J and Logback, log levels) | open |
+| J22 | java: order and stage review of the whole foundations topic; modern-java-clean-code-design placed last; quick checks topped up to five per lesson | open |
+| J23 | java-modern: Java 8 (lambdas, streams, java.time, default methods, Optional) | open |
+| J24 | java-modern: Java 9 to 11 (modules, jshell, `var`, HttpClient, collection factories, String additions) | open |
+| J25 | java-modern: Java 12 to 17 (switch expressions, text blocks, records, sealed classes, pattern matching for instanceof, helpful NPEs) | open |
+| J26 | java-modern: Java 18 to 21 (UTF-8 by default, virtual threads, sequenced collections, record patterns, pattern matching for switch, generational ZGC) | open |
+| J27 | java-modern: Java 22 to 25 (unnamed variables and patterns, FFM API, stream gatherers, compact source files, module imports, flexible constructor bodies, scoped values, compact object headers), with each feature's final release checked | open |
+| J28 | java-modern: releases after 25 up to the current one, and how to read a JEP and the preview process | open |
+| J29 | java-modern: migrating 8 to 11 to 17 to 21 to 25 (what breaks, jdeps, jdeprscan, --release) | open |
+| J30 | java-concurrency: rewrite the short concurrency intro; scoped values (final in 25) and structured concurrency (check its preview status); quick checks to five per lesson | open |
+| J31 | jvm: new lesson, benchmarking with JMH; quick checks to five per lesson | open |
+| J32 | spring-core: IoC container and dependency injection | open |
+| J33 | spring-core: configuration, profiles, properties and the Environment | open |
+| J34 | spring-core: proxies, AOP and why self-invocation skips them | open |
+| J35 | spring-core: bean lifecycle, scopes and application events | open |
+| J36 | spring-boot: review and expand the 7 lessons against the current Spring Boot release; add auto-configuration, configuration properties, Actuator | open |
+| J37 | spring-web: plan the lessons (MVC, validation, problem details, RestClient and HTTP interface clients, WebFlux, GraphQL), move rest-controllers and exception-handling here, then one lesson per row | open |
+| J38 | spring-data: plan the lessons (JdbcClient, transactions, JPA and Hibernate, Flyway or Liquibase, Data Redis, Data MongoDB), move data-jpa, full-stack-jdbc-transactions and full-stack-hibernate-loading if they fit, then one lesson per row | open |
+| J39 | spring-security: plan the lessons, move security-testing's security part, then one lesson per row | open |
+| J40 | spring-testing: plan the lessons, then one per row | open |
+| J41 | spring-messaging: plan the lessons, then one per row | open |
+| J42 | spring-batch: plan the lessons against the current Spring Batch release, then one per row | open |
+| J43 | spring-cloud: plan the lessons against the current release train (check which projects are active and which are in maintenance), then one per row | open |
+| J44 | spring-microservices: plan the lessons (including Spring Modulith), then one per row; end with a capstone | open |
+| J45 | spring-ai: plan the lessons against the current Spring AI release, then one per row | open |
+| J46 | spring-production: plan the lessons, move native-and-deploy here, then one per row | open |
+| J47 | Other Spring projects worth a lesson (check spring.io/projects): one row each, e.g. Spring Integration, Spring Session, Spring Shell, Spring for GraphQL if not in spring-web | open |
+| J48 | Final review: the whole path in order, every lesson against the standard above, links, quick checks, practice coverage | open |
+
 ## Known differences from the server site
 
 - No accounts, so the 3 existing accounts and 4 completed lessons on the server don't carry over.
