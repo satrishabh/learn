@@ -1830,6 +1830,22 @@
         ]
       },
       {
+        "id": 43,
+        "slug": "java-dsa-interviews",
+        "name": "Java DSA Interviews: Coding Rounds by Pattern",
+        "summary": "Solve coding-round problems in Java, pattern by pattern: state the brute force, improve it, code it cleanly, test it out loud, and avoid the Java traps that sink correct ideas.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 295,
+            "slug": "how-coding-rounds-work",
+            "title": "How coding rounds work: scoring and a 45-minute plan",
+            "step": 1,
+            "stage": "STARTER"
+          }
+        ]
+      },
+      {
         "id": 40,
         "slug": "spring-interviews",
         "name": "Spring Interviews: Core, Boot, Batch and Cloud",

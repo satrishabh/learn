@@ -10299,5 +10299,62 @@
       "answer": 3,
       "explain": "Re-test the weak rounds with new questions first, so the full loop measures change rather than memory."
     }
+  ],
+  "java-dsa-interviews/how-coding-rounds-work": [
+    {
+      "question": "In the worked example, why does the boxed version return -1 for [1000, 5, 1000]?",
+      "options": [
+        "Integer.valueOf rounds values above 127, so the second 1000 is stored as a different number",
+        "The two 1000s are separate Integer objects, and == compares which object, not the value",
+        "The inner loop stops one index early, so the first and last entries are not compared",
+        "ArrayList sorts boxed values as they are added, so the matching pair gets split up"
+      ],
+      "answer": 1,
+      "explain": "Boxing is guaranteed to reuse objects only for -128 to 127 (JLS 5.1.7). The two 1000s are different objects, so == is false. Compare int values, or use equals."
+    },
+    {
+      "question": "What should you do before you start typing code in a coding round?",
+      "options": [
+        "Write the fully optimised solution as comments, then translate it line by line",
+        "Ask which test cases the interviewer will run, then code to pass exactly those",
+        "Start from the hardest edge case so the main loop is shaped around it",
+        "State a brute force and its cost, propose a better idea, and get agreement"
+      ],
+      "answer": 3,
+      "explain": "A working approach with a stated cost, agreed before typing, protects you from spending the round on the wrong idea and shows problem solving out loud."
+    },
+    {
+      "question": "ids is a List<Integer> holding [10, 20, 30]. What does ids.remove(30) do?",
+      "options": [
+        "Throws IndexOutOfBoundsException: an int argument selects remove(int index)",
+        "Removes the value 30, because the int is boxed to match remove(Object)",
+        "Returns false and leaves the list as it was, because 30 is not a valid list index",
+        "Fails to compile, because the call is ambiguous between the two methods"
+      ],
+      "answer": 0,
+      "explain": "Overload resolution tries methods that need no boxing first, so remove(int index) wins and index 30 is out of bounds. Use ids.remove(Integer.valueOf(30)) to remove the value."
+    },
+    {
+      "question": "A running total of int download sizes can pass 3 billion. What is the right fix?",
+      "options": [
+        "Store the total in a double, which keeps large whole numbers without loss",
+        "Use Integer instead of int, since a boxed value grows when it needs to",
+        "Keep the total in a long, or use Math.addExact to throw on overflow",
+        "Cast each size to short before adding, so the sum takes less room"
+      ],
+      "answer": 2,
+      "explain": "int wraps silently above 2,147,483,647. A long holds the total; Math.addExact throws ArithmeticException instead of wrapping. A double loses exactness above 2^53, and Integer has the same range as int."
+    },
+    {
+      "question": "You have finished coding your solution. What does a strong candidate do next?",
+      "options": [
+        "Say it is done and wait for the interviewer to suggest some test cases",
+        "Trace a small example line by line, then try the edge cases listed earlier",
+        "Rewrite it with streams, since shorter code scores higher in the readability area",
+        "Start reducing memory use, since testing is left to the interviewer"
+      ],
+      "answer": 1,
+      "explain": "Testing is one of the scored areas. Walking an example and the edge cases you listed while clarifying often finds a bug, and finding your own bug is a good signal."
+    }
   ]
 }

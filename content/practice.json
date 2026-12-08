@@ -5673,6 +5673,99 @@
     ]
   },
   {
+    "id": "java-dsa-unfinished-lessons",
+    "category": "Coding",
+    "title": "Lessons opened but never finished",
+    "difficulty": "Foundation",
+    "minutes": 15,
+    "topic": "java-dsa-interviews",
+    "prompt": "You get two int arrays for one learner: opened, the lesson ids in the order the learner opened them (with repeats), and completed, the ids they finished. Return the ids that were opened but never completed, each once, in the order they were first opened. Run it as a coding round: clarify, state a brute force and its cost, improve it, code it in Java, then test it out loud.",
+    "constraints": [
+      "Each array has up to 100,000 entries; ids are non-negative ints.",
+      "Either array may be empty, and completed may hold ids that were never opened.",
+      "Return a List<Integer>."
+    ],
+    "hints": [
+      "What does the brute force check for each opened id, and how many steps does that take?",
+      "Which collection answers \"was this completed?\" in constant expected time, and which one keeps insertion order without duplicates?"
+    ],
+    "criteria": [
+      "I asked about repeats, empty arrays and the order of the result before coding.",
+      "I stated the brute force (scan completed for each opened id, O(n·m)) before improving it.",
+      "I used a HashSet for completed and a LinkedHashSet (or a set plus a list) for the result, O(n + m) time and space.",
+      "I tested opened [5, 3, 5, 8, 2, 3] with completed [3, 9] and got [5, 8, 2], plus an empty opened array.",
+      "I avoided list.remove(id) with an int id, which removes by index."
+    ],
+    "outline": [
+      "Clarify: keep first-opened order, no duplicates, ignore completed ids that were never opened.",
+      "Brute force: for each opened id, scan completed: O(n·m) time.",
+      "Better: put completed in a HashSet; walk opened and add misses to a LinkedHashSet; return new ArrayList<>(result). O(n + m) time and space.",
+      "Trap: on a List<Integer>, remove(30) with an int calls remove(int index) and throws IndexOutOfBoundsException on a short list; remove(Integer.valueOf(30)) removes the value.",
+      "Tests: [5, 3, 5, 8, 2, 3] and [3, 9] give [5, 8, 2]; an empty opened array gives []; all completed gives []."
+    ]
+  },
+  {
+    "id": "java-dsa-most-read-lesson",
+    "category": "Coding",
+    "title": "The most-read lesson",
+    "difficulty": "Foundation",
+    "minutes": 15,
+    "topic": "java-dsa-interviews",
+    "prompt": "reads is an int array of lesson ids, one entry each time a lesson was read. Return the id read most often; if several are tied, return the smallest of them; return -1 for an empty array. Solve it in Java as you would in a coding round, saying the cost of each approach, and explain how you compare two counts.",
+    "constraints": [
+      "Up to 1,000,000 reads; ids are non-negative ints.",
+      "A lesson can be read thousands of times, so counts can pass 127."
+    ],
+    "hints": [
+      "Counting with a map takes one pass. Map.merge(id, 1, Integer::sum) adds one to a count.",
+      "When you compare two counts taken from a Map<Integer, Integer>, are you comparing ints or Integer objects?"
+    ],
+    "criteria": [
+      "I stated a brute force (count each distinct id with a scan, O(n²)) and its cost.",
+      "I counted in one pass with a HashMap, O(n) time and O(k) space for k distinct ids.",
+      "I broke ties by the smaller id and returned -1 for an empty array.",
+      "I compared counts as int values (or with equals), not with == on two Integer objects.",
+      "I tested [7, 3, 7, 3, 2] (answer 3), a single read, and an empty array."
+    ],
+    "outline": [
+      "Clarify: ties go to the smallest id; empty input returns -1.",
+      "Brute force: for each id, scan the whole array to count it: O(n²).",
+      "Better: counts.merge(id, 1, Integer::sum) in one pass, then scan the entries keeping the best count and the smallest id on ties: O(n) time, O(k) space.",
+      "Trap: counts.get(a) == counts.get(b) compares objects; with both counts at 300 it printed false on JDK 25, while equals printed true. Unbox to int first.",
+      "Tests: [7, 3, 7, 3, 2] gives 3; [4] gives 4; [] gives -1."
+    ]
+  },
+  {
+    "id": "java-dsa-download-quota",
+    "category": "Coding",
+    "title": "When does a download pass the quota?",
+    "difficulty": "Foundation",
+    "minutes": 10,
+    "topic": "java-dsa-interviews",
+    "prompt": "bytes is an int array of video download sizes, one per session, in order. quota is a long. Return the index of the first session after which the running total is greater than quota, or -1 if it never is. Code it in Java, state the complexity, and explain what goes wrong if the total is an int.",
+    "constraints": [
+      "Each size is between 0 and 2,000,000,000.",
+      "There can be 100,000 sessions, so the total can be far above the int range."
+    ],
+    "hints": [
+      "What is Integer.MAX_VALUE, and what happens when an int addition goes past it?",
+      "Which type holds the total safely, and which Math method throws instead of wrapping?"
+    ],
+    "criteria": [
+      "I kept the running total in a long.",
+      "I explained that an int total wraps to a negative number and can hide the answer.",
+      "I gave O(n) time and O(1) extra space.",
+      "I tested sizes [2000000000, 2000000000, 1] with quota 3,000,000,000 (answer 1) and a case that never passes."
+    ],
+    "outline": [
+      "One pass: total += bytes[i]; return i as soon as total > quota; return -1 after the loop.",
+      "With long total, [2000000000, 2000000000, 1] and quota 3,000,000,000 returns 1.",
+      "With int total, the second addition wraps to a negative number and the method returned -1 on JDK 25: the bug hides silently.",
+      "Math.addExact(int, int) throws ArithmeticException (\"integer overflow\") instead of wrapping, which turns a silent bug into a visible one.",
+      "Tests: [1, 2, 3] with quota 6 gives -1, with quota 5 gives 2."
+    ]
+  },
+  {
     "id": "spring-iv-config-record",
     "category": "Coding",
     "title": "Replace scattered @Value settings with a validated record",
