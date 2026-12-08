@@ -475,17 +475,10 @@
             "stage": "INTERMEDIATE"
           },
           {
-            "id": 51,
-            "slug": "modern-patterns",
-            "title": "Java 17 to 21 features: switch, record patterns and text blocks",
-            "step": 10,
-            "stage": "ADVANCED"
-          },
-          {
             "id": 69,
             "slug": "modern-java-clean-code-design",
             "title": "Modern Java patterns and clean code",
-            "step": 11,
+            "step": 10,
             "stage": "ADVANCED"
           }
         ]

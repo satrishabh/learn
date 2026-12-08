@@ -106,7 +106,7 @@ Exception in thread "main" java.lang.MatchException
 ```
 
 A `null` selector throws `NullPointerException`, unless the switch has a `case null`. `case null`, type patterns
-and guards came with pattern matching for switch in Java 21 (JEP 441) and are taught in the modern-patterns lesson.
+and guards came with pattern matching for switch in Java 21 (JEP 441) and are taught in "Records, enums and sealed types: modelling data with pattern matching".
 
 **Which types can you switch on?** Without patterns: `char`, `byte`, `short`, `int`, their wrapper classes,
 `String` and enums (JLS 14.11). A `long`, `float`, `double` or `boolean` selector needs primitive patterns, a

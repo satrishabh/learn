@@ -1,4 +1,4 @@
-**Baseline:** Java 12 (March 2019) to Java 15 (15 September 2020); the example runs on Java 21 with no preview features. **Prerequisites:** the previous lesson. The Java topic's lesson "Java 17 to 21 features: switch, record patterns and text blocks" shows these features in everyday code.
+**Baseline:** Java 12 (March 2019) to Java 15 (15 September 2020); the example runs on Java 21 with no preview features. **Prerequisites:** the previous lesson. The Java topic's lessons "Control flow and methods: switch expressions, overloading, varargs and recursion" and "Strings and text: immutability, StringBuilder, text blocks, formatting and Unicode" show these features in everyday code.
 
 "Java 15 interview questions" usually means the features that became final between 12 and 15, plus the ones that were only previews then. The trap is in the second group: if you say "Java 15 has records", a good interviewer will ask "final, or preview?"
 

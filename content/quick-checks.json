@@ -1456,41 +1456,6 @@
       "explain": "Cases are tried top to bottom, and a label that an earlier one always covers is dominated, which javac reports as an error. Put specific cases first."
     }
   ],
-  "java/modern-patterns": [
-    {
-      "question": "A switch over a sealed interface handles every permitted record with no default. What happens when a new permitted record is added?",
-      "options": [
-        "It falls into an implicit default and returns null",
-        "The switch no longer compiles until the new case is handled",
-        "It compiles, and values of the new record are silently ignored at run time",
-        "Nothing changes until someone adds a default branch"
-      ],
-      "answer": 1,
-      "explain": "The compiler checks exhaustiveness over the sealed hierarchy, so the missing case becomes a compile error."
-    },
-    {
-      "question": "What does a switch with pattern cases do with a null input when there is no case null?",
-      "options": [
-        "Matches the first type pattern",
-        "Returns null from the switch",
-        "Throws NullPointerException",
-        "Skips the switch and carries on"
-      ],
-      "answer": 2,
-      "explain": "Without an explicit case null, switch throws NullPointerException on a null selector."
-    },
-    {
-      "question": "What does list.reversed() return on a Java 21 List?",
-      "options": [
-        "A reversed copy",
-        "An unmodifiable sorted list",
-        "A Stream",
-        "A reversed view of the same list"
-      ],
-      "answer": 3,
-      "explain": "Sequenced collections return a view; changes to the list are visible through it."
-    }
-  ],
   "jvm/jvm-internals": [
     {
       "question": "The example allocates about 640 MB with -Xmx256m and does not fail. Why?",

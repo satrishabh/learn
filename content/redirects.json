@@ -98,5 +98,10 @@
     "from": "/topics/java/oop-records",
     "to": "/topics/java/records-enums-sealed",
     "lessonId": 46
+  },
+  {
+    "from": "/topics/java/modern-patterns",
+    "to": "/topics/java/records-enums-sealed",
+    "lessonId": 46
   }
 ]
