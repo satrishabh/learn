@@ -1874,6 +1874,13 @@
             "title": "Complexity in one minute: loops, limits, space and amortised cost",
             "step": 3,
             "stage": "STARTER"
+          },
+          {
+            "id": 298,
+            "slug": "arrays-hashing-two-sum-frequency",
+            "title": "Arrays and hashing: the two-sum family and frequency maps",
+            "step": 4,
+            "stage": "INTERMEDIATE"
           }
         ]
       },

@@ -10470,5 +10470,62 @@
       "answer": 3,
       "explain": "HashMap documents constant-time get and put assuming the hash function disperses keys properly. It is an expected cost; amortised describes the occasional resize during put."
     }
+  ],
+  "java-dsa-interviews/arrays-hashing-two-sum-frequency": [
+    {
+      "question": "In the one-pass pair-sum solution, why look up target - x before putting x into the map?",
+      "options": [
+        "Because HashMap.put fails on a key that is already present in the map",
+        "Because looking up first makes the loop run in O(log n) rather than O(n)",
+        "So a value never pairs with itself, while two equal values still pair",
+        "Because the map has to be sorted by key before a lookup can succeed"
+      ],
+      "answer": 2,
+      "explain": "When x is checked, the map holds only earlier values, so x cannot match itself; a second 30 still finds the first 30 for a target of 60."
+    },
+    {
+      "question": "Why does the longest-consecutive-run solution start counting only at a number whose predecessor is missing?",
+      "options": [
+        "It keeps the total work linear: each run is counted once, from its start",
+        "A HashSet is iterated from its smallest element up to its largest element",
+        "It removes duplicate numbers, which would otherwise be counted twice in a run",
+        "It lets the loop skip negative numbers, which cannot be the start of a run"
+      ],
+      "answer": 0,
+      "explain": "Counting from every number would walk a long run again from each of its members, O(n²). Starting only at run starts visits each number a constant number of times."
+    },
+    {
+      "question": "For lowercase words, why count letters in an int[26] rather than a HashMap<Character, Integer>?",
+      "options": [
+        "A HashMap rejects char keys, since generics refuse the boxed Character type",
+        "An int[26] keeps the letters sorted, which the anagram check depends on",
+        "It avoids boxing and hashing, and uses fixed O(1) space",
+        "An int[26] is thread-safe, while a HashMap needs a lock for counting letters"
+      ],
+      "answer": 2,
+      "explain": "c - 'a' indexes the array directly, with no boxed keys or counts and no hashing. A HashMap<Character, Integer> works too, but it is slower and larger."
+    },
+    {
+      "question": "What does the Boyer-Moore voting pass guarantee about its final candidate?",
+      "options": [
+        "That it is the most frequent answer, even when no answer has a majority",
+        "That it appears more than n / 2 times, so no second pass is needed",
+        "That it is the answer given first, since the lead starts with that answer",
+        "If a majority exists, it is the candidate; a second pass must confirm it"
+      ],
+      "answer": 3,
+      "explain": "A majority element survives the cancelling, but the pass also returns a candidate when there is no majority, so a counting pass has to confirm it."
+    },
+    {
+      "question": "Two Integer counts in a map are both 300. What does map.get(a) == map.get(b) give?",
+      "options": [
+        "true, because == on two Integer values unboxes them and compares the ints",
+        "Possibly false: == compares object identity, and 300 is not cached",
+        "A compile error, because == is not defined between two boxed Integer values",
+        "true, because HashMap stores each count value once and then reuses it"
+      ],
+      "answer": 1,
+      "explain": "With two Integer operands, == compares references. Java guarantees shared boxes only for -128 to 127 (JLS 5.1.7). Use equals or compare int values."
+    }
   ]
 }

@@ -6567,5 +6567,38 @@
       "Report: a StringBuilder, appending a comma before every slug except the first. Amortised O(1) per character appended.",
       "Run on JDK 25: [intro, arrays, maps, arrays, intro] gives arrays; [intro, arrays, maps] gives null; [] gives null with an empty report; [heaps, heaps] gives heaps. With 200,000 distinct slugs plus lesson-123456 again at the end, it returns lesson-123456 and the report is 2,688,903 characters long; the slow check would make up to 20,000,100,000 comparisons."
     ]
+  },
+  {
+    "id": "java-dsa-score-pairs",
+    "category": "Coding",
+    "title": "Count pairs of learners whose scores sum to a target",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "java-dsa-interviews",
+    "prompt": "Quiz scores for a cohort arrive as an int array. Learners pair up for a review session, and a pair qualifies if their two scores add up to exactly a target. Return how many qualifying pairs there are, counting each pair of positions once. State the brute force and its cost, then write a faster Java solution and state its cost.",
+    "constraints": [
+      "Up to 200,000 scores; scores and target can be negative.",
+      "A learner cannot pair with themselves, but two learners with equal scores can pair.",
+      "The answer can exceed the int range."
+    ],
+    "hints": [
+      "For a score x, which score completes the pair? How many of those have you already seen?",
+      "If you add a score to the map before counting its partners, what goes wrong when the target is twice that score?",
+      "How many pairs do 100,000 equal scores of 50 make for a target of 100?"
+    ],
+    "criteria": [
+      "I gave the brute force (every pair i < j) as O(n²) time and O(1) space.",
+      "I counted, for each score, how many earlier scores equal target - x, then added the score to a count map: O(n) expected time, O(n) space.",
+      "I counted partners before inserting the current score, so nobody pairs with themselves.",
+      "I returned a long, because n(n-1)/2 pairs overflow int.",
+      "I tested duplicates, a single score, an empty array, negative scores, and compared with the brute force on random input."
+    ],
+    "outline": [
+      "Brute force: two nested loops over i < j, counting matches: O(n²), about 2 · 10¹⁰ pair checks for 200,000 scores.",
+      "One pass: pairs += seen.getOrDefault(target - x, 0); then seen.merge(x, 1, Integer::sum). O(n) expected time, O(n) space.",
+      "Run on JDK 25 with target 100: [60, 40, 50, 50, 70, 30] gives 3; [50, 50, 50, 50] gives 6; [100] gives 0; [] gives 0; [-10, 110, 0, 100] gives 2. Each matches the brute force.",
+      "On 200,000 random scores from 0 to 100, the fast and brute-force counts agreed. 100,000 scores of 50 give 4,999,950,000 pairs, more than an int can hold.",
+      "Trap: storing the count as int, or unboxing a missing map value with get instead of getOrDefault."
+    ]
   }
 ]
