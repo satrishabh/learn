@@ -1,12 +1,38 @@
 [
   {
+    "slug": "java-spring",
+    "name": "Java and Spring: zero to senior",
+    "subtitle": "One ordered path from your first Java program to senior backend work.",
+    "description": "Start with a JDK and your first program, then classes, collections, streams and the modern language features. Go on to concurrency and virtual threads, the JVM and garbage collection, Spring Boot services, and a full-stack project, and finish with the Java and Spring interview topics.",
+    "icon": "layers",
+    "tone": "violet",
+    "priority": 1,
+    "topics": [
+      "java",
+      "java-concurrency",
+      "jvm",
+      "spring-boot",
+      "java-projects",
+      "java-interviews",
+      "java-versions-interviews",
+      "spring-interviews",
+      "spring-ai-interviews",
+      "crack-java-ai-interview"
+    ],
+    "outcomes": [
+      "Write, build and test modern Java, from records and streams to pattern matching",
+      "Write correct concurrent code and investigate JVM memory, GC and performance problems",
+      "Build a secured, tested Spring Boot service and a full-stack application around it"
+    ]
+  },
+  {
     "slug": "java-ai-interview",
     "name": "Crack the Java AI Interview",
     "subtitle": "Java, Spring and generative AI, interview-ready.",
     "description": "Prepare for loops that mix Java, Spring and language models. Revise Java from 8 to 25 and Spring in depth, learn retrieval, evaluation and Spring AI, design an AI system, build a tested capstone, and finish with a full mock loop.",
     "icon": "spark",
     "tone": "teal",
-    "priority": 1,
+    "priority": 2,
     "topics": [
       "java",
       "java-concurrency",
@@ -37,7 +63,7 @@
     "description": "Prepare for the rounds a Java developer meets: core Java, collections, concurrency and the JVM, what changed from Java 8 to 25, system design, Spring and Spring AI, and behavioural questions, then finish with a full mock loop.",
     "icon": "target",
     "tone": "blue",
-    "priority": 2,
+    "priority": 3,
     "topics": [
       "java-interviews",
       "java-versions-interviews",
@@ -61,7 +87,7 @@
     "description": "Learn language model foundations, retrieval, evaluation, and production delivery. Build applications whose outputs you can inspect and improve.",
     "icon": "spark",
     "tone": "violet",
-    "priority": 3,
+    "priority": 4,
     "topics": [
       "python",
       "transformers",
@@ -82,7 +108,7 @@
     "description": "Connect Python, machine learning, deep learning, and MLOps. Practise building models, measuring errors, and operating the full model lifecycle.",
     "icon": "chart",
     "tone": "teal",
-    "priority": 4,
+    "priority": 5,
     "topics": [
       "python",
       "machine-learning",
@@ -104,7 +130,7 @@
     "description": "Follow infrastructure from containers to orchestration, cloud, automation, and operating production systems.",
     "icon": "cloud",
     "tone": "blue",
-    "priority": 5,
+    "priority": 6,
     "topics": [
       "docker",
       "kubernetes",
@@ -130,7 +156,7 @@
     "description": "Connect language fundamentals, APIs, data, and distributed systems. Practise explaining your decisions and handling failure.",
     "icon": "layers",
     "tone": "teal",
-    "priority": 6,
+    "priority": 7,
     "topics": [
       "java",
       "java-concurrency",
@@ -156,7 +182,7 @@
     "description": "Connect typed application code, APIs, persistence, and deployment. Use the Java full-stack guides and Node.js topics to build and explain a working application.",
     "icon": "code",
     "tone": "violet",
-    "priority": 7,
+    "priority": 8,
     "topics": [
       "java",
       "java-concurrency",
@@ -183,7 +209,7 @@
     "description": "Work from discovery and integration to deployment, evaluation, and handoff. Combine software, cloud, and AI foundations with customer-facing engineering.",
     "icon": "target",
     "tone": "blue",
-    "priority": 8,
+    "priority": 9,
     "topics": [
       "forward-deployed-engineer",
       "python",
