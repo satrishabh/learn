@@ -101,6 +101,7 @@ All other Learn work is paused until this is done or the user says otherwise.
 
 **Target structure** (topic slugs; the path "Java and Spring: zero to senior" lists them in this order):
 1. `java`: Java foundations (from first program to tested, built code).
+1a. `java-dsa`: new: data structures and algorithms in Java, built by hand and then matched to the JDK classes (complexity, arrays and ArrayList, linked lists, stacks, queues and ArrayDeque, hashing and HashMap, trees and TreeMap, heaps and PriorityQueue, graphs, sorting and searching, recursion and backtracking, dynamic programming, tries, union-find).
 2. `java-modern`: new: what each release added, Java 8 to 25 and the releases after, by version.
 3. `java-concurrency`: new topic holding the existing concurrency lessons.
 4. `jvm`: new topic holding the JVM, GC and performance lessons, plus benchmarking with JMH.
@@ -147,6 +148,18 @@ place, and the first part done. Status is `open`, or `done YYYY-MM-DD: what was 
 | J20 | java: build tools, rewrite: Maven and Gradle side by side, dependencies and scopes, the wrapper, multi-module builds, reproducible builds | open |
 | J21 | java: debugging and logging (debugger basics, stack traces, System.Logger, SLF4J and Logback, log levels) | open |
 | J22 | java: order and stage review of the whole foundations topic; modern-java-clean-code-design placed last; quick checks topped up to five per lesson | open |
+| JD1 | java-dsa: complexity and Big-O, measured: why a nested loop hurts, amortised cost, and timing code honestly (with a pointer to JMH) | open |
+| JD2 | java-dsa: arrays and dynamic arrays (build a growable array, then ArrayList: capacity growth, amortised add, System.arraycopy) | open |
+| JD3 | java-dsa: linked lists (build one; LinkedList and why ArrayList usually wins) | open |
+| JD4 | java-dsa: stacks, queues and deques (ArrayDeque over Stack, monotonic stack and queue) | open |
+| JD5 | java-dsa: hash tables (build one; HashMap buckets, resizing, treeified bins, hashCode and equals in practice) | open |
+| JD6 | java-dsa: trees and binary search trees (traversals, BST operations, balance; TreeMap as a red-black tree, NavigableMap) | open |
+| JD7 | java-dsa: heaps and priority queues (build a binary heap; PriorityQueue, comparators, top-k) | open |
+| JD8 | java-dsa: graphs (representations, BFS, DFS, topological sort, Dijkstra) | open |
+| JD9 | java-dsa: sorting and searching (the classic sorts, stability, what Arrays.sort and Collections.sort use for primitives and objects, binary search and its off-by-one traps) | open |
+| JD10 | java-dsa: recursion and backtracking (call stack depth, StackOverflowError, subsets and permutations) | open |
+| JD11 | java-dsa: dynamic programming (memoisation, tabulation, classic problems) | open |
+| JD12 | java-dsa: tries, union-find, bit manipulation and intervals | open |
 | J23 | java-modern: Java 8 (lambdas, streams, java.time, default methods, Optional) | open |
 | J24 | java-modern: Java 9 to 11 (modules, jshell, `var`, HttpClient, collection factories, String additions) | open |
 | J25 | java-modern: Java 12 to 17 (switch expressions, text blocks, records, sealed classes, pattern matching for instanceof, helpful NPEs) | open |
@@ -173,6 +186,59 @@ place, and the first part done. Status is `open`, or `done YYYY-MM-DD: what was 
 | J46 | spring-production: plan the lessons, move native-and-deploy here, then one per row | open |
 | J47 | Other Spring projects worth a lesson (check spring.io/projects): one row each, e.g. Spring Integration, Spring Session, Spring Shell, Spring for GraphQL if not in spring-web | open |
 | J48 | Final review: the whole path in order, every lesson against the standard above, links, quick checks, practice coverage | open |
+
+## Java interviews: FAANG ready (from 2026-12-08)
+
+Requested 2026-12-08, beside the development plan above: make the Java interview material world-class, including
+data structures and algorithms for FAANG-style coding rounds. Java should serve three goals: development (the
+path above), AI (spring-ai and the Java AI topics) and interviews (this section).
+
+**Standard** (in addition to the lesson standard above):
+- Questions are the ones interviews really ask, answered the way a strong candidate would: the short answer first,
+  then the reasoning, the trade-off, and the follow-up an interviewer is likely to ask.
+- Every coding problem is written for this site (no copied problem statements from LeetCode or elsewhere). Each
+  has a Java 25 solution that is compiled and run with test cases whose output is shown, plus the time and space
+  complexity and the brute-force version it improves on.
+- Java-specific traps get called out where they bite in interviews: `Integer` comparison with `==`, `int`
+  overflow, `(a, b) -> a - b` comparators, recursion depth, mutating a collection while iterating, `char`
+  arithmetic.
+- Facts about the JDK (HashMap thresholds, sort algorithms, defaults) are checked against the JDK 25 API docs or
+  source, not memory.
+- Each topic ends with a tiered mock interview, as the existing interview topics do.
+
+**Target structure** (the path "Java interviews: FAANG ready" lists them in this order):
+1. `java-interviews`: existing, reviewed and updated for Java 25.
+2. `java-versions-interviews`: existing, reviewed; add the releases after 25 when they are final.
+3. `java-dsa-interviews`: new: coding rounds in Java by pattern.
+4. `java-lld-interviews`: new: object-oriented and low-level design rounds in Java.
+5. `system-design-interviews`: existing; add Java-specific notes where they matter (thread pools, connection pools, JVM sizing).
+6. `spring-interviews`: existing, reviewed against current Spring releases; Cloud and Batch answers checked for maintenance status.
+7. `spring-ai-interviews`: existing, reviewed against the current Spring AI release.
+8. `behavioral-interviews` and `crack-java-ai-interview`: existing.
+
+| # | Task | Status |
+|---|---|---|
+| I1 | Path "Java interviews: FAANG ready" in paths.json with the topics that exist; later rows add theirs | open |
+| I2 | java-dsa-interviews: plan the lessons and set up the topic: how coding rounds are scored, the 45-minute flow, Java idioms for speed (collections cheat sheet checked against the JDK 25 API), complexity in one minute | open |
+| I3 | java-dsa-interviews: arrays and hashing patterns (frequency maps, prefix sums, two-sum family) | open |
+| I4 | java-dsa-interviews: two pointers and sliding window | open |
+| I5 | java-dsa-interviews: stacks and monotonic stacks; queues and deques | open |
+| I6 | java-dsa-interviews: binary search, including searching the answer space | open |
+| I7 | java-dsa-interviews: linked lists (fast and slow pointers, reversal, merging) | open |
+| I8 | java-dsa-interviews: trees (DFS and BFS, BST problems, lowest common ancestor, serialisation) | open |
+| I9 | java-dsa-interviews: heaps (top-k, merging k sorted lists, median of a stream) | open |
+| I10 | java-dsa-interviews: graphs (BFS on grids, topological sort, union-find, shortest paths) | open |
+| I11 | java-dsa-interviews: backtracking (subsets, permutations, combinations, pruning) | open |
+| I12 | java-dsa-interviews: dynamic programming (1-D, 2-D, knapsack, strings, how to explain the recurrence) | open |
+| I13 | java-dsa-interviews: intervals, greedy, tries and bit manipulation | open |
+| I14 | java-dsa-interviews: tiered mock interview and a practice set (at least one practice exercise per pattern lesson) | open |
+| I15 | java-lld-interviews: plan the lessons: how LLD rounds work, SOLID applied, design patterns that come up, concurrency in designs, then worked designs one per row (for example a parking lot, a rate limiter, an LRU cache, an elevator, a library or booking system) | open |
+| I16 | java-interviews: review all 13 lessons against the standard and Java 25; quick checks to five; fix anything stale | open |
+| I17 | java-versions-interviews: review all 10 lessons; re-check every feature's final release against its JEP | open |
+| I18 | spring-interviews: review all 10 lessons against current Spring Boot, Batch and Cloud releases | open |
+| I19 | spring-ai-interviews: review all 12 lessons against the current Spring AI release | open |
+| I20 | system-design-interviews: Java-specific notes; crack-java-ai-interview: review the roadmap and capstone against the new topics | open |
+| I21 | Final review of the interview path, end to end | open |
 
 ## Known differences from the server site
 
