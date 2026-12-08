@@ -6875,5 +6875,34 @@
       "New: enum Band { A, B, C, F }; static int points(Band band) { return switch (band) { case A -> 50; case B -> 30; case C -> 10; case F -> 0; }; } and totalPoints loops over the int... array.",
       "Run on JDK 25: legacy A 50, B 40, C 10, F 0; fixed A 50, B 30, C 10, F 0; totalPoints() = 0, totalPoints(A, B, B, F) = 110, totalPoints(Band.values()) = 90."
     ]
+  },
+  {
+    "id": "java-lesson-slugs",
+    "category": "Coding",
+    "title": "Build URL slugs from lesson titles in any locale",
+    "difficulty": "Beginner",
+    "minutes": 20,
+    "topic": "java",
+    "prompt": "Lesson pages need URL slugs: lower-case a to z and 0 to 9, words joined by single dashes, no dash at either end. Write slug(String title) and test it on titles with punctuation, extra spaces, digits, an accented letter and an emoji. Then run it with the default locale set to Turkish (Locale.setDefault(Locale.forLanguageTag(\"tr\"))) and make sure the slugs do not change. State the time and space cost.",
+    "constraints": [
+      "Use a StringBuilder, not += in a loop.",
+      "The result must not depend on the default locale.",
+      "An empty or all-punctuation title gives an empty slug."
+    ],
+    "hints": [
+      "Which toLowerCase overload does not read the default locale?",
+      "Instead of adding a dash for each separator, remember that you saw one and add it before the next letter or digit."
+    ],
+    "criteria": [
+      "I lower-cased with Locale.ROOT and explained what toLowerCase() does in Turkish.",
+      "I collapsed runs of separators into one dash and dropped dashes at the ends, without a regex.",
+      "I tested punctuation, spaces, digits, an empty title, an accented letter and an emoji, with the default locale set to Turkish.",
+      "I gave O(n) time and O(n) space."
+    ],
+    "outline": [
+      "lower = title.strip().toLowerCase(Locale.ROOT). Loop over chars: a letter a to z or a digit is appended, preceded by '-' if a separator was seen and the builder is not empty; any other char only sets the separator flag.",
+      "Run on JDK 25 with the default locale set to Turkish: \"  Streams, Collectors & Records  \" -> streams-collectors-records; \"Java 25: What's New?\" -> java-25-what-s-new; \"TITLE In Turkish\" -> title-in-turkish; \"---\" and \"\" -> empty; \"Caf\\u00E9 tips\" plus an emoji -> caf-tips.",
+      "With toLowerCase() instead of toLowerCase(Locale.ROOT), the same run turned \"TITLE In Turkish\" into t-tle-n-turkish, because I became a dotless ı and was dropped."
+    ]
   }
 ]

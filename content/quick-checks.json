@@ -10834,5 +10834,62 @@
       "answer": 2,
       "explain": "Each call adds a frame (JLS 15.12.4.5), so depth grows with the input. A loop runs in one frame; -Xss only raises the limit."
     }
+  ],
+  "java/strings-text": [
+    {
+      "question": "String part = \"ja\"; String joined = part + \"va\"; Why is joined == \"java\" false?",
+      "options": [
+        "Because + converts the result to a StringBuilder, not a String",
+        "Because == on strings compares their hash codes, which differ here",
+        "Because literals are stored in a different charset from built strings",
+        "A run-time concatenation creates a new object; == compares references"
+      ],
+      "answer": 3,
+      "explain": "Strings built by concatenation at run time are new objects (JLS 15.18.1). The literal \"java\" is interned, so the references differ although equals is true."
+    },
+    {
+      "question": "What does \"a.b.c\".split(\".\") return, and why?",
+      "options": [
+        "An empty array: the argument is a regex where . matches any character",
+        "[a, b, c], because split treats a one-character argument as plain text",
+        "[a.b.c], because the dot is ignored when it is the only character",
+        "It throws PatternSyntaxException, because a lone dot is invalid"
+      ],
+      "answer": 0,
+      "explain": "Every character matches ., so all the parts are empty, and trailing empty strings are dropped. Use split(\"\\\\.\") or Pattern.quote(\".\")."
+    },
+    {
+      "question": "A review contains one emoji outside the Basic Multilingual Plane. What does that emoji add to length()?",
+      "options": [
+        "1, because length() counts characters as a reader sees them",
+        "4, because length() counts the bytes of the UTF-8 encoding",
+        "2: length() counts UTF-16 code units, and it is a surrogate pair",
+        "It depends on the default charset of the JVM running the code"
+      ],
+      "answer": 2,
+      "explain": "A String is a sequence of UTF-16 code units. A code point above U+FFFF takes two of them. Use codePointCount for code points."
+    },
+    {
+      "question": "Why should a slug or map key use toLowerCase(Locale.ROOT) rather than toLowerCase()?",
+      "options": [
+        "Locale.ROOT is faster, because it skips the Unicode case tables",
+        "The no-argument version uses the default locale; in Turkish, I becomes a dotless ı",
+        "The no-argument version removes accents, so the key loses information",
+        "Locale.ROOT also strips white space at both ends of the string"
+      ],
+      "answer": 1,
+      "explain": "The String javadoc gives this example: \"TITLE\".toLowerCase() in a Turkish locale returns \"t\\u0131tle\". Locale.ROOT gives the same result everywhere."
+    },
+    {
+      "question": "A loop builds a 50,000-character report with report += line. What is the better choice, and why?",
+      "options": [
+        "StringBuffer, because its synchronization makes appends faster in loops",
+        "String.concat, because it avoids the + operator's extra objects",
+        "String.intern on each line, so a repeated line is stored once",
+        "StringBuilder: += copies the whole string each time, O(n²) in total"
+      ],
+      "answer": 3,
+      "explain": "Each += creates a new String and copies everything so far. StringBuilder appends into one buffer; StringBuffer adds synchronization a single thread does not need."
+    }
   ]
 }
