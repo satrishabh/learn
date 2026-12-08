@@ -1,10 +1,12 @@
-﻿import { lazy, Suspense, useEffect, useRef, useState } from "react";
+﻿import { lazy, ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "./auth";
 import { can } from "./api";
 import { SITE_URL, STATIC_SITE } from "./site";
 import { goalStore } from "./engagement";
 import { followPath } from "./learning";
+import { redirectTarget, type Redirect } from "./redirects";
+import movedPages from "../content/redirects.json";
 import { applyPageMeta, defaultDescription } from "./seo";
 import Icon from "./components/Icon";
 import MobileSheet from "./components/MobileSheet";
@@ -354,10 +356,10 @@ export default function App() {
             <Route path="/interview-prep" element={<InterviewPrepPage />} />
             <Route path="/practice" element={<PracticePage />} />
             <Route path="/skills" element={<SkillsPage />} />
-            <Route path="/topics/:topicSlug" element={<TopicPage />} />
+            <Route path="/topics/:topicSlug" element={<Moved><TopicPage /></Moved>} />
             <Route
               path="/topics/:topicSlug/:lessonSlug"
-              element={<LessonPage />}
+              element={<Moved><LessonPage /></Moved>}
             />
             <Route path="/settings" element={<SettingsPage />} />
             {STATIC_SITE ? (
@@ -480,6 +482,15 @@ export default function App() {
 }
 
 /** Unknown routes. nginx already answers them with HTTP 404; this keeps them out of search indexes too. */
+// Old addresses of moved lessons and topics (content/redirects.json) open the new page, keeping any #section.
+// Bundled rather than fetched, so an old link never shows "not found" first.
+function Moved({ children }: { children: ReactNode }) {
+  const location = useLocation();
+  const to = redirectTarget(location.pathname, movedPages as Redirect[]);
+  if (!to) return <>{children}</>;
+  return <Navigate to={{ pathname: to, search: location.search, hash: location.hash }} replace />;
+}
+
 function NotFound() {
   useEffect(() => {
     const robots = document.createElement("meta");

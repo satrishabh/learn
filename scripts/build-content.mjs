@@ -3,6 +3,7 @@
 //   public/data/<API path>.json  the same JSON the content API served, at paths mirroring its URLs
 //                                (categories, paths, practice, reels, topics/<t>, topics/<t>/lessons/<l>,
 //                                topics/<t>/lessons/<l>/quick-check) plus search.json for in-browser search
+//                                and redirects.json (content/redirects.json, checked by scripts/redirects.mjs)
 //   public/sitemap.xml           every page, topic and lesson
 // It mirrors services/content-service (ContentService ordering and previous/next, SearchText.plain, the
 // QuickChecks shuffle) and fails on invalid content, naming the file and field.
@@ -10,6 +11,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { redirectProblems } from "./redirects.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CONTENT = join(root, "content");
@@ -32,6 +34,7 @@ const paths = readJson("paths.json");
 const practice = readJson("practice.json");
 const quickChecks = readJson("quick-checks.json");
 const reels = existsSync(join(CONTENT, "reels.json")) ? readJson("reels.json") : [];
+const redirects = existsSync(join(CONTENT, "redirects.json")) ? readJson("redirects.json") : [];
 
 const ids = { category: new Set(), topic: new Set(), lesson: new Set() };
 const topicSlugs = new Set();
@@ -75,6 +78,8 @@ for (const [key, questions] of Object.entries(quickChecks)) {
 }
 for (const p of paths) for (const slug of p.topics ?? [])
   if (!topicSlugs.has(slug)) problem(`paths.json ${p.slug}`, `unknown topic "${slug}"`);
+const livePages = new Set(catalog.flatMap((c) => c.topics.flatMap((t) => [`/topics/${t.slug}`, ...t.lessons.map((l) => `/topics/${t.slug}/${l.slug}`)])));
+for (const message of redirectProblems(redirects, livePages)) problem("redirects.json", message);
 if (problems.length) {
   console.error(`build-content: ${problems.length} problem(s) in content/:\n  ${problems.join("\n  ")}`);
   process.exit(1);
@@ -150,6 +155,8 @@ for (const c of catalog) for (const t of c.topics) {
 }
 write("search", search);
 write("pages", pages);
+// Old paths of moved lessons: build-pages.mjs gives each one a page that sends readers on. Not in the sitemap.
+write("redirects", redirects);
 
 // ---------------------------------------------------------------- sitemap (next to data/, in public/)
 const xml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");

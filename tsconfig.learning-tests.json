@@ -17,6 +17,7 @@
     "src/sessionSync.ts",
     "src/search.ts",
     "src/quickCheck.ts",
-    "src/seo.ts"
+    "src/seo.ts",
+    "src/redirects.ts"
   ]
 }

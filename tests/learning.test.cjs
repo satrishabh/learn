@@ -381,3 +381,46 @@ test("onboarding shows once per account until a path is chosen or it is skipped 
   assert.equal(needsOnboarding(fresh, "someone-else"), true, "another account skipped");
   assert.equal(needsOnboarding({ id: "u1", learningPreferences: { path: "gen-ai", dailyGoal: 3 } }, ""), false);
 });
+
+const { redirectProblems } = require("../scripts/redirects.mjs");
+const { redirectTarget } = require("../.cache/learning-tests/redirects.js");
+
+test("the content build rejects redirects that hide a live page or point nowhere", () => {
+  const pages = new Set(["/topics/java", "/topics/java/threads", "/topics/java-concurrency/threads"]);
+  assert.deepEqual(redirectProblems([], pages), []);
+  assert.deepEqual(redirectProblems([{ from: "/topics/jvm-old/threads", to: "/topics/java-concurrency/threads" }], pages), []);
+  const bad = redirectProblems(
+    [
+      { from: "/topics/java/old", to: "/topics/java-concurrency/missing" },
+      { from: "/topics/java/threads", to: "/topics/java-concurrency/threads" },
+      { from: "/topics/java/old", to: "/topics/java/threads" },
+      { from: "https://example.com/x", to: "/topics/java" },
+      { from: "/topics/java/x", to: "/topics/Java" },
+    ],
+    pages,
+  );
+  assert.equal(bad.length, 5);
+  assert.match(bad[0], /does not exist/);
+  assert.match(bad[1], /still a live page/);
+  assert.match(bad[2], /listed twice/);
+  assert.match(bad[3], /from must be/);
+  assert.match(bad[4], /to must be/);
+  assert.deepEqual(redirectProblems({}, pages), ["must be a list of { from, to } entries"]);
+});
+
+test("old lesson addresses resolve to the new ones, with or without a trailing slash", () => {
+  const moved = [{ from: "/topics/java/threads", to: "/topics/java-concurrency/threads" }];
+  assert.equal(redirectTarget("/topics/java/threads", moved), "/topics/java-concurrency/threads");
+  assert.equal(redirectTarget("/topics/java/threads/", moved), "/topics/java-concurrency/threads");
+  assert.equal(redirectTarget("/topics/java", moved), null);
+  assert.equal(redirectTarget("/", moved), null);
+});
+
+test("content/redirects.json is valid against the current catalogue", () => {
+  const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "content", "catalog.json"), "utf8"));
+  const pages = new Set(
+    catalog.flatMap((c) => c.topics.flatMap((t) => [`/topics/${t.slug}`, ...t.lessons.map((l) => `/topics/${t.slug}/${l.slug}`)])),
+  );
+  const redirects = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "content", "redirects.json"), "utf8"));
+  assert.deepEqual(redirectProblems(redirects, pages), []);
+});
