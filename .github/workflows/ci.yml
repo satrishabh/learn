@@ -30,6 +30,8 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci
       - run: npm run test:learning
+      # Lesson diagrams: mermaid renders each one in headless Chrome, which ubuntu-latest has installed.
+      - run: npm run check:mermaid
       - run: npm run build
 
   auth-service:

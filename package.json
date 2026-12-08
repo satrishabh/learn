@@ -14,6 +14,7 @@
     "dev:static": "npm run content && npm run tokens && vite --mode static",
     "build:static": "npm run content && npm run tokens && npm run lint:colors && tsc -b && vite build --mode static && node scripts/build-pages.mjs",
     "preview": "vite preview",
+    "check:mermaid": "node scripts/check-mermaid.mjs",
     "test:learning": "tsc -p tsconfig.learning-tests.json && node scripts/mark-tests-commonjs.mjs && node --test tests/learning.test.cjs tests/reading.test.cjs tests/authoring.test.cjs tests/session.test.cjs tests/seo.test.cjs"
   },
   "dependencies": {
@@ -21,6 +22,7 @@
     "@fontsource/ibm-plex-mono": "5.3.0",
     "@fontsource/playfair-display": "5.3.0",
     "keycloak-js": "^26.2.5",
+    "mermaid": "12.4.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-markdown": "^10.1.0",

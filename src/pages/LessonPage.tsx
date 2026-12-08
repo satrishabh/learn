@@ -27,6 +27,7 @@ import MobileSheet from "../components/MobileSheet";
 import LessonOutline from "../components/LessonOutline";
 import LessonSearch from "../components/LessonSearch";
 import LessonCards from "../components/LessonCards";
+import MermaidDiagram, { mermaidSource } from "../components/MermaidDiagram";
 import ReaderSettings from "../components/ReaderSettings";
 import ReadingPosition from "../components/ReadingPosition";
 import useReaderPreferences from "../useReaderPreferences";
@@ -41,7 +42,7 @@ import {
 const highlightOptions: HighlightOptions = {
   languages: { bash, dockerfile, go, java, javascript, json, python, sql, typescript, xml, yaml },
   aliases: { bash: ["sh", "shell", "zsh"], javascript: ["js"], typescript: ["ts"], xml: ["html"], yaml: ["yml"] },
-  plainText: ["text", "txt", "hcl", "promql"],
+  plainText: ["text", "txt", "hcl", "promql", "mermaid"],
 };
 
 function CodeBlock({ children }: { children?: ReactNode }) {
@@ -549,7 +550,17 @@ export default function LessonPage() {
               h3: ({ node, children }) => (
                 <h3 id={headingId(node)}>{children}</h3>
               ),
-              pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
+              pre: ({ children, node }) => {
+                const diagram = mermaidSource(node);
+                if (diagram === null) return <CodeBlock>{children}</CodeBlock>;
+                return (
+                  <MermaidDiagram
+                    source={diagram}
+                    dark={activeTheme === "night"}
+                    fallback={<CodeBlock>{children}</CodeBlock>}
+                  />
+                );
+              },
               table: ({ children }) => (
                 <div
                   role="region"

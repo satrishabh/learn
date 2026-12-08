@@ -23,6 +23,29 @@ call on the current thread: nothing runs in parallel.
 | `TIMED_WAITING` | The same with a time limit, or `Thread.sleep(ms)` |
 | `TERMINATED` | `run()` returned or threw |
 
+How a thread moves between them:
+
+```mermaid
+stateDiagram-v2
+    accTitle: Java thread states and the calls that move a thread between them
+    accDescr: NEW goes to RUNNABLE on start. RUNNABLE goes to BLOCKED when another thread holds the monitor, to WAITING on wait, join or park, to TIMED_WAITING on the timed versions or sleep, and to TERMINATED when run ends. A thread woken from wait shows BLOCKED until it takes the monitor back.
+    [*] --> NEW
+    NEW --> RUNNABLE: start()
+    RUNNABLE --> BLOCKED: lock busy
+    BLOCKED --> RUNNABLE: lock taken
+    RUNNABLE --> WAITING: wait(), join(), park()
+    WAITING --> RUNNABLE: unpark(), join ends
+    WAITING --> BLOCKED: notified, lock busy
+    RUNNABLE --> TIMED_WAITING: sleep(ms), timed wait
+    TIMED_WAITING --> RUNNABLE: time up, interrupt
+    TIMED_WAITING --> BLOCKED: notified, lock busy
+    RUNNABLE --> TERMINATED: run() ends
+    TERMINATED --> [*]
+```
+
+A thread woken by `notify()` cannot return from `wait()` until it holds the monitor again; while the notifying
+thread still holds it, `getState()` reports `BLOCKED`, not `RUNNABLE`.
+
 `getState()` is a snapshot for monitoring and debugging: by the time you act on it, the thread may have moved on.
 Never use it to coordinate threads.
 
