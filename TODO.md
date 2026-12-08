@@ -96,6 +96,9 @@ All other Learn work is paused until this is done or the user says otherwise.
 - Shape: Baseline line, What you will learn, concept sections with short code, Common mistakes, Worked example
   (runnable, checked output), Practice and self-review, References. About 900 to 1,800 words. Five quick checks
   that pass the C17 and C18 tests. At least one practice exercise per new lesson.
+- Diagrams where a picture explains faster than text (memory layout, class and sequence diagrams, state machines,
+  request flows, data-structure shapes): Mermaid in a ```mermaid block once J0 is done, or another free, open-source
+  tool (Graphviz, PlantUML) with its source committed next to the generated SVG. Never copied images.
 - Relevant to work: examples use one running domain (the Learn platform: lessons, learners, progress), and each
   lesson says where the topic shows up in real projects and interviews.
 
@@ -126,6 +129,7 @@ place, and the first part done. Status is `open`, or `done YYYY-MM-DD: what was 
 
 | # | Task | Status |
 |---|---|---|
+| J0 | Diagram support: render ```mermaid blocks in lessons. Add the `mermaid` package (open source, MIT) at an exact pinned version from the official npm registry, with the lockfile, as the user asked for Mermaid on 2026-12-08; load it lazily only on pages that have a diagram; keep Mermaid's strict security level; make the example checker ignore mermaid blocks; add a test that every mermaid block in content parses; show one diagram working on the live site | open |
 | J1 | Redirects for moved lessons: `content/redirects.json` (old topic/lesson to new), the router sends old URLs to new ones, the build rejects a redirect whose target doesn't exist, a learning test covers it | open |
 | J2 | JDK 25 by default: run every Java worked example on the local JDK 25; make 25 the CI default for Java lessons; fix any output that differs and note 21 differences in the lesson | open |
 | J3 | Move without rewriting: create `java-concurrency` (concurrency, thread-lifecycle-memory-model, executors-futures-cancellation, locks-conditions-deadlocks, coordination-atomics-concurrent-collections, java21-virtual-threads, async-composition-structured-concurrency), `jvm` (jvm-internals, jvm-execution-memory-deep-dive, gc-mechanics-collector-selection, jvm-performance-investigation) and `java-projects` (the full-stack-* lessons; decide where full-stack-frontend-foundations belongs, since it is JavaScript). Fix step and stage order so they agree. Redirects for every moved URL. Update paths.json and examples.json keys | open |
@@ -187,10 +191,11 @@ place, and the first part done. Status is `open`, or `done YYYY-MM-DD: what was 
 | J47 | Other Spring projects worth a lesson (check spring.io/projects): one row each, e.g. Spring Integration, Spring Session, Spring Shell, Spring for GraphQL if not in spring-web | open |
 | J48 | Final review: the whole path in order, every lesson against the standard above, links, quick checks, practice coverage | open |
 
-## Java interviews: FAANG ready (from 2026-12-08)
+## Java interviews (from 2026-12-08)
 
-Requested 2026-12-08, beside the development plan above: make the Java interview material world-class, including
-data structures and algorithms for FAANG-style coding rounds. Java should serve three goals: development (the
+Requested 2026-12-08, beside the development plan above: make the Java interview material world-class and comprehensive: every round a Java
+developer meets, from service companies to large product companies, including data structures and algorithms
+for coding rounds. Java should serve three goals: development (the
 path above), AI (spring-ai and the Java AI topics) and interviews (this section).
 
 **Standard** (in addition to the lesson standard above):
@@ -205,8 +210,15 @@ path above), AI (spring-ai and the Java AI topics) and interviews (this section)
 - Facts about the JDK (HashMap thresholds, sort algorithms, defaults) are checked against the JDK 25 API docs or
   source, not memory.
 - Each topic ends with a tiered mock interview, as the existing interview topics do.
+- Find the questions that are really asked by researching interview platforms and public collections (for example
+  LeetCode Discuss, Glassdoor interview reviews, GeeksforGeeks, InterviewBit, Reddit, company engineering blogs),
+  using several sources and favouring questions that recur. Use them only to choose and rank questions: write every
+  question, answer and problem in our own words, never copy text or solutions, and check every answer against
+  official docs.
+- Diagrams as in the lesson standard (Mermaid, or Graphviz or PlantUML with source committed): data-structure
+  states, algorithm steps, class and sequence diagrams for LLD, architecture for system design.
 
-**Target structure** (the path "Java interviews: FAANG ready" lists them in this order):
+**Target structure** (the path "Java interviews" lists them in this order):
 1. `java-interviews`: existing, reviewed and updated for Java 25.
 2. `java-versions-interviews`: existing, reviewed; add the releases after 25 when they are final.
 3. `java-dsa-interviews`: new: coding rounds in Java by pattern.
@@ -214,11 +226,16 @@ path above), AI (spring-ai and the Java AI topics) and interviews (this section)
 5. `system-design-interviews`: existing; add Java-specific notes where they matter (thread pools, connection pools, JVM sizing).
 6. `spring-interviews`: existing, reviewed against current Spring releases; Cloud and Batch answers checked for maintenance status.
 7. `spring-ai-interviews`: existing, reviewed against the current Spring AI release.
-8. `behavioral-interviews` and `crack-java-ai-interview`: existing.
+8. `java-backend-interviews`: new: the rest of a Java backend loop: SQL and JDBC, JPA and Hibernate, REST API
+   design, microservices and distributed systems, messaging with Kafka, caching with Redis, testing, Docker and
+   Kubernetes basics for Java services, security (OWASP for Java).
+9. `behavioral-interviews` and `crack-java-ai-interview`: existing.
+Every interview topic also gets a researched question bank: the most frequently asked questions with short model
+answers, ranked by how often they come up.
 
 | # | Task | Status |
 |---|---|---|
-| I1 | Path "Java interviews: FAANG ready" in paths.json with the topics that exist; later rows add theirs | open |
+| I1 | Path "Java interviews" in paths.json with the topics that exist; later rows add theirs | open |
 | I2 | java-dsa-interviews: plan the lessons and set up the topic: how coding rounds are scored, the 45-minute flow, Java idioms for speed (collections cheat sheet checked against the JDK 25 API), complexity in one minute | open |
 | I3 | java-dsa-interviews: arrays and hashing patterns (frequency maps, prefix sums, two-sum family) | open |
 | I4 | java-dsa-interviews: two pointers and sliding window | open |
@@ -233,6 +250,8 @@ path above), AI (spring-ai and the Java AI topics) and interviews (this section)
 | I13 | java-dsa-interviews: intervals, greedy, tries and bit manipulation | open |
 | I14 | java-dsa-interviews: tiered mock interview and a practice set (at least one practice exercise per pattern lesson) | open |
 | I15 | java-lld-interviews: plan the lessons: how LLD rounds work, SOLID applied, design patterns that come up, concurrency in designs, then worked designs one per row (for example a parking lot, a rate limiter, an LRU cache, an elevator, a library or booking system) | open |
+| I15a | java-backend-interviews: plan the lessons from the structure above (research which questions recur first), then one lesson per row | open |
+| I15b | Question banks: for each interview topic, research the most asked questions across platforms and add a ranked question-bank lesson with short model answers, one topic per row | open |
 | I16 | java-interviews: review all 13 lessons against the standard and Java 25; quick checks to five; fix anything stale | open |
 | I17 | java-versions-interviews: review all 10 lessons; re-check every feature's final release against its JEP | open |
 | I18 | spring-interviews: review all 10 lessons against current Spring Boot, Batch and Cloud releases | open |
