@@ -10606,5 +10606,62 @@
       "answer": 3,
       "explain": "One pass writes the product of everything to the left; a second pass multiplies in the product of everything to the right. O(n) time, and zeros need no special case."
     }
+  ],
+  "java/types-variables-operators": [
+    {
+      "question": "learners = 50,000 and secondsEach = 46,800 are both int. What goes wrong with `long total = learners * secondsEach;`?",
+      "options": [
+        "Nothing: assigning to a long makes Java multiply the two values in 64 bits",
+        "It fails to compile, since an int product cannot be assigned to a long variable",
+        "It throws ArithmeticException at run time because the product passes 2.1 billion",
+        "The int product wraps negative before it is widened to long"
+      ],
+      "answer": 3,
+      "explain": "The multiplication happens in int and overflows silently (JLS 4.2.2); only the wrapped result is widened. Write (long) learners * secondsEach."
+    },
+    {
+      "question": "What does `Integer a = 1000, b = 1000;` followed by `a == b` evaluate to?",
+      "options": [
+        "true, since == on two Integer objects unboxes both and compares the ints",
+        "Possibly false: == compares the two objects, not their values",
+        "A compile error, since == is not defined between two Integer objects",
+        "true, since the JVM caches every Integer from -32,768 to 32,767"
+      ],
+      "answer": 1,
+      "explain": "== on references compares identity. The JLS guarantees shared boxes for -128 to 127 only; 1000 printed false on JDK 25. Use equals."
+    },
+    {
+      "question": "Why should a price be a BigDecimal built from a String rather than a double?",
+      "options": [
+        "double stores binary approximations, so 1.10 * 3 prints 3.3000000000000003",
+        "double cannot hold values with more than two digits after the decimal point",
+        "BigDecimal arithmetic is faster than double arithmetic for typical amounts",
+        "A double price loses its fraction when it is passed to a method as an argument"
+      ],
+      "answer": 0,
+      "explain": "double follows IEEE 754 binary floating point, so most decimal fractions are approximations. new BigDecimal(\"1.10\") is exact; new BigDecimal(1.10) copies the approximation."
+    },
+    {
+      "question": "`byte b = 10; b += 300;` compiles, but `b = b + 300;` does not. Why?",
+      "options": [
+        "+= adds the two values as bytes, so the result can never leave the byte range",
+        "b = b + 300 fails because 300 is too large to be written as an int literal",
+        "+= includes a cast back to byte; b + 300 is an int that needs a cast",
+        "The compiler checks plain assignments for overflow but skips compound ones"
+      ],
+      "answer": 2,
+      "explain": "E1 op= E2 means E1 = (T) ((E1) op (E2)) (JLS 15.26.2). b + 300 is promoted to int, and assigning an int to a byte needs a cast. b ends up as 54."
+    },
+    {
+      "question": "Which of these `var` declarations compiles?",
+      "options": [
+        "var total; followed by total = 0; on the next line",
+        "var name = null; for a value that will be set later",
+        "var a = 1, b = 2; to declare two counters at once",
+        "var lessons = new ArrayList<String>();"
+      ],
+      "answer": 3,
+      "explain": "var needs a single declarator with an initializer that has a type (JLS 14.4). No initializer, null, or two declarators are compile errors."
+    }
   ]
 }

@@ -2542,6 +2542,37 @@
     ]
   },
   {
+    "id": "java-revenue-report-types",
+    "category": "Coding",
+    "title": "Fix a revenue report that goes negative",
+    "difficulty": "Beginner",
+    "minutes": 20,
+    "topic": "java",
+    "prompt": "A course-revenue report multiplies enrolments by the price in paise, takes a platform fee as a double share of the revenue, and computes the completion rate. For a popular course (120,000 enrolments at 49,900 paise, a 2.5% fee, 30,000 completions) it prints a revenue that is too small, a fee with a long tail of digits, and 0% completion. Find each type bug and fix it.",
+    "constraints": [
+      "Keep enrolments, price in paise and completions as int parameters.",
+      "Money must be exact to the paisa, rounded half up.",
+      "Overflow must never pass silently."
+    ],
+    "hints": [
+      "What is 120,000 × 49,900, and what is the largest int?",
+      "In which order do completed / enrolments * 100 run, and with which type?",
+      "Why is new BigDecimal(\"0.025\") safer than 0.025?"
+    ],
+    "criteria": [
+      "I widened before multiplying, (long) enrolments * pricePaise, and used Math.multiplyExact so overflow throws.",
+      "I converted paise to rupees with BigDecimal.valueOf(paise, 2) and computed the fee with BigDecimal from a String, rounded with setScale(2, RoundingMode.HALF_UP).",
+      "I computed completion as 100.0 * completed / enrolments.",
+      "I tested the large course, a small one where rounding matters, and a free course."
+    ],
+    "outline": [
+      "Revenue: int * int overflowed to 1,693,032,704 paise; the right value is 5,988,000,000 paise, which needs a long.",
+      "Fee: revenuePaise / 100 is integer division, and the double share prints 423258.17500000005. BigDecimal gives 1497000.00 rupees.",
+      "Completion: completed / enrolments is integer division, 0 before the * 100. 100.0 * completed / enrolments gives 25.0%.",
+      "Run on JDK 25: fixed: 5988000000 paise = 59880000.00 rupees, fee 1497000.00 rupees, completion 25.0%; small (3 at 49,950 paise, 2 completed): 1498.50 rupees, fee 37.46 rupees, completion 66.7%; free: 0.00 rupees, fee 0.00 rupees, completion 0.0%."
+    ]
+  },
+  {
     "id": "java-order-report",
     "category": "Coding",
     "title": "Summarise orders with streams",
