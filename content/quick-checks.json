@@ -11005,5 +11005,62 @@
       "answer": 2,
       "explain": "The prologue is an early construction context: it can validate, compute arguments and assign fields, but referencing the instance, such as calling describe(), is a compile error."
     }
+  ],
+  "java/interfaces-inheritance": [
+    {
+      "question": "A List<Activity> holds quizzes and labs. Which score() runs for a.score() in a loop?",
+      "options": [
+        "Activity's version, because the variable's declared type is Activity",
+        "The first subclass's version, because the compiler picks one at build time",
+        "The version in the object's own class, chosen at run time",
+        "Gradable's version, because the interface method takes priority"
+      ],
+      "answer": 2,
+      "explain": "Instance method calls are dispatched on the object's run-time class (JLS 15.12.4.4). That is polymorphism."
+    },
+    {
+      "question": "A class implements two interfaces that both have default String label(). What must it do?",
+      "options": [
+        "Override label(), and it may call Timed.super.label() to reuse one",
+        "The interface listed first in the implements clause wins",
+        "Java uses the default from the interface compiled last",
+        "Remove one interface, because Java has no way to resolve the clash"
+      ],
+      "answer": 0,
+      "explain": "Inheriting unrelated defaults with the same signature is a compile error (JLS 8.4.8.4). Overriding resolves it, and TypeName.super.method() calls a chosen default."
+    },
+    {
+      "question": "Parent p = new Child(); both declare a static kindOf(). What does Parent.kindOf() run, and why?",
+      "options": [
+        "Child.kindOf, because p refers to a Child object at run time",
+        "Parent.kindOf: static methods are hidden, not overridden",
+        "A compile error, because a subclass may not redeclare a static method",
+        "Whichever of the two classes the class loader loaded first"
+      ],
+      "answer": 1,
+      "explain": "Static methods are chosen by the type named in the call, not by the object. Only instance methods are overridden."
+    },
+    {
+      "question": "CountingTags extends HashSet and counts in both add and addAll. Why does adding three tags count 6?",
+      "options": [
+        "HashSet keeps a second copy of each tag for faster lookups",
+        "addAll runs once per tag and then once more for the whole list",
+        "The counter field is shared between the two sets, which doubles it",
+        "The inherited addAll calls add per tag, so both overrides count it"
+      ],
+      "answer": 3,
+      "explain": "AbstractCollection.addAll is documented to call add for each element. The subclass depends on that detail; composition avoids it."
+    },
+    {
+      "question": "An interface declares int score(). A class implements it as int score() { ... } with no modifier. What happens?",
+      "options": [
+        "It compiles, and score() is package-private in the class",
+        "It compiles, but calls through the interface throw at run time",
+        "Compile error: the interface method is public, so the override must be too",
+        "It compiles, because interfaces do not restrict access modifiers"
+      ],
+      "answer": 2,
+      "explain": "Interface methods are implicitly public (JLS 9.4), and an override must give at least as much access (JLS 8.4.8.3). javac: attempting to assign weaker access privileges."
+    }
   ]
 }

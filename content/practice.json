@@ -6962,5 +6962,34 @@
       "complete(lesson): reject lesson < 1 or > totalLessons, then return completed.add(lesson). percent() = completed.size() * 100 / totalLessons. completed() = Set.copyOf(completed).",
       "Run on JDK 25 with 3 lessons: first 1 true, again 1 false, then 3 true -> 66%, finished false; lesson 4 -> no lesson 4; zero lessons -> totalLessons must be positive; blank course -> course is required; changing the returned set -> UnsupportedOperationException; after lesson 2 -> 100%, finished true."
     ]
+  },
+  {
+    "id": "java-retrying-notifier",
+    "category": "Coding",
+    "title": "Add retries to any notifier by composition",
+    "difficulty": "Beginner",
+    "minutes": 25,
+    "topic": "java",
+    "prompt": "Learners get notifications through a Notifier interface with one method, send(learner, message), which throws IllegalStateException when the channel fails. Add retries without changing or subclassing any existing notifier: write a RetryingNotifier that wraps another Notifier and tries up to maxAttempts times. Test it with a fake notifier that fails a set number of times, and show the output on JDK 25.",
+    "constraints": [
+      "RetryingNotifier implements Notifier and holds the wrapped notifier in a field.",
+      "maxAttempts below 1 is rejected in the constructor.",
+      "If every attempt fails, the last failure is thrown to the caller."
+    ],
+    "hints": [
+      "Why does wrapping work for notifiers that do not exist yet, while a subclass does not?",
+      "Keep the last exception in a variable inside the loop, and return as soon as one attempt succeeds."
+    ],
+    "criteria": [
+      "I used composition: a private final Notifier field, with no extends of a concrete notifier.",
+      "I validated maxAttempts and rethrew the last failure after the final attempt.",
+      "I tested two failures with three attempts (delivered on the third), five failures with three attempts (gives up), and no failures.",
+      "I explained why callers can use the wrapper anywhere a Notifier is expected."
+    ],
+    "outline": [
+      "class RetryingNotifier implements Notifier { private final Notifier inner; private final int maxAttempts; ... send(): for attempt 1..maxAttempts: try { inner.send(...); return; } catch (IllegalStateException e) { last = e; } then throw last. }",
+      "A FlakyNotifier(failures, target) throws for its first `failures` calls, then forwards to a ConsoleNotifier that records messages.",
+      "Run on JDK 25: 2 failures, 3 attempts -> delivered [Asha: Your lab passed] after 3 attempts; 5 failures, 3 attempts -> gave up: channel down after 3 attempts, sent so far 1; no failures -> [Asha: Your lab passed, Meera: Welcome]."
+    ]
   }
 ]
