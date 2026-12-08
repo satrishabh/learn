@@ -5766,6 +5766,38 @@
     ]
   },
   {
+    "id": "java-dsa-leaderboard-structures",
+    "category": "Coding",
+    "title": "Pick the structures for a leaderboard",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "java-dsa-interviews",
+    "prompt": "Design a leaderboard class in Java for a learning platform. addPoints(learner, delta) is called very often; top(k) is called on every page view; between(low, high) lists learners whose points are in a range; rank(learner) is called rarely. Choose the JDK collections, give the cost of each operation, and code addPoints, top and between.",
+    "constraints": [
+      "Up to 1,000,000 learners; points are non-negative ints.",
+      "Ties in points are ordered by learner id.",
+      "Say which operation you would make slower if you had to, and why."
+    ],
+    "hints": [
+      "Which structure finds a learner's current points in constant expected time?",
+      "Which sorted structure lets you remove a learner's old entry and insert the new one in O(log n)? What must the comparator include so two learners with equal points both stay in it?"
+    ],
+    "criteria": [
+      "I used a HashMap from learner to points for lookups.",
+      "I kept a TreeSet (or TreeMap) ordered by points descending, then learner id, and removed the old entry before inserting the new one.",
+      "I gave addPoints O(log n), top(k) O(log n + k) and between O(log n + m).",
+      "I said rank is O(n) with a TreeSet, and named what would make it faster if it became frequent.",
+      "I tested ties, a learner updated twice, and an unknown learner."
+    ],
+    "outline": [
+      "State: HashMap<String, Integer> pointsByLearner plus TreeSet<Entry> ordered by points descending, then learner.",
+      "addPoints: look up the old points, remove that Entry from the set, put the new total, add the new Entry: O(log n).",
+      "top(k): iterate the set from the start and stop after k: O(log n + k). between(low, high): subSet from (high, \"\") to (low, a maximal id), inclusive: O(log n + m).",
+      "rank: headSet(entry).size() + 1 walks the entries ahead of it, O(n). If rank becomes frequent, an order-statistics tree or a Fenwick tree over bounded point values gives O(log n).",
+      "Run on JDK 25 with asha 120 then +200, ben 300, chen 120, dev 50: top 3 is asha 320, ben 300, chen 120; between 100 and 300 is [ben, chen]; chen ranks 3; an unknown learner returns -1."
+    ]
+  },
+  {
     "id": "spring-iv-config-record",
     "category": "Coding",
     "title": "Replace scattered @Value settings with a validated record",

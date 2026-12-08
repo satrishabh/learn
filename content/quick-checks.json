@@ -10356,5 +10356,62 @@
       "answer": 1,
       "explain": "Testing is one of the scored areas. Walking an example and the edge cases you listed while clarifying often finds a bug, and finding your own bug is a good signal."
     }
+  ],
+  "java-dsa-interviews/java-collections-cheat-sheet": [
+    {
+      "question": "You need a stack in a Java coding round. Which class does the JDK documentation steer you to?",
+      "options": [
+        "java.util.Stack, since its name matches the job and it is built for LIFO",
+        "LinkedList, since its node links make push and pop cheaper than an array",
+        "ArrayList, adding and removing at index 0 so the top stays at the front",
+        "ArrayDeque, through the Deque methods push, pop and peek"
+      ],
+      "answer": 3,
+      "explain": "ArrayDeque is documented as likely faster than Stack used as a stack, and Stack's own documentation points to Deque implementations instead."
+    },
+    {
+      "question": "What does printing a PriorityQueue<Integer> built from [40, 10, 30, 20, 5] show?",
+      "options": [
+        "The heap's internal array order, which starts with the least element",
+        "The elements in ascending order, because the queue keeps them sorted",
+        "The elements in the order they were added, since toString skips the heap",
+        "The head element alone, because toString on a queue prints its peek"
+      ],
+      "answer": 0,
+      "explain": "The iterator and toString are not guaranteed to follow priority order; the example printed [5, 10, 30, 20, 40]. Only poll gives sorted order."
+    },
+    {
+      "question": "Which call finds the largest badge threshold at or below 750 points in a TreeMap<Integer, String>?",
+      "options": [
+        "badges.ceilingKey(750), which finds the nearest key at or after 750",
+        "badges.headMap(750).size(), which counts the keys that are below 750",
+        "badges.floorKey(750), which finds the greatest key at most 750",
+        "badges.get(750), which returns the closest key when 750 is missing"
+      ],
+      "answer": 2,
+      "explain": "floorKey returns the greatest key less than or equal to the argument. ceilingKey looks upwards, and get returns null for a missing key."
+    },
+    {
+      "question": "Lessons are sorted by minutes with List.sort, and two lessons take 20 minutes. What decides their order afterwards?",
+      "options": [
+        "Their slugs, because List.sort falls back to the natural String order",
+        "Their order before the sort, because List.sort is guaranteed stable",
+        "Their hash codes, because ties are broken with Object.hashCode",
+        "The run: ties are placed in a random order each time the sort runs"
+      ],
+      "answer": 1,
+      "explain": "List.sort, Collections.sort and Arrays.sort for objects are documented as stable, so equal elements keep their earlier order."
+    },
+    {
+      "question": "What happens when you call add on the list returned by Arrays.asList(3, 1, 2)?",
+      "options": [
+        "It grows the list and the backing array, which is copied to fit",
+        "It appends to a new copy and leaves the original list as it was",
+        "It compiles but returns false, since a backed list ignores add",
+        "It throws UnsupportedOperationException, since the list has a fixed size"
+      ],
+      "answer": 3,
+      "explain": "Arrays.asList returns a fixed-size list backed by the array: set works, add and remove throw. Wrap it in new ArrayList<>(...) to grow it."
+    }
   ]
 }

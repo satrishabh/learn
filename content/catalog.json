@@ -1842,6 +1842,13 @@
             "title": "How coding rounds work: scoring and a 45-minute plan",
             "step": 1,
             "stage": "STARTER"
+          },
+          {
+            "id": 296,
+            "slug": "java-collections-cheat-sheet",
+            "title": "Java for coding rounds: the collections cheat sheet",
+            "step": 2,
+            "stage": "STARTER"
           }
         ]
       },
