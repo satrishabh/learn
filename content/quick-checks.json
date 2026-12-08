@@ -10720,5 +10720,62 @@
       "answer": 1,
       "explain": "int addition wraps silently (JLS 4.2.2). In the example, 2,000,000,000 + 2,100,000,000 wraps to -194,967,296, which would match that target."
     }
+  ],
+  "java-dsa-interviews/sliding-window": [
+    {
+      "question": "The variable-window loop has a while loop inside a for loop. Why is it still O(n)?",
+      "options": [
+        "Because the inner loop exits after one step on most inputs seen in practice",
+        "Because the JIT compiler merges the two loops into a single pass at run time",
+        "Each element enters once and leaves at most once, so left moves n times in total",
+        "Because the window length is capped at k, so the inner loop is O(k) per step"
+      ],
+      "answer": 2,
+      "explain": "right moves n times and left moves at most n times over the whole run, so the inner loop adds O(n) in total, not per step."
+    },
+    {
+      "question": "Why does the shortest-stretch-reaching-a-goal window fail when values can be negative?",
+      "options": [
+        "Removing a negative value from the left raises the sum, so shrinking can skip the answer",
+        "Because a negative value makes the sum overflow a long before the goal is reached",
+        "Because a negative int has to be cast to long before it is added to the sum",
+        "Because the right pointer has to move backwards to pass over each negative value"
+      ],
+      "answer": 0,
+      "explain": "The loop assumes a shorter window has a smaller or equal sum. With [5, -10, 20] and goal 15 it returns 3, but [20] alone reaches 15."
+    },
+    {
+      "question": "In the longest-stretch-without-repeats loop, why check prev >= left before moving left?",
+      "options": [
+        "Because Map.put throws an exception when the key is already in the map",
+        "Because left has to move one step at a time to keep the loop linear",
+        "Because characters seen before are stored with negative indexes in the map",
+        "A character last seen before the window is not a repeat, and left must not go back"
+      ],
+      "answer": 3,
+      "explain": "lastSeen keeps old positions too. Jumping to prev + 1 when prev < left would move left backwards and let a repeat back into the window."
+    },
+    {
+      "question": "What does the missing counter save in the smallest-window-containing-a-pattern loop?",
+      "options": [
+        "It removes the need to sort the pattern before the loop starts",
+        "Comparing two count arrays at each step: each update is O(1)",
+        "It lets the loop skip characters that the pattern does not contain",
+        "It stores the best window so far, so substring is called once"
+      ],
+      "answer": 1,
+      "explain": "missing drops when a still-needed character enters and rises when one leaves. The window is valid exactly when it is 0, so no array comparison is needed."
+    },
+    {
+      "question": "need[text.charAt(i)] uses an int[128]. What happens if the text contains the character 'é'?",
+      "options": [
+        "The char is narrowed to a byte, so it lands on an unrelated slot of the array",
+        "The compiler rejects the code, because char is not an index type",
+        "Its value is 233, so the access throws ArrayIndexOutOfBoundsException",
+        "Java reads it as two ASCII characters, so the counts drift silently"
+      ],
+      "answer": 2,
+      "explain": "A char used as an index is widened to its int value. 'é' is 233, and 233 is out of bounds for an array of length 128 (JLS 15.10.4)."
+    }
   ]
 }

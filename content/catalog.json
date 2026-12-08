@@ -1911,6 +1911,13 @@
             "title": "Two pointers: pairs, triples, palindromes and in-place arrays",
             "step": 6,
             "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 302,
+            "slug": "sliding-window",
+            "title": "Sliding window: fixed and variable windows",
+            "step": 7,
+            "stage": "INTERMEDIATE"
           }
         ]
       },

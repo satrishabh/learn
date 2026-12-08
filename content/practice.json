@@ -6817,5 +6817,34 @@
       "Writing from the back never overwrites an unread phone value, because write is always at or after i.",
       "Run on JDK 25: [100, 300, 500] + [200, 400, 600] -> [100, 200, 300, 400, 500, 600]; [100, 200] + [300, 400] and [300, 400] + [100, 200] -> [100, 200, 300, 400]; [] + [5, 7] -> [5, 7]; [5, 7] + [] -> [5, 7]; [100, 200, 200] + [200, 250] -> [100, 200, 200, 200, 250]. Each matched a sort of both arrays."
     ]
+  },
+  {
+    "id": "java-dsa-forgiven-streak",
+    "category": "Coding",
+    "title": "The longest study streak with forgiven days",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "java-dsa-interviews",
+    "prompt": "A learner's calendar is a boolean array: true means they studied that day. The app forgives up to k missed days inside a streak. Return the length of the longest run of consecutive days that contains at most k missed days. State the brute force and its cost, then the sliding-window solution and its cost.",
+    "constraints": [
+      "0 <= k; the calendar can be empty or have no study days at all.",
+      "Use O(1) extra space.",
+      "Forgiven days count towards the streak length."
+    ],
+    "hints": [
+      "What does the window need to know about itself? One number is enough.",
+      "Making a window with too many missed days longer never fixes it. What does that let you do with left?"
+    ],
+    "criteria": [
+      "I named the brute force: every start, extended until it holds more than k missed days, O(n²).",
+      "I kept a count of missed days in the window and shrank from the left while it was above k.",
+      "I recorded right - left + 1 after the window was valid again, and explained why the inner loop is O(n) in total.",
+      "I gave O(n) time and O(1) space, and tested an empty calendar, k = 0, all missed days, and no missed days."
+    ],
+    "outline": [
+      "left = 0, missed = 0, best = 0. For each right: if !studied[right], missed++. While missed > k: if !studied[left], missed--; then left++. best = max(best, right - left + 1).",
+      "The condition is monotone: a window with more than k missed days stays over k when it grows, so left never needs to move back.",
+      "Run on JDK 25 (S = studied, - = missed): \"SS-SSS--SSSS-S\" with k = 1 -> 6, with k = 2 -> 9; \"----\" with k = 0 -> 0, with k = 2 -> 2; \"\" with k = 3 -> 0; \"SSSS\" with k = 0 -> 4. Each matched a brute force, and 1,000 random calendars agreed with it."
+    ]
   }
 ]
