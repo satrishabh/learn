@@ -6846,5 +6846,34 @@
       "The condition is monotone: a window with more than k missed days stays over k when it grows, so left never needs to move back.",
       "Run on JDK 25 (S = studied, - = missed): \"SS-SSS--SSSS-S\" with k = 1 -> 6, with k = 2 -> 9; \"----\" with k = 0 -> 0, with k = 2 -> 2; \"\" with k = 3 -> 0; \"SSSS\" with k = 0 -> 4. Each matched a brute force, and 1,000 random calendars agreed with it."
     ]
+  },
+  {
+    "id": "java-quiz-points-switch",
+    "category": "Coding",
+    "title": "Fix a points switch that is missing a break",
+    "difficulty": "Beginner",
+    "minutes": 20,
+    "topic": "java",
+    "prompt": "A legacy method awards quiz points by band: A 50, B 30, C 10, F 0. It uses a colon-style switch on a char, and learners in band B are getting 40 points. Find the bug, then rewrite the method with a Band enum and a switch expression so that a forgotten band is a compile error. Add totalPoints(Band... bands) that adds up any number of bands. Run it on JDK 25 and show the output before and after.",
+    "constraints": [
+      "Keep the point values the same.",
+      "No default branch in the new switch.",
+      "totalPoints() with no arguments returns 0."
+    ],
+    "hints": [
+      "Compile the old method with javac -Xlint:fallthrough. What does it point at?",
+      "Inside totalPoints, what type is bands?"
+    ],
+    "criteria": [
+      "I explained that case 'B' falls through into case 'C' because it has no break.",
+      "I used arrow labels and listed every Band constant, so adding a constant breaks the build.",
+      "I wrote totalPoints with varargs and tested zero bands, several bands and Band.values().",
+      "I pasted the real before and after output from JDK 25."
+    ],
+    "outline": [
+      "Old: case 'B': p += 30; has no break, so it also runs case 'C': p += 10; and B gets 40.",
+      "New: enum Band { A, B, C, F }; static int points(Band band) { return switch (band) { case A -> 50; case B -> 30; case C -> 10; case F -> 0; }; } and totalPoints loops over the int... array.",
+      "Run on JDK 25: legacy A 50, B 40, C 10, F 0; fixed A 50, B 30, C 10, F 0; totalPoints() = 0, totalPoints(A, B, B, F) = 110, totalPoints(Band.values()) = 90."
+    ]
   }
 ]

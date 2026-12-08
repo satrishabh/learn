@@ -10777,5 +10777,62 @@
       "answer": 2,
       "explain": "A char used as an index is widened to its int value. 'é' is 233, and 233 is out of bounds for an array of length 128 (JLS 15.10.4)."
     }
+  ],
+  "java/control-flow-methods": [
+    {
+      "question": "A method sets minutes[0] = 0 and count = 0 on its parameters. What does the caller see afterwards?",
+      "options": [
+        "Both changes, because Java passes arrays and ints by reference",
+        "Neither change, because the method works on a full copy of the array",
+        "The new minutes[0], but its own count is unchanged",
+        "The new count, but its array is unchanged because arrays are copied"
+      ],
+      "answer": 2,
+      "explain": "Arguments are copied into the method's frame. The copied reference points at the same array, so minutes[0] changes; count is a copy of the number."
+    },
+    {
+      "question": "With overloads pick(long), pick(Integer) and pick(int...), which one does pick(5) call?",
+      "options": [
+        "pick(long): widening is tried before boxing",
+        "pick(Integer), because boxing an int to Integer is an exact match",
+        "pick(int...), because a varargs method accepts a single int too",
+        "None, javac reports an ambiguous call between the three overloads"
+      ],
+      "answer": 0,
+      "explain": "Phase 1 of overload resolution (JLS 15.12.2) allows widening but not boxing or varargs, so pick(long) is found first."
+    },
+    {
+      "question": "Why is an enum switch expression without a default often better than one with a default?",
+      "options": [
+        "It runs faster, because the JVM can skip the default branch check",
+        "It lets the switch fall through to the next case when a value is missing",
+        "It allows the cases to return values of different types",
+        "Adding a constant then breaks the build until the switch handles it"
+      ],
+      "answer": 3,
+      "explain": "A switch expression must be exhaustive (JLS 15.28.1). With every constant listed and no default, a new constant is a compile error at each switch that misses it."
+    },
+    {
+      "question": "A colon-style switch has case 'B': p += 30; with no break before case 'C': p += 10; break;. What is p for 'B'?",
+      "options": [
+        "30, because each case label ends the previous case",
+        "40: execution falls through into the 'C' case",
+        "10, because the later case overwrites the earlier one",
+        "It does not compile until a break is added after 'B'"
+      ],
+      "answer": 1,
+      "explain": "Colon labels fall through (JLS 14.11.3), so 'B' runs both additions. Arrow labels never fall through, and -Xlint:fallthrough warns about this."
+    },
+    {
+      "question": "Summing 10,000,000 values with a recursive method throws StackOverflowError. What is the usual fix?",
+      "options": [
+        "Catch the error and call the method again from the start",
+        "Declare the method static so it uses less stack per call",
+        "Use a loop, which needs one frame for the whole sum",
+        "Mark the method final so the compiler removes the calls"
+      ],
+      "answer": 2,
+      "explain": "Each call adds a frame (JLS 15.12.4.5), so depth grows with the input. A loop runs in one frame; -Xss only raises the limit."
+    }
   ]
 }

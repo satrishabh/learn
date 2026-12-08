@@ -426,38 +426,45 @@
             "stage": "STARTER"
           },
           {
+            "id": 303,
+            "slug": "control-flow-methods",
+            "title": "Control flow and methods: switch expressions, overloading, varargs and recursion",
+            "step": 3,
+            "stage": "STARTER"
+          },
+          {
             "id": 49,
             "slug": "build-tools",
             "title": "Maven, Gradle and testing",
-            "step": 3,
+            "step": 4,
             "stage": "STARTER"
           },
           {
             "id": 46,
             "slug": "oop-records",
             "title": "Classes, interfaces and records",
-            "step": 4,
+            "step": 5,
             "stage": "INTERMEDIATE"
           },
           {
             "id": 47,
             "slug": "collections-streams",
             "title": "Collections and streams",
-            "step": 5,
+            "step": 6,
             "stage": "INTERMEDIATE"
           },
           {
             "id": 51,
             "slug": "modern-patterns",
             "title": "Java 17 to 21 features: switch, record patterns and text blocks",
-            "step": 6,
+            "step": 7,
             "stage": "ADVANCED"
           },
           {
             "id": 69,
             "slug": "modern-java-clean-code-design",
             "title": "Modern Java patterns and clean code",
-            "step": 7,
+            "step": 8,
             "stage": "ADVANCED"
           }
         ]
