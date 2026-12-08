@@ -6933,5 +6933,34 @@
       "Run on JDK 25: typed [Streams map filter]; undo twice [Streams]; redo [Streams map]; type \" reduce\" [Streams map reduce] and redo now false; undo until empty [] after 3 undos, one more undo false.",
       "Follow-up: storing whole versions costs memory; store each edit (what was added where) instead, and undo it by applying the inverse."
     ]
+  },
+  {
+    "id": "java-course-progress-class",
+    "category": "Coding",
+    "title": "Design a CourseProgress class that stays valid",
+    "difficulty": "Beginner",
+    "minutes": 25,
+    "topic": "java",
+    "prompt": "Write a CourseProgress class for one learner in one course: it knows the course name and the number of lessons, records completed lesson numbers, and reports a whole-number percentage and whether the course is finished. No caller should be able to put it into an invalid state, and completing the same lesson twice must not count twice. Show the tests you ran on JDK 25.",
+    "constraints": [
+      "All fields private; no setters.",
+      "Reject a blank course name, zero or negative lessons, and lesson numbers out of range.",
+      "The method that returns completed lessons must not let callers change them."
+    ],
+    "hints": [
+      "Which collection ignores a second add of the same lesson, and tells you it did?",
+      "What should completed() return so that add() on the result fails?"
+    ],
+    "criteria": [
+      "I validated every argument in the constructor and in complete(), with clear messages.",
+      "complete(n) returns false for a repeat, using the result of Set.add.",
+      "completed() returns Set.copyOf, and I showed that changing it throws UnsupportedOperationException.",
+      "I ran tests for repeats, out-of-range lessons, invalid construction and the finished state."
+    ],
+    "outline": [
+      "Fields: private final String course; private final int totalLessons; private final Set<Integer> completed = new LinkedHashSet<>(). The constructor rejects a blank course and totalLessons <= 0.",
+      "complete(lesson): reject lesson < 1 or > totalLessons, then return completed.add(lesson). percent() = completed.size() * 100 / totalLessons. completed() = Set.copyOf(completed).",
+      "Run on JDK 25 with 3 lessons: first 1 true, again 1 false, then 3 true -> 66%, finished false; lesson 4 -> no lesson 4; zero lessons -> totalLessons must be positive; blank course -> course is required; changing the returned set -> UnsupportedOperationException; after lesson 2 -> 100%, finished true."
+    ]
   }
 ]

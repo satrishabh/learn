@@ -440,38 +440,45 @@
             "stage": "STARTER"
           },
           {
+            "id": 306,
+            "slug": "classes-objects",
+            "title": "Classes and objects: constructors, static, encapsulation, packages and access",
+            "step": 5,
+            "stage": "STARTER"
+          },
+          {
             "id": 49,
             "slug": "build-tools",
             "title": "Maven, Gradle and testing",
-            "step": 5,
+            "step": 6,
             "stage": "STARTER"
           },
           {
             "id": 46,
             "slug": "oop-records",
             "title": "Classes, interfaces and records",
-            "step": 6,
+            "step": 7,
             "stage": "INTERMEDIATE"
           },
           {
             "id": 47,
             "slug": "collections-streams",
             "title": "Collections and streams",
-            "step": 7,
+            "step": 8,
             "stage": "INTERMEDIATE"
           },
           {
             "id": 51,
             "slug": "modern-patterns",
             "title": "Java 17 to 21 features: switch, record patterns and text blocks",
-            "step": 8,
+            "step": 9,
             "stage": "ADVANCED"
           },
           {
             "id": 69,
             "slug": "modern-java-clean-code-design",
             "title": "Modern Java patterns and clean code",
-            "step": 9,
+            "step": 10,
             "stage": "ADVANCED"
           }
         ]

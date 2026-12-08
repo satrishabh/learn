@@ -10948,5 +10948,62 @@
       "answer": 0,
       "explain": "Deque.pop is removeFirst, which throws on an empty deque. peek is peekFirst, which returns null. The worked example prints both."
     }
+  ],
+  "java/classes-objects": [
+    {
+      "question": "A getter returns the object's internal ArrayList of badges. What is the risk?",
+      "options": [
+        "The list is copied on each call, which wastes memory in a loop",
+        "Callers can add or remove badges and skip the class's own rules",
+        "The getter makes the list immutable, so the class can no longer add to it",
+        "The list is garbage collected once the getter returns it"
+      ],
+      "answer": 1,
+      "explain": "The caller holds the same list object. Return List.copyOf(badges) or an unmodifiable view so changes go through the class's methods."
+    },
+    {
+      "question": "Learner has a private static int created. What does that mean?",
+      "options": [
+        "Each learner gets its own created counter, starting at 0",
+        "The field cannot change after the class is loaded by the JVM",
+        "There is one created for the whole class, shared by all instances",
+        "Code outside the package can read it through a learner object"
+      ],
+      "answer": 2,
+      "explain": "A static field has exactly one incarnation however many instances exist (JLS 8.3.1.1). private limits access to code inside the class."
+    },
+    {
+      "question": "A class declares Learner(String name) and nothing else. What happens to new Learner()?",
+      "options": [
+        "It compiles, because the default constructor is still added",
+        "It compiles and sets name to an empty string by default",
+        "It compiles if Learner is declared public, and fails otherwise",
+        "It fails to compile: writing a constructor removes the default one"
+      ],
+      "answer": 3,
+      "explain": "JLS 8.8.9: a default constructor is implicitly declared when a class contains no constructor declarations. Once you write one, new Learner() needs a matching constructor."
+    },
+    {
+      "question": "A superclass constructor calls describe(), which a subclass overrides to print its price field. Before Java 25, what does it print?",
+      "options": [
+        "The field's default value: the subclass has not assigned it yet",
+        "The real price, because fields are assigned before the constructors run",
+        "Nothing: the JVM skips overridden methods during construction",
+        "A compile error, because a constructor may not call methods"
+      ],
+      "answer": 0,
+      "explain": "The superclass constructor runs before the subclass assigns its fields, so the override sees 0. Since Java 25 (JEP 513) the subclass can assign the field before super(...)."
+    },
+    {
+      "question": "What may code before super(...) do in a Java 25 constructor?",
+      "options": [
+        "Call the object's own methods, as long as they are private",
+        "Read the object's fields that have initialisers in their declaration",
+        "Check arguments and assign the class's own fields, but not read the object",
+        "Call the object's methods freely, since its memory is already allocated"
+      ],
+      "answer": 2,
+      "explain": "The prologue is an early construction context: it can validate, compute arguments and assign fields, but referencing the instance, such as calling describe(), is a compile error."
+    }
   ]
 }
