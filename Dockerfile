@@ -58,6 +58,8 @@ COPY index.html vite.config.ts tsconfig.json postcss.config.js tailwind.config.j
 COPY scripts ./scripts
 COPY public ./public
 COPY src ./src
+# The app bundles the list of moved lesson addresses (src/App.tsx).
+COPY content/redirects.json ./content/redirects.json
 RUN npm run build
 
 # ---------- runtime (shared by demo and the default image) ----------
