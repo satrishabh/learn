@@ -2511,6 +2511,37 @@
     ]
   },
   {
+    "id": "java-setup-two-files",
+    "category": "Coding",
+    "title": "Grow a compact source file into a two-file program",
+    "difficulty": "Beginner",
+    "minutes": 15,
+    "topic": "java",
+    "prompt": "Start from a compact source file that declares a Lesson record and prints a week of lessons. Move the record into its own file, give it a check that rejects lessons with zero or negative minutes and a label() method, and run the program from source without compiling first. Then say what changes on Java 21.",
+    "constraints": [
+      "Java 25; no build tool and no javac step.",
+      "Two files in one folder: Week.java (a compact source file with an instance main) and Lesson.java.",
+      "Print each lesson's label, the total minutes, and the message for a rejected lesson."
+    ],
+    "hints": [
+      "Which Java release lets java Week.java compile other files in the same folder?",
+      "Where in a record do you validate the components without repeating the parameter list?",
+      "Which java.lang class gives you println without System.out?"
+    ],
+    "criteria": [
+      "Lesson.java holds record Lesson(String title, int minutes) with a compact constructor that throws IllegalArgumentException for minutes <= 0, and a label() method.",
+      "Week.java has no class declaration and no imports, uses List and IO, and has an instance main.",
+      "I ran it with java Week.java and the launcher compiled Lesson.java as needed (since Java 22, JEP 458).",
+      "I explained that on Java 21 the compact file does not compile (a preview feature there) and the launcher compiles only one file."
+    ],
+    "outline": [
+      "Lesson.java: record Lesson(String title, int minutes) { Lesson { if (minutes <= 0) throw new IllegalArgumentException(...); } String label() { return title + \" (\" + minutes + \" min)\"; } }",
+      "Week.java: void main(String[] args) builds List.of(...) of three lessons, prints each label with IO.println, sums the minutes with a stream, and catches the exception from new Lesson(\"Empty\", 0).",
+      "Run on JDK 25 with java Week.java: Setup (25 min), Types (40 min), Control flow (35 min), Total: 100 minutes, Rejected: minutes must be positive: 0. No class files are written.",
+      "On JDK 21: error: unnamed classes are a preview feature and are disabled by default."
+    ]
+  },
+  {
     "id": "java-order-report",
     "category": "Coding",
     "title": "Summarise orders with streams",

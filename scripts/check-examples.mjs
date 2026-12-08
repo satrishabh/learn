@@ -51,8 +51,13 @@ export function extract(md) {
   const expected = after.match(/```text\n([\s\S]*?)```/)?.[1];
   const ext = EXT[block[1]];
   const named = [...before.matchAll(/`([\w.-]+\.(?:py|mjs|cjs|js|ts|go|java))`/g)].map((m) => m[1]).pop();
-  const javaClass = block[1] === "java" ? block[2].match(/public\s+(?:final\s+)?(?:class|record|interface|enum)\s+(\w+)/)?.[1] : undefined;
   const fits = { py: ["py"], mjs: ["mjs", "cjs", "js"], ts: ["ts"], go: ["go"], java: ["java"] }[ext];
+  // A compact source file (Java 25, JEP 512) declares no class: javac names its implicit class after the file, so
+  // the lesson must name the file (`Welcome.java`) before the block.
+  const javaClass = block[1] === "java"
+    ? block[2].match(/public\s+(?:final\s+)?(?:class|record|interface|enum)\s+(\w+)/)?.[1] ??
+      (named?.endsWith(".java") ? named.slice(0, -".java".length) : undefined)
+    : undefined;
   const file = javaClass ? `${javaClass}.java` : named && fits.includes(named.split(".").pop()) ? named : `main.${ext}`;
   return { lang: block[1], runner: LANG[block[1]], code: block[2], expected, file, javaClass };
 }

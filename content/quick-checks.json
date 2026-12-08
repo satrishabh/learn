@@ -5857,26 +5857,48 @@
       "explain": "The compiler turns source into bytecode, not machine code. The JVM on each platform loads that bytecode and compiles hot code to machine code as it runs."
     },
     {
-      "question": "You change `int total = 0;` to `String total = 0;`. When does the error appear?",
+      "question": "On JDK 25, what does `java Welcome.java Asha` do?",
       "options": [
-        "At compile time, before the program starts",
-        "At run time, when the loop first adds a score",
-        "Only if no command-line argument is passed",
-        "Never, because `var` inference converts the value"
+        "Compiles the file in memory and runs it, passing Asha as an argument",
+        "Interprets the source line by line, without compiling it to bytecode first",
+        "Writes Welcome.class into the folder, then deletes it after the run ends",
+        "Starts jshell with Welcome.java loaded and Asha as the first expression"
       ],
       "answer": 0,
-      "explain": "Java is statically typed: the compiler checks every variable's type before the program runs, so the mismatch fails at compile time."
+      "explain": "Source-file mode compiles the source into memory and runs it; the words after the file name become the program's arguments."
     },
     {
-      "question": "Without the `(double)` cast, the example prints an average of `82.0` instead of `82.7`. Why?",
+      "question": "A compact source file uses `List` and `IO` without any import lines. Why does it compile on Java 25?",
       "options": [
-        "`printf` with `%.1f` always rounds down to a whole number first",
-        "`total / scores.length` is integer division, so the fraction is lost first",
-        "`int` arrays can't store the fractional part of a score at all",
-        "`scores.length` is a `long`, and dividing by a `long` truncates the result"
+        "javac adds an import line for each class that the file refers to by name",
+        "The launcher puts the whole JDK on the class path when it runs a source file",
+        "Java 25 moved java.util into java.lang, so List needs no import in any file",
+        "It imports the packages java.base exports, and IO is in java.lang"
+      ],
+      "answer": 3,
+      "explain": "JLS 25 (7.3) says a compact compilation unit imports the public types of every package exported by java.base. IO is a java.lang class, new in Java 25."
+    },
+    {
+      "question": "A class declares both `void main()` and `void main(String[] args)`. Which one does the launcher run?",
+      "options": [
+        "void main(), because the launcher prefers the method with fewer parameters",
+        "The one taking String[]: it is preferred when both are present",
+        "Neither: two candidate main methods stop the class from compiling",
+        "Whichever of the two is declared first in the source file wins at run time"
       ],
       "answer": 1,
-      "explain": "Dividing an `int` by an `int` gives an `int`. The cast makes it a floating-point division so the fraction is kept."
+      "explain": "JLS 25 (12.1.4): if there is a candidate main method with a String[] parameter it is invoked; otherwise the one with no parameters."
+    },
+    {
+      "question": "`Main.java` uses a record declared in `Progress.java` in the same folder. What does `java Main.java` do?",
+      "options": [
+        "Java 21 and 25 both compile Main.java alone and fail to find Progress",
+        "Both versions compile every .java file on the disk before starting Main",
+        "Java 22 and later compile Progress.java too; Java 21 fails",
+        "Java 25 asks you to run javac on Progress.java first, then launches Main"
+      ],
+      "answer": 2,
+      "explain": "Multi-file source-code programs arrived in Java 22 (JEP 458). Java 21's launcher compiles only the launched file, so it reports cannot find symbol."
     }
   ],
   "java/build-tools": [
