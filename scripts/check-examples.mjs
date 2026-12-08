@@ -163,13 +163,14 @@ async function check(key, ex, spec) {
     const jars = [];
     for (const coord of spec.maven ?? []) jars.push(await mavenJar(coord));
     const cp = [...jars, "out"].join(isWin ? ";" : ":");
-    // "jdk": 25 for a lesson about a newer release: that JDK comes from JAVA_HOME_25_X64 (what actions/setup-java
-    // sets when it installs several versions) or JAVA_HOME_25; the default is the JDK on PATH, at release 21.
+    // Lessons are written for Java 25, the current LTS: the default is the JDK on PATH, compiled at release 25.
+    // "jdk": N runs a lesson on another installed JDK, from JAVA_HOME_N_X64 (what actions/setup-java sets when it
+    // installs several versions) or JAVA_HOME_N, at release N.
     const home = spec.jdk ? process.env[`JAVA_HOME_${spec.jdk}_X64`] ?? process.env[`JAVA_HOME_${spec.jdk}`] : undefined;
     if (spec.jdk && !home) return { ok: false, why: `needs JDK ${spec.jdk}: set JAVA_HOME_${spec.jdk}_X64 or JAVA_HOME_${spec.jdk}` };
     const javac = home ? join(home, "bin", "javac") : bin.javac;
     const java = home ? join(home, "bin", "java") : bin.java;
-    const c = run(javac, ["--release", String(spec.jdk ?? 21), "-proc:none", "-d", "out", "-cp", cp, ex.file], dir);
+    const c = run(javac, ["--release", String(spec.jdk ?? 25), "-proc:none", "-d", "out", "-cp", cp, ex.file], dir);
     if (c.code !== 0) return { ok: false, why: `javac: ${(c.stderr + c.stdout).slice(0, 600)}` };
     result = run(java, ["-cp", cp, ...(spec.javaArgs ?? []), ex.javaClass, ...(spec.args ?? [])], dir);
   }

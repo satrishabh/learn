@@ -1,4 +1,4 @@
-**Baseline:** Java 21 (virtual threads final, JEP 444), with the JDK 24 change to pinning (JEP 491) called out.
+**Baseline:** Java 25. Virtual threads are final since Java 21 (JEP 444); since JDK 24, `synchronized` no longer pins them (JEP 491), and the lesson shows both behaviours.
 No preview features. **Prerequisites:** "Threads, lifecycle and the Java Memory Model" and "Executors, futures,
 cancellation and overload" in this topic.
 
@@ -50,7 +50,7 @@ still a pinning case, and the JFR event still reports it.
 
 ## Worked example
 Save as `VirtualThreadsDemo.java` and run it with `java VirtualThreadsDemo.java`. The output below is from
-Java 21:
+Java 25:
 
 ```java
 import java.nio.file.Files;
@@ -134,12 +134,16 @@ Expected output:
 worker-0 virtual: true
 10,000 sleeping tasks done in under 5 s: true (a pool of 10 platform threads needs 100 s)
 sum of ids: 190, peak inside the gate <= 4: true
-Java 21: sleep inside synchronized pinned the carrier: true
+Java 25: sleep inside synchronized pinned the carrier: false
 ```
+
+On Java 21 the first three lines are the same and the last one is
+`Java 21: sleep inside synchronized pinned the carrier: true`.
 
 Ten thousand tasks that each wait 100 ms finish in a fraction of a second, because a waiting virtual thread holds
 no carrier. The semaphore, not the number of threads, keeps at most four tasks inside the gate. The last line
-depends on the JDK: on JDK 24 or later it says `false`, because `synchronized` no longer pins (JEP 491).
+depends on the JDK: from JDK 24 a virtual thread blocked inside `synchronized` releases its carrier (JEP 491), so
+JFR records no pinned event; on Java 21 the same code pins the carrier for the whole 50 ms.
 
 ## Practice and self-review
 - Replace the 100 ms sleep with a CPU-bound loop of similar length. How long do the 10,000 tasks take now, and why

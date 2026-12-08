@@ -5851,7 +5851,7 @@
         "`javac` produces a separate native binary for each operating system",
         "The `java` launcher recompiles the `.java` source on every run",
         "It holds bytecode, which each platform's JVM loads and runs",
-        "Java 21 is a long-term support release, so it runs everywhere"
+        "Java 25 is a long-term support release, so it runs everywhere"
       ],
       "answer": 2,
       "explain": "The compiler turns source into bytecode, not machine code. The JVM on each platform loads that bytecode and compiles hot code to machine code as it runs."

@@ -1,24 +1,24 @@
-**Baseline:** Java 21 (Eclipse Temurin or any OpenJDK build). **Prerequisites:** You can use a terminal and a text editor. No Java experience is needed.
+**Baseline:** Java 25 (Eclipse Temurin or any OpenJDK build); everything here also works on Java 21. **Prerequisites:** You can use a terminal and a text editor. No Java experience is needed.
 
 ## What you will learn
-You will install a Java 21 JDK, check its tools, and run a small program two ways: straight from source, and compiled to bytecode first.
+You will install a Java 25 JDK, check its tools, and run a small program two ways: straight from source, and compiled to bytecode first.
 
 ## The JDK, the compiler and the JVM
 The JDK (Java Development Kit) holds the tools you build with. `javac` is the compiler, and `java` is the launcher that starts the JVM. The compiler turns `.java` source into `.class` files of bytecode. The JVM loads that bytecode and runs it, compiling hot code to machine code as it goes. That is why one `.class` file runs on Linux, macOS and Windows.
 
-Install a JDK 21 build such as Eclipse Temurin. Java 21 is a long-term support (LTS) release. Check both tools:
+Install a JDK 25 build such as Eclipse Temurin. Java 25 is the current long-term support (LTS) release; Java 21 is the one before it, and many teams still run it. Check both tools:
 
 ```bash
 java -version
 javac -version
 ```
 
-Both should report 21. If not, another JDK comes first on your `PATH`. Fix `PATH` and `JAVA_HOME` now, because build tools read them too.
+Both should report 25. If not, another JDK comes first on your `PATH`. Fix `PATH` and `JAVA_HOME` now, because build tools read them too.
 
 ## Static types and the main method
 Java is statically typed. The compiler checks every variable's type before the program runs, so many mistakes fail at compile time instead of in production. `var` infers a local variable's type, but that type is still fixed.
 
-A program starts at `public static void main(String[] args)` inside a class. Java 21 also has a shorter `void main()` form, but only as a preview feature behind `--enable-preview`, so this course uses the standard form. (That shorter form became standard in Java 25.)
+A program starts at `public static void main(String[] args)` inside a class. Since Java 25 a small program can also use a shorter `void main()` with no class around it (compact source files and instance main methods, JEP 512; a preview feature in Java 21 to 24). This lesson uses the standard form first, because it is what you will read in existing code and what Java 21 accepts without preview flags.
 
 ## Worked example
 Save as `Hello.java`:
@@ -51,17 +51,19 @@ Expected output (the last line shows your JDK's release):
 ```text
 Hello, Asha
 Average score: 82.7
-Runtime: Java 21
+Runtime: Java 25
 ```
+
+On a JDK 21 the last line says `Runtime: Java 21`; the rest is the same.
 
 Now compile first and run the class, as build tools do:
 
 ```bash
-javac --release 21 Hello.java
+javac --release 25 Hello.java
 java Hello
 ```
 
-`--release 21` checks your code against the Java 21 API, even on a newer JDK.
+`--release 25` checks your code against the Java 25 API. On a newer JDK, `--release 21` would check it against the Java 21 API instead, so you can build for an older runtime.
 
 ## Practice and self-review
 - Remove the `(double)` cast and run again. Why does the average become `82.0`?
@@ -71,4 +73,6 @@ java Hello
 
 ## References
 - [Getting started with Java](https://dev.java/learn/getting-started/)
-- [The java launcher](https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html)
+- [The java launcher (JDK 25)](https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html)
+- [The javac compiler and --release (JDK 25)](https://docs.oracle.com/en/java/javase/25/docs/specs/man/javac.html)
+- [JEP 512: Compact Source Files and Instance Main Methods](https://openjdk.org/jeps/512)
