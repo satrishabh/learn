@@ -9,6 +9,7 @@
     "priority": 1,
     "topics": [
       "java",
+      "java-concurrency",
       "java-versions-interviews",
       "java-interviews",
       "spring-boot",
@@ -130,6 +131,7 @@
     "priority": 6,
     "topics": [
       "java",
+      "java-concurrency",
       "spring-boot",
       "databases-sql",
       "redis",
@@ -153,6 +155,7 @@
     "priority": 7,
     "topics": [
       "java",
+      "java-concurrency",
       "nodejs",
       "typescript-nestjs",
       "spring-boot",

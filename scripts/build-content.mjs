@@ -79,7 +79,8 @@ for (const [key, questions] of Object.entries(quickChecks)) {
 for (const p of paths) for (const slug of p.topics ?? [])
   if (!topicSlugs.has(slug)) problem(`paths.json ${p.slug}`, `unknown topic "${slug}"`);
 const livePages = new Set(catalog.flatMap((c) => c.topics.flatMap((t) => [`/topics/${t.slug}`, ...t.lessons.map((l) => `/topics/${t.slug}/${l.slug}`)])));
-for (const message of redirectProblems(redirects, livePages)) problem("redirects.json", message);
+const liveLessonIds = new Map(catalog.flatMap((c) => c.topics.flatMap((t) => t.lessons.map((l) => [`/topics/${t.slug}/${l.slug}`, l.id]))));
+for (const message of redirectProblems(redirects, livePages, liveLessonIds)) problem("redirects.json", message);
 if (problems.length) {
   console.error(`build-content: ${problems.length} problem(s) in content/:\n  ${problems.join("\n  ")}`);
   process.exit(1);

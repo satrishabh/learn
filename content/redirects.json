@@ -1,1 +1,37 @@
-[]
+[
+  {
+    "from": "/topics/java/concurrency",
+    "to": "/topics/java-concurrency/concurrency",
+    "lessonId": 48
+  },
+  {
+    "from": "/topics/java/thread-lifecycle-memory-model",
+    "to": "/topics/java-concurrency/thread-lifecycle-memory-model",
+    "lessonId": 60
+  },
+  {
+    "from": "/topics/java/executors-futures-cancellation",
+    "to": "/topics/java-concurrency/executors-futures-cancellation",
+    "lessonId": 61
+  },
+  {
+    "from": "/topics/java/locks-conditions-deadlocks",
+    "to": "/topics/java-concurrency/locks-conditions-deadlocks",
+    "lessonId": 62
+  },
+  {
+    "from": "/topics/java/coordination-atomics-concurrent-collections",
+    "to": "/topics/java-concurrency/coordination-atomics-concurrent-collections",
+    "lessonId": 63
+  },
+  {
+    "from": "/topics/java/java21-virtual-threads",
+    "to": "/topics/java-concurrency/java21-virtual-threads",
+    "lessonId": 64
+  },
+  {
+    "from": "/topics/java/async-composition-structured-concurrency",
+    "to": "/topics/java-concurrency/async-composition-structured-concurrency",
+    "lessonId": 65
+  }
+]

@@ -743,7 +743,7 @@
     "title": "Make a counter thread-safe",
     "difficulty": "Intermediate",
     "minutes": 15,
-    "topic": "java",
+    "topic": "java-concurrency",
     "prompt": "A web service counts page views in a HashMap<String, Integer> shared by all request threads, and the totals come out too low. Explain why, then fix it in two different ways and compare them.",
     "constraints": [
       "Many threads update the map at the same time.",
@@ -2451,7 +2451,7 @@
     "title": "Unfreeze the credit transfers",
     "difficulty": "Intermediate",
     "minutes": 20,
-    "topic": "java",
+    "topic": "java-concurrency",
     "prompt": "Learners can gift course credits to each other. CreditService.transfer(from, to, amount) does synchronized (from) { synchronized (to) { ... } } on the two Account objects, checks the balance, moves the credits, and calls auditClient.record(...) over HTTP before leaving both blocks. Under load the service stops answering transfer requests, CPU use drops to almost zero, and only a restart helps. Explain what is happening, show how you would prove it, and fix it.",
     "constraints": [
       "Transfers in both directions between the same two learners can arrive at the same moment.",
@@ -2476,6 +2476,38 @@
       "Alternatively, give each account a ReentrantLock and use tryLock with a timeout, unlocking in finally and backing off before a retry.",
       "Keep the critical section to the balance check and the two updates; send the audit record after releasing the locks, or write it to an outbox.",
       "Test: many threads run random opposite transfers through an executor; assert they all finish within a few seconds and the sum of balances is unchanged."
+    ]
+  },
+  {
+    "id": "java-load-lesson-once",
+    "category": "Coding",
+    "title": "Load each lesson page once under load",
+    "difficulty": "Intermediate",
+    "minutes": 15,
+    "topic": "java-concurrency",
+    "prompt": "A lesson-page cache is a ConcurrentHashMap<String, String>. On a cache miss, the code calls get, loads the page from storage (slow), then calls put. When a popular lesson's cache entry is missing and 100 requests arrive at once, storage sees a burst of identical loads. Explain why, fix it so each lesson is loaded once, and say what the fix must not do.",
+    "constraints": [
+      "Requests run on virtual threads, one per request.",
+      "Loading a page takes about 20 ms and must not run twice for the same lesson at the same time.",
+      "Keep using ConcurrentHashMap."
+    ],
+    "hints": [
+      "Each call on a ConcurrentHashMap is thread-safe. Is a get followed by a put one operation or two?",
+      "Which ConcurrentHashMap method checks for a key and computes its value in one atomic call?"
+    ],
+    "criteria": [
+      "I explained the check-then-act race: many threads see the key missing before any of them puts it.",
+      "I replaced get-then-put with computeIfAbsent(slug, this::load).",
+      "I said the documentation guarantees the whole call is atomic and the function runs at most once per call while the key is absent.",
+      "I said the loading function must stay short and must not modify the same map, because other updates can block while it runs.",
+      "I described a test: 100 threads released together by a CountDownLatch, counting loads with an AtomicInteger."
+    ],
+    "outline": [
+      "Each call is thread-safe, but get then put is two calls: between them, other threads also see a miss and load.",
+      "Fix: return cache.computeIfAbsent(slug, this::loadLesson); the JDK 25 docs say the whole invocation is atomic and the function runs exactly once per invocation if the key is absent.",
+      "Limits from the same docs: other updates may block while the function runs, so keep it short, and it must not modify the map.",
+      "Test, run on JDK 25 with 100 virtual threads released by a CountDownLatch: check-then-act loaded the lesson more than once on every run; computeIfAbsent loaded it once.",
+      "If loading is very slow, cache a CompletableFuture per key with computeIfAbsent instead, so the map call itself stays short."
     ]
   },
   {

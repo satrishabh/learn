@@ -6019,7 +6019,7 @@
       "explain": "`HashSet` defines no iteration order. Use `TreeSet` for sorted order or `LinkedHashSet` for insertion order."
     }
   ],
-  "java/concurrency": [
+  "java-concurrency/concurrency": [
     {
       "question": "Why do 10,000 tasks that each sleep 100 ms finish in well under 5 seconds on virtual threads?",
       "options": [
@@ -6159,7 +6159,7 @@
       "explain": "Parameters are data, never SQL text. In the demo, the concatenated query matched 3 rows and the parameterised one matched 0."
     }
   ],
-  "java/thread-lifecycle-memory-model": [
+  "java-concurrency/thread-lifecycle-memory-model": [
     {
       "question": "Two threads run `count++` on a shared `volatile int`. Why can updates still be lost?",
       "options": [
@@ -6194,7 +6194,7 @@
       "explain": "One successful run does not prove safety. Lost updates depend on timing and may not show every time."
     }
   ],
-  "java/executors-futures-cancellation": [
+  "java-concurrency/executors-futures-cancellation": [
     {
       "question": "What does `future.cancel(true)` do to a running task?",
       "options": [
@@ -6369,7 +6369,7 @@
       "explain": "Add new structures first and drop old ones in a later release. Then the previous artifact can run on the current schema."
     }
   ],
-  "java/locks-conditions-deadlocks": [
+  "java-concurrency/locks-conditions-deadlocks": [
     {
       "question": "One transfer locks account A then B, while another locks B then A. What reliably prevents a deadlock?",
       "options": [
@@ -6404,7 +6404,7 @@
       "explain": "In `withdraw`, an early `return false` or an exception would otherwise leave the lock held forever."
     }
   ],
-  "java/coordination-atomics-concurrent-collections": [
+  "java-concurrency/coordination-atomics-concurrent-collections": [
     {
       "question": "Why should a `LongAdder` sum not be used to enforce a balance limit?",
       "options": [
@@ -6439,7 +6439,7 @@
       "explain": "`CountDownLatch` is a one-shot gate; `CyclicBarrier` supports repeated rendezvous."
     }
   ],
-  "java/java21-virtual-threads": [
+  "java-concurrency/java21-virtual-threads": [
     {
       "question": "After moving request handling to virtual threads, what should you do with the database connection pool?",
       "options": [
@@ -6474,7 +6474,7 @@
       "explain": "Java 21 pinning cases include blocking inside a `synchronized` monitor and native interactions. Later JDKs change monitor pinning."
     }
   ],
-  "java/async-composition-structured-concurrency": [
+  "java-concurrency/async-composition-structured-concurrency": [
     {
       "question": "You have two independent `CompletableFuture`s, an account lookup and a preferences lookup, and need both results together. Which method fits?",
       "options": [

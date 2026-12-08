@@ -408,7 +408,7 @@
         "id": 8,
         "slug": "java",
         "name": "Java",
-        "summary": "Modern Java 21: records, streams, virtual threads and the JVM ecosystem.",
+        "summary": "Modern Java from your first program: records, collections and streams, build tools, the JVM, and guided full-stack projects.",
         "level": "BEGINNER",
         "lessons": [
           {
@@ -454,13 +454,6 @@
             "stage": "INTERMEDIATE"
           },
           {
-            "id": 48,
-            "slug": "concurrency",
-            "title": "Concurrency and virtual threads",
-            "step": 4,
-            "stage": "INTERMEDIATE"
-          },
-          {
             "id": 53,
             "slug": "full-stack-oop-design",
             "title": "OOP, generics and concurrent work",
@@ -479,20 +472,6 @@
             "slug": "full-stack-jdbc-transactions",
             "title": "JDBC transactions and database access",
             "step": 11,
-            "stage": "INTERMEDIATE"
-          },
-          {
-            "id": 60,
-            "slug": "thread-lifecycle-memory-model",
-            "title": "Threads, lifecycle and the Java Memory Model",
-            "step": 16,
-            "stage": "INTERMEDIATE"
-          },
-          {
-            "id": 61,
-            "slug": "executors-futures-cancellation",
-            "title": "Executors, futures, cancellation and overload",
-            "step": 17,
             "stage": "INTERMEDIATE"
           },
           {
@@ -531,34 +510,6 @@
             "stage": "ADVANCED"
           },
           {
-            "id": 62,
-            "slug": "locks-conditions-deadlocks",
-            "title": "Locks, conditions and deadlock prevention",
-            "step": 18,
-            "stage": "ADVANCED"
-          },
-          {
-            "id": 63,
-            "slug": "coordination-atomics-concurrent-collections",
-            "title": "Atomics, concurrent collections and coordination",
-            "step": 19,
-            "stage": "ADVANCED"
-          },
-          {
-            "id": 64,
-            "slug": "java21-virtual-threads",
-            "title": "Java 21 virtual threads and resource limits",
-            "step": 20,
-            "stage": "ADVANCED"
-          },
-          {
-            "id": 65,
-            "slug": "async-composition-structured-concurrency",
-            "title": "CompletableFuture and structured concurrency boundaries",
-            "step": 21,
-            "stage": "ADVANCED"
-          },
-          {
             "id": 67,
             "slug": "gc-mechanics-collector-selection",
             "title": "GC deep dive: reachability, G1 and ZGC",
@@ -585,6 +536,64 @@
             "title": "Performance lab: JFR, GC logs and memory budgets",
             "step": 24,
             "stage": "DEEP_DIVE"
+          }
+        ]
+      },
+      {
+        "id": 44,
+        "slug": "java-concurrency",
+        "name": "Java Concurrency",
+        "summary": "Threads, the Java Memory Model, executors, locks, atomics and concurrent collections, virtual threads and asynchronous composition: correct concurrent Java, tested.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 48,
+            "slug": "concurrency",
+            "title": "Concurrency and virtual threads",
+            "step": 1,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 60,
+            "slug": "thread-lifecycle-memory-model",
+            "title": "Threads, lifecycle and the Java Memory Model",
+            "step": 2,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 61,
+            "slug": "executors-futures-cancellation",
+            "title": "Executors, futures, cancellation and overload",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 62,
+            "slug": "locks-conditions-deadlocks",
+            "title": "Locks, conditions and deadlock prevention",
+            "step": 4,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 63,
+            "slug": "coordination-atomics-concurrent-collections",
+            "title": "Atomics, concurrent collections and coordination",
+            "step": 5,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 64,
+            "slug": "java21-virtual-threads",
+            "title": "Java 21 virtual threads and resource limits",
+            "step": 6,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 65,
+            "slug": "async-composition-structured-concurrency",
+            "title": "CompletableFuture and structured concurrency boundaries",
+            "step": 7,
+            "stage": "ADVANCED"
           }
         ]
       },

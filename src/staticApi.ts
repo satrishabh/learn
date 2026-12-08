@@ -10,6 +10,8 @@ import type { PracticeQuestion } from "./practice";
 import type { QuickCheckQuestion } from "./quickCheck";
 import type { ReaderPreferences } from "./readerPreferences";
 import type { LessonHit } from "./search";
+import { withMovedTopics, type Redirect } from "./redirects";
+import movedPages from "../content/redirects.json";
 
 const LEARNER_KEY = "sarvaikam.local.learner.v1";
 const PROGRESS_KEY = "sarvaikam.local.progress.v1";
@@ -54,9 +56,12 @@ function saveLearner(change: Partial<LearnerSettings>): User {
   return localUser();
 }
 
-// Newest first, as the progress service returned them.
-const progress = () => read<ProgressItem[]>(PROGRESS_KEY, []).sort((a, b) => b.completedAt.localeCompare(a.completedAt));
-const bookmarks = () => read<BookmarkItem[]>(BOOKMARKS_KEY, []).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+// Newest first, as the progress service returned them. Records of moved lessons are read under their new topic.
+const moved = movedPages as Redirect[];
+const progress = () =>
+  withMovedTopics(read<ProgressItem[]>(PROGRESS_KEY, []), moved).sort((a, b) => b.completedAt.localeCompare(a.completedAt));
+const bookmarks = () =>
+  withMovedTopics(read<BookmarkItem[]>(BOOKMARKS_KEY, []), moved).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
 /** Lesson search: every word must appear; title matches rank first; snippet marks matches like ts_headline. */
 export function searchLessons(entries: SearchEntry[], query: string): LessonHit[] {

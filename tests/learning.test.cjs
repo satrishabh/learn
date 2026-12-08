@@ -383,7 +383,7 @@ test("onboarding shows once per account until a path is chosen or it is skipped 
 });
 
 const { redirectProblems } = require("../scripts/redirects.mjs");
-const { redirectTarget } = require("../.cache/learning-tests/redirects.js");
+const { redirectTarget, withMovedTopics } = require("../.cache/learning-tests/redirects.js");
 
 test("the content build rejects redirects that hide a live page or point nowhere", () => {
   const pages = new Set(["/topics/java", "/topics/java/threads", "/topics/java-concurrency/threads"]);
@@ -421,6 +421,26 @@ test("content/redirects.json is valid against the current catalogue", () => {
   const pages = new Set(
     catalog.flatMap((c) => c.topics.flatMap((t) => [`/topics/${t.slug}`, ...t.lessons.map((l) => `/topics/${t.slug}/${l.slug}`)])),
   );
+  const ids = new Map(catalog.flatMap((c) => c.topics.flatMap((t) => t.lessons.map((l) => [`/topics/${t.slug}/${l.slug}`, l.id]))));
   const redirects = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "content", "redirects.json"), "utf8"));
-  assert.deepEqual(redirectProblems(redirects, pages), []);
+  assert.deepEqual(redirectProblems(redirects, pages, ids), []);
+  // Every moved lesson carries its id, so saved progress follows it.
+  for (const entry of redirects)
+    if (entry.from.split("/").length === 4) assert.ok(Number.isInteger(entry.lessonId), `${entry.from} has a lessonId`);
+});
+
+test("a moved lesson keeps its id, and saved progress and bookmarks follow it to the new topic", () => {
+  const pages = new Set(["/topics/java-concurrency/threads"]);
+  const ids = new Map([["/topics/java-concurrency/threads", 60]]);
+  const move = { from: "/topics/java/threads", to: "/topics/java-concurrency/threads", lessonId: 60 };
+  assert.deepEqual(redirectProblems([move], pages, ids), []);
+  assert.match(redirectProblems([{ ...move, lessonId: 61 }], pages, ids)[0], /lessonId 61 is not the id/);
+  const saved = [
+    { lessonId: 60, topicSlug: "java", completedAt: "2026-12-01" },
+    { lessonId: 45, topicSlug: "java", completedAt: "2026-12-02" },
+  ];
+  const read = withMovedTopics(saved, [move]);
+  assert.deepEqual(read.map((r) => r.topicSlug), ["java-concurrency", "java"]);
+  assert.equal(read[0].completedAt, "2026-12-01", "other fields are kept");
+  assert.equal(saved[0].topicSlug, "java", "the stored records are not changed in place");
 });
