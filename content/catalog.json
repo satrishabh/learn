@@ -1890,6 +1890,13 @@
             "title": "Arrays and hashing: the two-sum family and frequency maps",
             "step": 4,
             "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 299,
+            "slug": "prefix-sums",
+            "title": "Prefix sums: range totals, subarray counts and products of the others",
+            "step": 5,
+            "stage": "INTERMEDIATE"
           }
         ]
       },

@@ -472,6 +472,7 @@
   "java-dsa-interviews/java-collections-cheat-sheet": { "jdk": 25 },
   "java-dsa-interviews/complexity-in-one-minute": { "jdk": 25 },
   "java-dsa-interviews/arrays-hashing-two-sum-frequency": { "jdk": 25 },
+  "java-dsa-interviews/prefix-sums": { "jdk": 25 },
   "java-versions-interviews/java22-to-25-questions": {
     "jdk": 25
   },

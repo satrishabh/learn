@@ -10527,5 +10527,62 @@
       "answer": 1,
       "explain": "With two Integer operands, == compares references. Java guarantees shared boxes only for -128 to 127 (JLS 5.1.7). Use equals or compare int values."
     }
+  ],
+  "java-dsa-interviews/prefix-sums": [
+    {
+      "question": "Why does the prefix array for n values have n + 1 entries?",
+      "options": [
+        "Because Java arrays need one spare slot at the end to store their length",
+        "So that the last prefix can hold the overflow carried out of the int sums",
+        "A leading 0 lets ranges starting at index 0 use the same formula",
+        "Because the final entry has to hold the largest value seen in the array"
+      ],
+      "answer": 2,
+      "explain": "With prefix[0] = 0, the total of l..r is prefix[r + 1] - prefix[l] for every l, including 0."
+    },
+    {
+      "question": "When counting subarrays that total k with a prefix map, why seed the map with {0: 1}?",
+      "options": [
+        "It counts subarrays that start at the first element of the array",
+        "It keeps HashMap.get from throwing when the map has no entries yet",
+        "It stops negative values from being counted twice in the running total",
+        "It marks k as seen, so a single element equal to k is skipped correctly"
+      ],
+      "answer": 0,
+      "explain": "The 0 stands for the empty prefix before the first element. Without it, a subarray from index 0 whose total is k has no earlier prefix to match."
+    },
+    {
+      "question": "Values can be negative. Why not use a sliding window to count subarrays that total k?",
+      "options": [
+        "A sliding window needs the array sorted first, which costs O(n log n) time",
+        "Growing a window no longer always raises its sum, so it misses answers",
+        "A sliding window uses O(n) extra memory, which the prefix method avoids",
+        "Negative values overflow the running sum, unlike in a prefix-sum array"
+      ],
+      "answer": 1,
+      "explain": "A window shrinks when its sum is too large, which assumes adding elements only increases the sum. Negatives and zeros break that; prefix sums with a map do not depend on it."
+    },
+    {
+      "question": "In Java, what is -1 % 5, and why does it matter when bucketing prefix remainders?",
+      "options": [
+        "4, since % returns a remainder that has the same sign as the divisor",
+        "1, since % takes the absolute value of both operands before dividing",
+        "-1: % keeps the dividend's sign, so use Math.floorMod for buckets",
+        "0, since a negative dividend smaller than the divisor rounds down to zero"
+      ],
+      "answer": 2,
+      "explain": "The remainder takes the sign of the dividend (JLS 15.17.3), so -1 and 4 would land in different buckets. Math.floorMod(-1, 5) is 4."
+    },
+    {
+      "question": "How do you compute the product of all the other elements without division?",
+      "options": [
+        "Sort the array, then multiply each element by its neighbours on both sides",
+        "Take the total product, then remove each element by repeated subtraction",
+        "Multiply every pair of elements in nested loops and keep a running product",
+        "Multiply the product of the elements to its left by those to its right"
+      ],
+      "answer": 3,
+      "explain": "One pass writes the product of everything to the left; a second pass multiplies in the product of everything to the right. O(n) time, and zeros need no special case."
+    }
   ]
 }

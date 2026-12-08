@@ -6693,5 +6693,38 @@
       "On 200,000 random scores from 0 to 100, the fast and brute-force counts agreed. 100,000 scores of 50 give 4,999,950,000 pairs, more than an int can hold.",
       "Trap: storing the count as int, or unboxing a missing map value with get instead of getOrDefault."
     ]
+  },
+  {
+    "id": "java-dsa-balanced-answers",
+    "category": "Coding",
+    "title": "Find the longest run with as many right answers as wrong",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "java-dsa-interviews",
+    "prompt": "A learner's answers in a practice session arrive in order as right or wrong. Find the length of the longest run of consecutive answers containing exactly as many right answers as wrong ones. Give the brute force and its cost, then a linear-time Java solution and its cost.",
+    "constraints": [
+      "Up to 100,000 answers.",
+      "Return 0 if no such run exists, including for an empty session.",
+      "Explain why a sliding window does not fit."
+    ],
+    "hints": [
+      "Count a right answer as +1 and a wrong one as -1. What is the total of a balanced run?",
+      "Two positions with the same running total bound a run with total 0. Which of the positions with a given total do you want to remember for the longest run?",
+      "The running total stays between -n and n. Do you need a HashMap?"
+    ],
+    "criteria": [
+      "I gave the brute force (every start, extend the end with a running balance) as O(n²) time and O(1) space.",
+      "I mapped right to +1 and wrong to -1 and looked for the longest subarray with total 0.",
+      "I remembered the first index of each running total, with total 0 at index -1, and measured i minus that index.",
+      "I used an int array of size 2n + 1 offset by n instead of a map, and gave O(n) time and O(n) space.",
+      "I tested an all-right session, an empty one, a balanced whole session, and compared with the brute force on random input."
+    ],
+    "outline": [
+      "A run is balanced when its +1/-1 total is 0, so it lies between two equal running totals.",
+      "first[balance + n] holds the first index where each running total appeared; first[n] = -1 for the empty prefix. At each i, if the total was seen before, the run from just after that index to i is balanced.",
+      "A sliding window does not fit: whether a run is balanced does not change in one direction as the run grows.",
+      "Run on JDK 25 (R = right, W = wrong): RWRRWW -> 6, RRRW -> 2, RRRR -> 0, empty -> 0, WRRWWRRR -> 6, RW -> 2, each matching the brute force; on 1,000 random sequences the fast and brute-force answers agreed.",
+      "O(n) time, O(n) space for the first-index array."
+    ]
   }
 ]
