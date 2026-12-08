@@ -6788,5 +6788,34 @@
       "Run on JDK 25 (R = right, W = wrong): RWRRWW -> 6, RRRW -> 2, RRRR -> 0, empty -> 0, WRRWWRRR -> 6, RW -> 2, each matching the brute force; on 1,000 random sequences the fast and brute-force answers agreed.",
       "O(n) time, O(n) space for the first-index array."
     ]
+  },
+  {
+    "id": "java-dsa-merge-timestamps",
+    "category": "Coding",
+    "title": "Merge two devices' sorted timestamps in place",
+    "difficulty": "Beginner",
+    "minutes": 15,
+    "topic": "java-dsa-interviews",
+    "prompt": "A learner studied on a phone and a laptop. Each device kept its lesson-start timestamps sorted. The phone's array has its m timestamps first, followed by n free slots; the laptop's array holds its n timestamps. Merge the laptop's timestamps into the phone's array so the whole array is sorted, without allocating another array. State the brute force and its cost, then the two-pointer solution and its cost.",
+    "constraints": [
+      "Timestamps are long values; equal timestamps can appear on both devices.",
+      "Use O(1) extra space.",
+      "Either device can have no timestamps."
+    ],
+    "hints": [
+      "Merging from the front overwrites phone values you have not read yet. Which end of the phone array is free?",
+      "Which array's leftovers are already in the right place when the other runs out?"
+    ],
+    "criteria": [
+      "I named the brute force: copy the laptop values into the free slots and sort, O((m + n) log(m + n)).",
+      "I merged from the back with three indexes (last phone value, last laptop value, last slot), taking the larger value each time.",
+      "I stopped when the laptop values ran out, because the remaining phone values are already in place.",
+      "I gave O(m + n) time and O(1) extra space, and tested empty sides, all-smaller, all-larger and equal timestamps."
+    ],
+    "outline": [
+      "i = m - 1, j = n - 1, write = m + n - 1. While j >= 0: if i >= 0 and phone[i] > laptop[j], phone[write--] = phone[i--]; else phone[write--] = laptop[j--].",
+      "Writing from the back never overwrites an unread phone value, because write is always at or after i.",
+      "Run on JDK 25: [100, 300, 500] + [200, 400, 600] -> [100, 200, 300, 400, 500, 600]; [100, 200] + [300, 400] and [300, 400] + [100, 200] -> [100, 200, 300, 400]; [] + [5, 7] -> [5, 7]; [5, 7] + [] -> [5, 7]; [100, 200, 200] + [200, 250] -> [100, 200, 200, 200, 250]. Each matched a sort of both arrays."
+    ]
   }
 ]

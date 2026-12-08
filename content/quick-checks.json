@@ -10663,5 +10663,62 @@
       "answer": 3,
       "explain": "var needs a single declarator with an initializer that has a type (JLS 14.4). No initializer, null, or two declarators are compile errors."
     }
+  ],
+  "java-dsa-interviews/two-pointers": [
+    {
+      "question": "The pair loop on a sorted array finds a sum smaller than the target. Why is it safe to move left?",
+      "options": [
+        "Because the right pointer has already checked every value smaller than its own",
+        "a[left] plus any value still in range is at most this sum, so left is ruled out",
+        "Because moving left keeps the loop within O(n), which matters more than accuracy",
+        "Because values on the left of a sorted array are less likely to be in an answer"
+      ],
+      "answer": 1,
+      "explain": "Every value at or before right is no bigger than a[right], so a[left] paired with any of them is still too small. left cannot be in the answer."
+    },
+    {
+      "question": "In the distinct-triples solution, why skip an index i whose value equals the previous one?",
+      "options": [
+        "Because equal values make the sort unstable, so the pointers lose their order",
+        "Because the two inner pointers would overflow when two first values are equal",
+        "Because a repeated first value means the array has no triple with that sum",
+        "It would find the same triples again, and each must be listed once"
+      ],
+      "answer": 3,
+      "explain": "In a sorted array equal values are adjacent. The same first value would search the same remaining values and report the same triples."
+    },
+    {
+      "question": "In the widest-container problem, which bar do you move inwards, and why?",
+      "options": [
+        "The shorter one: any closer partner gives a narrower, no taller container",
+        "The taller one, because it is the bar that limits how much water fits",
+        "Either one, because both moves shrink the width by exactly one position",
+        "The one farther from the middle, so the two pointers meet sooner"
+      ],
+      "answer": 0,
+      "explain": "The shorter bar caps the height. Pairing it with any closer bar reduces the width without raising that cap, so those containers can be skipped."
+    },
+    {
+      "question": "What do the read and write pointers do when removing repeats from a sorted array in place?",
+      "options": [
+        "Swap each repeated value with the last element and shrink the array by one",
+        "Move the read pointer backwards whenever it finds a value equal to its neighbour",
+        "Copy each new distinct value to the write position, then advance write",
+        "Sort the array again after each removal so equal values stay next to each other"
+      ],
+      "answer": 2,
+      "explain": "read visits every element; write marks the end of the distinct prefix. A value is copied only when it differs from the last one written: O(n) time, O(1) space."
+    },
+    {
+      "question": "Why does the pair-sum solution add a[left] and a[right] as long values?",
+      "options": [
+        "Because Arrays.sort turns int arrays into long arrays before sorting them",
+        "Two large ints can overflow and even wrap to the target, faking a match",
+        "Because comparing a long with an int target is faster on 64-bit machines",
+        "Because the indexes left and right can grow larger than an int can hold"
+      ],
+      "answer": 1,
+      "explain": "int addition wraps silently (JLS 4.2.2). In the example, 2,000,000,000 + 2,100,000,000 wraps to -194,967,296, which would match that target."
+    }
   ]
 }

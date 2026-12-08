@@ -1904,6 +1904,13 @@
             "title": "Prefix sums: range totals, subarray counts and products of the others",
             "step": 5,
             "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 301,
+            "slug": "two-pointers",
+            "title": "Two pointers: pairs, triples, palindromes and in-place arrays",
+            "step": 6,
+            "stage": "INTERMEDIATE"
           }
         ]
       },
