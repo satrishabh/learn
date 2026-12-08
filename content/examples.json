@@ -14,9 +14,9 @@
       "BUILD SUCCESS"
     ]
   },
-  "java/full-stack-jdbc-transactions": { "maven": ["com.h2database:h2:2.5.252"] },
-  "java/full-stack-hibernate-loading": { "maven": ["com.h2database:h2:2.5.252"] },
-  "java/full-stack-spring-service": {
+  "java-projects/full-stack-jdbc-transactions": { "maven": ["com.h2database:h2:2.5.252"] },
+  "java-projects/full-stack-hibernate-loading": { "maven": ["com.h2database:h2:2.5.252"] },
+  "java-projects/full-stack-spring-service": {
     "project": {
       "template": "spring-boot",
       "name": "tasks",

@@ -2549,7 +2549,7 @@
     "title": "Find the N+1 in a book list",
     "difficulty": "Intermediate",
     "minutes": 20,
-    "topic": "java",
+    "topic": "java-projects",
     "prompt": "A Spring Boot endpoint returns a page of 20 books with each author's name. Book has a LAZY @ManyToOne to Author. With SQL logging on, one request sends up to 21 statements, and the count grows with the page size. Explain where the statements come from, fix the endpoint, and make sure the problem can't come back unnoticed.",
     "constraints": [
       "The endpoint pages with setFirstResult and setMaxResults, ordered by book id.",
@@ -2573,6 +2573,67 @@
       "Fix with select b from Book b join fetch b.author order by b.id, or a DTO projection.",
       "If a collection is needed too, page the IDs first, then fetch those books with their collection.",
       "Enable hibernate.generate_statistics in a test and assert getPrepareStatementCount() for one page."
+    ]
+  },
+  {
+    "id": "java-projects-http-timeouts",
+    "category": "Coding",
+    "title": "Stop the frontend's API call from hanging forever",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "java-projects",
+    "prompt": "The capstone's integration layer calls the catalogue service with java.net.http.HttpClient. When the catalogue service stalls, request threads pile up and never return. Explain why, add the right timeouts, handle the timeout as a clear error, and prove it with a test against a deliberately slow local server.",
+    "constraints": [
+      "JDK only: HttpClient on the client side, the JDK's com.sun.net.httpserver.HttpServer as the slow test server.",
+      "Opening a connection may take at most 1 second; a response must arrive within 500 ms.",
+      "The test must not depend on any external network."
+    ],
+    "hints": [
+      "What does the HttpRequest documentation say happens when no request timeout is set?",
+      "Which builder sets the time to open a connection, and which sets the time to wait for the response? Which exception does each produce?"
+    ],
+    "criteria": [
+      "I explained that without HttpRequest.Builder.timeout the call blocks forever, as the JDK 25 documentation says.",
+      "I set connectTimeout on the HttpClient builder and timeout on each HttpRequest, and said what each one bounds.",
+      "I caught HttpTimeoutException (and its subclass HttpConnectTimeoutException for connections) and turned it into a clear error for the caller.",
+      "I tested with a local server on port 0 that answers one path at once and sleeps 2 seconds on another."
+    ],
+    "outline": [
+      "No request timeout means send waits as long as the server does; under load, every waiting request holds a thread.",
+      "HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(1)) bounds opening a new connection (HttpConnectTimeoutException); it has no effect when a connection is reused.",
+      "HttpRequest.newBuilder(uri).timeout(Duration.ofMillis(500)) bounds waiting for the response; send throws HttpTimeoutException.",
+      "Run on JDK 25 and 21 against a local HttpServer: /books -> 200 [\"Clean Code\"]; /slow -> timed out after 500 ms: HttpTimeoutException.",
+      "Next steps worth naming: retries only for idempotent requests, with a limit and backoff, and a fallback response for the page."
+    ]
+  },
+  {
+    "id": "java-projects-testable-clock",
+    "category": "Coding",
+    "title": "Test a rule that depends on today's date",
+    "difficulty": "Beginner",
+    "minutes": 15,
+    "topic": "java-projects",
+    "prompt": "The core module's loan service decides whether a borrowed book is overdue: loans are due 14 days after borrowing and overdue from the next day. The current code calls LocalDate.now() inside the method, so its tests pass or fail depending on the day they run. Make the rule testable and write tests for the due day, the day after, and an instant that falls on different dates in UTC and in India.",
+    "constraints": [
+      "Use java.time only; no mocking library.",
+      "Production code must still use the real current time.",
+      "The library is in India (Asia/Kolkata)."
+    ],
+    "hints": [
+      "Which java.time class represents \"the current instant and a time zone\", and how can a service receive one?",
+      "Which factory methods give a clock that always returns the same instant, and one shifted by a fixed duration?"
+    ],
+    "criteria": [
+      "I passed a Clock into the service's constructor and used LocalDate.now(clock).",
+      "Production code passes Clock.system(ZoneId.of(\"Asia/Kolkata\")) or the system default zone; tests pass Clock.fixed.",
+      "I tested the due day (not overdue), the next day (overdue) with Clock.offset, and an instant whose date differs between UTC and India.",
+      "I explained that the zone, not the instant alone, decides what \"today\" is."
+    ],
+    "outline": [
+      "LoanService(Clock clock); isOverdue(loan) returns LocalDate.now(clock).isAfter(loan.borrowedOn().plusDays(14)).",
+      "The Clock.fixed javadoc names testing as its main use: the clock always returns the same instant, so tests do not depend on the current time.",
+      "Run on JDK 25 and 21 for a loan on 1 December 2026: PASS on the due day it is not overdue; PASS one day later it is overdue; PASS 23:30 UTC on the due day is the next day in India; PASS the same instant read in UTC is still the due day.",
+      "Trap: a test that calls LocalDate.now() itself, or a production default of UTC for a library whose days are Indian days."
     ]
   },
   {
@@ -2701,6 +2762,38 @@
       "Add a compact constructor: Objects.requireNonNull(id); items = List.copyOf(items);",
       "Check the elements' type too: String is immutable, but a mutable element type would need the same treatment.",
       "Test that later changes to the caller's list leave the order and the set unchanged."
+    ]
+  },
+  {
+    "id": "java-sealed-payment-fees",
+    "category": "Coding",
+    "title": "Let the compiler find the missing payment type",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "java",
+    "prompt": "A checkout service computes the fee for a payment with an if-else chain of instanceof checks and a final else that returns 0. When a new payment type was added, nobody updated the chain and the new type was silently charged nothing. Remodel the payment types and the fee rule so that adding a type without a fee rule fails to compile. Card payments pay 2%, or 3% on AMEX; UPI is free; wallets pay 1%, except promotional wallet payments, which are free.",
+    "constraints": [
+      "Java 21 or later, no preview features.",
+      "Amounts are whole paise in a long; no floating point.",
+      "No default branch in the fee rule."
+    ],
+    "hints": [
+      "Which kind of interface lists every class allowed to implement it?",
+      "A switch over a sealed type with no default must cover every permitted subtype. How do you express \"AMEX cards\" and \"promotional wallets\" as separate cases?"
+    ],
+    "criteria": [
+      "I modelled the payment types as records implementing a sealed interface with a permits clause (sealed classes since Java 17, JEP 409).",
+      "I wrote the fee rule as a switch expression with record patterns and when guards, and no default (both final in Java 21, JEP 440 and JEP 441).",
+      "I put each guarded case before the unguarded case for the same type.",
+      "I showed that adding a new permitted type without a case stops compilation.",
+      "I tested every branch, including both guards."
+    ],
+    "outline": [
+      "sealed interface Payment permits Card, Upi, Wallet {} with record Card(String network, long paise), record Upi(String handle, long paise) and record Wallet(String provider, long paise, boolean promo).",
+      "return switch (p) { case Card(String network, long paise) when network.equals(\"AMEX\") -> paise * 3 / 100; case Card(var network, long paise) -> paise * 2 / 100; case Upi u -> 0; case Wallet(var provider, long paise, boolean promo) when promo -> 0; case Wallet w -> w.paise() / 100; };",
+      "Run on JDK 25 and 21 with 49,900 paise each: VISA card 998, AMEX card 1497, UPI 0, wallet 499, promotional wallet 0.",
+      "Adding GiftCard to the permits clause without a case: javac 25 reports \"the switch expression does not cover all possible input values\".",
+      "Trap: a default branch would make the switch compile again and hide the missing rule, which is the bug you started with."
     ]
   },
   {

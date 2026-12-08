@@ -53,5 +53,45 @@
     "from": "/topics/java/jvm-performance-investigation",
     "to": "/topics/jvm/jvm-performance-investigation",
     "lessonId": 68
+  },
+  {
+    "from": "/topics/java/full-stack-core-java",
+    "to": "/topics/java-projects/full-stack-core-java",
+    "lessonId": 52
+  },
+  {
+    "from": "/topics/java/full-stack-frontend-foundations",
+    "to": "/topics/java-projects/full-stack-frontend-foundations",
+    "lessonId": 59
+  },
+  {
+    "from": "/topics/java/full-stack-oop-design",
+    "to": "/topics/java-projects/full-stack-oop-design",
+    "lessonId": 53
+  },
+  {
+    "from": "/topics/java/full-stack-collections-lab",
+    "to": "/topics/java-projects/full-stack-collections-lab",
+    "lessonId": 54
+  },
+  {
+    "from": "/topics/java/full-stack-jdbc-transactions",
+    "to": "/topics/java-projects/full-stack-jdbc-transactions",
+    "lessonId": 55
+  },
+  {
+    "from": "/topics/java/full-stack-hibernate-loading",
+    "to": "/topics/java-projects/full-stack-hibernate-loading",
+    "lessonId": 56
+  },
+  {
+    "from": "/topics/java/full-stack-spring-service",
+    "to": "/topics/java-projects/full-stack-spring-service",
+    "lessonId": 57
+  },
+  {
+    "from": "/topics/java/full-stack-api-integration",
+    "to": "/topics/java-projects/full-stack-api-integration",
+    "lessonId": 58
   }
 ]

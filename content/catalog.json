@@ -408,7 +408,7 @@
         "id": 8,
         "slug": "java",
         "name": "Java",
-        "summary": "Modern Java from your first program: records, collections and streams, build tools, and guided full-stack projects.",
+        "summary": "Modern Java from your first program: setup and build tools, classes and records, collections and streams, and the language features from Java 14 to 21 used for clean, modern code.",
         "level": "BEGINNER",
         "lessons": [
           {
@@ -422,91 +422,35 @@
             "id": 49,
             "slug": "build-tools",
             "title": "Maven, Gradle and testing",
-            "step": 5,
-            "stage": "STARTER"
-          },
-          {
-            "id": 52,
-            "slug": "full-stack-core-java",
-            "title": "Core Java: from source code to a tested module",
-            "step": 8,
-            "stage": "STARTER"
-          },
-          {
-            "id": 59,
-            "slug": "full-stack-frontend-foundations",
-            "title": "Frontend foundations for Java developers",
-            "step": 15,
+            "step": 2,
             "stage": "STARTER"
           },
           {
             "id": 46,
             "slug": "oop-records",
             "title": "Classes, interfaces and records",
-            "step": 2,
+            "step": 3,
             "stage": "INTERMEDIATE"
           },
           {
             "id": 47,
             "slug": "collections-streams",
             "title": "Collections and streams",
-            "step": 3,
-            "stage": "INTERMEDIATE"
-          },
-          {
-            "id": 53,
-            "slug": "full-stack-oop-design",
-            "title": "OOP, generics and concurrent work",
-            "step": 9,
-            "stage": "INTERMEDIATE"
-          },
-          {
-            "id": 54,
-            "slug": "full-stack-collections-lab",
-            "title": "Collections and stream processing lab",
-            "step": 10,
-            "stage": "INTERMEDIATE"
-          },
-          {
-            "id": 55,
-            "slug": "full-stack-jdbc-transactions",
-            "title": "JDBC transactions and database access",
-            "step": 11,
-            "stage": "INTERMEDIATE"
-          },
-          {
-            "id": 69,
-            "slug": "modern-java-clean-code-design",
-            "title": "Modern Java patterns and clean code",
-            "step": 25,
+            "step": 4,
             "stage": "INTERMEDIATE"
           },
           {
             "id": 51,
             "slug": "modern-patterns",
             "title": "Java 17 to 21 features: switch, record patterns and text blocks",
-            "step": 7,
+            "step": 5,
             "stage": "ADVANCED"
           },
           {
-            "id": 56,
-            "slug": "full-stack-hibernate-loading",
-            "title": "Hibernate relationships and query behaviour",
-            "step": 12,
-            "stage": "ADVANCED"
-          },
-          {
-            "id": 57,
-            "slug": "full-stack-spring-service",
-            "title": "Spring services, security and operations",
-            "step": 13,
-            "stage": "ADVANCED"
-          },
-          {
-            "id": 58,
-            "slug": "full-stack-api-integration",
-            "title": "Full-stack integration and delivery capstone",
-            "step": 14,
+            "id": 69,
+            "slug": "modern-java-clean-code-design",
+            "title": "Modern Java patterns and clean code",
+            "step": 6,
             "stage": "ADVANCED"
           }
         ]
@@ -603,6 +547,71 @@
             "title": "Performance lab: JFR, GC logs and memory budgets",
             "step": 4,
             "stage": "DEEP_DIVE"
+          }
+        ]
+      },
+      {
+        "id": 46,
+        "slug": "java-projects",
+        "name": "Java Projects: Build a Full-Stack Application",
+        "summary": "Build one application end to end in Java: a tested core module, a small web frontend, collections and concurrency, JDBC transactions, Hibernate, a secured Spring Boot service, and an integration capstone.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 52,
+            "slug": "full-stack-core-java",
+            "title": "Core Java: from source code to a tested module",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 59,
+            "slug": "full-stack-frontend-foundations",
+            "title": "Frontend foundations for Java developers",
+            "step": 2,
+            "stage": "STARTER"
+          },
+          {
+            "id": 53,
+            "slug": "full-stack-oop-design",
+            "title": "OOP, generics and concurrent work",
+            "step": 3,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 54,
+            "slug": "full-stack-collections-lab",
+            "title": "Collections and stream processing lab",
+            "step": 4,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 55,
+            "slug": "full-stack-jdbc-transactions",
+            "title": "JDBC transactions and database access",
+            "step": 5,
+            "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 56,
+            "slug": "full-stack-hibernate-loading",
+            "title": "Hibernate relationships and query behaviour",
+            "step": 6,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 57,
+            "slug": "full-stack-spring-service",
+            "title": "Spring services, security and operations",
+            "step": 7,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 58,
+            "slug": "full-stack-api-integration",
+            "title": "Full-stack integration and delivery capstone",
+            "step": 8,
+            "stage": "ADVANCED"
           }
         ]
       },

@@ -5914,7 +5914,7 @@
       "explain": "The wrapper pins the build tool version, so every developer and the CI server build the same way."
     }
   ],
-  "java/full-stack-core-java": [
+  "java-projects/full-stack-core-java": [
     {
       "question": "A class stores a caller's `List` in a `private final` field without copying it. Why is the class not immutable?",
       "options": [
@@ -5949,7 +5949,7 @@
       "explain": "Class loaders load a class the first time it is used, so a missing class fails late. A class compiled for a newer release fails with `UnsupportedClassVersionError` instead."
     }
   ],
-  "java/full-stack-frontend-foundations": [
+  "java-projects/full-stack-frontend-foundations": [
     {
       "question": "A search box sends a request on every keystroke. Why can the results for \"a\" replace the results for \"ab\"?",
       "options": [
@@ -6054,7 +6054,7 @@
       "explain": "A `Future`'s `get()` either returns the result or throws an `ExecutionException` wrapping the task's exception."
     }
   ],
-  "java/full-stack-oop-design": [
+  "java-projects/full-stack-oop-design": [
     {
       "question": "Every method of the in-memory copy repository is `synchronized`, yet two members were both granted the same copy. Why?",
       "options": [
@@ -6089,7 +6089,7 @@
       "explain": "The predicate consumes copies, so it may be a predicate of any supertype of `Copy`: producer `extends`, consumer `super`."
     }
   ],
-  "java/full-stack-collections-lab": [
+  "java-projects/full-stack-collections-lab": [
     {
       "question": "Why is containsKey followed by put on a ConcurrentHashMap unsafe for reserving a book?",
       "options": [
@@ -6124,7 +6124,7 @@
       "explain": "Sorted sets and maps use the comparator instead of equals. A comparator result of 0 means \"same element\"."
     }
   ],
-  "java/full-stack-jdbc-transactions": [
+  "java-projects/full-stack-jdbc-transactions": [
     {
       "question": "A transfer runs with auto-commit off. The debit succeeds, then the credit fails. What should the code do?",
       "options": [
@@ -6264,7 +6264,7 @@
       "explain": "Optional is for a meaningful absent result. A dependency failure is different from absence and should be reported as a failure."
     }
   ],
-  "java/full-stack-hibernate-loading": [
+  "java-projects/full-stack-hibernate-loading": [
     {
       "question": "A page lists 10 books and reads book.author.name for each, with a lazy @ManyToOne. Why can this send up to 11 queries?",
       "options": [
@@ -6299,7 +6299,7 @@
       "explain": "Each parent appears once per child row, so LIMIT can't count parents. Page the IDs first, then fetch those parents."
     }
   ],
-  "java/full-stack-spring-service": [
+  "java-projects/full-stack-spring-service": [
     {
       "question": "Ravi is signed in and requests the ID of Asha's task. What should the task service answer?",
       "options": [
@@ -6334,7 +6334,7 @@
       "explain": "Liveness answers \"is this process broken?\" A dependency failure belongs in health or readiness, where it stops traffic without restarting healthy pods."
     }
   ],
-  "java/full-stack-api-integration": [
+  "java-projects/full-stack-api-integration": [
     {
       "question": "A user double-clicks Create and the network retries the request. What prevents two tasks being created?",
       "options": [
