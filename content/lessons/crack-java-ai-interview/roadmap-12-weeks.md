@@ -42,7 +42,7 @@ About 8 to 10 hours a week. Each week: the lessons, then the named practice exer
 |---|---|---|---|
 | 1 | Core Java | Java Interviews, steps 1 to 4; Java 8 to 25: Version and Functional Interviews, steps 1 to 6 | Design an immutable Money type; Find the key a HashMap lost |
 | 2 | Collections, generics, streams, coding | Java Interviews, steps 5 to 8; Coding Interviews, steps 1 to 4 | Build an order report with streams; Find the pair that adds up |
-| 3 | Concurrency and modern Java | Java Interviews, step 9; Java, steps 11, 12 and 18 to 21; Java 8 to 25: Version and Functional Interviews, steps 7 to 9 | Make a counter thread-safe; Build a bounded producer-consumer; Unfreeze the credit transfers |
+| 3 | Concurrency and modern Java | Java Interviews, step 9; Java Concurrency, steps 1 to 7; Java 8 to 25: Version and Functional Interviews, steps 7 to 9 | Make a counter thread-safe; Build a bounded producer-consumer; Unfreeze the credit transfers |
 | 4 | JVM, production, stories | Java Interviews, steps 10, 12 and 13; Behavioral Interviews, steps 1 and 2 | Find a memory leak in a Java service. **Self-assessment 1** |
 | 5 | Spring and Spring Boot | Spring Boot, steps 1 to 4; Java Interviews, step 11; Spring Interviews: Core, Boot, Batch and Cloud, steps 1 to 6 | Fix an N+1 query in Spring; Explain the transaction that didn't roll back |
 | 6 | Spring in production | Spring Boot, steps 5 to 7; Spring Interviews: Core, Boot, Batch and Cloud, steps 7 to 9 | Find why learners can publish lessons; Design an API rate limiter |
@@ -143,7 +143,7 @@ public class SelfAssessment {
         int week = 4;
         List<Area> areas = List.of(
             new Area("Core Java and collections", 4, "Java Interviews, steps 2 to 7"),
-            new Area("Concurrency and virtual threads", 2, "Java Interviews, step 9; Java, steps 11, 12 and 18 to 21"),
+            new Area("Concurrency and virtual threads", 2, "Java Interviews, step 9; Java Concurrency, steps 1 to 7"),
             new Area("JVM and production debugging", 3, "Java Interviews, steps 10 and 12"),
             new Area("Coding round in Java", 2, "Coding Interviews, steps 3 and 4"),
             new Area("Behavioural stories", 1, "Behavioral Interviews, steps 1 and 2"));
@@ -170,7 +170,7 @@ Run `java SelfAssessment.java`. Expected output:
 ```text
 week 4 self-assessment: average 2.4 of 5
 repeat now:
-  Concurrency and virtual threads (2) -> Java Interviews, step 9; Java, steps 11, 12 and 18 to 21
+  Concurrency and virtual threads (2) -> Java Interviews, step 9; Java Concurrency, steps 1 to 7
   Coding round in Java (2) -> Coding Interviews, steps 3 and 4
   Behavioural stories (1) -> Behavioral Interviews, steps 1 and 2
 review once:
