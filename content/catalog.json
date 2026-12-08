@@ -1932,6 +1932,13 @@
             "title": "Sliding window: fixed and variable windows",
             "step": 7,
             "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 305,
+            "slug": "stacks",
+            "title": "Stacks: brackets, minimum stack, postfix evaluation and a queue from two stacks",
+            "step": 8,
+            "stage": "INTERMEDIATE"
           }
         ]
       },

@@ -10891,5 +10891,62 @@
       "answer": 3,
       "explain": "Each += creates a new String and copies everything so far. StringBuilder appends into one buffer; StringBuffer adds synchronization a single thread does not need."
     }
+  ],
+  "java-dsa-interviews/stacks": [
+    {
+      "question": "Why do strong candidates use ArrayDeque rather than java.util.Stack for a stack?",
+      "options": [
+        "Stack cannot hold Integer values, so it needs a cast on every pop",
+        "Stack is a legacy synchronized Vector; its javadoc recommends Deque",
+        "ArrayDeque keeps elements sorted, so peek returns the smallest value",
+        "Stack is deprecated for removal in Java 25 and fails to compile"
+      ],
+      "answer": 1,
+      "explain": "Stack extends Vector, which is synchronized. The Stack javadoc says Deque implementations should be used in preference, and ArrayDeque's javadoc says it is likely faster."
+    },
+    {
+      "question": "A min stack compares values.peek() == mins.peek() on two Deque<Integer>. When can this go wrong?",
+      "options": [
+        "When the stacks are empty, because peek throws an exception",
+        "When values are negative, because boxing changes their sign",
+        "With large values, since == compares Integer references",
+        "When the stack has more than 127 elements in it"
+      ],
+      "answer": 2,
+      "explain": "Java guarantees a shared Integer object only for -128 to 127 (JLS 5.1.7). For 1000, == returned false on JDK 25. Use equals or unbox."
+    },
+    {
+      "question": "Evaluating the postfix tokens 8 3 -, what must the code do when it sees the minus sign?",
+      "options": [
+        "Pop 3 as the right operand, then 8 as the left, and push 8 - 3",
+        "Pop 8 first, because the oldest value is the left operand",
+        "Pop 3 and 8, then push the absolute difference of the two",
+        "Peek at both values and leave them on the stack for later use"
+      ],
+      "answer": 0,
+      "explain": "The first value popped is the newest, which is the right operand. Popping in the wrong order gives -5."
+    },
+    {
+      "question": "Why is poll on the two-stack queue amortized O(1), though one poll can move n elements?",
+      "options": [
+        "Because ArrayDeque moves the elements in a single block copy",
+        "Because the JIT turns the transfer loop into a constant-time step",
+        "Because poll moves one element per call, so each call is O(1)",
+        "Each element moves from in to out once, so m operations cost O(m)"
+      ],
+      "answer": 3,
+      "explain": "An element is pushed to in, moved to out once, and popped from out. The total work over m operations is O(m), so the average per operation is O(1)."
+    },
+    {
+      "question": "What does new ArrayDeque<Integer>().pop() do, and what does peek() do on the same empty deque?",
+      "options": [
+        "pop throws NoSuchElementException; peek returns null",
+        "Both return null, because the deque has no elements to give back",
+        "Both throw NoSuchElementException, like Stack does on an empty stack",
+        "pop returns 0 for an Integer deque; peek throws NullPointerException"
+      ],
+      "answer": 0,
+      "explain": "Deque.pop is removeFirst, which throws on an empty deque. peek is peekFirst, which returns null. The worked example prints both."
+    }
   ]
 }

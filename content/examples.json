@@ -475,6 +475,7 @@
   "java-dsa-interviews/prefix-sums": { "jdk": 25 },
   "java-dsa-interviews/two-pointers": { "jdk": 25 },
   "java-dsa-interviews/sliding-window": { "jdk": 25 },
+  "java-dsa-interviews/stacks": { "jdk": 25 },
   "java-versions-interviews/java22-to-25-questions": {
     "jdk": 25
   },

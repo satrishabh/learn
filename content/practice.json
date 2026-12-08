@@ -6904,5 +6904,34 @@
       "Run on JDK 25 with the default locale set to Turkish: \"  Streams, Collectors & Records  \" -> streams-collectors-records; \"Java 25: What's New?\" -> java-25-what-s-new; \"TITLE In Turkish\" -> title-in-turkish; \"---\" and \"\" -> empty; \"Caf\\u00E9 tips\" plus an emoji -> caf-tips.",
       "With toLowerCase() instead of toLowerCase(Locale.ROOT), the same run turned \"TITLE In Turkish\" into t-tle-n-turkish, because I became a dotless ı and was dropped."
     ]
+  },
+  {
+    "id": "java-dsa-undo-redo",
+    "category": "Coding",
+    "title": "Undo and redo for a lesson editor",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "java-dsa-interviews",
+    "prompt": "A lesson editor supports type(text), undo() and redo(). undo goes back to the text before the latest edit; redo re-applies an undone edit; typing after an undo makes the undone edits unreachable. undo and redo return false when there is nothing to do. Design it with stacks, state the cost of each operation, and test it.",
+    "constraints": [
+      "Use ArrayDeque, not java.util.Stack.",
+      "undo and redo must not throw on an empty history.",
+      "A new edit after undo clears the redo history."
+    ],
+    "hints": [
+      "What two collections of versions do you need besides the current text?",
+      "Where does the current text go when you undo, and where does it go when you redo?"
+    ],
+    "criteria": [
+      "I kept the current text plus an undo stack and a redo stack.",
+      "undo pushes the current text onto redo and pops undo; redo does the reverse; type pushes onto undo and clears redo.",
+      "I explained the cost: O(1) stack work per operation, plus building the new string, and memory for every stored version.",
+      "I tested typing, undo twice, redo, typing after redo, and undo until empty."
+    ],
+    "outline": [
+      "type(s): undo.push(text); text = text + s; redo.clear(). undo(): if undo is empty return false; redo.push(text); text = undo.pop(). redo() mirrors undo.",
+      "Run on JDK 25: typed [Streams map filter]; undo twice [Streams]; redo [Streams map]; type \" reduce\" [Streams map reduce] and redo now false; undo until empty [] after 3 undos, one more undo false.",
+      "Follow-up: storing whole versions costs memory; store each edit (what was added where) instead, and undo it by applying the inverse."
+    ]
   }
 ]
