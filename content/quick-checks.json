@@ -10413,5 +10413,62 @@
       "answer": 3,
       "explain": "Arrays.asList returns a fixed-size list backed by the array: set works, add and remove throw. Wrap it in new ArrayList<>(...) to grow it."
     }
+  ],
+  "java-dsa-interviews/complexity-in-one-minute": [
+    {
+      "question": "A problem says n is at most 200,000, and your first idea compares every pair. What should you aim for?",
+      "options": [
+        "Keep the pair check: 200,000 squared is small enough for a modern laptop",
+        "O(n³), since a cubic solution is the usual target for inputs of that size",
+        "O(n log n) or O(n): every pair is about 2·10¹⁰ steps, too slow",
+        "O(2ⁿ), trying each subset of the input so no possible answer is missed"
+      ],
+      "answer": 2,
+      "explain": "n(n-1)/2 is about 2·10¹⁰ for n = 200,000, far beyond the rule-of-thumb budget of about 10⁸ simple steps a second. Limits around 10⁵ point to O(n log n) or O(n)."
+    },
+    {
+      "question": "What does \"amortised constant time\" mean for ArrayList.add?",
+      "options": [
+        "n adds cost O(n) in total, though a single add may copy the array",
+        "Each add costs the same, because ArrayList reserves its whole capacity up front",
+        "Each add is constant time on average over random inputs, as hashing is",
+        "An add is constant time until the list holds ten items, then becomes linear"
+      ],
+      "answer": 0,
+      "explain": "The ArrayList documentation says adding n elements requires O(n) time. An occasional add copies the array, but growth by a constant factor keeps the total linear."
+    },
+    {
+      "question": "What extra space does a recursive method that sums a linked list of n nodes use?",
+      "options": [
+        "O(1), because the method allocates no arrays or collections of its own",
+        "O(log n), because the JIT shrinks the stack frames once the method is compiled",
+        "O(n), for the n stack frames that wait for their callee to return",
+        "O(n²), because each frame keeps a copy of the rest of the list in memory"
+      ],
+      "answer": 2,
+      "explain": "Each call that has not returned holds a stack frame, so n-deep recursion uses O(n) stack space and can throw StackOverflowError for large n."
+    },
+    {
+      "question": "A loop over n slugs calls list.contains on a List of the slugs seen so far. What is its time cost?",
+      "options": [
+        "O(n), since contains is one method call made once for each slug in the loop",
+        "O(n²), because contains scans the list, which grows to n items",
+        "O(n log n), since contains runs a binary search over the slugs seen so far",
+        "O(log n), because the list stays sorted as the loop appends new slugs to it"
+      ],
+      "answer": 1,
+      "explain": "List.contains is a linear scan, so the loop does up to 0 + 1 + ... + (n-1) comparisons: O(n²). A HashSet makes it O(n) expected."
+    },
+    {
+      "question": "Which is the accurate way to state the cost of HashMap.get in an interview?",
+      "options": [
+        "O(log n) in the usual case, because HashMap keeps its keys in a red-black tree",
+        "O(n) in the usual case, because get compares the key with each entry in turn",
+        "O(1) amortised, because the table is rebuilt now and then as it fills up",
+        "O(1) expected, assuming the hash function spreads the keys well"
+      ],
+      "answer": 3,
+      "explain": "HashMap documents constant-time get and put assuming the hash function disperses keys properly. It is an expected cost; amortised describes the occasional resize during put."
+    }
   ]
 }

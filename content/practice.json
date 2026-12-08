@@ -6471,5 +6471,37 @@
       "Fix: delete stale chunks by document version, re-ingest the pricing documents with the corrected chunking, and confirm on the reported cases.",
       "Prevent: add the cases to the golden set and gate deploys on it, change one thing per release, alert on thumbs-down rate and refusal rate by topic, and record the findings in a blameless review."
     ]
+  },
+  {
+    "id": "java-dsa-first-repeat-cost",
+    "category": "Coding",
+    "title": "State the cost, then fix the slow duplicate check",
+    "difficulty": "Beginner",
+    "minutes": 15,
+    "topic": "java-dsa-interviews",
+    "prompt": "A learner opens lessons one after another; you get their slugs in order. The current code finds the first slug opened a second time by comparing each slug with every earlier one, and builds a comma-separated report with report += slug inside a loop. State the time and space cost of both parts, then rewrite them in Java so they handle the largest input quickly, and state the new costs.",
+    "constraints": [
+      "Up to 200,000 slugs; each is a short lowercase string.",
+      "Return null when no slug repeats, including for an empty list.",
+      "Keep the report format: slugs joined by commas, in order, with no trailing comma."
+    ],
+    "hints": [
+      "How many comparisons does the nested loop make for 200,000 slugs? Compare that with a budget of about 10⁸ simple steps a second.",
+      "Which collection answers \"have I seen this slug?\" in constant expected time, and what does its add method return for a slug that is already there?",
+      "Why does += on a String copy the whole report each time?"
+    ],
+    "criteria": [
+      "I said the nested check is O(n²) time (about 2·10¹⁰ comparisons for 200,000 slugs) and O(1) extra space.",
+      "I said String += in a loop copies O(n²) characters in total, because a String cannot change once created.",
+      "I used a HashSet and stopped at the first add that returned false: O(n) expected time, O(n) extra space.",
+      "I built the report with a StringBuilder: O(total characters) time and space.",
+      "I tested a repeat in the middle, no repeats, an empty list and a list of two equal slugs."
+    ],
+    "outline": [
+      "Slow check: for each i, compare with every j < i, so n(n-1)/2 comparisons in the worst case: O(n²) time, O(1) space.",
+      "Fast check: Set<String> seen = new HashSet<>(); for each slug, if (!seen.add(slug)) return slug; then return null. O(n) expected time, O(n) space.",
+      "Report: a StringBuilder, appending a comma before every slug except the first. Amortised O(1) per character appended.",
+      "Run on JDK 25: [intro, arrays, maps, arrays, intro] gives arrays; [intro, arrays, maps] gives null; [] gives null with an empty report; [heaps, heaps] gives heaps. With 200,000 distinct slugs plus lesson-123456 again at the end, it returns lesson-123456 and the report is 2,688,903 characters long; the slow check would make up to 20,000,100,000 comparisons."
+    ]
   }
 ]

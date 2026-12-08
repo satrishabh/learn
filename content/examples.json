@@ -470,6 +470,7 @@
   },
   "java-dsa-interviews/how-coding-rounds-work": { "jdk": 25 },
   "java-dsa-interviews/java-collections-cheat-sheet": { "jdk": 25 },
+  "java-dsa-interviews/complexity-in-one-minute": { "jdk": 25 },
   "java-versions-interviews/java22-to-25-questions": {
     "jdk": 25
   },
