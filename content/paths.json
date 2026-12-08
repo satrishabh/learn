@@ -28,13 +28,36 @@
     ]
   },
   {
+    "slug": "java-interviews",
+    "name": "Java interviews",
+    "subtitle": "Every round of a Java developer interview.",
+    "description": "Prepare for the rounds a Java developer meets: core Java, collections, concurrency and the JVM, what changed from Java 8 to 25, system design, Spring and Spring AI, and behavioural questions, then finish with a full mock loop.",
+    "icon": "target",
+    "tone": "blue",
+    "priority": 2,
+    "topics": [
+      "java-interviews",
+      "java-versions-interviews",
+      "system-design-interviews",
+      "spring-interviews",
+      "spring-ai-interviews",
+      "behavioral-interviews",
+      "crack-java-ai-interview"
+    ],
+    "outcomes": [
+      "Answer core Java, concurrency and JVM questions with the reasoning behind them",
+      "Say which release added a Java feature and when to use it",
+      "Design a backend system and defend its trade-offs, then run a full mock loop"
+    ]
+  },
+  {
     "slug": "gen-ai",
     "name": "Gen AI Engineering",
     "subtitle": "Build useful generative AI applications.",
     "description": "Learn language model foundations, retrieval, evaluation, and production delivery. Build applications whose outputs you can inspect and improve.",
     "icon": "spark",
     "tone": "violet",
-    "priority": 2,
+    "priority": 3,
     "topics": [
       "python",
       "transformers",
@@ -55,7 +78,7 @@
     "description": "Connect Python, machine learning, deep learning, and MLOps. Practise building models, measuring errors, and operating the full model lifecycle.",
     "icon": "chart",
     "tone": "teal",
-    "priority": 3,
+    "priority": 4,
     "topics": [
       "python",
       "machine-learning",
@@ -77,7 +100,7 @@
     "description": "Follow infrastructure from containers to orchestration, cloud, automation, and operating production systems.",
     "icon": "cloud",
     "tone": "blue",
-    "priority": 4,
+    "priority": 5,
     "topics": [
       "docker",
       "kubernetes",
@@ -103,7 +126,7 @@
     "description": "Connect language fundamentals, APIs, data, and distributed systems. Practise explaining your decisions and handling failure.",
     "icon": "layers",
     "tone": "teal",
-    "priority": 5,
+    "priority": 6,
     "topics": [
       "java",
       "spring-boot",
@@ -126,7 +149,7 @@
     "description": "Connect typed application code, APIs, persistence, and deployment. Use the Java full-stack guides and Node.js topics to build and explain a working application.",
     "icon": "code",
     "tone": "violet",
-    "priority": 6,
+    "priority": 7,
     "topics": [
       "java",
       "nodejs",
@@ -150,7 +173,7 @@
     "description": "Work from discovery and integration to deployment, evaluation, and handoff. Combine software, cloud, and AI foundations with customer-facing engineering.",
     "icon": "target",
     "tone": "blue",
-    "priority": 7,
+    "priority": 8,
     "topics": [
       "forward-deployed-engineer",
       "python",

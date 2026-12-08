@@ -235,7 +235,7 @@ answers, ranked by how often they come up.
 
 | # | Task | Status |
 |---|---|---|
-| I1 | Path "Java interviews" in paths.json with the topics that exist; later rows add theirs | open |
+| I1 | Path "Java interviews" in paths.json with the topics that exist; later rows add theirs | done 2026-12-08: path slug java-interviews, priority 2 (after Crack the Java AI Interview; the other paths moved down one), topics in the target order that exist: java-interviews, java-versions-interviews, system-design-interviews, spring-interviews, spring-ai-interviews, behavioral-interviews, crack-java-ai-interview. java-dsa-interviews (after java-versions-interviews), java-lld-interviews (before system-design-interviews) and java-backend-interviews (after spring-ai-interviews) are added by the rows that create them. Outcomes only claim what those lessons cover (lesson titles checked). build-content validated the slugs; 47 learning tests pass |
 | I2 | java-dsa-interviews: plan the lessons and set up the topic: how coding rounds are scored, the 45-minute flow, Java idioms for speed (collections cheat sheet checked against the JDK 25 API), complexity in one minute | open |
 | I3 | java-dsa-interviews: arrays and hashing patterns (frequency maps, prefix sums, two-sum family) | open |
 | I4 | java-dsa-interviews: two pointers and sliding window | open |
