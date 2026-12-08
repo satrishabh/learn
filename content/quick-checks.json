@@ -1399,39 +1399,61 @@
       "explain": "The pattern matters more than the total: a run of 1s in one part shows what to study next."
     }
   ],
-  "java/oop-records": [
+  "java/records-enums-sealed": [
     {
-      "question": "Two Book records are created with the same isbn and title. What does equals return?",
+      "question": "A record Lab(String title, List<String> failingTests) is created from a caller's ArrayList. What keeps the lab from changing later?",
       "options": [
-        "false, because they are different objects",
-        "It depends on whether you overrode hashCode in the record",
-        "It does not compile",
-        "true, because records compare all components"
-      ],
-      "answer": 3,
-      "explain": "Records generate equals, hashCode and toString from their components, so equal data means equal records."
-    },
-    {
-      "question": "Where should a record validate and normalise its inputs?",
-      "options": [
-        "In a setter",
-        "In toString",
-        "In a compact constructor",
-        "In an interface default method"
-      ],
-      "answer": 2,
-      "explain": "The compact constructor runs before the fields are assigned and may reassign the parameters. Records have no setters."
-    },
-    {
-      "question": "Shelf.books() returns its internal ArrayList directly. What is the risk?",
-      "options": [
-        "None, because the field is final and so the list can never be reassigned",
-        "Callers can add books and break the capacity rule without calling add",
-        "Callers get a defensive copy, so any changes they make are silently lost",
-        "The list becomes immutable once the method has returned it to a caller"
+        "Records copy their components automatically when they are constructed",
+        "Copying the list with List.copyOf in the compact constructor",
+        "Declaring the record final, so its fields cannot be reassigned",
+        "Making the accessor return failingTests.clone() on each call"
       ],
       "answer": 1,
-      "explain": "final stops the field being reassigned, not the list being changed. Return a copy such as List.copyOf."
+      "explain": "Records are shallowly immutable: the field can't be reassigned, but the list it points to can change. List.copyOf takes an unmodifiable snapshot."
+    },
+    {
+      "question": "Two records new Quiz(\"Records\", 10, 10) are created separately. What do equals and == return?",
+      "options": [
+        "equals false and == false, because they are different objects",
+        "equals true and == true, because records are interned by value",
+        "equals true and == false: equality is by components, == by reference",
+        "equals compares only the first component, so it depends on the title"
+      ],
+      "answer": 2,
+      "explain": "A record's generated equals compares all components. == still compares references, and these are two objects."
+    },
+    {
+      "question": "Why should a database column not store an enum's ordinal()?",
+      "options": [
+        "It is the declaration position, which shifts when constants are added or reordered",
+        "ordinal() is slower to read than name() because it is computed each time",
+        "ordinal() returns a long, and most database integer columns are 32-bit",
+        "ordinal() differs between JVM runs, because it is assigned at class loading"
+      ],
+      "answer": 0,
+      "explain": "The ordinal is the constant's position in the declaration. Inserting a constant changes the meaning of stored numbers. Store name() or your own code field."
+    },
+    {
+      "question": "A switch over sealed interface Activity permits Quiz, Lab, Video handles Quiz and Lab. What does javac say?",
+      "options": [
+        "It compiles, and a Video falls through to the last case at run time",
+        "It compiles, and returns null for a Video at run time",
+        "It compiles with a warning, and a Video throws MatchException",
+        "It fails: the switch expression does not cover all possible input values"
+      ],
+      "answer": 3,
+      "explain": "A switch over a sealed type must cover every permitted subtype or have a default. That check is the point of sealing the interface."
+    },
+    {
+      "question": "case Quiz q comes before case Quiz q when q.correct() == q.questions(). What happens?",
+      "options": [
+        "The guarded case runs first, because guards are checked before plain patterns",
+        "Compile error: the guarded case is dominated by the earlier, broader one",
+        "Both cases run for a perfect quiz, one after the other",
+        "It compiles; the guarded case is used only for null selectors"
+      ],
+      "answer": 1,
+      "explain": "Cases are tried top to bottom, and a label that an earlier one always covers is dominated, which javac reports as an error. Put specific cases first."
     }
   ],
   "java/modern-patterns": [

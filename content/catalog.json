@@ -462,8 +462,8 @@
           },
           {
             "id": 46,
-            "slug": "oop-records",
-            "title": "Classes, interfaces and records",
+            "slug": "records-enums-sealed",
+            "title": "Records, enums and sealed types: modelling data with pattern matching",
             "step": 8,
             "stage": "INTERMEDIATE"
           },

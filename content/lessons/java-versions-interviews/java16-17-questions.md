@@ -1,4 +1,4 @@
-**Baseline:** Java 16 (March 2021) and Java 17 LTS (14 September 2021); the example runs on Java 21. **Prerequisites:** the previous lesson. The Java topic's lesson "Classes, interfaces and records" covers modelling with records and sealed interfaces.
+**Baseline:** Java 16 (March 2021) and Java 17 LTS (14 September 2021); the example runs on Java 21. **Prerequisites:** the previous lesson. The Java topic's lesson "Records, enums and sealed types: modelling data with pattern matching" covers modelling with records and sealed interfaces.
 
 "Java 17 interview questions" are really about the features that were final by the first LTS after 11: records, pattern matching for `instanceof`, sealed classes, and the strong encapsulation that broke some upgrades. Spring Boot 3.0 made Java 17 its minimum, which is why so many teams moved to it.
 

@@ -6991,5 +6991,34 @@
       "A FlakyNotifier(failures, target) throws for its first `failures` calls, then forwards to a ConsoleNotifier that records messages.",
       "Run on JDK 25: 2 failures, 3 attempts -> delivered [Asha: Your lab passed] after 3 attempts; 5 failures, 3 attempts -> gave up: channel down after 3 attempts, sent so far 1; no failures -> [Asha: Your lab passed, Meera: Welcome]."
     ]
+  },
+  {
+    "id": "java-enum-workflow",
+    "category": "Coding",
+    "title": "Turn lesson status strings into an enum with allowed moves",
+    "difficulty": "Intermediate",
+    "minutes": 25,
+    "topic": "java",
+    "prompt": "Lesson status is stored as free text (\"draft\", \"in review\", \"published\", \"archived\"), and bugs keep appearing: typos, and lessons jumping from draft straight to published. Replace the strings with a Status enum that knows which statuses may follow each one, a moveTo method that rejects illegal moves, and a parse method that accepts reasonable spellings and gives a clear error otherwise. Show the output on JDK 25.",
+    "constraints": [
+      "Allowed moves: draft to in review; in review to draft or published; published to archived; archived to nothing.",
+      "parse must not depend on the default locale.",
+      "Use EnumSet for the allowed moves, and a switch expression with no default."
+    ],
+    "hints": [
+      "Where does the rule \"what may follow DRAFT\" belong, so that adding a status forces you to decide its moves?",
+      "valueOf is exact. What would you normalise first, and which toUpperCase overload is locale-safe?"
+    ],
+    "criteria": [
+      "next() is an exhaustive switch expression returning an EnumSet per constant.",
+      "moveTo throws IllegalStateException naming both statuses for an illegal move.",
+      "parse strips, upper-cases with Locale.ROOT, maps spaces and dashes to underscores, and lists the valid values in its error.",
+      "I tested legal and illegal moves, three spellings, an unknown word, and parsing under a Turkish default locale."
+    ],
+    "outline": [
+      "enum Status { DRAFT, IN_REVIEW, PUBLISHED, ARCHIVED; Set<Status> next() { return switch (this) { case DRAFT -> EnumSet.of(IN_REVIEW); case IN_REVIEW -> EnumSet.of(DRAFT, PUBLISHED); case PUBLISHED -> EnumSet.of(ARCHIVED); case ARCHIVED -> EnumSet.noneOf(Status.class); }; } }",
+      "moveTo(target): if (!next().contains(target)) throw new IllegalStateException(this + \" cannot move to \" + target). parse(text): valueOf(text.strip().toUpperCase(Locale.ROOT).replace(' ', '_').replace('-', '_')), rethrowing with the list of EnumSet.allOf(Status.class).",
+      "Run on JDK 25: DRAFT -> IN_REVIEW; IN_REVIEW -> PUBLISHED; DRAFT cannot move to PUBLISHED; ARCHIVED cannot move to DRAFT. parse: IN_REVIEW, IN_REVIEW, PUBLISHED. parse(\"live\"): unknown status 'live'; expected one of [DRAFT, IN_REVIEW, PUBLISHED, ARCHIVED]. With a Turkish default locale, parse(\"archived\"): ARCHIVED."
+    ]
   }
 ]
