@@ -33,5 +33,25 @@
     "from": "/topics/java/async-composition-structured-concurrency",
     "to": "/topics/java-concurrency/async-composition-structured-concurrency",
     "lessonId": 65
+  },
+  {
+    "from": "/topics/java/jvm-internals",
+    "to": "/topics/jvm/jvm-internals",
+    "lessonId": 50
+  },
+  {
+    "from": "/topics/java/jvm-execution-memory-deep-dive",
+    "to": "/topics/jvm/jvm-execution-memory-deep-dive",
+    "lessonId": 66
+  },
+  {
+    "from": "/topics/java/gc-mechanics-collector-selection",
+    "to": "/topics/jvm/gc-mechanics-collector-selection",
+    "lessonId": 67
+  },
+  {
+    "from": "/topics/java/jvm-performance-investigation",
+    "to": "/topics/jvm/jvm-performance-investigation",
+    "lessonId": 68
   }
 ]

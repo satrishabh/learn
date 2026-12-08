@@ -1469,7 +1469,7 @@
       "explain": "Sequenced collections return a view; changes to the list are visible through it."
     }
   ],
-  "java/jvm-internals": [
+  "jvm/jvm-internals": [
     {
       "question": "The example allocates about 640 MB with -Xmx256m and does not fail. Why?",
       "options": [
@@ -6509,7 +6509,7 @@
       "explain": "Structured concurrency and scoped values are preview APIs in Java 21, so they need preview flags and may change."
     }
   ],
-  "java/gc-mechanics-collector-selection": [
+  "jvm/gc-mechanics-collector-selection": [
     {
       "question": "A cache still references objects the business no longer needs. What will the garbage collector do with them?",
       "options": [
@@ -6544,7 +6544,7 @@
       "explain": "Resource cleanup belongs in deterministic lifecycle management, such as try-with-resources, not in the timing of collection."
     }
   ],
-  "java/jvm-execution-memory-deep-dive": [
+  "jvm/jvm-execution-memory-deep-dive": [
     {
       "question": "Two plugins each load `com.example.Event` through their own class loader. Are the two classes the same type?",
       "options": [
@@ -6579,7 +6579,7 @@
       "explain": "Each call adds a frame with locals and an operand stack to the thread's stack; unbounded recursion overflows it."
     }
   ],
-  "java/jvm-performance-investigation": [
+  "jvm/jvm-performance-investigation": [
     {
       "question": "A service runs in a container with a 4 GB memory limit. Why not set `-Xmx4g`?",
       "options": [

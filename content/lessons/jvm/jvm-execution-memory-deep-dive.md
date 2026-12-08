@@ -1,5 +1,5 @@
 **Baseline:** Java 21 on HotSpot, with JDK 24 and 25 additions called out. **Prerequisites:** Java basics,
-collections, exceptions, and "Threads, lifecycle and the Java Memory Model" in this topic.
+collections, exceptions, and "Threads, lifecycle and the Java Memory Model" in the Java Concurrency topic.
 
 ## What you will learn
 - Follow a class from `.class` file to running code: loading, linking, initialization.

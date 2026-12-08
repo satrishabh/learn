@@ -408,7 +408,7 @@
         "id": 8,
         "slug": "java",
         "name": "Java",
-        "summary": "Modern Java from your first program: records, collections and streams, build tools, the JVM, and guided full-stack projects.",
+        "summary": "Modern Java from your first program: records, collections and streams, build tools, and guided full-stack projects.",
         "level": "BEGINNER",
         "lessons": [
           {
@@ -508,34 +508,6 @@
             "title": "Full-stack integration and delivery capstone",
             "step": 14,
             "stage": "ADVANCED"
-          },
-          {
-            "id": 67,
-            "slug": "gc-mechanics-collector-selection",
-            "title": "GC deep dive: reachability, G1 and ZGC",
-            "step": 23,
-            "stage": "ADVANCED"
-          },
-          {
-            "id": 50,
-            "slug": "jvm-internals",
-            "title": "JVM internals: memory, GC and performance",
-            "step": 6,
-            "stage": "DEEP_DIVE"
-          },
-          {
-            "id": 66,
-            "slug": "jvm-execution-memory-deep-dive",
-            "title": "JVM deep dive: class loading, memory and JIT",
-            "step": 22,
-            "stage": "DEEP_DIVE"
-          },
-          {
-            "id": 68,
-            "slug": "jvm-performance-investigation",
-            "title": "Performance lab: JFR, GC logs and memory budgets",
-            "step": 24,
-            "stage": "DEEP_DIVE"
           }
         ]
       },
@@ -594,6 +566,43 @@
             "title": "CompletableFuture and structured concurrency boundaries",
             "step": 7,
             "stage": "ADVANCED"
+          }
+        ]
+      },
+      {
+        "id": 45,
+        "slug": "jvm",
+        "name": "The JVM: Class Loading, Memory, GC and Performance",
+        "summary": "How the JVM runs your code: class loading and the JIT, memory areas and the errors they raise, garbage collectors and how to choose one, and investigating performance with JFR, GC logs and jcmd.",
+        "level": "ADVANCED",
+        "lessons": [
+          {
+            "id": 50,
+            "slug": "jvm-internals",
+            "title": "JVM internals: memory, GC and performance",
+            "step": 1,
+            "stage": "ADVANCED"
+          },
+          {
+            "id": 66,
+            "slug": "jvm-execution-memory-deep-dive",
+            "title": "JVM deep dive: class loading, memory and JIT",
+            "step": 2,
+            "stage": "DEEP_DIVE"
+          },
+          {
+            "id": 67,
+            "slug": "gc-mechanics-collector-selection",
+            "title": "GC deep dive: reachability, G1 and ZGC",
+            "step": 3,
+            "stage": "DEEP_DIVE"
+          },
+          {
+            "id": 68,
+            "slug": "jvm-performance-investigation",
+            "title": "Performance lab: JFR, GC logs and memory budgets",
+            "step": 4,
+            "stage": "DEEP_DIVE"
           }
         ]
       },

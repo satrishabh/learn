@@ -2581,7 +2581,7 @@
     "title": "Find out why the service keeps running out of memory",
     "difficulty": "Advanced",
     "minutes": 25,
-    "topic": "java",
+    "topic": "jvm",
     "prompt": "A Java 21 service runs in a container with a 1 GiB memory limit and restarts every few hours. Sometimes its log ends with java.lang.OutOfMemoryError: Java heap space. Other times the container is killed with exit code 137 and no Java error at all. Explain what each failure points to, and how you would find the cause of each.",
     "constraints": [
       "Raising the container limit is not an accepted fix on its own.",
@@ -2605,6 +2605,70 @@
       "Take jcmd <pid> GC.class_histogram twice, some time apart, and open a heap dump in a heap analyser to find what holds the objects.",
       "Start with -XX:NativeMemoryTracking=summary and read jcmd <pid> VM.native_memory summary: metaspace, threads, code cache, direct buffers.",
       "Fix the leak, then budget the heap (-Xmx or MaxRAMPercentage) with measured headroom for everything else."
+    ]
+  },
+  {
+    "id": "jvm-same-class-two-loaders",
+    "category": "Coding",
+    "title": "Explain \"Badge cannot be cast to Badge\"",
+    "difficulty": "Advanced",
+    "minutes": 20,
+    "topic": "jvm",
+    "prompt": "A lesson service loads badge plugins from a directory. Each plugin is loaded by its own URLClassLoader with no parent, and both the service and every plugin bundle a copy of Badge.class. Passing a Badge made by one plugin to code that expects the Badge of another fails with a ClassCastException whose message names the same class twice. Explain why two classes with the same name are different classes, show it in a short Java program, and fix the loader setup.",
+    "constraints": [
+      "Keep one class loader per plugin, so plugins can be unloaded separately.",
+      "The shared Badge type must have exactly one Class object at run time.",
+      "Use only the JDK: URLClassLoader, Class and reflection."
+    ],
+    "hints": [
+      "The JVM Specification says a class is determined not by its name alone. What else is part of its identity?",
+      "Who loads Badge when a plugin loader has no parent? What changes if both plugin loaders delegate to one shared parent that holds Badge?"
+    ],
+    "criteria": [
+      "I said that at run time a class is identified by its binary name together with its defining loader (JVMS 5.3), so two loaders that each define Badge produce two different classes.",
+      "I showed it: the same name, a == b false, isInstance true for one class and false for the other, and a failing cast.",
+      "I fixed it by putting the shared type in one parent loader that the plugin loaders delegate to, and removed the copies from the plugins.",
+      "I checked the fix by comparing the Class objects that two child loaders return."
+    ],
+    "outline": [
+      "Two URLClassLoaders with a null parent each define Badge from the same .class file, so a.getName().equals(b.getName()) is true but a == b is false.",
+      "An object made through the first class is an instance of it but not of the second, and b.cast(obj) throws ClassCastException.",
+      "Run on JDK 25, the program prints: same name: true, same class: false, instance of the first: true, instance of the second: false, cast fails: Cannot cast Badge to Badge.",
+      "Fix: load the shared API (Badge) once in a parent loader; give each plugin loader that parent and keep only plugin-specific classes in the plugin. Delegation then returns the parent's Badge to every plugin.",
+      "Check: two child loaders of one shared parent return the same Class object for Badge; the program printed: through a shared parent, same class: true."
+    ]
+  },
+  {
+    "id": "jvm-static-cache-leak",
+    "category": "Coding",
+    "title": "Find and bound a cache that only grows",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "jvm",
+    "prompt": "After a few days, a service that renders lesson pages spends most of its time in garbage collection, and the heap used just after each collection keeps rising. The code keeps rendered pages in a static HashMap keyed by request id, and nothing ever removes an entry. Explain why the garbage collector cannot free these pages, show how you would confirm it with the JDK tools, and replace the map with a cache that keeps at most a fixed number of entries, dropping the least recently used.",
+    "constraints": [
+      "Use the JDK only; no caching library.",
+      "The cache keeps at most N entries, and reading an entry counts as using it.",
+      "Say what changes if several threads use the cache."
+    ],
+    "hints": [
+      "What is a GC root, and what can a static field reach?",
+      "Which jcmd command gives statistics about heap usage by class, and what would you compare between two runs of it?",
+      "Which LinkedHashMap constructor orders entries by access, and which method does it call after each put that can drop the eldest entry?"
+    ],
+    "criteria": [
+      "I explained that a static field is reachable from a GC root, so every entry it holds stays reachable and cannot be collected: a reachability bug, not a GC bug.",
+      "I confirmed the growth with jcmd <pid> GC.class_histogram taken twice, some time apart, and a heap dump (jcmd <pid> GC.heap_dump) to find the map that holds the entries.",
+      "I built the cache as new LinkedHashMap<>(16, 0.75f, true) with removeEldestEntry returning size() > limit.",
+      "I tested it: after 10,000 puts it holds N entries, and reading an entry protects it from the next eviction.",
+      "I said LinkedHashMap is not thread-safe, and that in access order even get changes it, so concurrent use needs a lock (for example Collections.synchronizedMap) or a different design."
+    ],
+    "outline": [
+      "Static field -> HashMap -> every entry: all reachable from a GC root, so the heap after each GC grows with the number of requests.",
+      "Evidence: the GC log shows the live heap after collections rising; two GC.class_histogram runs show the byte[] and String counts growing; a heap dump shows the static map holding them.",
+      "Fix: an access-ordered LinkedHashMap whose removeEldestEntry returns size() > limit. Its javadoc describes this use: removing stale mappings automatically as new ones are added.",
+      "Run on JDK 25 with a limit of 3: the leaky map held 10,000 entries after 10,000 requests; the bounded one held 3, [request-9997, request-9998, request-9999]. With intro, arrays and maps cached, reading intro and then adding heaps evicted arrays: [maps, intro, heaps].",
+      "Cost: get and put stay O(1) expected; memory is bounded by N entries. For many threads, wrap it with Collections.synchronizedMap or guard it with a lock."
     ]
   },
   {

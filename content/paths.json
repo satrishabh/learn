@@ -10,6 +10,7 @@
     "topics": [
       "java",
       "java-concurrency",
+      "jvm",
       "java-versions-interviews",
       "java-interviews",
       "spring-boot",
@@ -132,6 +133,7 @@
     "topics": [
       "java",
       "java-concurrency",
+      "jvm",
       "spring-boot",
       "databases-sql",
       "redis",
@@ -156,6 +158,7 @@
     "topics": [
       "java",
       "java-concurrency",
+      "jvm",
       "nodejs",
       "typescript-nestjs",
       "spring-boot",
