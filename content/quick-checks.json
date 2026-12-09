@@ -12825,5 +12825,62 @@
       "answer": 1,
       "explain": "The Collectors documentation gives no guarantees on the type, mutability, serializability or thread-safety. Stream.toList, added in Java 16, returns an unmodifiable list."
     }
+  ],
+  "java-modern/java-9-to-11": [
+    {
+      "question": "What does List.of(\"java\", null) do?",
+      "options": [
+        "It returns a list of two, with null as the second element",
+        "It compiles with a warning and drops the null element",
+        "It returns an empty list because one element is null",
+        "It throws NullPointerException when the list is created"
+      ],
+      "answer": 3,
+      "explain": "The unmodifiable lists from List.of disallow null elements, and creating one with a null throws NullPointerException (line 1). Arrays.asList accepts null."
+    },
+    {
+      "question": "Why does javac reject var b = null;?",
+      "options": [
+        "var is allowed for fields but not for local variables",
+        "There is no type it can infer from a bare null",
+        "null can be assigned only to primitive local variables",
+        "var variables are final, and null cannot be reassigned"
+      ],
+      "answer": 1,
+      "explain": "var takes its type from the initializer, and null on its own has no usable type, so javac reports \"cannot infer type for local variable b\"."
+    },
+    {
+      "question": "A string is padded with U+2005 spaces. Why does trim keep them while strip removes them?",
+      "options": [
+        "strip also removes accented letters at both ends of the string",
+        "trim was deprecated in Java 11 and does nothing on new strings",
+        "trim stops at U+0020; strip uses Unicode white space",
+        "U+2005 is a control character that only strip recognises"
+      ],
+      "answer": 2,
+      "explain": "trim removes characters less than or equal to U+0020. strip, added in Java 11, removes all Unicode white space: 8 characters against 4 (line 3)."
+    },
+    {
+      "question": "A Java 8 application uses JAXB from the JDK. What did Java 11 remove that it depends on?",
+      "options": [
+        "The Java EE modules, such as java.xml.bind",
+        "The java.util.Date class, replaced by java.time",
+        "The HttpURLConnection class, replaced by HttpClient",
+        "The Nashorn engine, which Java 11 took out of the JDK"
+      ],
+      "answer": 0,
+      "explain": "JEP 320 removed the Java EE and CORBA modules, deprecated since Java 9, so JAXB must now be a dependency (line 7). Nashorn was only deprecated in 11 and removed in 15."
+    },
+    {
+      "question": "What does Set.of(\"java\", \"java\") do?",
+      "options": [
+        "It returns a set of one element, as new HashSet would",
+        "It returns a set holding both, since Set.of keeps duplicates",
+        "It throws IllegalArgumentException for the duplicate",
+        "It throws NullPointerException, because the second element is dropped"
+      ],
+      "answer": 2,
+      "explain": "The factory methods reject duplicate elements at creation time with IllegalArgumentException (line 1)."
+    }
   ]
 }

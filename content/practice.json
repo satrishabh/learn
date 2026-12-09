@@ -8046,5 +8046,33 @@
       "In the class: public String describe() { return Auditable.super.describe() + \"+\" + Exportable.super.describe(); }, and finished uses getOrDefault(learner, List.of()).",
       "Run on JDK 25: true false false, then auditable+exportable; without the override javac 25 reported \"types Auditable and Exportable are incompatible\"."
     ]
+  },
+  {
+    "id": "java-modern-settings-file",
+    "category": "Coding",
+    "title": "Read a settings file the Java 11 way",
+    "difficulty": "Intermediate",
+    "minutes": 25,
+    "topic": "java-modern",
+    "prompt": "A learner's settings file has \"key = value\" lines, blank lines and lines starting with #. Write load(path) with Files.readString, String.lines, strip, isBlank and Predicate.not that returns an unmodifiable map. Reject a line without '=' and a repeated key with IllegalArgumentException, and state the time and space complexity.",
+    "constraints": [
+      "Use strip, not trim, so that Unicode spaces around keys and values are removed.",
+      "Return Map.copyOf of the result so that callers cannot change it.",
+      "Handle both \\n and \\r\\n line endings."
+    ],
+    "hints": [
+      "String.lines splits on \\n, \\r and \\r\\n.",
+      "Map.putIfAbsent returns the old value, which tells you a key was repeated."
+    ],
+    "criteria": [
+      "\"# learner settings\", \"theme = dark\", a blank line, \"  captions=on  \" with \\r\\n and \"lang = en\" padded with U+2005 give {captions=on, lang=en, theme=dark}.",
+      "A repeated theme gives \"duplicate key: theme\", \"theme dark\" gives \"no '=' in: theme dark\", an empty file gives {}, and put on the result throws UnsupportedOperationException.",
+      "I stated O(n) time and space in the size of the file."
+    ],
+    "outline": [
+      "Files.readString(file).lines().map(String::strip).filter(Predicate.not(String::isBlank)).filter(line -> !line.startsWith(\"#\")).",
+      "Split each line at the first '=', strip both sides, and putIfAbsent into a HashMap, throwing on a repeat; return Map.copyOf(result).",
+      "Run on JDK 25: {captions=on, lang=en, theme=dark}, duplicate key: theme, no '=' in: theme dark, {}, and unmodifiable."
+    ]
   }
 ]

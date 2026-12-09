@@ -694,6 +694,13 @@
             "title": "Java 8: lambdas, streams, default methods, Optional and java.time, and what else the release changed",
             "step": 1,
             "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 338,
+            "slug": "java-9-to-11",
+            "title": "Java 9 to 11: modules, collection factories, var, HttpClient and the new String methods",
+            "step": 2,
+            "stage": "INTERMEDIATE"
           }
         ]
       },
