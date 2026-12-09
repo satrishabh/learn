@@ -601,6 +601,13 @@
             "title": "Linked lists: nodes and links by hand, reversing a list, and why ArrayList usually wins",
             "step": 3,
             "stage": "STARTER"
+          },
+          {
+            "id": 326,
+            "slug": "stacks-queues-deques",
+            "title": "Stacks, queues and deques: a circular deque by hand, ArrayDeque over Stack, and monotonic stacks and queues",
+            "step": 4,
+            "stage": "INTERMEDIATE"
           }
         ]
       },

@@ -7653,5 +7653,33 @@
       "single pass: Node n = head; while (n != null) { Node next = n.next; if (drop.test(n.item)) unlink(n); n = next; }",
       "Run on JDK 25: n=10 followed 23 links against 10, leaving [0, 2, 4, 6, 8]; n=1,000 followed 249,833 against 1,000; n=10,000 followed 24,998,333 against 10,000; the same list each time."
     ]
+  },
+  {
+    "id": "java-dsa-back-forward-history",
+    "category": "Coding",
+    "title": "Back and forward navigation with two deques",
+    "difficulty": "Beginner",
+    "minutes": 25,
+    "topic": "java-dsa",
+    "prompt": "Build the back and forward buttons for the lesson viewer. A History starts on a page and supports visit(page), back() and forward(); back and forward return false when there is nowhere to go. Visiting a new page after going back must drop the forward history, as browsers do. Use two ArrayDeque stacks and state the cost of each operation.",
+    "constraints": [
+      "Use ArrayDeque, not Stack.",
+      "back() and forward() must not throw when there is nowhere to go.",
+      "Each operation is O(1), apart from clearing the forward stack on visit."
+    ],
+    "hints": [
+      "Going back pushes the current page onto the forward stack.",
+      "What should happen to the forward stack when you visit a new page?"
+    ],
+    "criteria": [
+      "After visit(java), visit(java/streams), visit(java/optional) and two backs, the current page is java.",
+      "A visit after going back empties the forward stack.",
+      "back() on an empty back stack returns false and leaves the state unchanged."
+    ],
+    "outline": [
+      "Fields: Deque<String> back and forward, and String current. visit pushes current onto back, sets current and clears forward.",
+      "back(): if back is empty return false; otherwise push current onto forward and pop back into current. forward() is the mirror image.",
+      "Run on JDK 25: from home, three visits then two backs leaves \"at java back [home] forward [java/streams, java/optional]\"; a visit to java-dsa then clears forward, and the fourth back in a row returns false at home."
+    ]
   }
 ]

@@ -12141,5 +12141,62 @@
       "answer": 3,
       "explain": "RandomAccess marks lists with fast (generally constant time) random access, so algorithms can switch strategy. Collections.binarySearch, for example, uses an iterator-based search on a large list without it."
     }
+  ],
+  "java-dsa/stacks-queues-deques": [
+    {
+      "question": "A RingDeque has capacity 8 and head 0. Which slot does addFirst write to?",
+      "options": [
+        "Slot -1, which throws ArrayIndexOutOfBoundsException at run time",
+        "Slot 0, after shifting every element one place right",
+        "Slot 1, the slot after the current head",
+        "Slot 7: Math.floorMod(-1, 8) wraps to the last slot"
+      ],
+      "answer": 3,
+      "explain": "Adding at the front moves head back one slot. floorMod keeps the result in 0..capacity - 1, so -1 becomes 7; the % operator would give -1. Line 2 shows z in the last slot with head=7."
+    },
+    {
+      "question": "Deque<Integer> stack = new ArrayDeque<>(); after push(1), push(2), push(3), what does System.out.println(stack) print?",
+      "options": [
+        "[1, 2, 3], the same as java.util.Stack",
+        "[3], because a deque prints only its top element",
+        "[3, 2, 1]: push adds at the front",
+        "[1, 2, 3], because ArrayDeque iterates in insertion order whichever end it used"
+      ],
+      "answer": 2,
+      "explain": "Deque.push is addFirst, so the newest element is first and the deque prints top first. Stack is a Vector with the top at the end, so it prints [1, 2, 3] (line 4)."
+    },
+    {
+      "question": "A queue of submissions is often empty in normal use. Which call fits for taking the next submission?",
+      "options": [
+        "remove(), because it signals an empty queue with an exception you can catch",
+        "poll(), which returns null when the queue is empty",
+        "element(), which waits until a submission arrives",
+        "pop(), which is the queue form of remove"
+      ],
+      "answer": 1,
+      "explain": "poll returns the special value null on an empty queue, which suits a normal state you check for. remove and element throw NoSuchElementException (line 6), and neither of them waits."
+    },
+    {
+      "question": "Why does ArrayDeque reject null elements?",
+      "options": [
+        "poll and peek use null to mean the deque is empty",
+        "Null references would break the circular index arithmetic in the backing array",
+        "To make the class thread-safe without locks",
+        "Because a Java array cannot hold null references"
+      ],
+      "answer": 0,
+      "explain": "The Deque documentation discourages nulls because null is the special return value that means empty. ArrayDeque prohibits them, and push(null) throws NullPointerException (line 5)."
+    },
+    {
+      "question": "What is the time cost of the monotonic stack solution for \"next higher score\" over n scores?",
+      "options": [
+        "O(n²), because the inner while loop can pop many indexes for one score",
+        "O(n log n), because the stack stays sorted",
+        "O(1) per score in the worst case",
+        "O(n): each index is pushed once and popped at most once"
+      ],
+      "answer": 3,
+      "explain": "One score can pop many indexes, but each index is popped at most once in the whole run, so the total work is O(n). The stack also needs O(n) extra space."
+    }
   ]
 }
