@@ -510,10 +510,17 @@
             "stage": "INTERMEDIATE"
           },
           {
+            "id": 314,
+            "slug": "parallel-streams-gatherers",
+            "title": "Parallel streams and stream gatherers: when parallel pays off, and custom intermediate operations",
+            "step": 15,
+            "stage": "INTERMEDIATE"
+          },
+          {
             "id": 69,
             "slug": "modern-java-clean-code-design",
             "title": "Modern Java patterns and clean code",
-            "step": 15,
+            "step": 16,
             "stage": "ADVANCED"
           }
         ]

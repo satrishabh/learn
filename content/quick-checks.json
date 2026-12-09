@@ -11413,5 +11413,62 @@
       "answer": 1,
       "explain": "Optional is meant for return types, does not implement Serializable, and adds a wrapper to every instance; expose it from the method instead."
     }
+  ],
+  "java/parallel-streams-gatherers": [
+    {
+      "question": "A pipeline has no shared state. What does the package summary say about running it in parallel?",
+      "options": [
+        "Same result, except for nondeterministic operations such as findAny",
+        "It returns elements in a different order unless forEachOrdered is used",
+        "It is faster than sequential once the input has a few hundred elements",
+        "It needs a synchronized collection before toList can collect into it safely"
+      ],
+      "answer": 0,
+      "explain": "Parallel must not change a correct pipeline's result; only operations documented as nondeterministic, such as findAny, may differ."
+    },
+    {
+      "question": "list.stream().parallel().map(f).sequential().toList() runs how?",
+      "options": [
+        "map in parallel, and then toList sequentially at the end",
+        "Every step sequentially, because the last setting wins",
+        "Every step in parallel, because parallel came first",
+        "It throws, because the two settings conflict"
+      ],
+      "answer": 1,
+      "explain": "The most recent sequential or parallel setting applies to the execution of the entire stream pipeline."
+    },
+    {
+      "question": "A parallel stream calls a slow HTTP service for each of 200 ids. What does this lesson suggest?",
+      "options": [
+        "Add more parallel() calls in the pipeline so that more threads are used",
+        "Use findAny so the stream can finish as soon as possible",
+        "Use Gatherers.mapConcurrent, which runs on virtual threads",
+        "Collect into a synchronized list so no response is lost"
+      ],
+      "answer": 2,
+      "explain": "Blocking calls hold the shared common pool's workers. mapConcurrent limits concurrency, uses virtual threads and keeps encounter order."
+    },
+    {
+      "question": "You need a running total of daily minutes, one value per day. Which gatherer fits?",
+      "options": [
+        "Gatherers.fold, which keeps every intermediate total in a list",
+        "Gatherers.windowSliding(2), which adds pairs of days",
+        "Gatherers.windowFixed(7), which groups days by week",
+        "Gatherers.scan, which emits each intermediate result"
+      ],
+      "answer": 3,
+      "explain": "scan produces every running total; fold produces only the final result."
+    },
+    {
+      "question": "A custom gatherer is built with Gatherer.ofSequential. What happens on a parallel stream?",
+      "options": [
+        "It is split across threads, like map and filter are",
+        "It is evaluated sequentially, because it has no combiner",
+        "It throws IllegalStateException as soon as gather is called on it",
+        "It is skipped, and the elements pass through unchanged"
+      ],
+      "answer": 1,
+      "explain": "ofSequential uses the default combiner, which marks the gatherer as sequential only. Gatherers can run in parallel only if a combiner is supplied."
+    }
   ]
 }

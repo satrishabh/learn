@@ -7223,5 +7223,35 @@
       "displayName(l) = nickname(l).or(() -> firstName(l)).or(() -> emailName(l)).orElseGet(() -> \"Learner \" + l.id()).",
       "Run on JDK 25: 1 -> Ash, 2 -> Ravi, 3 -> meera (blank nickname and blank profile name), 4 -> Learner 4 (email without @), 5 -> Learner 5."
     ]
+  },
+  {
+    "id": "java-weekly-study-streaks",
+    "category": "Coding",
+    "title": "Weekly study summaries and the longest streak with gatherers",
+    "difficulty": "Intermediate",
+    "minutes": 30,
+    "topic": "java",
+    "prompt": "You have a learner's study minutes for each day, in order. Write weeks(minutes), which returns one Week(number, total, bestDay) record per 7 days (the last week may be shorter), and longestStreak(minutes, goal), the longest run of days in a row with at least goal minutes. Use stream gatherers, not index loops or stateful lambdas. Test with 16 days of data and with an empty list. Show the output on JDK 25.",
+    "constraints": [
+      "Java 24 or later: use Stream.gather with the built-in Gatherers.",
+      "No for loops over indexes and no variables changed from inside a lambda.",
+      "Both methods handle an empty list."
+    ],
+    "hints": [
+      "Which gatherer groups the days into lists of seven?",
+      "Which gatherer carries a value from one week to the next so you can number them?",
+      "Which gatherer reduces in order when you cannot write a combiner?"
+    ],
+    "criteria": [
+      "weeks uses windowFixed(7) and then scan to number the weeks.",
+      "longestStreak uses fold with the current and the best run as its state.",
+      "I tested 16 days (three weeks, the last of two days) and an empty list.",
+      "I can explain why fold suits the streak better than reduce."
+    ],
+    "outline": [
+      "weeks: minutes.stream().gather(Gatherers.windowFixed(7)).gather(Gatherers.scan(() -> new Week(0, 0, 0), (prev, days) -> new Week(prev.number() + 1, sum of days, max of days))).toList().",
+      "longestStreak: gather(Gatherers.fold(() -> new int[] {0, 0}, (s, m) -> { current = m >= goal ? s[0] + 1 : 0; return new int[] {current, max(s[1], current)}; })).findFirst().map(s -> s[1]).orElse(0).",
+      "Run on JDK 25 with 30, 0, 45, 20, 60, 15, 0, 25, 30, 35, 40, 0, 10, 50, 20, 30: weeks 1 (total 170, best 60), 2 (190, 50), 3 (50, 30); longest streak of 20+ minutes: 4 days; empty list: [] and 0."
+    ]
   }
 ]
