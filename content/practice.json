@@ -8130,5 +8130,33 @@
       "feedback: switch (s) with nested record patterns and when guards, no default; latestFirst: a LinkedHashMap and putFirst(learner, feedback).",
       "Run on JDK 25: the six feedback lines, [esi, asha, dev, chen, ben], esi=esi: empty quiz as the first entry, and {} for no submissions."
     ]
+  },
+  {
+    "id": "java-modern-study-weeks-gatherers",
+    "category": "Coding",
+    "title": "Weekly totals and streaks with stream gatherers",
+    "difficulty": "Intermediate",
+    "minutes": 25,
+    "topic": "java-modern",
+    "prompt": "A learner's study minutes are a list with one entry per day. Write weeklyTotals(daily) with Gatherers.windowFixed(7), and a custom gatherer built with Gatherer.ofSequential that emits the length of the current streak of days with at least a given number of minutes; use it to find the longest streak. This needs Java 24 or later. State the time and space complexity.",
+    "constraints": [
+      "The last week may have fewer than seven days and still gets a total.",
+      "The streak gatherer keeps its state in the gatherer, not in a field or an outside variable.",
+      "An empty list gives no weeks and a longest streak of 0."
+    ],
+    "hints": [
+      "Gatherer.ofSequential(() -> new int[1], (state, minutes, downstream) -> ...) keeps the streak in state[0].",
+      "downstream.push returns whether more elements are wanted; return its result."
+    ],
+    "criteria": [
+      "30, 25, 0, 40, 45, 20, 35, 50, 10, 60, 30 give weekly totals [195, 150].",
+      "With a minimum of 20 the streaks are [1, 2, 0, 1, 2, 3, 4, 5, 0, 1, 2], the longest is 5; with 45 the longest is 1; an empty list gives 0.",
+      "I stated O(n) time and O(1) state for the streak gatherer."
+    ],
+    "outline": [
+      "weeklyTotals: daily.stream().gather(Gatherers.windowFixed(7)).map(week -> sum of week).toList().",
+      "streaks(min): Gatherer.ofSequential with an int[1] state, resetting to 0 below min, pushing state[0] each day; longest = max of the streaks or 0.",
+      "Run on JDK 25: [195, 150], [1, 2, 0, 1, 2, 3, 4, 5, 0, 1, 2], and 5 1 0."
+    ]
   }
 ]

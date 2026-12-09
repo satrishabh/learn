@@ -12996,5 +12996,62 @@
       "answer": 0,
       "explain": "JEP 430 previewed them in 21 and JEP 459 in 22; JEP 465 records that the feature was withdrawn and removed from JDK 23."
     }
+  ],
+  "java-modern/java-22-to-25": [
+    {
+      "question": "In which release did stream gatherers become final?",
+      "options": [
+        "Java 22, with JEP 461, when they were first previewed",
+        "Java 24, with JEP 485",
+        "Java 25, together with scoped values and module imports",
+        "Java 23, with JEP 473, after one preview"
+      ],
+      "answer": 1,
+      "explain": "Gatherers were previewed in 22 (JEP 461) and 23 (JEP 473) and became final in 24 with JEP 485 (line 2)."
+    },
+    {
+      "question": "What happens when code uses a memory segment after its confined arena has been closed?",
+      "options": [
+        "It reads whatever is now at that address in native memory",
+        "It returns zeros, because closing clears the memory",
+        "The garbage collector keeps it alive until it is unreachable",
+        "The access throws IllegalStateException"
+      ],
+      "answer": 3,
+      "explain": "Closing an arena frees its segments, and later access throws IllegalStateException instead of reading freed memory (line 3)."
+    },
+    {
+      "question": "What may a Java 25 constructor do before calling super(...)?",
+      "options": [
+        "Run statements that check arguments or set the class's own fields",
+        "Call the object's own instance methods, such as this.validate()",
+        "Read fields that the superclass constructor sets",
+        "Return early without calling super at all"
+      ],
+      "answer": 0,
+      "explain": "JEP 513 allows statements before super(...) that do not use the object under construction; they can validate arguments and initialise the class's fields (line 4)."
+    },
+    {
+      "question": "Are compact object headers on by default in Java 25?",
+      "options": [
+        "Yes: JEP 519 made them the default object layout",
+        "Yes, but only when ZGC is the garbage collector",
+        "No: they are a product feature but off by default",
+        "No: they are still experimental and need an unlock flag"
+      ],
+      "answer": 2,
+      "explain": "JEP 519 made them a product feature turned on with -XX:+UseCompactObjectHeaders and lists making them the default as a non-goal; PrintFlagsFinal on JDK 25 shows false."
+    },
+    {
+      "question": "Which of these is still a preview feature in Java 25?",
+      "options": [
+        "Scoped values",
+        "Stream gatherers",
+        "Module import declarations",
+        "Structured concurrency"
+      ],
+      "answer": 3,
+      "explain": "Structured concurrency is in its fifth preview in 25 (JEP 505). Scoped values (JEP 506) and module imports (JEP 511) became final in 25, gatherers in 24."
+    }
   ]
 }

@@ -715,6 +715,13 @@
             "title": "Java 18 to 21: UTF-8 by default, pattern matching for switch, record patterns, sequenced collections and virtual threads",
             "step": 4,
             "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 341,
+            "slug": "java-22-to-25",
+            "title": "Java 22 to 25: unnamed variables, the FFM API, stream gatherers, compact source files, module imports, flexible constructors and scoped values",
+            "step": 5,
+            "stage": "INTERMEDIATE"
           }
         ]
       },
