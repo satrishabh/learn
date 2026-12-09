@@ -7906,5 +7906,33 @@
       "Walk back from len[n][m]: on a match add the lesson at the front and move diagonally; otherwise move towards the larger neighbour.",
       "Run on JDK 25: the two histories gave [arrays, hashing, trees, dp], an empty history gave [], the swapped pair gave size 1, and a history with itself gave true."
     ]
+  },
+  {
+    "id": "java-dsa-everyone-connected",
+    "category": "Coding",
+    "title": "When is every learner connected?",
+    "difficulty": "Intermediate",
+    "minutes": 25,
+    "topic": "java-dsa",
+    "prompt": "n learners are numbered 0 to n - 1. A log entry {time, a, b} means learners a and b joined a study group together at that time, and connections are transitive. The log is not sorted. Return the earliest time at which every learner is connected to every other, or -1 if that never happens. Use union-find with union by size, and state the time and space complexity.",
+    "constraints": [
+      "Sort a copy of the log by time; do not change the caller's array order.",
+      "Track the number of groups so you can stop as soon as it reaches 1.",
+      "A single learner is connected at time 0."
+    ],
+    "hints": [
+      "Each successful union reduces the number of groups by one.",
+      "A union of two learners already in one group changes nothing."
+    ],
+    "criteria": [
+      "Six learners with entries {20,0,1} {50,3,4} {24,3,5} {9,2,4} {60,1,5} {38,0,3} {41,1,2} give 41.",
+      "Four learners with only {1,0,1} and {2,2,3} give -1; one learner gives 0; {5,0,1} {3,0,1} {7,1,2} for three learners gives 7.",
+      "I stated O(m log m) for sorting m entries plus O(log n) per find, and O(n + m) space for the parents and the sorted copy."
+    ],
+    "outline": [
+      "Copy and sort the log by time with Comparator.comparingInt(e -> e[0]); parent[i] = i, size[i] = 1, groups = n.",
+      "For each entry, find both roots; if they differ, link the smaller under the larger, and return the entry's time when groups reaches 1.",
+      "Run on JDK 25: the six-learner log gave 41, the split log gave -1, one learner gave 0, and the three-learner log gave 7."
+    ]
   }
 ]

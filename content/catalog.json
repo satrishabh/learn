@@ -664,6 +664,13 @@
             "title": "Dynamic programming: memoisation, tabulation, and classic problems from the knapsack to edit distance",
             "step": 12,
             "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 335,
+            "slug": "tries-union-find",
+            "title": "Tries and union-find: prefix search over lesson names, and grouping with disjoint sets",
+            "step": 13,
+            "stage": "INTERMEDIATE"
           }
         ]
       },

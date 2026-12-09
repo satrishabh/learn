@@ -12654,5 +12654,62 @@
       "answer": 1,
       "explain": "Downwards, each update reads values from before this lesson. Upwards, it reads values that already include the lesson, so it can take it again: 130 instead of 120 (line 5)."
     }
+  ],
+  "java-dsa/tries-union-find": [
+    {
+      "question": "Why does a trie node need an end-of-word flag?",
+      "options": [
+        "A prefix such as tre can exist without being a stored word",
+        "Without it, insert would create duplicate nodes for shared prefixes",
+        "The flag is what keeps the children in alphabetical order",
+        "It records how many times the word was inserted into the trie"
+      ],
+      "answer": 0,
+      "explain": "Inserting tree creates nodes for t, tr and tre. Without a flag, contains(\"tre\") could not tell a stored word from a prefix of one (line 1)."
+    },
+    {
+      "question": "How long does contains(word) take in a trie that holds n words?",
+      "options": [
+        "O(log n), because the trie is a balanced search tree",
+        "O(n × L), since each node is checked against the word",
+        "O(L) for a word of length L, whatever n is",
+        "O(n), because the stored words are compared one by one"
+      ],
+      "answer": 2,
+      "explain": "contains walks one node per character of the word, and each step is one child lookup, so the cost depends on the word's length, not on how many words are stored."
+    },
+    {
+      "question": "Why is tailSet(prefix) plus takeWhile enough for a prefix search on a TreeSet?",
+      "options": [
+        "tailSet returns just the elements that start with the given string",
+        "takeWhile sorts the stream before it filters the elements",
+        "TreeSet stores its elements in a trie internally since Java 9",
+        "Words with the prefix sort together, right at the start of the tail"
+      ],
+      "answer": 3,
+      "explain": "In sorted order every word that starts with the prefix comes before any word that does not, so the matches are the first elements of tailSet(prefix), and takeWhile stops at the first non-match (line 3)."
+    },
+    {
+      "question": "Naive union-find took 49,995,000 steps on a chain of 9,999 unions. What brought it down to 9,999?",
+      "options": [
+        "Sorting the unions by element number before applying them",
+        "Linking the smaller tree under the larger one, plus path halving",
+        "Storing each group's members in a HashSet beside the parents",
+        "Running find in parallel threads, one per element"
+      ],
+      "answer": 1,
+      "explain": "Union by size keeps every element within log2(n) links of its root; on the chain every element ended one link from the root. Path halving shortens paths further as find runs (line 6)."
+    },
+    {
+      "question": "What does union(a, b) returning false tell you?",
+      "options": [
+        "a or b is outside the range of elements the structure was built with",
+        "The groups were too large, so union by size refused to merge them",
+        "Path halving has not flattened the trees yet, so try again later",
+        "a and b were already in one group, so the edge closes a cycle"
+      ],
+      "answer": 3,
+      "explain": "union finds both roots first; equal roots mean a path already connects a and b, so in an undirected graph this edge is redundant (line 4)."
+    }
   ]
 }
