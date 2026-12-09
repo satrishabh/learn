@@ -657,6 +657,13 @@
             "title": "Recursion and backtracking: the call stack, StackOverflowError, subsets, permutations and pruning",
             "step": 11,
             "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 334,
+            "slug": "dynamic-programming",
+            "title": "Dynamic programming: memoisation, tabulation, and classic problems from the knapsack to edit distance",
+            "step": 12,
+            "stage": "INTERMEDIATE"
           }
         ]
       },

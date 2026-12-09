@@ -7878,5 +7878,33 @@
       "If open < n: append '(', recurse with open + 1, then delete the last character. If close < open: the same with ')'.",
       "Run on JDK 25: n = 0 printed [] (one empty string), n = 1 printed [()], n = 3 printed the five strings, and the counts for 1 to 10 were 1 2 5 14 42 132 429 1430 4862 16796."
     ]
+  },
+  {
+    "id": "java-dsa-common-lesson-path",
+    "category": "Coding",
+    "title": "The longest shared path through the lessons",
+    "difficulty": "Intermediate",
+    "minutes": 30,
+    "topic": "java-dsa",
+    "prompt": "Two learners' histories are lists of lesson names in the order they took them. Write longestCommon(a, b) that returns the longest list of lessons both took in the same relative order (a longest common subsequence), using a dynamic programming table and walking back through it. State the time and space complexity.",
+    "constraints": [
+      "The lessons do not have to be next to each other in either history, only in the same order.",
+      "Return the lessons themselves, not only the length.",
+      "An empty history gives an empty list."
+    ],
+    "hints": [
+      "len[i][j] is the answer for the first i lessons of a and the first j of b.",
+      "If the last lessons match, add 1 to len[i - 1][j - 1]; otherwise take the larger of len[i - 1][j] and len[i][j - 1]."
+    ],
+    "criteria": [
+      "[arrays, lists, hashing, trees, heaps, graphs, dp] and [arrays, hashing, stacks, heaps, trees, dp] give 4 lessons, such as [arrays, hashing, trees, dp].",
+      "[graphs, trees] and [trees, graphs] give a list of 1, and a history compared with itself gives the whole history.",
+      "I stated O(n × m) time and space."
+    ],
+    "outline": [
+      "int[][] len = new int[n + 1][m + 1]; fill it row by row with the match or max rule.",
+      "Walk back from len[n][m]: on a match add the lesson at the front and move diagonally; otherwise move towards the larger neighbour.",
+      "Run on JDK 25: the two histories gave [arrays, hashing, trees, dp], an empty history gave [], the swapped pair gave size 1, and a history with itself gave true."
+    ]
   }
 ]

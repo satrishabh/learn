@@ -12597,5 +12597,62 @@
       "answer": 2,
       "explain": "After sorting, every later lesson is at least as long, so none of them can fit either. That prune, plus stopping at 0 minutes left, cuts 4,095 calls to 69 with the same 14 plans (lines 7 and 8)."
     }
+  ],
+  "java-dsa/dynamic-programming": [
+    {
+      "question": "fibMemo(50) makes 99 calls. Why not about 40 billion, like the naive method?",
+      "options": [
+        "The JIT compiler merges the two recursive calls into one loop",
+        "Memoisation switches to the closed-form formula for large n",
+        "The long type makes each addition cheap enough to skip calls",
+        "Each fib(k) is computed once, then read from the memo"
+      ],
+      "answer": 3,
+      "explain": "The first call for each n stores its value; every later call returns it at once. That leaves 2n - 1 calls for fib(n) (line 1)."
+    },
+    {
+      "question": "Why does a recursive memo written with HashMap.computeIfAbsent throw ConcurrentModificationException?",
+      "options": [
+        "The mapping function adds entries to the map that is running it",
+        "HashMap is not thread-safe, so recursion counts as a second thread",
+        "Integer keys above 127 are not cached, so the lookups fail on them",
+        "computeIfAbsent rejects keys that are smaller than the previous key"
+      ],
+      "answer": 0,
+      "explain": "The mapping function should not modify the map during the computation, and HashMap throws ConcurrentModificationException on a best-effort basis when it detects that (line 2). Use get, compute, then put."
+    },
+    {
+      "question": "Lessons are 1, 30 or 40 minutes long. Why does taking the longest lesson that fits give 21 lessons for 60 minutes?",
+      "options": [
+        "Greedy sorts the lengths in ascending order and starts with 1",
+        "After 40, only 1-minute lessons fit the remaining 20",
+        "Greedy counts orders of lessons, not sets of lessons",
+        "Greedy stops at the first length that divides 60 exactly"
+      ],
+      "answer": 1,
+      "explain": "40 leaves 20 minutes, which only 1-minute lessons fill: 21 lessons. Dynamic programming tries every last lesson for every total and finds 30 + 30 (line 3)."
+    },
+    {
+      "question": "Counting ways to fill 60 minutes gives 7 with lengths in the outer loop and 36 with minutes in the outer loop. What are the 36?",
+      "options": [
+        "Plans that may go over 60 minutes by one lesson",
+        "Sets of lessons, counted with an off-by-one error",
+        "Orders: 10 + 20 and 20 + 10 are counted separately",
+        "Plans that include lessons of length 0 as fillers"
+      ],
+      "answer": 2,
+      "explain": "With minutes outside, every length is tried as the last lesson for every total, so each order is a separate way. With lengths outside, each set is built in one fixed order (line 4)."
+    },
+    {
+      "question": "Why does the one-row 0/1 knapsack scan the minutes downwards?",
+      "options": [
+        "Scanning downwards is faster because of the CPU cache",
+        "So each lesson is used at most once in a plan",
+        "Scanning upwards overflows int for large budgets",
+        "Downwards order is needed to rebuild the chosen lessons"
+      ],
+      "answer": 1,
+      "explain": "Downwards, each update reads values from before this lesson. Upwards, it reads values that already include the lesson, so it can take it again: 130 instead of 120 (line 5)."
+    }
   ]
 }
