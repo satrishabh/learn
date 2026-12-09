@@ -11970,5 +11970,62 @@
       "answer": 1,
       "explain": "MDC values belong to the current thread, are printed with %X{key}, and are not inherited by child threads."
     }
+  ],
+  "java-dsa/complexity-measured": [
+    {
+      "question": "A method does about n²/2 steps. You double the input size. Roughly how much more work does it do?",
+      "options": [
+        "About four times as much",
+        "About twice as much",
+        "About the same amount",
+        "About eight times as much"
+      ],
+      "answer": 0,
+      "explain": "(2n)²/2 is 4 × n²/2: quadratic work grows with the square of n."
+    },
+    {
+      "question": "Why is adding to an ArrayList O(1) amortised, even though one add can copy every element?",
+      "options": [
+        "Because the JIT compiler removes the copy after warm-up",
+        "Because capacity grows by a factor, so copies add up to O(n)",
+        "Because each copy moves only the newest element across",
+        "Because ArrayList stores its elements in linked nodes"
+      ],
+      "answer": 1,
+      "explain": "Growing by a constant factor makes full copies rare: n adds cost O(n) in total, so O(1) each on average."
+    },
+    {
+      "question": "A growable array adds exactly one slot each time it is full. What do n adds cost in total?",
+      "options": [
+        "O(n), the same as an array that doubles",
+        "O(n log n), since each copy is a little bigger",
+        "O(n²), since every add copies the whole array",
+        "O(1), since only one new slot is ever added"
+      ],
+      "answer": 2,
+      "explain": "Copies of 1, 2, 3 ... n - 1 elements add up to n(n-1)/2."
+    },
+    {
+      "question": "You time a method once, right after the program starts. Why may the number mislead you?",
+      "options": [
+        "nanoTime counts only whole milliseconds on most systems",
+        "The garbage collector never runs during the first call",
+        "One run on a warm JVM is always the slowest of all runs",
+        "The JVM may still be interpreting code it compiles later"
+      ],
+      "answer": 3,
+      "explain": "Warm up first, repeat, and take the median, or use JMH, which does this for you."
+    },
+    {
+      "question": "Which statement about HashSet.contains is accurate?",
+      "options": [
+        "It is O(1) in every case, whatever the keys are",
+        "It is expected O(1), assuming hashes spread well",
+        "It is O(log n), because the buckets are kept sorted",
+        "It is O(n), because it scans every element in turn"
+      ],
+      "answer": 1,
+      "explain": "The docs promise constant time assuming the hash function disperses the elements properly among the buckets."
+    }
   ]
 }

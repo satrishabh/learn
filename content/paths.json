@@ -9,6 +9,7 @@
     "priority": 1,
     "topics": [
       "java",
+      "java-dsa",
       "java-concurrency",
       "jvm",
       "spring-boot",

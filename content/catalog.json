@@ -575,6 +575,22 @@
         ]
       },
       {
+        "id": 47,
+        "slug": "java-dsa",
+        "name": "Data Structures and Algorithms in Java",
+        "summary": "Measure what code costs, build the classic data structures by hand, and match each one to the JDK class you use at work.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 323,
+            "slug": "complexity-measured",
+            "title": "Complexity, measured: Big-O, counting steps, amortised cost and timing code honestly",
+            "step": 1,
+            "stage": "STARTER"
+          }
+        ]
+      },
+      {
         "id": 44,
         "slug": "java-concurrency",
         "name": "Java Concurrency",

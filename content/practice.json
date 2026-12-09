@@ -7515,5 +7515,87 @@
       "log.info(\"import started\"); for each bad line log.warn(\"line {} skipped: {}\", n, reason); log.debug(\"accepted learner {}\", id); log.info(\"import finished: {} accepted, {} skipped\", ok, skipped).",
       "logback.xml: a ConsoleAppender with a pattern such as %-5level %logger{0} [file=%X{file:-none}] %msg%n, root at INFO; src/test/resources/logback-test.xml with the importer's package at DEBUG."
     ]
+  },
+  {
+    "id": "java-dsa-measure-two-versions",
+    "category": "Coding",
+    "title": "Measure two versions of a method",
+    "difficulty": "Beginner",
+    "minutes": 30,
+    "topic": "java-dsa",
+    "prompt": "A method removes repeated learner ids from a List<Integer> while keeping the first of each, using result.contains(id) inside a loop. Write a second version with a LinkedHashSet. For n = 1,000, 2,000 and 4,000 distinct ids, count the basic steps of each version and time both honestly. Explain the difference in Big-O, with your counts and times as evidence.",
+    "constraints": [
+      "Both versions return the same list in the same order.",
+      "Count with a counter you increment in the innermost step, not by timing alone.",
+      "Time with System.nanoTime after a warm-up, take the median of several runs, and use every result."
+    ],
+    "hints": [
+      "How many elements does contains look at when the result list already holds k ids?",
+      "Which set keeps insertion order?"
+    ],
+    "criteria": [
+      "My counts for the contains version roughly quadruple when n doubles, and the set version's double.",
+      "I stated O(n²) time for the first version and O(n) expected time and O(n) space for the second.",
+      "My timing code warms up, repeats, and prints a value computed from the results."
+    ],
+    "outline": [
+      "Version 1: for each id, if (!result.contains(id)) result.add(id); count the elements contains compares (k for a list of size k, so 0 + 1 + ... + (n - 1) with distinct ids).",
+      "Version 2: new ArrayList<>(new LinkedHashSet<>(ids)), or a loop with seen.add(id) as the test; n steps.",
+      "Timing: warm up each version, then take the median of 5 nanoTime runs; print the results' sizes so the work is used."
+    ]
+  },
+  {
+    "id": "java-dsa-string-building-cost",
+    "category": "Coding",
+    "title": "What does += in a loop really cost?",
+    "difficulty": "Beginner",
+    "minutes": 25,
+    "topic": "java-dsa",
+    "prompt": "A report builds one line of learner ids, \"L0,L1,L2,...\", with s = s + \"L\" + i + \",\" in a loop. Count how many characters are copied in total for n = 1,000, 2,000 and 4,000 ids, compare with a StringBuilder version, and state both complexities. Explain why doubling n more than quadruples the copying here.",
+    "constraints": [
+      "Both versions must produce the same final string.",
+      "Count copied characters with a counter (each new String holds every character again), not by timing alone."
+    ],
+    "hints": [
+      "A String can't change: what does s + \"L\" + i + \",\" have to create every time?",
+      "Does each id have the same number of digits?"
+    ],
+    "criteria": [
+      "My counts grow about four times or more when n doubles for +=, while the final length only about doubles.",
+      "I stated O(L²) character copies for += (L the final length) and O(L) amortised for StringBuilder.",
+      "I explained that longer ids make L grow a little faster than n."
+    ],
+    "outline": [
+      "Count: next = s + \"L\" + i + \",\"; copied += next.length(); s = next.",
+      "StringBuilder: sb.append('L').append(i).append(','); the same final length.",
+      "Run on JDK 25: n=1,000 copies 2,397,495 chars for a final length of 4,890; n=2,000 copies 10,290,495 (length 10,890); n=4,000 copies 44,076,495 (length 22,890)."
+    ]
+  },
+  {
+    "id": "java-dsa-loop-shapes",
+    "category": "Coding",
+    "title": "Predict a loop's cost, then count it",
+    "difficulty": "Beginner",
+    "minutes": 20,
+    "topic": "java-dsa",
+    "prompt": "For three methods, write down the Big-O before running anything: a loop that halves i from n down to 1; a nested loop where j starts at i (for i from 0 to n - 1, for j from i to n - 1); and a loop that empties an ArrayList of n elements with list.remove(0). Then add counters and run them for n = 1,024, 2,048 and 4,096 to check your predictions.",
+    "constraints": [
+      "Write the predictions down first.",
+      "Count the basic step of each method: one loop pass, one inner pass, one element shifted."
+    ],
+    "hints": [
+      "How many times can you halve n before reaching 1?",
+      "ArrayList.remove(int) shifts any subsequent elements to the left: how many are there each time?"
+    ],
+    "criteria": [
+      "I predicted O(log n), O(n²) and O(n²), and my counts confirm them.",
+      "I can explain why the triangle loop is n(n+1)/2 and still O(n²).",
+      "I can name a structure that removes from the front in O(1) (ArrayDeque)."
+    ],
+    "outline": [
+      "halving: for (int i = n; i > 1; i /= 2) c++; triangle: two loops with j starting at i; removeFront: shifted += list.size() - 1 before each list.remove(0).",
+      "Run on JDK 25: n=1,024 gives halving 10, triangle 524,800, remove(0) shifts 523,776; n=2,048 gives 11, 2,098,176 and 2,096,128; n=4,096 gives 12, 8,390,656 and 8,386,560.",
+      "Doubling n adds 1 to the halving count and multiplies the other two by about 4."
+    ]
   }
 ]
