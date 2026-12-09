@@ -11891,5 +11891,62 @@
       "answer": 1,
       "explain": "Thread dumps show where every thread is waiting, and jcmd reports Java-level deadlocks it finds."
     }
+  ],
+  "java/logging": [
+    {
+      "question": "With SLF4J and DEBUG turned off, what does log.debug(\"state: {}\", summary()) still cost?",
+      "options": [
+        "The call to summary(), which runs before debug()",
+        "Nothing at all, since SLF4J skips the whole call",
+        "Building the final message with {} filled in",
+        "Formatting the line, which is then thrown away"
+      ],
+      "answer": 0,
+      "explain": "Java evaluates arguments before the call. {} only skips the formatting; use isDebugEnabled() or a supplier."
+    },
+    {
+      "question": "Which call keeps the exception's stack trace in the log?",
+      "options": [
+        "log.error(\"failed: \" + e)",
+        "log.error(\"import of {} failed\", file, e)",
+        "log.error(\"import of {} failed\", e, file)",
+        "log.error(e.getMessage())"
+      ],
+      "answer": 1,
+      "explain": "SLF4J treats only a last-argument exception as the throwable; elsewhere it is a plain object."
+    },
+    {
+      "question": "A library you publish logs with SLF4J. Which logging dependency should it declare?",
+      "options": [
+        "logback-classic, in compile scope",
+        "logback-classic, so that its logs always appear",
+        "slf4j-api only, leaving the choice to the app",
+        "Both slf4j-api and logback-classic"
+      ],
+      "answer": 2,
+      "explain": "The application picks the provider. Two providers, or one the app didn't choose, cause conflicts."
+    },
+    {
+      "question": "logback.xml sets root to INFO and com.example.enrol.Payments to WARN. Which call in Payments is written?",
+      "options": [
+        "log.info(\"charging\")",
+        "log.debug(\"charging\")",
+        "log.trace(\"charging\")",
+        "log.error(\"failed\")"
+      ],
+      "answer": 3,
+      "explain": "Payments' own level, WARN, applies: WARN and ERROR are written, INFO and below are not."
+    },
+    {
+      "question": "What is the MDC in SLF4J and Logback?",
+      "options": [
+        "Settings that every logger in the app shares",
+        "Per-thread values that a log pattern can print",
+        "A cache of messages for a slow appender",
+        "A table from each logger name to its level"
+      ],
+      "answer": 1,
+      "explain": "MDC values belong to the current thread, are printed with %X{key}, and are not inherited by child threads."
+    }
   ]
 }

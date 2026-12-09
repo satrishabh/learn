@@ -1479,5 +1479,19 @@
     "ignore": [
       "java\\.base/\\S+"
     ]
+  },
+  "java/logging": {
+    "project": {
+      "files": {
+        "1": "pom.xml",
+        "2": "src/main/resources/logback.xml",
+        "3": "src/main/java/com/example/enrol/Payments.java",
+        "4": "src/main/java/com/example/enrol/Enrolments.java"
+      },
+      "setup": [
+        "mvn -q -B package"
+      ],
+      "run": "java -jar target/enrol-1.0.0.jar"
+    }
   }
 }

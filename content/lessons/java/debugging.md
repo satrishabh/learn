@@ -14,7 +14,7 @@ dependencies, scopes and the wrapper".
 - Thread dumps with `jcmd`, for a program that hangs instead of failing.
 
 Where this shows up: every day of work, in every on-call incident ("the service stopped answering"), and in
-interviews as "how would you debug this?" and "what does this stack trace tell you?".
+interviews as "how would you debug this?" and "what does this stack trace tell you?". Logging is the next lesson.
 
 ## A routine for any bug
 

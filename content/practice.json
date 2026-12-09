@@ -7485,5 +7485,35 @@
       "jdb: stop at the line inside the loop, run, then print i and print days.get(i) on each stop; wed is never reached.",
       "Fix: for (String day : days) total += minutesByDay.getOrDefault(day, 0); prints 90 and 70."
     ]
+  },
+  {
+    "id": "java-logging-csv-import",
+    "category": "Coding",
+    "title": "Add useful logging to a CSV import",
+    "difficulty": "Intermediate",
+    "minutes": 35,
+    "topic": "java",
+    "prompt": "A method imports learners from CSV lines (id,name,email) and skips lines it can't parse. Add logging with SLF4J and Logback: an INFO line when an import starts and a summary when it ends, a WARN line for each skipped line with its line number and the reason, DEBUG detail for each accepted learner, and the file name on every line through the MDC. Configure logback.xml so the import's package logs at INFO and a logback-test.xml so tests log at DEBUG.",
+    "constraints": [
+      "slf4j-api in compile scope, logback-classic in runtime scope.",
+      "No email addresses or names in the logs: use the learner id.",
+      "Every exception that is logged keeps its stack trace, and is logged once."
+    ],
+    "hints": [
+      "Which argument position makes SLF4J print a stack trace?",
+      "Where should MDC.remove go so it always runs?",
+      "Which Logback file does Maven keep out of the built JAR?"
+    ],
+    "criteria": [
+      "Running with logback.xml prints the start, the warnings and the summary, and no DEBUG lines.",
+      "Each line shows the file name from %X{file} in the pattern.",
+      "The logs contain no names or email addresses.",
+      "I can say why the summary is INFO and a skipped line is WARN."
+    ],
+    "outline": [
+      "Logger log = LoggerFactory.getLogger(Importer.class); MDC.put(\"file\", name) at the start, MDC.remove(\"file\") in finally.",
+      "log.info(\"import started\"); for each bad line log.warn(\"line {} skipped: {}\", n, reason); log.debug(\"accepted learner {}\", id); log.info(\"import finished: {} accepted, {} skipped\", ok, skipped).",
+      "logback.xml: a ConsoleAppender with a pattern such as %-5level %logger{0} [file=%X{file:-none}] %msg%n, root at INFO; src/test/resources/logback-test.xml with the importer's package at DEBUG."
+    ]
   }
 ]

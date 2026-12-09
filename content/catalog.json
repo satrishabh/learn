@@ -559,10 +559,17 @@
             "stage": "INTERMEDIATE"
           },
           {
+            "id": 322,
+            "slug": "logging",
+            "title": "Logging: System.Logger, SLF4J and Logback, levels, the MDC and logging exceptions",
+            "step": 22,
+            "stage": "INTERMEDIATE"
+          },
+          {
             "id": 69,
             "slug": "modern-java-clean-code-design",
             "title": "Modern Java patterns and clean code",
-            "step": 22,
+            "step": 23,
             "stage": "ADVANCED"
           }
         ]
