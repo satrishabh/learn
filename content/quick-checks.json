@@ -6315,6 +6315,28 @@
       ],
       "answer": 2,
       "explain": "Optional is for a meaningful absent result. A dependency failure is different from absence and should be reported as a failure."
+    },
+    {
+      "question": "Where should the rule \"a member may borrow at most five books\" be enforced?",
+      "options": [
+        "In the controller, where the request is parsed",
+        "In an annotation on the incoming request object",
+        "In the UI, by disabling the borrow button",
+        "Where the state changes, in the borrowing method"
+      ],
+      "answer": 3,
+      "explain": "Boundaries check that a request is well formed; a domain rule belongs where the state changes, so every path obeys it."
+    },
+    {
+      "question": "Which method, added to List by Java 21's sequenced collections, replaces list.get(list.size() - 1)?",
+      "options": [
+        "list.getLast()",
+        "list.last()",
+        "list.peekLast()",
+        "list.tail()"
+      ],
+      "answer": 0,
+      "explain": "JEP 431 added getFirst(), getLast() and reversed() to SequencedCollection, which List extends."
     }
   ],
   "java-projects/full-stack-hibernate-loading": [

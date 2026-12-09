@@ -1,6 +1,8 @@
-**Baseline:** Java 21 (records JEP 395, sealed classes JEP 409, record patterns JEP 440, pattern matching for
-`switch` JEP 441, sequenced collections JEP 431). No preview features. **Prerequisites:** "Classes, interfaces and
-records" in this topic, and Java basics, collections and exceptions.
+**Baseline:** Java 25; everything here also works on Java 21 (records JEP 395 in Java 16, sealed classes JEP 409 in
+Java 17, record patterns JEP 440, pattern matching for `switch` JEP 441 and sequenced collections JEP 431, all in
+Java 21). No preview features. **Prerequisites:** "Records, enums and sealed types: modelling data with pattern
+matching", "Collections: choosing List, Set, Map and Deque, equality and immutability" and "Optional: return types
+for no result, and where not to use it" in this topic. This lesson comes last in the topic and puts them together.
 
 ## What you will learn
 - Use records, compact constructors and defensive copies to make invalid values impossible to create.
@@ -29,7 +31,7 @@ Java 21 made two more features final. *Record patterns* take a record apart in t
 `case Card(var last4, Money(long paise))`. *Guards* refine a case: `when paise > 200_000`. Cases are checked top to
 bottom, so put the guarded case before the general one. A pattern `switch` throws `NullPointerException` for a
 `null` input unless there is a `case null`. Unused pattern variables can be written as `_` from Java 22 (JEP 456;
-a preview in 21).
+a preview in 21, JEP 443).
 
 ## Collections and Optional
 - `List.of`, `Set.of`, `Map.of` and `copyOf` give unmodifiable collections: changes throw
@@ -183,7 +185,10 @@ forgets `Upi`: with sealed types, a missing case is a build failure, not a produ
 - Explain which change becomes easier after that refactoring, and where you chose not to add an interface.
 
 ## References
-- [Java 21 language guide](https://docs.oracle.com/en/java/javase/21/language/index.html)
+- [Java 25 language guide](https://docs.oracle.com/en/java/javase/25/language/index.html)
+- [Records (JEP 395)](https://openjdk.org/jeps/395)
+- [Sealed classes (JEP 409)](https://openjdk.org/jeps/409)
 - [Pattern matching for switch (JEP 441)](https://openjdk.org/jeps/441)
 - [Record patterns (JEP 440)](https://openjdk.org/jeps/440)
 - [Sequenced collections (JEP 431)](https://openjdk.org/jeps/431)
+- [Unnamed variables and patterns (JEP 456)](https://openjdk.org/jeps/456)

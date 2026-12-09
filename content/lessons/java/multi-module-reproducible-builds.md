@@ -221,8 +221,8 @@ depends on the JDK's major version, so a rebuild needs the same major JDK.
 
 ## The wrapper in a multi-module build
 
-One wrapper at the root builds every module: `./mvnw package` or `./gradlew build` from the root. The previous lesson
-covered `distributionSha256Sum`, which makes the wrapper refuse a changed tool download.
+One wrapper at the root builds every module: `./mvnw package` or `./gradlew build` from the root. "Build tools: Maven and Gradle side by side,
+dependencies, scopes and the wrapper" covered `distributionSha256Sum`, which makes the wrapper refuse a changed tool download.
 
 The Gradle wrapper also commits a binary, `gradle/wrapper/gradle-wrapper.jar`. Gradle's docs warn that a pull request
 that "only upgrades the Gradle version" could replace it with a modified one. They give two checks: the Setup Gradle
