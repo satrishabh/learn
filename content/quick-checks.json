@@ -11299,5 +11299,62 @@
       "answer": 1,
       "explain": "JLS 15.27.2: this and super in a lambda body mean the same as in the surrounding context, unlike in an anonymous class."
     }
+  ],
+  "java/streams": [
+    {
+      "question": "A pipeline calls filter and map on courses.stream() but has no terminal operation. How many elements are processed?",
+      "options": [
+        "All of them, as soon as filter is called",
+        "None: intermediate operations are lazy",
+        "The first element, to check the lambdas compile",
+        "All of them, the first time the variable is read"
+      ],
+      "answer": 1,
+      "explain": "Intermediate operations are always lazy; the work happens when a terminal operation runs. The worked example shows 0 elements processed."
+    },
+    {
+      "question": "filter(isPaid).map(upper).findFirst() runs over six courses, and the third is the first paid one. What runs?",
+      "options": [
+        "filter on all six, then map on the paid ones, then findFirst",
+        "map on all six, then filter, because map is written second",
+        "filter on all six, and map on the first paid course found",
+        "filter on the first three and map on the third, then it stops"
+      ],
+      "answer": 3,
+      "explain": "Elements flow through one at a time, and findFirst short-circuits, so the remaining courses are never read."
+    },
+    {
+      "question": "A Stream stored in a variable has already run count(). What does calling count() on it again do?",
+      "options": [
+        "It returns the same number again from a stored result",
+        "It returns 0, because the first call drained the stream",
+        "It throws IllegalStateException: a stream runs once",
+        "It goes back to the source and counts every element again"
+      ],
+      "answer": 2,
+      "explain": "A stream is operated on once. The JDK reports \"stream has already been operated upon or closed\"; call stream() on the source again."
+    },
+    {
+      "question": "Two courses share the level starter. What does collect(toMap(Course::level, Course::title)) do?",
+      "options": [
+        "Throws IllegalStateException naming the duplicate key",
+        "Keeps the last title for starter and drops the first one",
+        "Keeps the first title for starter and ignores the second",
+        "Joins both titles into one comma-separated value"
+      ],
+      "answer": 0,
+      "explain": "The two-argument toMap throws on duplicate keys. Pass a merge function such as (a, b) -> a or Integer::sum when duplicates are possible."
+    },
+    {
+      "question": "What does courses.stream().mapToInt(Course::minutes).average() return for an empty list?",
+      "options": [
+        "0.0, the average of no numbers",
+        "Double.NaN, because it divides zero by zero",
+        "It throws ArithmeticException for division by zero",
+        "An empty OptionalDouble, because there is no average"
+      ],
+      "answer": 3,
+      "explain": "IntStream.average returns an OptionalDouble that is empty when the stream is empty."
+    }
   ]
 }

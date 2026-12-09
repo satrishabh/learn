@@ -496,10 +496,17 @@
             "stage": "INTERMEDIATE"
           },
           {
+            "id": 312,
+            "slug": "streams",
+            "title": "Streams: pipelines, laziness and collectors",
+            "step": 13,
+            "stage": "INTERMEDIATE"
+          },
+          {
             "id": 69,
             "slug": "modern-java-clean-code-design",
             "title": "Modern Java patterns and clean code",
-            "step": 13,
+            "step": 14,
             "stage": "ADVANCED"
           }
         ]

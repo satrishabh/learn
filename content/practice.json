@@ -7165,5 +7165,34 @@
       "SORTS = Map.of(\"shortest\", comparingInt(minutes).thenComparing(title), \"longest\", comparingInt(minutes).reversed().thenComparing(title), \"title\", comparing(title, CASE_INSENSITIVE_ORDER)).",
       "Run on JDK 25: everything, shortest -> Setup (15), Lambdas (25), Records (25), Types (30), Streams (40), Generics (55); intermediate up to 40, longest -> Streams, Lambdas, Records; free by title -> Records, Setup, Types; not free -> Generics, Lambdas, Streams; sort newest -> unknown sort newest, expected one of [longest, shortest, title]."
     ]
+  },
+  {
+    "id": "java-weekly-study-report",
+    "category": "Coding",
+    "title": "Build a weekly study report with collectors",
+    "difficulty": "Intermediate",
+    "minutes": 30,
+    "topic": "java",
+    "prompt": "Given a week of Activity(learner, lesson, minutes) records, build a report with streams and collectors: total minutes per learner in learner order, the three most viewed lessons (most views first, ties broken by lesson name), and the learners who studied less than 30 minutes. No loops and no outside lists changed from lambdas. Show the output on JDK 25, including an empty week.",
+    "constraints": [
+      "Totals use toMap with a merge function and a TreeMap supplier.",
+      "Views use groupingBy with counting().",
+      "The top three are sorted by count descending, then by name, so ties are stable."
+    ],
+    "hints": [
+      "Which toMap argument decides what happens when the same learner appears twice?",
+      "How do you sort map entries by value and then by key with Map.Entry's comparators?"
+    ],
+    "criteria": [
+      "I built each part of the report with one pipeline and no side effects.",
+      "Ties in the top lessons come out in the same order on every run.",
+      "An empty week gives empty results, not an exception.",
+      "I can say which operations are intermediate and which are terminal in each pipeline."
+    ],
+    "outline": [
+      "minutes = toMap(Activity::learner, Activity::minutes, Integer::sum, TreeMap::new); views = groupingBy(Activity::lesson, counting()).",
+      "top = views.entrySet().stream().sorted(Map.Entry.<String, Long>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey())).limit(3).",
+      "Run on JDK 25: minutes {asha=35, dev=20, meera=55, ravi=15}; top lessons [streams=3, lambdas=2, records=2]; under 30 minutes [dev, ravi]; an empty week gives {}, [] and []."
+    ]
   }
 ]
