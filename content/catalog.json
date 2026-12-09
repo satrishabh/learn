@@ -545,10 +545,17 @@
             "stage": "INTERMEDIATE"
           },
           {
+            "id": 319,
+            "slug": "multi-module-reproducible-builds",
+            "title": "Multi-module and reproducible builds: parent and aggregator POMs, Gradle multi-project builds and pinned versions",
+            "step": 20,
+            "stage": "INTERMEDIATE"
+          },
+          {
             "id": 69,
             "slug": "modern-java-clean-code-design",
             "title": "Modern Java patterns and clean code",
-            "step": 20,
+            "step": 21,
             "stage": "ADVANCED"
           }
         ]

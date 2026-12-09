@@ -7398,5 +7398,36 @@
       "Maven: mvn dependency:tree -Dscope=runtime shows com.example:titles:jar:1.0.0 and \\- org.apache.commons:commons-lang3:jar:3.22.0:compile.",
       "Gradle: gradle dependencies --configuration runtimeClasspath shows \\--- org.apache.commons:commons-lang3:3.22.0; gradle run prints \"Streams: pipelines, l...\"."
     ]
+  },
+  {
+    "id": "java-split-modules-reproducible",
+    "category": "Coding",
+    "title": "Split a project into modules and prove the build is reproducible",
+    "difficulty": "Intermediate",
+    "minutes": 40,
+    "topic": "java",
+    "prompt": "A single-module Maven project has a todo model (a Task record and its validation) and a command-line main class in one source tree. Split it into two modules, todo-model and todo-cli, under one parent and aggregator POM, and build the same layout with Gradle using a convention plugin in buildSrc. Then show that two clean builds produce byte-identical JARs in both tools, and use artifact:compare for Maven.",
+    "constraints": [
+      "todo-model must not depend on todo-cli.",
+      "Every Maven plugin used by the build has a version in the parent's pluginManagement, and no module writes a version for todo-model or JUnit.",
+      "Compile for Java 25; no subprojects {} or allprojects {} blocks in Gradle."
+    ],
+    "hints": [
+      "Which packaging does the root POM need to list modules?",
+      "Where can todo-model's version be written once for every module?",
+      "Which property fixes the timestamps inside Maven's JARs?"
+    ],
+    "criteria": [
+      "mvn package prints a reactor order with the parent, then todo-model, then todo-cli, and gradle build passes.",
+      "sha256sum of each JAR is the same after two clean builds, in both tools.",
+      "mvn clean install, then mvn clean verify artifact:compare, reports that the files match.",
+      "mvn validate prints no missing plugin version warning."
+    ],
+    "outline": [
+      "Root pom.xml: packaging pom, modules todo-model and todo-cli, maven.compiler.release 25, project.build.outputTimestamp, dependencyManagement with todo-model at ${project.version} and the junit-bom import, pluginManagement for clean, resources, compiler, surefire, jar, install, deploy and artifact.",
+      "Each module POM: a parent element with no relativePath, and dependencies with no versions; todo-cli depends on todo-model.",
+      "Gradle: settings.gradle.kts includes both projects; buildSrc applies kotlin-dsl; a todo.java-conventions plugin holds the release, repositories and JUnit; todo-cli adds implementation(project(\":todo-model\")) and the application plugin.",
+      "Check: build twice and compare hashes; with -Dproject.build.outputTimestamp=x the Maven hashes differ."
+    ]
   }
 ]

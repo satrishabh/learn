@@ -12,8 +12,9 @@
 
 Where this shows up: every Java project you join, every CI pipeline, and every "it works on my machine" bug that turns
 out to be a different library or tool version. Interviews ask "what is the difference between Maven and Gradle?",
-"what does the `test` scope mean?" and "what is a transitive dependency?". Multi-module and reproducible builds are the
-next lesson.
+"what does the `test` scope mean?" and "what is a transitive dependency?". Multi-module and reproducible builds are covered
+later, in "Multi-module and reproducible builds: parent and aggregator POMs, Gradle multi-project builds and pinned
+versions".
 
 ## What a build tool does
 

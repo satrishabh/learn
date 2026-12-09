@@ -1444,5 +1444,30 @@
       "Tests run: 3, Failures: 0, Errors: 0, Skipped: 0",
       "BUILD SUCCESS"
     ]
+  },
+  "java/multi-module-reproducible-builds": {
+    "project": {
+      "files": {
+        "1": "pom.xml",
+        "2": "core/pom.xml",
+        "3": "app/pom.xml",
+        "4": "core/src/main/java/com/example/grades/core/Grades.java",
+        "5": "core/src/test/java/com/example/grades/core/GradesTest.java",
+        "6": "app/src/main/java/com/example/grades/app/Main.java",
+        "7": "app/src/test/java/com/example/grades/app/MainTest.java",
+        "8": "settings.gradle.kts",
+        "9": "buildSrc/build.gradle.kts",
+        "10": "buildSrc/src/main/kotlin/grades.java-conventions.gradle.kts",
+        "11": "core/build.gradle.kts",
+        "12": "app/build.gradle.kts"
+      },
+      "run": "mvn -B package"
+    },
+    "contains": [
+      "Tests run: 8, Failures: 0, Errors: 0, Skipped: 0",
+      "Tests run: 1, Failures: 0, Errors: 0, Skipped: 0",
+      "grades-app ......",
+      "BUILD SUCCESS"
+    ]
   }
 }

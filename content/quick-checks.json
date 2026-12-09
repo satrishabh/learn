@@ -11720,5 +11720,62 @@
       "answer": 1,
       "explain": "JEP 451 warns when agents are loaded dynamically; Mockito's docs show passing -javaagent through Surefire's argLine."
     }
+  ],
+  "java/multi-module-reproducible-builds": [
+    {
+      "question": "A root POM has packaging pom and a modules list, and each module names it in its parent element. What is it?",
+      "options": [
+        "Both a parent POM and an aggregator POM",
+        "Only an aggregator, since it lists the modules",
+        "Only a parent, since the modules inherit from it",
+        "A BOM that each module imports for its versions"
+      ],
+      "answer": 0,
+      "explain": "Listing modules makes it an aggregator; being named in their parent element makes it their parent. One POM is often both."
+    },
+    {
+      "question": "After an old mvn install, you change core and run mvn -pl app package with no -am. app depends on core. What happens?",
+      "options": [
+        "Maven builds core first, because the reactor sorts modules",
+        "app is compiled and tested against the old core in ~/.m2",
+        "The build fails because core was not also selected with -pl",
+        "Maven skips app, because one of its dependencies has changed"
+      ],
+      "answer": 1,
+      "explain": "Without -am, Maven resolves grades-core from the local repository, so app uses the last installed copy, not your change."
+    },
+    {
+      "question": "What does a dependency listed in the parent's dependencyManagement do for a module?",
+      "options": [
+        "Adds the library to the classpath of every module",
+        "Makes the library available to the modules' tests only",
+        "Sets its version, if the module declares the dependency",
+        "Makes the reactor build that library before the modules"
+      ],
+      "answer": 2,
+      "explain": "dependencyManagement only fixes versions. A module still declares what it uses, and leaves the version out."
+    },
+    {
+      "question": "With Gradle 9 defaults, you build a JAR twice from the same source. Why are the two files identical?",
+      "options": [
+        "Gradle reuses the first JAR from its local build cache",
+        "Gradle signs both JARs with the same key for the project",
+        "The Jar task leaves the timestamp fields of entries empty",
+        "Archive tasks use a fixed file order and fixed timestamps"
+      ],
+      "answer": 3,
+      "explain": "Since Gradle 9.0.0, archive tasks are reproducible by default: deterministic order, fixed timestamps and fixed permissions."
+    },
+    {
+      "question": "How do Gradle's docs recommend sharing build settings between subprojects?",
+      "options": [
+        "A subprojects {} block in the root build file",
+        "An allprojects {} block in the settings file",
+        "A convention plugin, for example in buildSrc",
+        "The same build file copied into each project"
+      ],
+      "answer": 2,
+      "explain": "Gradle's docs advise against subprojects {} and allprojects {}, which hide logic from a subproject's own build file."
+    }
   ]
 }
