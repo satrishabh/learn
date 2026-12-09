@@ -7253,5 +7253,35 @@
       "longestStreak: gather(Gatherers.fold(() -> new int[] {0, 0}, (s, m) -> { current = m >= goal ? s[0] + 1 : 0; return new int[] {current, max(s[1], current)}; })).findFirst().map(s -> s[1]).orElse(0).",
       "Run on JDK 25 with 30, 0, 45, 20, 60, 15, 0, 25, 30, 35, 40, 0, 10, 50, 20, 30: weeks 1 (total 170, best 60), 2 (190, 50), 3 (50, 30); longest streak of 20+ minutes: 4 days; empty list: [] and 0."
     ]
+  },
+  {
+    "id": "java-study-reminders-time-zones",
+    "category": "Coding",
+    "title": "Schedule daily study reminders in the learner's time zone",
+    "difficulty": "Intermediate",
+    "minutes": 30,
+    "topic": "java",
+    "prompt": "A learner wants a reminder every day at a local time of their choice, in their own time zone. Write next(clock, zone, time, count), which returns the next count reminders as Instants, strictly after the clock's current instant. Test it in America/New_York across the 2026-03-08 daylight-saving change, with a reminder time that falls in the gap (02:30), and with the clock exactly at the reminder time. Show the output on JDK 25.",
+    "constraints": [
+      "Take a Clock; never call a now() method without one.",
+      "Return Instants, so the scheduler does not need to know the zone.",
+      "A reminder at exactly the current instant is not 'next'."
+    ],
+    "hints": [
+      "Which method turns an Instant and a ZoneId into the learner's local date?",
+      "What does ZonedDateTime.of do with a local time that falls in a daylight-saving gap?",
+      "isAfter or !isBefore: which one matches 'strictly after'?"
+    ],
+    "criteria": [
+      "I start from LocalDate.ofInstant(clock.instant(), zone), not from the server's zone.",
+      "07:00 stays 07:00 local on both sides of the change, so the UTC time moves by an hour.",
+      "02:30 on the change day becomes 03:30 local, and I can say which Javadoc rule does that.",
+      "My tests use Clock.fixed and give the same output on every run."
+    ],
+    "outline": [
+      "today = LocalDate.ofInstant(now, zone); Stream.iterate(today, d -> d.plusDays(1)).map(d -> ZonedDateTime.of(d, at, zone).toInstant()).filter(i -> i.isAfter(now)).limit(count).toList().",
+      "Run on JDK 25 from 2026-03-06T20:00Z at 07:00: 2026-03-07T12:00:00Z, 2026-03-08T11:00:00Z, 2026-03-09T11:00:00Z (07:00 local each day).",
+      "At 02:30: 2026-03-07T07:30:00Z, 2026-03-08T07:30:00Z (03:30 local, shifted by the gap), 2026-03-09T06:30:00Z. With the clock at 2026-03-10T10:00Z (06:00 local) and time 06:00, the next is 2026-03-11T10:00:00Z."
+    ]
   }
 ]

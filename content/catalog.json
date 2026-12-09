@@ -517,10 +517,17 @@
             "stage": "INTERMEDIATE"
           },
           {
+            "id": 315,
+            "slug": "dates-times",
+            "title": "Dates and times with java.time: instants, time zones, durations, formatting and testable clocks",
+            "step": 16,
+            "stage": "INTERMEDIATE"
+          },
+          {
             "id": 69,
             "slug": "modern-java-clean-code-design",
             "title": "Modern Java patterns and clean code",
-            "step": 16,
+            "step": 17,
             "stage": "ADVANCED"
           }
         ]

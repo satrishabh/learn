@@ -11470,5 +11470,62 @@
       "answer": 1,
       "explain": "ofSequential uses the default combiner, which marks the gatherer as sequential only. Gatherers can run in parallel only if a combiner is supplied."
     }
+  ],
+  "java/dates-times": [
+    {
+      "question": "Which type should record when an order was placed, so orders from different countries compare correctly?",
+      "options": [
+        "Instant, a point on the time-line",
+        "LocalDateTime in the server's own zone",
+        "LocalDate, since the day is what counts",
+        "A String in the format dd/MM/yyyy HH:mm"
+      ],
+      "answer": 0,
+      "explain": "An Instant is one point on the time-line, so two of them always compare correctly. LocalDateTime has no zone and is not an instant."
+    },
+    {
+      "question": "What is LocalDate.of(2026, 1, 31).plusMonths(1)?",
+      "options": [
+        "2026-03-03, carrying the extra days over",
+        "2026-02-28, the last valid day of February",
+        "It throws DateTimeException for 31 February",
+        "2026-03-02, counting 28 days from the 31st"
+      ],
+      "answer": 1,
+      "explain": "plusMonths adjusts the day-of-month to the last valid day if necessary."
+    },
+    {
+      "question": "In New York, clocks go forward on 2026-03-08. From noon on 2026-03-07, what do plusDays(1) and plusHours(24) give?",
+      "options": [
+        "Both give 13:00 on 8 March, because a day is 24 hours",
+        "Both give 12:00 on 8 March, because the zone adjusts both",
+        "plusDays(1) gives 12:00 and plusHours(24) gives 13:00",
+        "plusDays(1) gives 11:00 and plusHours(24) gives 12:00"
+      ],
+      "answer": 2,
+      "explain": "plusDays works on the local time-line and keeps the wall-clock time; plusHours works on the instant time-line, and that day has 23 hours."
+    },
+    {
+      "question": "A report header uses ofPattern(\"dd MMM YYYY\"). What is wrong with it?",
+      "options": [
+        "dd should be DD for the day of the month",
+        "MMM needs a fourth M to print the month name",
+        "Patterns can only be used for parsing, not formatting",
+        "YYYY is the week-based year, wrong near New Year"
+      ],
+      "answer": 3,
+      "explain": "Y is week-based-year; use u or y. Text such as MMM also depends on the default locale unless you pass one."
+    },
+    {
+      "question": "How do you test isActive(), which checks a trial against today's date?",
+      "options": [
+        "Run the test only on days when the result is known",
+        "Pass a Clock and use Clock.fixed in the test",
+        "Call Thread.sleep until the trial has expired",
+        "Change the machine's time zone before the test"
+      ],
+      "answer": 1,
+      "explain": "The Clock Javadoc recommends passing a Clock into methods that need the current time; tests use Clock.fixed and Clock.offset."
+    }
   ]
 }
