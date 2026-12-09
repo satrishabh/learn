@@ -115,7 +115,7 @@ Rules for an overriding method (JLS 8.4.8.3):
   ```
 
 - **A compatible return type.** It may be a subtype of the original (a covariant return type).
-- **No broader checked exceptions** than the overridden method declares. Exceptions get their own lesson.
+- **No broader checked exceptions** than the overridden method declares. See "Exceptions: checked and unchecked, try-with-resources, chaining and what not to catch".
 
 `super.passed()` calls the parent's version. `Lab` uses it to keep the default rule and add one of its own: a late
 lab never passes.

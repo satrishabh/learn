@@ -454,31 +454,38 @@
             "stage": "STARTER"
           },
           {
+            "id": 308,
+            "slug": "exceptions",
+            "title": "Exceptions: checked and unchecked, try-with-resources, chaining and what not to catch",
+            "step": 7,
+            "stage": "STARTER"
+          },
+          {
             "id": 49,
             "slug": "build-tools",
             "title": "Maven, Gradle and testing",
-            "step": 7,
+            "step": 8,
             "stage": "STARTER"
           },
           {
             "id": 46,
             "slug": "records-enums-sealed",
             "title": "Records, enums and sealed types: modelling data with pattern matching",
-            "step": 8,
+            "step": 9,
             "stage": "INTERMEDIATE"
           },
           {
             "id": 47,
             "slug": "collections-streams",
             "title": "Collections and streams",
-            "step": 9,
+            "step": 10,
             "stage": "INTERMEDIATE"
           },
           {
             "id": 69,
             "slug": "modern-java-clean-code-design",
             "title": "Modern Java patterns and clean code",
-            "step": 10,
+            "step": 11,
             "stage": "ADVANCED"
           }
         ]

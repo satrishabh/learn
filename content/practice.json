@@ -7020,5 +7020,34 @@
       "moveTo(target): if (!next().contains(target)) throw new IllegalStateException(this + \" cannot move to \" + target). parse(text): valueOf(text.strip().toUpperCase(Locale.ROOT).replace(' ', '_').replace('-', '_')), rethrowing with the list of EnumSet.allOf(Status.class).",
       "Run on JDK 25: DRAFT -> IN_REVIEW; IN_REVIEW -> PUBLISHED; DRAFT cannot move to PUBLISHED; ARCHIVED cannot move to DRAFT. parse: IN_REVIEW, IN_REVIEW, PUBLISHED. parse(\"live\"): unknown status 'live'; expected one of [DRAFT, IN_REVIEW, PUBLISHED, ARCHIVED]. With a Turkish default locale, parse(\"archived\"): ARCHIVED."
     ]
+  },
+  {
+    "id": "java-settings-loader",
+    "category": "Coding",
+    "title": "Load a settings file with clear, line-numbered errors",
+    "difficulty": "Beginner",
+    "minutes": 30,
+    "topic": "java",
+    "prompt": "Quiz settings come as text with one key=value pair per line, where values are whole numbers. Blank lines and lines starting with # are ignored. Write a loader that reads the text through a BufferedReader in try-with-resources, keeps every good setting, and collects one error per bad line instead of stopping at the first. Use your own checked exception that carries the line number and, where there is one, the cause. Show the output on JDK 25.",
+    "constraints": [
+      "SettingsException extends Exception, has a lineNumber() accessor and a constructor taking (lineNumber, message, cause).",
+      "A line without =, a duplicate key and a value that is not a number are each reported with their line number.",
+      "The NumberFormatException is kept as the cause, not copied into the message."
+    ],
+    "hints": [
+      "Which exception does BufferedReader.readLine declare, and what can you do with it when the text is in memory?",
+      "Catch the exception inside the loop to collect errors; catch it outside the loop to stop at the first."
+    ],
+    "criteria": [
+      "I used try-with-resources for the reader.",
+      "Each bad line gives one error with its line number, and good lines after it still load.",
+      "I printed the cause for the number error from getCause().",
+      "I tested a file with three different bad lines and a clean file."
+    ],
+    "outline": [
+      "static int parseLine(int n, String line, Map<String,Integer> values) throws SettingsException: find '=', check for a duplicate key, parse the value, and wrap NumberFormatException as the cause.",
+      "load(text): try (BufferedReader r = new BufferedReader(new StringReader(text))) { loop over readLine(), skip blank and # lines, try parseLine, catch SettingsException into a list } catch (IOException e) { throw new UncheckedIOException(e); }",
+      "Run on JDK 25 with questions = 10, minutes=fifteen, pass mark 60, questions = 12, retries = 2: loaded {questions=10, retries=2}; line 3: value of minutes is not a number (cause: For input string: \"fifteen\"); line 4: expected key=value; line 5: duplicate key questions. A clean file gives 0 errors."
+    ]
   }
 ]

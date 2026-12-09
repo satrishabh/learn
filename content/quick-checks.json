@@ -11049,5 +11049,62 @@
       "answer": 2,
       "explain": "Interface methods are implicitly public (JLS 9.4), and an override must give at least as much access (JLS 8.4.8.3). javac: attempting to assign weaker access privileges."
     }
+  ],
+  "java/exceptions": [
+    {
+      "question": "Which of these exception classes is checked, so the compiler makes callers catch or declare it?",
+      "options": [
+        "IllegalArgumentException, because it reports a bad argument",
+        "IOException, because it extends Exception but not RuntimeException",
+        "NullPointerException, because the JVM itself throws it",
+        "StackOverflowError, because it stops the running thread"
+      ],
+      "answer": 1,
+      "explain": "Checked exceptions are Exception and its subclasses other than RuntimeException (JLS 11.1.1). Errors and run-time exceptions are unchecked."
+    },
+    {
+      "question": "try (Source file = ...; Source db = ...) { throw new IllegalStateException(\"import failed\"); } and db.close() throws too. What reaches the catch?",
+      "options": [
+        "The close() exception, with \"import failed\" lost",
+        "Both, as two separate exceptions caught one after the other",
+        "A new exception whose cause is \"import failed\"",
+        "\"import failed\", with the close() exception in getSuppressed()"
+      ],
+      "answer": 3,
+      "explain": "In try-with-resources the body's exception wins, and exceptions from close() are added to it as suppressed (JLS 14.20.3.1). db closes before file."
+    },
+    {
+      "question": "Why does catch (NumberFormatException | IllegalArgumentException e) fail to compile?",
+      "options": [
+        "NumberFormatException is a subclass of IllegalArgumentException",
+        "Multi-catch was removed from the language in Java 21",
+        "A multi-catch must list checked exceptions, not unchecked ones",
+        "The parameter e has to be declared final by hand in a multi-catch"
+      ],
+      "answer": 0,
+      "explain": "JLS 14.20 makes it a compile-time error for one alternative to be a subtype of another. Catch IllegalArgumentException alone."
+    },
+    {
+      "question": "A method throws IllegalStateException in try, and its finally block says return 0. What does the caller see?",
+      "options": [
+        "The IllegalStateException, because exceptions take priority over returns",
+        "A compile error, because finally may not contain a return statement",
+        "The value 0, and the exception is lost",
+        "The value 0, with the exception printed to standard error"
+      ],
+      "answer": 2,
+      "explain": "If finally completes abruptly, the try statement completes abruptly for the same reason (JLS 14.20.2), so the return discards the exception. javac -Xlint:finally warns."
+    },
+    {
+      "question": "You catch a NumberFormatException and throw your own ImportException. What should you pass to its constructor?",
+      "options": [
+        "The line number alone, because the old exception is no longer useful",
+        "A message and the NumberFormatException as the cause",
+        "The NumberFormatException's message copied into a new string",
+        "The stack trace of the NumberFormatException as text"
+      ],
+      "answer": 1,
+      "explain": "Pass the original as the cause, so getCause() and the stack trace keep the real reason. Throwable does not copy the cause's message into yours."
+    }
   ]
 }
