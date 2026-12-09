@@ -7136,5 +7136,34 @@
       "recent() returns List.copyOf(recent); viewsOf uses getOrDefault(slug, 0).",
       "Run on JDK 25 with limit 3 and views setup, types, strings, types, generics, setup: recent [setup, generics, types]; views of types 2, of sql 0, 4 lessons viewed; recent().add throws UnsupportedOperationException; after viewing records the old snapshot is unchanged and the new one is [records, setup, generics]."
     ]
+  },
+  {
+    "id": "java-course-filters",
+    "category": "Coding",
+    "title": "Build a course filter from optional choices",
+    "difficulty": "Beginner",
+    "minutes": 25,
+    "topic": "java",
+    "prompt": "A course search page lets learners pick a level, a maximum length and \"free only\", each optional, and a sort order by name (shortest, longest, title). Build one Predicate<Course> from whatever was chosen by composing small predicates, keep the sort orders as named Comparators in a map, and return the matching titles in that order. Reject an unknown sort name with a helpful message. Show the output on JDK 25.",
+    "constraints": [
+      "Start from a predicate that accepts everything and add one condition per choice with and().",
+      "Each comparator breaks ties, so the order is the same on every run.",
+      "No if-else chain over sort names: look the comparator up."
+    ],
+    "hints": [
+      "What predicate is the neutral starting point for and()?",
+      "Which Predicate method gives you \"not free\" from the free-only predicate without writing a new lambda?"
+    ],
+    "criteria": [
+      "I composed the filter with and(), and showed Predicate.not on it.",
+      "I stored the comparators in a Map<String, Comparator<Course>>, each with a tie-breaker.",
+      "An unknown sort name throws IllegalArgumentException listing the valid names.",
+      "I tested no choices, two choices together, free only, and an unknown sort."
+    ],
+    "outline": [
+      "filter(level, maxMinutes, freeOnly): Predicate<Course> p = c -> true; for each non-null choice p = p.and(...); free only uses the method reference Course::free.",
+      "SORTS = Map.of(\"shortest\", comparingInt(minutes).thenComparing(title), \"longest\", comparingInt(minutes).reversed().thenComparing(title), \"title\", comparing(title, CASE_INSENSITIVE_ORDER)).",
+      "Run on JDK 25: everything, shortest -> Setup (15), Lambdas (25), Records (25), Types (30), Streams (40), Generics (55); intermediate up to 40, longest -> Streams, Lambdas, Records; free by title -> Records, Setup, Types; not free -> Generics, Lambdas, Streams; sort newest -> unknown sort newest, expected one of [longest, shortest, title]."
+    ]
   }
 ]

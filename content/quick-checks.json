@@ -11242,5 +11242,62 @@
       "answer": 1,
       "explain": "The list might be a List<Double>, so the compiler rejects any add except null. Reading Numbers from it is fine."
     }
+  ],
+  "java/lambdas-functional-interfaces": [
+    {
+      "question": "Which interface can be the target type of a lambda expression?",
+      "options": [
+        "An interface of any kind, as long as it is not generic",
+        "Comparator: one abstract method besides those of Object",
+        "An abstract class that has a public no-argument constructor",
+        "Interfaces in the java.util.function package, not your own"
+      ],
+      "answer": 1,
+      "explain": "A functional interface has one abstract method aside from Object's (JLS 9.8). Default and static methods don't count, so Comparator qualifies."
+    },
+    {
+      "question": "A lambda inside forEach runs count++ on a local int declared outside it. What happens?",
+      "options": [
+        "It compiles, and count ends up as the number of elements",
+        "It compiles, but count stays 0 because the lambda works on a copy",
+        "It throws IllegalStateException the first time the lambda runs",
+        "Compile error: captured locals must be final or effectively final"
+      ],
+      "answer": 3,
+      "explain": "JLS 15.27.2 requires captured local variables to be final or effectively final. Return a result instead of changing outside state."
+    },
+    {
+      "question": "f strips spaces, g adds a \"Java \" prefix. What does f.compose(g).apply(\" x\") run first?",
+      "options": [
+        "g, the function passed to compose, then f on its result",
+        "f, the function compose is called on, then g on its result",
+        "Both at once, then the two results are joined together",
+        "f twice, because compose repeats the outer function"
+      ],
+      "answer": 0,
+      "explain": "compose runs its argument first; andThen runs it last. The worked example shows the two orders giving different strings."
+    },
+    {
+      "question": "Which functional interface type fits the method reference String::strip?",
+      "options": [
+        "Supplier<String>, because strip takes no arguments",
+        "Consumer<String>, because strip is called on a String",
+        "Function<String, String>: the string it runs on is the parameter",
+        "Predicate<String>, because strip checks the string's characters"
+      ],
+      "answer": 2,
+      "explain": "A reference to an instance method of an arbitrary object takes that object as its first parameter: s -> s.strip()."
+    },
+    {
+      "question": "Inside a lambda in an instance method, what does this refer to?",
+      "options": [
+        "The lambda object that the compiler created",
+        "The object whose method contains the lambda",
+        "The functional interface the lambda implements",
+        "null, because lambdas have no enclosing instance"
+      ],
+      "answer": 1,
+      "explain": "JLS 15.27.2: this and super in a lambda body mean the same as in the surrounding context, unlike in an anonymous class."
+    }
   ]
 }

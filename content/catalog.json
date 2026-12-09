@@ -489,10 +489,17 @@
             "stage": "INTERMEDIATE"
           },
           {
+            "id": 311,
+            "slug": "lambdas-functional-interfaces",
+            "title": "Lambdas and functional interfaces: method references, java.util.function and composition",
+            "step": 12,
+            "stage": "INTERMEDIATE"
+          },
+          {
             "id": 69,
             "slug": "modern-java-clean-code-design",
             "title": "Modern Java patterns and clean code",
-            "step": 12,
+            "step": 13,
             "stage": "ADVANCED"
           }
         ]
