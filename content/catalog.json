@@ -636,6 +636,13 @@
             "title": "Graphs, part 1: adjacency lists, breadth-first and depth-first search, and connected components",
             "step": 8,
             "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 331,
+            "slug": "graphs-topological-dijkstra",
+            "title": "Graphs, part 2: topological sort, cycle detection, and shortest paths with Dijkstra",
+            "step": 9,
+            "stage": "INTERMEDIATE"
           }
         ]
       },

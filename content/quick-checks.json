@@ -12426,5 +12426,62 @@
       "answer": 3,
       "explain": "Each search marks a whole component as seen, so a new search starts once per component. With a shared seen set the total is still O(V + E) (line 5)."
     }
+  ],
+  "java-dsa/graphs-topological-dijkstra": [
+    {
+      "question": "When does a directed graph have a topological order?",
+      "options": [
+        "When every vertex has at least one incoming edge",
+        "When it is connected, so that every vertex can be reached from the first one",
+        "Exactly when it has no directed cycle",
+        "Only when it is a tree"
+      ],
+      "answer": 2,
+      "explain": "An order where every edge goes forwards is impossible around a cycle and always possible without one. The graph does not need to be connected: line 1 orders git and ci along with the lesson chain."
+    },
+    {
+      "question": "Kahn's algorithm ends with 3 of 9 vertices in its order. What does that tell you?",
+      "options": [
+        "The graph has a cycle that blocks the other vertices",
+        "The graph has 3 separate components and Kahn's algorithm handled just the first",
+        "The queue was too small and dropped vertices",
+        "Six vertices have no edges and were skipped"
+      ],
+      "answer": 0,
+      "explain": "Vertices on a cycle wait for each other, so their in-degree never reaches 0, and neither does anything after them. Line 3 shows 3 of 9 after one bad edge."
+    },
+    {
+      "question": "Why does the DFS cycle check for directed graphs keep a separate \"on the current path\" state?",
+      "options": [
+        "To make DFS run in O(V) instead of O(V + E)",
+        "Because recursion cannot tell which vertices it has already finished visiting earlier",
+        "So that it visits each edge twice, once in each direction",
+        "An edge to a finished vertex is not a cycle; an edge back to the path is"
+      ],
+      "answer": 3,
+      "explain": "Two paths can meet at the same vertex without a cycle (basics reaches collections twice). Only an edge back to a vertex still on the current path closes a cycle."
+    },
+    {
+      "question": "Why does the worked example's Dijkstra add a vertex to the PriorityQueue again instead of updating its entry?",
+      "options": [
+        "Adding again is required for Dijkstra to be correct in every graph",
+        "PriorityQueue has no way to lower a key, and remove(Object) is linear",
+        "To count how many times each vertex is reached",
+        "Because entries in a PriorityQueue cannot be changed after they are added to it in Java"
+      ],
+      "answer": 1,
+      "explain": "The PriorityQueue API has no decrease-key operation, and removing the old entry costs O(n). Adding a new entry and skipping the stale one later keeps every operation O(log n) (line 4)."
+    },
+    {
+      "question": "Dijkstra on 0 -> 1 (weight 2), 0 -> 2 (weight 3) and 2 -> 1 (weight -2) reports 2 for vertex 1. Why?",
+      "options": [
+        "Because the PriorityQueue broke a tie between the two paths arbitrarily",
+        "Because the graph has a cycle",
+        "Vertex 1 was settled before the negative edge was seen",
+        "Because the long distances overflowed"
+      ],
+      "answer": 2,
+      "explain": "Dijkstra settles the closest vertex, 1 at distance 2, assuming nothing later can be shorter. The -2 edge from vertex 2 comes later, so the true distance of 1 is missed (line 6)."
+    }
   ]
 }

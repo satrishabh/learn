@@ -7793,5 +7793,33 @@
       "Poll a cell; if it is E, return its distance; otherwise for each of the four moves that stays on the map, is not #, and has distance -1, set distance + 1 and add it to the queue.",
       "Run on JDK 25: the map S..#.... / .#.#.##. / .#...#.. / .####.#. / ......#E gave 15; S#E gave -1; SE gave 1; S, ., E in one column gave 2."
     ]
+  },
+  {
+    "id": "java-dsa-signal-to-every-server",
+    "category": "Coding",
+    "title": "How long until every server has the message?",
+    "difficulty": "Intermediate",
+    "minutes": 30,
+    "topic": "java-dsa",
+    "prompt": "n servers are numbered 0 to n - 1. Each link is one-way and is given as [from, to, milliseconds]. A message is sent from one server and forwarded along every link as soon as it arrives. Return the time until every server has it, or -1 if some server never gets it. Use Dijkstra with a PriorityQueue and state the time and space complexity.",
+    "constraints": [
+      "Link times are non-negative and can be up to 2,000,000,000 ms each.",
+      "Skip stale queue entries instead of removing them.",
+      "A single server with no links has the message at time 0."
+    ],
+    "hints": [
+      "The answer is the largest shortest-path distance from the start.",
+      "Which type do distances need when two links can add up to 4,000,000,000?"
+    ],
+    "criteria": [
+      "Links 0->1 (5), 0->2 (1), 2->1 (2), 1->3 (4) from 0 give 7.",
+      "An unreachable server gives -1, and two links of 2,000,000,000 give 4000000000 without overflow.",
+      "I stated O((V + E) log E) time and O(V + E) space."
+    ],
+    "outline": [
+      "Adjacency lists of [to, ms]; long[] dist filled with Long.MAX_VALUE; dist[start] = 0; a PriorityQueue<long[]> of {distance, server}.",
+      "Poll; skip if the entry's distance is greater than dist[server]; relax each link and add improved servers. Finally return -1 if any distance is still Long.MAX_VALUE, else the largest distance.",
+      "Run on JDK 25: the four-link example gave 7; three servers with one link gave -1; one server gave 0; two links of 2,000,000,000 gave 4000000000."
+    ]
   }
 ]
