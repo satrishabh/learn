@@ -12255,5 +12255,62 @@
       "answer": 2,
       "explain": "The entry stays in the bucket chosen by the old hash code. The lookup uses the new one, so get returns null and containsKey false, although iteration still finds the entry (line 7)."
     }
+  ],
+  "java-dsa/trees-bst-treemap": [
+    {
+      "question": "Which traversal of a binary search tree visits its keys in sorted order?",
+      "options": [
+        "Preorder, because it visits the root before either subtree",
+        "Inorder",
+        "Level order, because it moves down the tree one level at a time from the root",
+        "Postorder, since children are visited before their parent"
+      ],
+      "answer": 1,
+      "explain": "Inorder visits the left subtree (smaller keys), then the node, then the right subtree (larger keys), so a BST comes out sorted. Line 1 shows it."
+    },
+    {
+      "question": "A plain, unbalanced BST receives the keys 1 to 1,023 in increasing order. What is its height?",
+      "options": [
+        "10, because a binary tree halves the remaining keys at each level",
+        "About 20, the same as a red-black tree after balancing",
+        "It depends on the hash codes of the keys, which decide where each key is stored",
+        "1,023: every key becomes the right child of the one before"
+      ],
+      "answer": 3,
+      "explain": "Each new key is larger than everything so far, so it goes right of the previous key and the tree becomes a list. Line 5 shows height 1,023 and 1,023 comparisons to find the last key."
+    },
+    {
+      "question": "A TreeMap holds the scores 65, 72, 80, 88 and 91 as keys. What does floorKey(85) return?",
+      "options": [
+        "88, the nearest key in either direction",
+        "null, because 85 itself is not a key in the map, so there is nothing to return",
+        "80, the greatest key at most 85",
+        "65, the smallest key in the map"
+      ],
+      "answer": 2,
+      "explain": "floorKey returns the greatest key less than or equal to the argument, or null if there is none. ceilingKey(85) would return 88 (line 7)."
+    },
+    {
+      "question": "A TreeSet<String> is ordered by Comparator.comparingInt(String::length). It holds \"loops\". What happens on add(\"trees\")?",
+      "options": [
+        "It is not added: the comparator says it equals \"loops\"",
+        "It is added after \"loops\", because String.equals says the two strings differ",
+        "It replaces \"loops\" in the set",
+        "It throws ClassCastException"
+      ],
+      "answer": 0,
+      "explain": "Sorted sets and maps compare only with the comparator. Both words have length 5, so compare returns 0 and the set treats \"trees\" as already present (line 9). Break ties with thenComparing."
+    },
+    {
+      "question": "board is a TreeMap of scores. What does board.headMap(70).clear() do?",
+      "options": [
+        "Nothing to board: headMap returns a copy of the smaller entries",
+        "Removes the keys below 70 from board itself",
+        "Throws UnsupportedOperationException, because head maps are read-only views of the map",
+        "Removes the keys up to and including 70"
+      ],
+      "answer": 1,
+      "explain": "headMap returns a view backed by the map, so changes to the view change the map. headMap(70) holds keys strictly less than 70 (line 8)."
+    }
   ]
 }

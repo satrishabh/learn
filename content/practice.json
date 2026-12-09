@@ -7709,5 +7709,33 @@
       "Run on JDK 25: learner + lesson gave 199 distinct hash codes and a longest bucket of 100; 31 * learner + lesson, Objects.hash and the record each gave 3,169 and 4; learner * 100_003 + lesson gave 10,000 and 3.",
       "Pairs such as (0, 31) and (1, 0) collide under 31 * learner + lesson because lesson reaches past 31; the multiplier needs to exceed the second part's range to keep every pair distinct."
     ]
+  },
+  {
+    "id": "java-dsa-validate-bst",
+    "category": "Coding",
+    "title": "Is this binary tree a valid BST?",
+    "difficulty": "Intermediate",
+    "minutes": 25,
+    "topic": "java-dsa",
+    "prompt": "Given the root of a binary tree of int keys, return true if it is a valid binary search tree: every key in a node's left subtree is smaller than the node's key and every key in its right subtree is larger, with no duplicates. First write the tempting version that only compares each node with its two children and find a tree where it gives the wrong answer. Then write a correct version and state its time and space complexity.",
+    "constraints": [
+      "Duplicate keys make the tree invalid.",
+      "Keys can be Integer.MIN_VALUE and Integer.MAX_VALUE.",
+      "An empty tree is valid."
+    ],
+    "hints": [
+      "A node deep in the left subtree of the root must also be smaller than the root.",
+      "Pass down the range of keys a subtree is allowed to hold."
+    ],
+    "criteria": [
+      "My correct version rejects 50 → 30 → right child 55, which the parent-and-child check accepts.",
+      "It handles Integer.MIN_VALUE and Integer.MAX_VALUE keys without overflow or a false rejection.",
+      "I stated O(n) time and O(height) space for the recursion."
+    ],
+    "outline": [
+      "valid(node, low, high): null is valid; otherwise the key must satisfy low < key < high, then check valid(left, low, key) and valid(right, key, high).",
+      "Start with long bounds Long.MIN_VALUE and Long.MAX_VALUE so int extremes fit strictly inside them.",
+      "Run on JDK 25: the balanced tree passed both checks; 55 under 30 passed the parent-and-child check but failed with bounds; a duplicate 50 failed both; a MIN_VALUE root with a MAX_VALUE right child and the empty tree passed both."
+    ]
   }
 ]

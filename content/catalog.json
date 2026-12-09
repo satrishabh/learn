@@ -615,6 +615,13 @@
             "title": "Hash tables: a chained hash map by hand, how HashMap resizes and treeifies, and hashCode in practice",
             "step": 5,
             "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 328,
+            "slug": "trees-bst-treemap",
+            "title": "Trees and binary search trees: traversals, BST operations, balance, and TreeMap with NavigableMap",
+            "step": 6,
+            "stage": "INTERMEDIATE"
           }
         ]
       },
