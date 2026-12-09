@@ -587,6 +587,13 @@
             "title": "Complexity, measured: Big-O, counting steps, amortised cost and timing code honestly",
             "step": 1,
             "stage": "STARTER"
+          },
+          {
+            "id": 324,
+            "slug": "arrays-dynamic-arrays",
+            "title": "Arrays and dynamic arrays: array rules, a growable array by hand, and how ArrayList works",
+            "step": 2,
+            "stage": "STARTER"
           }
         ]
       },
