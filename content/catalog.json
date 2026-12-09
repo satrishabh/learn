@@ -463,7 +463,7 @@
           {
             "id": 49,
             "slug": "build-tools",
-            "title": "Maven, Gradle and testing",
+            "title": "Build tools: Maven and Gradle side by side, dependencies, scopes and the wrapper",
             "step": 8,
             "stage": "STARTER"
           },

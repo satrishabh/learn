@@ -1,5 +1,5 @@
 **Baseline:** Java 25, JUnit 6.1.3 (the current release, checked on 2026-12-09) and Maven Surefire 3.6.1. JUnit 6
-requires Java 17 or later at runtime. **Prerequisites:** "Maven, Gradle and testing" and "Exceptions: checked and
+requires Java 17 or later at runtime. **Prerequisites:** "Build tools: Maven and Gradle side by side, dependencies, scopes and the wrapper" and "Exceptions: checked and
 unchecked, try-with-resources, chaining and what not to catch".
 
 ## What you will learn

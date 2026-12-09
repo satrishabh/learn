@@ -8,13 +8,15 @@
     "project": {
       "files": {
         "1": "pom.xml",
-        "2": "src/main/java/com/example/Slug.java",
-        "3": "src/test/java/com/example/SlugTest.java"
+        "2": "settings.gradle.kts",
+        "3": "build.gradle.kts",
+        "4": "src/main/java/com/example/Slug.java",
+        "5": "src/test/java/com/example/SlugTest.java"
       },
-      "run": "mvn -B test"
+      "run": "mvn -B package"
     },
     "contains": [
-      "Tests run: 2, Failures: 0, Errors: 0, Skipped: 0",
+      "Tests run: 3, Failures: 0, Errors: 0, Skipped: 0",
       "BUILD SUCCESS"
     ]
   },

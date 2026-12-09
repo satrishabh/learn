@@ -5890,37 +5890,59 @@
   ],
   "java/build-tools": [
     {
-      "question": "You run `mvn package` and one unit test fails. What happens?",
+      "question": "You run mvn package and one unit test fails. What happens?",
       "options": [
-        "The build stops at the `test` phase and no JAR is written",
-        "The JAR is written and the failure is logged as a warning",
-        "Maven skips the tests, because `package` runs before `test`",
-        "Only the failing test class is left out of the JAR"
+        "The build stops at the test phase and no new JAR is made",
+        "The JAR is built, and the failure is only logged as a warning",
+        "Maven skips the failing test and packages the remaining code",
+        "The test is retried until it passes, then the JAR is made"
       ],
       "answer": 0,
-      "explain": "Asking for a phase runs every phase before it. `test` comes before `package`, and a failing test stops the build."
+      "explain": "Asking for a phase runs every phase before it; package comes after test, so a failing test stops the build."
     },
     {
-      "question": "What does `<scope>test</scope>` on the JUnit dependency mean?",
+      "question": "Which Gradle configuration matches Maven's test scope for JUnit Jupiter?",
       "options": [
-        "JUnit is downloaded only when a test fails, which keeps every normal build fast",
-        "JUnit is on the test classpath only and does not ship with the application",
-        "JUnit can also be used by application code in `src/main/java`",
-        "Maven runs the tests before compiling the main code, not after"
+        "implementation, so tests and code share one classpath",
+        "testImplementation, for compiling and running the tests",
+        "compileOnly, since tests are only compiled, never shipped",
+        "api, so the test library is exported to other projects"
       ],
       "answer": 1,
-      "explain": "A test-scoped dependency is available to tests but is not part of the packaged application."
+      "explain": "testImplementation holds what the test source set needs to compile and run, and none of it is packaged with the app."
     },
     {
-      "question": "Why commit the Maven or Gradle wrapper (`mvnw` or `gradlew`) to version control?",
+      "question": "Your project asks for lib 2.0 through a deep path and lib 1.0 one level down. What does Maven choose by default?",
       "options": [
-        "So the project can be built without a JDK installed",
-        "So the downloaded dependencies are stored in the repository too",
-        "So tests run in parallel across machines",
-        "So everyone, including CI, runs the same build tool version"
+        "2.0, because Maven always picks the highest version",
+        "Neither: the build fails until you choose a version",
+        "1.0, the nearest definition to your project in the tree",
+        "Both, each loaded by a different class loader at runtime"
+      ],
+      "answer": 2,
+      "explain": "Maven picks the nearest definition. Gradle, by default, selects the highest requested version."
+    },
+    {
+      "question": "What does the distributionSha256Sum property in a wrapper's properties file do?",
+      "options": [
+        "It speeds up the download by checking a local cache first",
+        "It picks the newest tool release that matches the hash",
+        "It signs the build output so others can verify the JAR",
+        "It makes the wrapper refuse a download whose hash differs"
       ],
       "answer": 3,
-      "explain": "The wrapper pins the build tool version, so every developer and the CI server build the same way."
+      "explain": "The wrapper checks the downloaded distribution's SHA-256 against the property and stops if they differ."
+    },
+    {
+      "question": "A library your code compiles against is provided by the server at runtime. Which pair fits?",
+      "options": [
+        "Maven runtime scope, Gradle runtimeOnly",
+        "Maven provided scope, Gradle compileOnly",
+        "Maven test scope, Gradle testImplementation",
+        "Maven compile scope, Gradle implementation"
+      ],
+      "answer": 1,
+      "explain": "provided and compileOnly put the library on the compile classpath but not on the runtime classpath you ship."
     }
   ],
   "java-projects/full-stack-core-java": [

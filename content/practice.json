@@ -7369,5 +7369,34 @@
       "remindsOnlyLearnersAwayForThreeDaysOrMore: learners 1 day, exactly 3 days, 3 days minus 1 second and 10 days away; expect 2 sent, verify(notifier, times(2)).send(captor.capture()), and the recipients ravi and zoya in order.",
       "sendsNothingWhenEveryoneIsActive and noLearnersMeansNoMessages use verifyNoInteractions(notifier). Run on JDK 25: Tests run: 3, Failures: 0, Errors: 0, Skipped: 0 and BUILD SUCCESS."
     ]
+  },
+  {
+    "id": "java-maven-gradle-translation",
+    "category": "Coding",
+    "title": "Build the same project with Maven and with Gradle",
+    "difficulty": "Beginner",
+    "minutes": 30,
+    "topic": "java",
+    "prompt": "A small project uses commons-lang3 3.22.0 in its code and JUnit 6.1.3 for its tests, and has a main class com.example.Titles. It has a build.gradle.kts using the application plugin. Write the pom.xml that builds the same project with Maven, compiling for Java 25. Show that both builds pass the same tests and resolve the same runtime dependencies, using each tool's dependency report.",
+    "constraints": [
+      "commons-lang3 in Maven's default scope and Gradle's implementation; JUnit only in test scope and test configurations.",
+      "JUnit's version comes from the junit-bom in both builds.",
+      "Compile for Java 25 in both."
+    ],
+    "hints": [
+      "Which Maven scope is used when you write none?",
+      "Which Maven plugin prints a tree you can filter with -Dscope=runtime?",
+      "Which Gradle configuration holds what the main code needs at runtime?"
+    ],
+    "criteria": [
+      "mvn package and gradle build both pass 2 tests.",
+      "Both runtime reports list commons-lang3 3.22.0 and nothing from JUnit.",
+      "I can say which file each tool reads, and where each puts the JAR."
+    ],
+    "outline": [
+      "pom.xml: maven.compiler.release 25, junit-bom 6.1.3 imported in dependencyManagement, commons-lang3 3.22.0 with no scope, junit-jupiter in test scope, Surefire 3.6.1.",
+      "Maven: mvn dependency:tree -Dscope=runtime shows com.example:titles:jar:1.0.0 and \\- org.apache.commons:commons-lang3:jar:3.22.0:compile.",
+      "Gradle: gradle dependencies --configuration runtimeClasspath shows \\--- org.apache.commons:commons-lang3:3.22.0; gradle run prints \"Streams: pipelines, l...\"."
+    ]
   }
 ]

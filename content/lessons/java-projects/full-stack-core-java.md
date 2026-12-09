@@ -1,5 +1,5 @@
 **Baseline:** Java 21 (any JDK 21 build, such as Temurin); the module and test layout uses Maven with JUnit 6.
-**Prerequisites:** "JDK setup and basics" and "Maven, Gradle and testing".
+**Prerequisites:** "JDK setup and basics" and "Build tools: Maven and Gradle side by side, dependencies, scopes and the wrapper".
 
 ## What you will learn
 This first lesson of the full-stack track follows your code from a `.java` file to a running program. You will
