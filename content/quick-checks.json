@@ -11834,5 +11834,62 @@
       "answer": 1,
       "explain": "The Queue docs say null is used as a special return value by poll, so a stored null looks like an empty queue."
     }
+  ],
+  "java/debugging": [
+    {
+      "question": "A Caused by: section of a stack trace ends with \"... 3 more\". What are those three frames?",
+      "options": [
+        "Frames shared with the enclosing trace, not repeated",
+        "JDK-internal frames, hidden because they are not your code",
+        "Frames lost because the stack was too deep to record",
+        "Three more exceptions that this one suppressed"
+      ],
+      "answer": 0,
+      "explain": "Throwable's docs: the frames match the last frames of the enclosing trace, so they are not printed twice."
+    },
+    {
+      "question": "A NullPointerException message says because \"<local1>\" is null. Why is there no variable name?",
+      "options": [
+        "The variable was declared with var",
+        "The class was compiled without -g",
+        "Helpful messages are off by default",
+        "The variable is a lambda parameter"
+      ],
+      "answer": 1,
+      "explain": "Names come from the local variable table, which javac writes only with -g. Otherwise the message says <local i>."
+    },
+    {
+      "question": "In jdb, you are stopped on a line that calls total(). Which command runs that line without stopping inside total()?",
+      "options": [
+        "step",
+        "step up",
+        "next",
+        "where"
+      ],
+      "answer": 2,
+      "explain": "next steps one line and steps over calls; step would stop inside total(), and step up runs until the current method returns."
+    },
+    {
+      "question": "A service runs with -agentlib:jdwp=transport=dt_socket,server=y,address=8000. Who can attach a debugger?",
+      "options": [
+        "Anyone on the network who can reach port 8000",
+        "Nobody, until suspend=n is also given",
+        "Only an IDE, because jdb needs shared memory",
+        "Only processes on the same machine (loopback)"
+      ],
+      "answer": 3,
+      "explain": "With only a port, the agent listens at the loopback address. address=*:8000 would listen on every interface."
+    },
+    {
+      "question": "A program hangs with no output and no exception. What do you collect first?",
+      "options": [
+        "A heap dump, to see which objects are leaking",
+        "A few thread dumps with jcmd <pid> Thread.print",
+        "The stack trace from the uncaught exception",
+        "A rerun with -g so that line numbers appear"
+      ],
+      "answer": 1,
+      "explain": "Thread dumps show where every thread is waiting, and jcmd reports Java-level deadlocks it finds."
+    }
   ]
 }

@@ -1472,5 +1472,12 @@
   },
   "java-dsa-interviews/queues-deques": {
     "jdk": 25
+  },
+  "java/debugging": {
+    "exitCode": 1,
+    "stderr": true,
+    "ignore": [
+      "java\\.base/\\S+"
+    ]
   }
 }

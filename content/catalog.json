@@ -552,10 +552,17 @@
             "stage": "INTERMEDIATE"
           },
           {
+            "id": 321,
+            "slug": "debugging",
+            "title": "Debugging: stack traces, helpful NullPointerException messages, the debugger and thread dumps",
+            "step": 21,
+            "stage": "INTERMEDIATE"
+          },
+          {
             "id": 69,
             "slug": "modern-java-clean-code-design",
             "title": "Modern Java patterns and clean code",
-            "step": 21,
+            "step": 22,
             "stage": "ADVANCED"
           }
         ]

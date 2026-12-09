@@ -7457,5 +7457,33 @@
       "Brute force: for each prefix, find the first character whose indexOf equals its lastIndexOf. O(n²) or worse.",
       "Run on JDK 25: abacbd -> aabbcc; aabb -> a#b#; z -> z; abcabc -> aaabc#; lessonplan -> llllllleee; 2,000 random streams over 'a' to 'd' match the brute force."
     ]
+  },
+  {
+    "id": "java-debug-two-bugs",
+    "category": "Coding",
+    "title": "Find two bugs with the stack trace and the debugger",
+    "difficulty": "Beginner",
+    "minutes": 25,
+    "topic": "java",
+    "prompt": "A method weekMinutes(Map<String, Integer> minutesByDay, List<String> days) should add up the minutes for each day in days, counting a day missing from the map as 0. With the map {mon=30, tue=20, wed=40} and days [mon, tue, wed] it prints 50 instead of 90, and with {mon=30, wed=40} it crashes. Its loop is for (int i = 0; i < days.size() - 1; i++) with int m = minutesByDay.get(days.get(i)). Use the stack trace for the crash and jdb (or your IDE's debugger) for the wrong total, fix both bugs, and add tests that failed before the fix.",
+    "constraints": [
+      "Write down your guess for each bug before you change code.",
+      "Find the wrong total with a breakpoint, not by adding print statements.",
+      "Compile with -g so the debugger shows local variables."
+    ],
+    "hints": [
+      "Which expression does the NullPointerException message name, and what does Map.get return for a missing key?",
+      "Put a breakpoint inside the loop and check i on each pass. Which day is never visited?"
+    ],
+    "criteria": [
+      "I read the message: Cannot invoke \"java.lang.Integer.intValue()\" because the return value of \"java.util.Map.get(Object)\" is null, and explained that unboxing null throws.",
+      "I found with the debugger that the loop stops before the last day.",
+      "Both cases now print 90 and 70, and my tests cover a missing day and the last day."
+    ],
+    "outline": [
+      "Run on JDK 25: the first call prints 50; the second throws NullPointerException at the line int m = minutesByDay.get(...), called from main.",
+      "jdb: stop at the line inside the loop, run, then print i and print days.get(i) on each stop; wed is never reached.",
+      "Fix: for (String day : days) total += minutesByDay.getOrDefault(day, 0); prints 90 and 70."
+    ]
   }
 ]
