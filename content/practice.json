@@ -7737,5 +7737,33 @@
       "Start with long bounds Long.MIN_VALUE and Long.MAX_VALUE so int extremes fit strictly inside them.",
       "Run on JDK 25: the balanced tree passed both checks; 55 under 30 passed the parent-and-child check but failed with bounds; a duplicate 50 failed both; a MIN_VALUE root with a MAX_VALUE right child and the empty tree passed both."
     ]
+  },
+  {
+    "id": "java-dsa-merge-k-sorted",
+    "category": "Coding",
+    "title": "Merge k sorted lists of completion times",
+    "difficulty": "Intermediate",
+    "minutes": 25,
+    "topic": "java-dsa",
+    "prompt": "Each of k servers sends a list of lesson completion times, already sorted. Merge them into one sorted list using a PriorityQueue that holds at most one entry per list at a time. State the time and space complexity in terms of n (all values) and k (lists), and test empty lists and repeated values.",
+    "constraints": [
+      "Do not concatenate the lists and sort the result.",
+      "The heap holds at most k entries at any time.",
+      "Empty input lists must be skipped without errors."
+    ],
+    "hints": [
+      "Put the first element of each non-empty list in the heap, together with which list and position it came from.",
+      "After polling an entry, add the next element from the same list, if there is one."
+    ],
+    "criteria": [
+      "[3, 9, 14], [1, 9, 20, 22], [] and [5] merge to [1, 3, 5, 9, 9, 14, 20, 22].",
+      "Only empty lists give an empty result, and repeated values are all kept.",
+      "I stated O(n log k) time and O(k) extra space besides the output."
+    ],
+    "outline": [
+      "record Cursor(List<Integer> list, int index) with value() = list.get(index); a PriorityQueue<Cursor> ordered by Comparator.comparingInt(Cursor::value).",
+      "Seed the heap with index 0 of each non-empty list; then poll, append the value, and add the cursor's next index if it is in range.",
+      "Run on JDK 25: the four lists above gave [1, 3, 5, 9, 9, 14, 20, 22]; two empty lists gave []; [7, 7] and [7] gave [7, 7, 7]."
+    ]
   }
 ]

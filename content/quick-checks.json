@@ -12312,5 +12312,62 @@
       "answer": 1,
       "explain": "headMap returns a view backed by the map, so changes to the view change the map. headMap(70) holds keys strictly less than 70 (line 8)."
     }
+  ],
+  "java-dsa/heaps-priority-queues": [
+    {
+      "question": "In an array-based binary heap with the root at index 0, where are the children of index 4?",
+      "options": [
+        "At 5 and 6, the next two slots after it",
+        "At 8 and 9, which is two times the index and that plus one",
+        "At 9 and 10: 2i + 1 and 2i + 2",
+        "Wherever the references stored in the node point to in memory"
+      ],
+      "answer": 2,
+      "explain": "With the root at 0, the children of i are 2i + 1 and 2i + 2, and the parent is (i - 1) / 2. The array needs no references; the JDK 25 PriorityQueue source uses the same layout."
+    },
+    {
+      "question": "What does System.out.println(pq) show for a PriorityQueue<Integer>?",
+      "options": [
+        "The heap's array order, which is not sorted",
+        "The elements in ascending order, because the head is the least element",
+        "Only the head element",
+        "The elements in the order they were added"
+      ],
+      "answer": 0,
+      "explain": "The iterator is not guaranteed to follow priority order, and toString uses it. Line 3 prints [58, 80, 65, 91, 88, 72, 77] while polling returns them sorted."
+    },
+    {
+      "question": "You already hold a list of n tasks. What is the cheapest way to get them into a PriorityQueue?",
+      "options": [
+        "Add them one by one, since each add is only O(log n)",
+        "Sort the list first, then add the tasks in sorted order so no sift-up is needed",
+        "Use a TreeSet, then copy it into the queue",
+        "new PriorityQueue<>(list), which heapifies in O(n)"
+      ],
+      "answer": 3,
+      "explain": "Building from a collection sifts down every parent once, O(n) in total; n adds are O(n log n) in the worst case. Line 2 shows 2,026 comparisons against 8,194 on descending input."
+    },
+    {
+      "question": "To keep the 10 largest of a million scores in a heap of size 10, which kind of heap do you use?",
+      "options": [
+        "A max-heap, so the largest score is always on top and easy to keep",
+        "A min-heap: the top is the score to drop next",
+        "Either works, since both are O(n log n)",
+        "Neither: sort the scores and take the first 10"
+      ],
+      "answer": 1,
+      "explain": "The heap holds the best 10 so far, and a new score only matters if it beats the smallest of them, which a min-heap keeps on top. That is O(n log k) time and O(k) space (line 5)."
+    },
+    {
+      "question": "Two tasks have the same due day in a PriorityQueue ordered by Comparator.comparingInt(Task::dueDay). Which one is polled first?",
+      "options": [
+        "Either one: ties are broken arbitrarily",
+        "The one added first, because PriorityQueue keeps insertion order like a FIFO queue",
+        "The one whose learner name comes first alphabetically",
+        "Neither: the second add replaces the first"
+      ],
+      "answer": 0,
+      "explain": "The PriorityQueue documentation says ties for least value are broken arbitrarily. Add thenComparing to fix the order, as line 4 does with the learner's name."
+    }
   ]
 }

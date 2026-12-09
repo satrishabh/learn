@@ -622,6 +622,13 @@
             "title": "Trees and binary search trees: traversals, BST operations, balance, and TreeMap with NavigableMap",
             "step": 6,
             "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 329,
+            "slug": "heaps-priority-queues",
+            "title": "Heaps and priority queues: a binary heap by hand, PriorityQueue and comparators, and top-k",
+            "step": 7,
+            "stage": "INTERMEDIATE"
           }
         ]
       },
