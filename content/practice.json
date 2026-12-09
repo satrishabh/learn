@@ -8074,5 +8074,33 @@
       "Split each line at the first '=', strip both sides, and putIfAbsent into a HashMap, throwing on a repeat; return Map.copyOf(result).",
       "Run on JDK 25: {captions=on, lang=en, theme=dark}, duplicate key: theme, no '=' in: theme dark, {}, and unmodifiable."
     ]
+  },
+  {
+    "id": "java-modern-study-time-sealed",
+    "category": "Coding",
+    "title": "Model learner activities with sealed types and records",
+    "difficulty": "Intermediate",
+    "minutes": 25,
+    "topic": "java-modern",
+    "prompt": "Model a learner's week as a sealed interface Activity with three records: Reading(slug, minutes), Quiz(questions) and Project(name, days). Validate them in compact constructors, total the study time with instanceof patterns (a quiz takes 2 minutes a question, a project 90 minutes a day), and label the total with a switch expression. Use only features that are final in Java 17, and state the complexity.",
+    "constraints": [
+      "Activity permits exactly the three records.",
+      "Reject a reading of 0 minutes or a quiz with no questions in the compact constructor.",
+      "The label switch uses arrow labels and yield; no fall-through."
+    ],
+    "hints": [
+      "if (a instanceof Quiz q) return q.questions() * 2; and end the chain with a throw.",
+      "Switch on total / 60: 0 is under an hour, 1 or 2 is an afternoon, otherwise compute days at 4 hours a day, rounded up."
+    ],
+    "criteria": [
+      "Reading 35 minutes, a 5-question quiz and a 2-day project total 225 minutes, labelled 1 study day.",
+      "45, 150 and 0 minutes give under an hour, an afternoon and under an hour; 600 gives 3 study days; Quiz(0) throws \"a quiz needs a question\".",
+      "I stated O(n) time and O(1) extra space for n activities."
+    ],
+    "outline": [
+      "sealed interface Activity permits Reading, Quiz, Project {} and three records with compact constructors.",
+      "minutes(Activity) with an instanceof chain; label(int) with switch (total / 60) and yield for the days case.",
+      "Run on JDK 25: 225 minutes, 1 study day; under an hour, an afternoon, under an hour, 3 study days; a quiz needs a question; true for equal readings."
+    ]
   }
 ]

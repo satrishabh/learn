@@ -701,6 +701,13 @@
             "title": "Java 9 to 11: modules, collection factories, var, HttpClient and the new String methods",
             "step": 2,
             "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 339,
+            "slug": "java-12-to-17",
+            "title": "Java 12 to 17: switch expressions, text blocks, records, sealed classes, instanceof patterns and helpful NPEs",
+            "step": 3,
+            "stage": "INTERMEDIATE"
           }
         ]
       },

@@ -12882,5 +12882,62 @@
       "answer": 2,
       "explain": "The factory methods reject duplicate elements at creation time with IllegalArgumentException (line 1)."
     }
+  ],
+  "java-modern/java-12-to-17": [
+    {
+      "question": "In which release did records become final, and with which JEP?",
+      "options": [
+        "Java 16, with JEP 395",
+        "Java 14, with JEP 359, when they were first shipped",
+        "Java 15, with JEP 384, after a single preview",
+        "Java 17, with JEP 409, together with sealed classes"
+      ],
+      "answer": 0,
+      "explain": "Records were previewed in 14 (JEP 359) and 15 (JEP 384) and became final in 16 with JEP 395. JEP 409 made sealed classes final in 17."
+    },
+    {
+      "question": "What do you pass to javac to use a preview feature of JDK N?",
+      "options": [
+        "A module-info.java that requires jdk.preview",
+        "-XX:+UnlockExperimentalVMOptions at run time only",
+        "--enable-preview, together with --release N",
+        "No flag; a preview feature is on in its release"
+      ],
+      "answer": 2,
+      "explain": "JEP 12: javac in JDK N accepts --enable-preview only with --release N or -source N, and the java launcher needs --enable-preview too."
+    },
+    {
+      "question": "Why does a Java 17 chain of instanceof patterns over a sealed type still end with a throw?",
+      "options": [
+        "Sealed types throw at run time when a subclass is missing",
+        "The compiler cannot prove an if chain covers every case",
+        "instanceof patterns are not allowed on sealed interfaces",
+        "Records cannot be matched without a default branch"
+      ],
+      "answer": 1,
+      "explain": "An if chain is not checked for exhaustiveness, so the method needs a final throw or return (line 4). Pattern matching for switch in Java 21 is checked."
+    },
+    {
+      "question": "A helpful NPE message says because \"<local7>\" is null. What does that mean?",
+      "options": [
+        "Helpful NPE messages are off, so the JVM prints only the slot",
+        "The variable was declared with var, so its name is erased",
+        "The null came from a field seven levels deep in the object",
+        "The class was compiled without javac -g, so names are missing"
+      ],
+      "answer": 3,
+      "explain": "JEP 358 prints local variable names only when debug information is in the class file (javac -g). The source launcher compiled without it; with -g the message said \"missing\" (line 5)."
+    },
+    {
+      "question": "A record holds a List<String>. Is the record immutable?",
+      "options": [
+        "Yes, records copy every collection they are given",
+        "Shallowly: its fields are final, but the list can change",
+        "No, record fields can be reassigned through their accessors",
+        "Yes, because a record's toString freezes its state"
+      ],
+      "answer": 1,
+      "explain": "Record fields are final, but a final reference to a mutable list still allows the list to change. Copy it with List.copyOf in the compact constructor if that matters."
+    }
   ]
 }
