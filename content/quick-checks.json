@@ -11777,5 +11777,62 @@
       "answer": 2,
       "explain": "Gradle's docs advise against subprojects {} and allprojects {}, which hide logic from a subproject's own build file."
     }
+  ],
+  "java-dsa-interviews/queues-deques": [
+    {
+      "question": "In the largest-value-in-every-window problem, why does the deque hold indices and not values?",
+      "options": [
+        "To tell when the front has left the window",
+        "Because ArrayDeque can only hold Integer indices",
+        "So that equal values are removed automatically",
+        "To keep the deque sorted by position, not value"
+      ],
+      "answer": 0,
+      "explain": "The front leaves when its index is i - k. A value alone can't tell you how old it is."
+    },
+    {
+      "question": "A stack built from one queue rotates the older elements on every push. What do push and pop cost?",
+      "options": [
+        "push O(1), pop O(n)",
+        "push O(n), pop O(1)",
+        "both O(1) amortised",
+        "both O(log n) each"
+      ],
+      "answer": 1,
+      "explain": "push moves the n - 1 older elements behind the new one; then pop and peek just read the front."
+    },
+    {
+      "question": "A circular buffer of capacity 8 has head 0, and offerFirst computes (head - 1) % 8. What happens?",
+      "options": [
+        "The index wraps to 7, as intended",
+        "The index stays 0 and overwrites the head",
+        "The index is -1, and the array access throws",
+        "The compiler rejects the negative constant"
+      ],
+      "answer": 2,
+      "explain": "Java's % keeps the dividend's sign, so -1 % 8 is -1. Math.floorMod(head - 1, 8) gives 7."
+    },
+    {
+      "question": "Two deques each hold the Integer 1000. On a default JDK, what does a.peekFirst() == b.peekFirst() give?",
+      "options": [
+        "true, because == compares the int values",
+        "true, because Integer caches every value",
+        "A compile error, since Integer isn't numeric",
+        "false: it compares two Integer references"
+      ],
+      "answer": 3,
+      "explain": "Two Integer operands are compared as references, and only -128 to 127 are always cached. Use equals."
+    },
+    {
+      "question": "Why should null never go into a Java queue, even a LinkedList that accepts it?",
+      "options": [
+        "null makes the queue resize more often",
+        "poll and peek return null to mean empty",
+        "Queue forbids null in every implementation",
+        "null can't be stored in an Object array"
+      ],
+      "answer": 1,
+      "explain": "The Queue docs say null is used as a special return value by poll, so a stored null looks like an empty queue."
+    }
   ]
 }

@@ -2030,6 +2030,13 @@
             "title": "Monotonic stacks: days until a higher value, spans and the largest rectangle",
             "step": 9,
             "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 320,
+            "slug": "queues-deques",
+            "title": "Queues and deques: the largest value in every window, a stack from a queue and a circular buffer",
+            "step": 10,
+            "stage": "INTERMEDIATE"
           }
         ]
       },

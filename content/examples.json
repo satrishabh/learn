@@ -1469,5 +1469,8 @@
       "grades-app ......",
       "BUILD SUCCESS"
     ]
+  },
+  "java-dsa-interviews/queues-deques": {
+    "jdk": 25
   }
 }

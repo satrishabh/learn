@@ -7429,5 +7429,33 @@
       "Gradle: settings.gradle.kts includes both projects; buildSrc applies kotlin-dsl; a todo.java-conventions plugin holds the release, repositories and JUnit; todo-cli adds implementation(project(\":todo-model\")) and the application plugin.",
       "Check: build twice and compare hashes; with -Dproject.build.outputTimestamp=x the Maven hashes differ."
     ]
+  },
+  {
+    "id": "java-dsa-first-unique-in-stream",
+    "category": "Coding",
+    "title": "First character seen once so far in a stream",
+    "difficulty": "Intermediate",
+    "minutes": 25,
+    "topic": "java-dsa-interviews",
+    "prompt": "Characters 'a' to 'z' arrive one at a time. After each one, report the first character (in arrival order) that has so far appeared exactly once, or '#' if there is none. Return all the answers as one string. Solve it with a queue and a count array, state the time and space cost, and check it against a brute force that rescans the prefix after every character.",
+    "constraints": [
+      "Only lowercase letters 'a' to 'z'.",
+      "The stream can be long, so each character should cost O(1) amortised.",
+      "Return one answer character per input character."
+    ],
+    "hints": [
+      "Which characters could still be the answer later on?",
+      "When a character at the front of the queue repeats, can it ever be the answer again?"
+    ],
+    "criteria": [
+      "I kept a queue of characters seen once, in arrival order, and removed repeated ones from the front only when they reached it.",
+      "I stated O(n) time overall (each character joins and leaves the queue at most once) and O(1) extra space for 26 counts and at most 26 queued characters.",
+      "I used c - 'a' as the count index and tested a stream with no unique character left."
+    ],
+    "outline": [
+      "int[26] counts; ArrayDeque<Character> queue. For each c: count it; if its count is now 1, offer it; while the front's count > 1, poll; append the front or '#'.",
+      "Brute force: for each prefix, find the first character whose indexOf equals its lastIndexOf. O(n²) or worse.",
+      "Run on JDK 25: abacbd -> aabbcc; aabb -> a#b#; z -> z; abcabc -> aaabc#; lessonplan -> llllllleee; 2,000 random streams over 'a' to 'd' match the brute force."
+    ]
   }
 ]
