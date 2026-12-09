@@ -11163,5 +11163,62 @@
       "answer": 2,
       "explain": "Both are the nearest lower bars, so the width is i - left - 1 and the area is h[b] times that width."
     }
+  ],
+  "java/generics": [
+    {
+      "question": "Integer is a subtype of Number. Does List<Number> numbers = scores; compile when scores is a List<Integer>?",
+      "options": [
+        "Yes, because generic types follow the subtyping of their arguments",
+        "Yes, but it throws ArrayStoreException when a Double is added",
+        "No, because List<Integer> is a raw type and needs a cast",
+        "No: List<Integer> and List<Number> are unrelated types"
+      ],
+      "answer": 3,
+      "explain": "Generic types are invariant. If the assignment were allowed, a Double could be added to a list of integers. Use List<? extends Number> to accept both."
+    },
+    {
+      "question": "A method reads Courses from src and adds them to dest. Which signature follows Oracle's wildcard guidelines?",
+      "options": [
+        "<T> void copy(List<? extends T> dest, List<? super T> src)",
+        "<T> void copy(List<? super T> dest, List<? extends T> src)",
+        "<T> void copy(List<?> dest, List<?> src)",
+        "<T> void copy(List<T> dest, List<Object> src)"
+      ],
+      "answer": 1,
+      "explain": "src provides data (an in variable: extends); dest receives data (an out variable: super). Collections.copy has this signature."
+    },
+    {
+      "question": "Why does new T[10] fail to compile inside class Box<T>?",
+      "options": [
+        "T is erased, so the array's element type is unknown at run time",
+        "Arrays of objects need an explicit size above zero in generic code",
+        "T could be a primitive type, which arrays of objects reject",
+        "Generic classes may declare arrays only in static methods"
+      ],
+      "answer": 0,
+      "explain": "Array creation needs a reifiable type (JLS 15.10.1). After erasure there is no T to record in the array; use a List<T> or pass an IntFunction<T[]>."
+    },
+    {
+      "question": "A raw List is used to add 42 to a List<String>. When does the program fail?",
+      "options": [
+        "At compile time, with an incompatible types error",
+        "When add(42) runs, with an ArrayStoreException",
+        "Later, when the element is read as a String: ClassCastException",
+        "It runs without error, because erasure made both types Object"
+      ],
+      "answer": 2,
+      "explain": "javac only warns (unchecked). The list is polluted, and the cast the compiler inserted where a String is read throws ClassCastException."
+    },
+    {
+      "question": "What does values.add(90) do when values is a List<? extends Number>?",
+      "options": [
+        "It adds 90, boxed as an Integer, because Integer extends Number",
+        "It does not compile: the list's real element type is unknown",
+        "It compiles, but throws UnsupportedOperationException at run time",
+        "It adds 90 converted to the list's element type, such as 90.0"
+      ],
+      "answer": 1,
+      "explain": "The list might be a List<Double>, so the compiler rejects any add except null. Reading Numbers from it is fine."
+    }
   ]
 }

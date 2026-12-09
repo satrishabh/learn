@@ -468,24 +468,31 @@
             "stage": "STARTER"
           },
           {
+            "id": 310,
+            "slug": "generics",
+            "title": "Generics: type parameters, bounds, wildcards and erasure",
+            "step": 9,
+            "stage": "INTERMEDIATE"
+          },
+          {
             "id": 46,
             "slug": "records-enums-sealed",
             "title": "Records, enums and sealed types: modelling data with pattern matching",
-            "step": 9,
+            "step": 10,
             "stage": "INTERMEDIATE"
           },
           {
             "id": 47,
             "slug": "collections-streams",
             "title": "Collections and streams",
-            "step": 10,
+            "step": 11,
             "stage": "INTERMEDIATE"
           },
           {
             "id": 69,
             "slug": "modern-java-clean-code-design",
             "title": "Modern Java patterns and clean code",
-            "step": 11,
+            "step": 12,
             "stage": "ADVANCED"
           }
         ]

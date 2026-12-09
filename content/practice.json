@@ -7078,5 +7078,34 @@
       "Brute force: try every bit mask with n - k bits set, build the kept digits, strip zeros, and keep the smallest (shorter first, then compareTo).",
       "Run on JDK 25: 4319 k=1 -> 319; 4319 k=2 -> 19; 10200 k=1 -> 200; 10 k=2 -> 0; 12345 k=2 -> 123; 98765 k=3 -> 65; 1000 k=1 -> 0; 2,000 random cases match the brute force."
     ]
+  },
+  {
+    "id": "java-generic-repository",
+    "category": "Coding",
+    "title": "A generic in-memory repository",
+    "difficulty": "Intermediate",
+    "minutes": 30,
+    "topic": "java",
+    "prompt": "Write a Repository<T, ID> interface with save(T), findById(ID) returning Optional<T>, and findAll(), and an InMemoryRepository<T, ID> that works for any type: the constructor takes a function that extracts the id from an item. Use it for courses (String slugs) and learners (Long ids). Then write a generic topN(items, order, n) that sorts a copy and returns the first n, so that one comparator of a shared supertype works for both. Show the output on JDK 25.",
+    "constraints": [
+      "No casts and no raw types; the code compiles with javac -Xlint:all and no warnings.",
+      "Saving an item whose id already exists replaces it and keeps the original order.",
+      "topN accepts a Collection<? extends T> and a Comparator<? super T>."
+    ],
+    "hints": [
+      "What type should the id-extracting function have, so that a function written for a supertype of T still fits?",
+      "Why does a Comparator<Named> work for a List<Course> only when the parameter is Comparator<? super T>?"
+    ],
+    "criteria": [
+      "I kept the items in a LinkedHashMap<ID, T> and returned an unmodifiable copy from findAll.",
+      "findById returns Optional.empty() for a missing id.",
+      "I used extends for the parameters that provide data and super for the ones that consume it, and explained each.",
+      "I showed one Comparator<Named> sorting both courses and learners."
+    ],
+    "outline": [
+      "class InMemoryRepository<T, ID> implements Repository<T, ID> { Map<ID, T> items = new LinkedHashMap<>(); Function<? super T, ? extends ID> idOf; save puts idOf.apply(item) -> item; findById wraps get in Optional.ofNullable; findAll returns List.copyOf(values) }",
+      "static <T> List<T> topN(Collection<? extends T> items, Comparator<? super T> order, int n): copy into an ArrayList<T>, sort, return subList(0, min(n, size)).",
+      "Run on JDK 25: saving streams twice keeps one entry with the new name; findById sql -> none; Comparator.comparing(Named::name) gives top 2 courses [Generics, Records] and learners [Asha, Meera]; the longest course is Generics (55 minutes)."
+    ]
   }
 ]
