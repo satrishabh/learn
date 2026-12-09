@@ -7311,5 +7311,34 @@
       "Build the report lines, Files.write them to Files.createTempFile(report's directory, ...), then Files.move(tmp, report, ATOMIC_MOVE).",
       "Run on JDK 25 with 8 data lines (one blank, three bad): generics,1,72.0 / records,1,90.0 / streams,2,72.5 / rejected,3; the directory then holds only report.csv and results.csv."
     ]
+  },
+  {
+    "id": "java-username-policy-tests",
+    "category": "Coding",
+    "title": "Write the tests for a username policy",
+    "difficulty": "Intermediate",
+    "minutes": 35,
+    "topic": "java",
+    "prompt": "UsernamePolicy.check(raw) trims and lower-cases a username and returns it, or throws IllegalArgumentException with the first rule it breaks: required (null or blank), 3 to 20 characters, must start with a letter a to z, only a to z, 0 to 9 and _, and not reserved (admin, root, support). Write the JUnit 6 tests in a Maven project: one test per rule, edge cases at 2, 3, 20 and 21 characters, and the exact message for each rejection. Run them with mvn test on JDK 25.",
+    "constraints": [
+      "JUnit 6 through the junit-bom, with junit-jupiter in test scope.",
+      "Use @ParameterizedTest instead of copying a test for each input.",
+      "Assert on the exception message, not only the type."
+    ],
+    "hints": [
+      "Which source gives you both null and the empty string?",
+      "How can a @CsvSource row contain a comma or a space in a value?",
+      "Where do the off-by-one bugs in a length rule hide?"
+    ],
+    "criteria": [
+      "mvn test passes, and every rule has at least one failing input.",
+      "The length tests sit on both sides of 3 and 20.",
+      "Changing any rule in check() makes at least one test fail with a clear message."
+    ],
+    "outline": [
+      "A @Test for trimming and lower case; a @Nested Length class with a @MethodSource of (name, allowed) at lengths 2, 3, 20 and 21.",
+      "@NullAndEmptySource plus @ValueSource(strings = {\"   \", \"\\n\"}) for the required rule; a @CsvSource with delimiter '|' of input and expected message for the other rules, including a reserved name in mixed case.",
+      "Run with mvn test on JDK 25: Tests run: 14, Failures: 0, Errors: 0, Skipped: 0 and BUILD SUCCESS."
+    ]
   }
 ]

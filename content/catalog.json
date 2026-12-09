@@ -531,10 +531,17 @@
             "stage": "INTERMEDIATE"
           },
           {
+            "id": 317,
+            "slug": "testing-junit",
+            "title": "Testing with JUnit 6: test structure, lifecycle, assertions and parameterised tests",
+            "step": 18,
+            "stage": "INTERMEDIATE"
+          },
+          {
             "id": 69,
             "slug": "modern-java-clean-code-design",
             "title": "Modern Java patterns and clean code",
-            "step": 18,
+            "step": 19,
             "stage": "ADVANCED"
           }
         ]

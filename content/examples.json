@@ -1,5 +1,9 @@
 {
-  "java/setup-basics": { "args": ["Asha"] },
+  "java/setup-basics": {
+    "args": [
+      "Asha"
+    ]
+  },
   "java/build-tools": {
     "project": {
       "files": {
@@ -14,13 +18,23 @@
       "BUILD SUCCESS"
     ]
   },
-  "java-projects/full-stack-jdbc-transactions": { "maven": ["com.h2database:h2:2.5.252"] },
-  "java-projects/full-stack-hibernate-loading": { "maven": ["com.h2database:h2:2.5.252"] },
+  "java-projects/full-stack-jdbc-transactions": {
+    "maven": [
+      "com.h2database:h2:2.5.252"
+    ]
+  },
+  "java-projects/full-stack-hibernate-loading": {
+    "maven": [
+      "com.h2database:h2:2.5.252"
+    ]
+  },
   "java-projects/full-stack-spring-service": {
     "project": {
       "template": "spring-boot",
       "name": "tasks",
-      "appAnnotations": ["org.springframework.boot.context.properties.ConfigurationPropertiesScan"],
+      "appAnnotations": [
+        "org.springframework.boot.context.properties.ConfigurationPropertiesScan"
+      ],
       "starters": [
         "webmvc",
         "validation",
@@ -173,7 +187,11 @@
         "kafka",
         "aspectj"
       ],
-      "testStarters": ["cache", "data-redis", "kafka"],
+      "testStarters": [
+        "cache",
+        "data-redis",
+        "kafka"
+      ],
       "deps": [
         "io.github.resilience4j:resilience4j-spring-boot4:2.4.0"
       ],
@@ -347,10 +365,25 @@
       "3 passed in"
     ]
   },
-
-  "nodejs/testing-security": { "ignore": ["\\(\\d+(\\.\\d+)?ms\\)", "duration_ms \\d+(\\.\\d+)?"] },
-  "golang/generics-testing": { "goModule": "example.com/catalog", "ignore": ["\\(\\d+\\.\\d+s\\)", "\\d+\\.\\d+s$"] },
-  "observability/three-pillars": { "ignore": ["\"time\":\"[^\"]+\"", "[0-9a-f]{32}"] },
+  "nodejs/testing-security": {
+    "ignore": [
+      "\\(\\d+(\\.\\d+)?ms\\)",
+      "duration_ms \\d+(\\.\\d+)?"
+    ]
+  },
+  "golang/generics-testing": {
+    "goModule": "example.com/catalog",
+    "ignore": [
+      "\\(\\d+\\.\\d+s\\)",
+      "\\d+\\.\\d+s$"
+    ]
+  },
+  "observability/three-pillars": {
+    "ignore": [
+      "\"time\":\"[^\"]+\"",
+      "[0-9a-f]{32}"
+    ]
+  },
   "observability/opentelemetry": {
     "goModule": "example.com/tracedemo",
     "goGet": [
@@ -358,30 +391,166 @@
       "go.opentelemetry.io/otel/sdk@v1.48.0",
       "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp@v0.73.0"
     ],
-    "ignore": ["[0-9a-f]{32}", "[0-9a-f]{16}"]
+    "ignore": [
+      "[0-9a-f]{32}",
+      "[0-9a-f]{16}"
+    ]
   },
-
-  "python/data-stack": { "pip": ["numpy==2.5.5", "pandas==3.1.2", "polars==2.2.0"] },
-  "machine-learning/first-model": { "pip": ["scikit-learn==1.9.1", "numpy==2.5.5", "pandas==3.1.2"] },
-  "machine-learning/unsupervised": { "pip": ["scikit-learn==1.9.1", "numpy==2.5.5", "pandas==3.1.2"] },
-  "machine-learning/project-churn": { "pip": ["scikit-learn==1.9.1", "numpy==2.5.5", "pandas==3.1.2"] },
-  "deep-learning/neural-networks": { "pip": ["numpy==2.5.5"] },
-  "deep-learning/pytorch-basics": { "pip": ["torch==2.15.0+cpu", "scikit-learn==1.9.1", "numpy==2.5.5"], "pipIndex": "https://download.pytorch.org/whl/cpu", "ignore": ["-?\\d+\\.\\d+"] },
-  "deep-learning/training-tips": { "pip": ["torch==2.15.0+cpu", "scikit-learn==1.9.1", "numpy==2.5.5"], "pipIndex": "https://download.pytorch.org/whl/cpu",
-    "contains": ["one-batch loss after 200 steps:", "epoch  5 lr 0.00282 val acc", "early stop: no improvement for 8 epochs", "best val acc"] },
-  "deep-learning/computer-vision-project": { "pip": ["torch==2.15.0+cpu", "scikit-learn==1.9.1", "numpy==2.5.5"], "pipIndex": "https://download.pytorch.org/whl/cpu",
-    "contains": ["source task accuracy:", "target, from scratch:", "target, frozen + new head:", "(2565 trainable weights)", "confusion matrix (rows = true digit 5..9):"] },
-  "deep-learning/generative-models": { "pip": ["torch==2.15.0+cpu", "scikit-learn==1.9.1", "numpy==2.5.5"], "pipIndex": "https://download.pytorch.org/whl/cpu", "ignore": ["-?\\d+\\.\\d+"] },
-  "transformers/fine-tuning": { "pip": ["torch==2.15.0+cpu", "scikit-learn==1.9.1", "numpy==2.5.5"], "pipIndex": "https://download.pytorch.org/whl/cpu", "ignore": ["final loss \\d\\.\\d+e[-+]\\d+"] },
-  "transformers/build-from-scratch": { "pip": ["torch==2.15.0+cpu", "scikit-learn==1.9.1", "numpy==2.5.5"], "pipIndex": "https://download.pytorch.org/whl/cpu", "ignore": ["loss \\d+\\.\\d+$"] },
-  "transformers/efficiency": { "pip": ["torch==2.15.0+cpu", "scikit-learn==1.9.1", "numpy==2.5.5"], "pipIndex": "https://download.pytorch.org/whl/cpu" },
-  "llms/agents-mcp": { "pip": ["mcp==2.3.0"], "dropExpected": ["^Tool 'get_progress' failed"] },
-  "llms/llmops": { "exitCode": 1, "stderr": true },
-  "mlops/mlflow": { "pip": ["mlflow==3.18.0", "scikit-learn==1.9.1"] },
-  "redis/data-structures": { "pip": ["fakeredis==2.41.0", "redis==8.2.0"] },
-  "redis/caching-patterns": { "pip": ["fakeredis==2.41.0", "redis==8.2.0"] },
-  "redis/rate-limiting-sessions": { "pip": ["fakeredis==2.41.0", "redis==8.2.0"] },
-  "typescript-nestjs/advanced-types": { "npm": ["zod@4.6"] },
+  "python/data-stack": {
+    "pip": [
+      "numpy==2.5.5",
+      "pandas==3.1.2",
+      "polars==2.2.0"
+    ]
+  },
+  "machine-learning/first-model": {
+    "pip": [
+      "scikit-learn==1.9.1",
+      "numpy==2.5.5",
+      "pandas==3.1.2"
+    ]
+  },
+  "machine-learning/unsupervised": {
+    "pip": [
+      "scikit-learn==1.9.1",
+      "numpy==2.5.5",
+      "pandas==3.1.2"
+    ]
+  },
+  "machine-learning/project-churn": {
+    "pip": [
+      "scikit-learn==1.9.1",
+      "numpy==2.5.5",
+      "pandas==3.1.2"
+    ]
+  },
+  "deep-learning/neural-networks": {
+    "pip": [
+      "numpy==2.5.5"
+    ]
+  },
+  "deep-learning/pytorch-basics": {
+    "pip": [
+      "torch==2.15.0+cpu",
+      "scikit-learn==1.9.1",
+      "numpy==2.5.5"
+    ],
+    "pipIndex": "https://download.pytorch.org/whl/cpu",
+    "ignore": [
+      "-?\\d+\\.\\d+"
+    ]
+  },
+  "deep-learning/training-tips": {
+    "pip": [
+      "torch==2.15.0+cpu",
+      "scikit-learn==1.9.1",
+      "numpy==2.5.5"
+    ],
+    "pipIndex": "https://download.pytorch.org/whl/cpu",
+    "contains": [
+      "one-batch loss after 200 steps:",
+      "epoch  5 lr 0.00282 val acc",
+      "early stop: no improvement for 8 epochs",
+      "best val acc"
+    ]
+  },
+  "deep-learning/computer-vision-project": {
+    "pip": [
+      "torch==2.15.0+cpu",
+      "scikit-learn==1.9.1",
+      "numpy==2.5.5"
+    ],
+    "pipIndex": "https://download.pytorch.org/whl/cpu",
+    "contains": [
+      "source task accuracy:",
+      "target, from scratch:",
+      "target, frozen + new head:",
+      "(2565 trainable weights)",
+      "confusion matrix (rows = true digit 5..9):"
+    ]
+  },
+  "deep-learning/generative-models": {
+    "pip": [
+      "torch==2.15.0+cpu",
+      "scikit-learn==1.9.1",
+      "numpy==2.5.5"
+    ],
+    "pipIndex": "https://download.pytorch.org/whl/cpu",
+    "ignore": [
+      "-?\\d+\\.\\d+"
+    ]
+  },
+  "transformers/fine-tuning": {
+    "pip": [
+      "torch==2.15.0+cpu",
+      "scikit-learn==1.9.1",
+      "numpy==2.5.5"
+    ],
+    "pipIndex": "https://download.pytorch.org/whl/cpu",
+    "ignore": [
+      "final loss \\d\\.\\d+e[-+]\\d+"
+    ]
+  },
+  "transformers/build-from-scratch": {
+    "pip": [
+      "torch==2.15.0+cpu",
+      "scikit-learn==1.9.1",
+      "numpy==2.5.5"
+    ],
+    "pipIndex": "https://download.pytorch.org/whl/cpu",
+    "ignore": [
+      "loss \\d+\\.\\d+$"
+    ]
+  },
+  "transformers/efficiency": {
+    "pip": [
+      "torch==2.15.0+cpu",
+      "scikit-learn==1.9.1",
+      "numpy==2.5.5"
+    ],
+    "pipIndex": "https://download.pytorch.org/whl/cpu"
+  },
+  "llms/agents-mcp": {
+    "pip": [
+      "mcp==2.3.0"
+    ],
+    "dropExpected": [
+      "^Tool 'get_progress' failed"
+    ]
+  },
+  "llms/llmops": {
+    "exitCode": 1,
+    "stderr": true
+  },
+  "mlops/mlflow": {
+    "pip": [
+      "mlflow==3.18.0",
+      "scikit-learn==1.9.1"
+    ]
+  },
+  "redis/data-structures": {
+    "pip": [
+      "fakeredis==2.41.0",
+      "redis==8.2.0"
+    ]
+  },
+  "redis/caching-patterns": {
+    "pip": [
+      "fakeredis==2.41.0",
+      "redis==8.2.0"
+    ]
+  },
+  "redis/rate-limiting-sessions": {
+    "pip": [
+      "fakeredis==2.41.0",
+      "redis==8.2.0"
+    ]
+  },
+  "typescript-nestjs/advanced-types": {
+    "npm": [
+      "zod@4.6"
+    ]
+  },
   "docker/multi-stage-builds": {
     "project": {
       "files": {
@@ -468,15 +637,33 @@
       "PostgreSQL 16"
     ]
   },
-  "java-dsa-interviews/how-coding-rounds-work": { "jdk": 25 },
-  "java-dsa-interviews/java-collections-cheat-sheet": { "jdk": 25 },
-  "java-dsa-interviews/complexity-in-one-minute": { "jdk": 25 },
-  "java-dsa-interviews/arrays-hashing-two-sum-frequency": { "jdk": 25 },
-  "java-dsa-interviews/prefix-sums": { "jdk": 25 },
-  "java-dsa-interviews/two-pointers": { "jdk": 25 },
-  "java-dsa-interviews/sliding-window": { "jdk": 25 },
-  "java-dsa-interviews/stacks": { "jdk": 25 },
-  "java-dsa-interviews/monotonic-stacks": { "jdk": 25 },
+  "java-dsa-interviews/how-coding-rounds-work": {
+    "jdk": 25
+  },
+  "java-dsa-interviews/java-collections-cheat-sheet": {
+    "jdk": 25
+  },
+  "java-dsa-interviews/complexity-in-one-minute": {
+    "jdk": 25
+  },
+  "java-dsa-interviews/arrays-hashing-two-sum-frequency": {
+    "jdk": 25
+  },
+  "java-dsa-interviews/prefix-sums": {
+    "jdk": 25
+  },
+  "java-dsa-interviews/two-pointers": {
+    "jdk": 25
+  },
+  "java-dsa-interviews/sliding-window": {
+    "jdk": 25
+  },
+  "java-dsa-interviews/stacks": {
+    "jdk": 25
+  },
+  "java-dsa-interviews/monotonic-stacks": {
+    "jdk": 25
+  },
   "java-versions-interviews/java22-to-25-questions": {
     "jdk": 25
   },
@@ -801,20 +988,127 @@
       "run": "block:7"
     }
   },
-  "kubernetes/pods-deployments": {"kubeApply":[{"block":1,"expect":"ready"}]},
-  "kubernetes/config-secrets": {"kubeApply":[{"block":2,"before":1,"expect":"ready"}]},
-  "kubernetes/storage": {"kubeApply":[{"block":2,"expect":"ready"}]},
-  "kubernetes/rbac-security": {"kubeApply":[{"block":3,"expect":"ready"}]},
-  "kubernetes/troubleshooting": {"kubeApply":[{"block":2,"expect":"image-pull-error"}]},
-  "devops-cloud-interviews/kubernetes-first-response": {"kubeApply":[{"block":6,"expect":"crash-loop","exitCode":1,"reason":"Error"},{"block":7,"expect":"crash-loop","exitCode":137,"reason":"OOMKilled"},{"block":8,"expect":"not-ready"},{"block":9,"expect":"config-error"},{"block":10,"expect":"pending"}]},
-  "llms/how-llms-work": {"pip":["numpy==2.5.5"]},
-  "transformers/attention": {"pip":["numpy==2.5.5"]},
-  "transformers/architecture": {"pip":["numpy==2.5.5"]},
-  "machine-learning/ml-fundamentals": {"pip":["numpy==2.5.5"]},
-  "machine-learning/evaluation": {"pip":["scikit-learn==1.9.1","numpy==2.5.5","pandas==3.1.2"]},
-  "machine-learning/features-pipelines": {"pip":["scikit-learn==1.9.1","numpy==2.5.5","pandas==3.1.2"]},
-  "deep-learning/cnns-rnns": {"pip":["torch==2.15.0+cpu","scikit-learn==1.9.1","numpy==2.5.5"],"pipIndex":"https://download.pytorch.org/whl/cpu"},
-  "transformers/hugging-face": {"pip":["torch==2.15.0+cpu","transformers==5.26.0"],"pipIndex":"https://download.pytorch.org/whl/cpu","ignore":["'score': [0-9.]+"]},
+  "kubernetes/pods-deployments": {
+    "kubeApply": [
+      {
+        "block": 1,
+        "expect": "ready"
+      }
+    ]
+  },
+  "kubernetes/config-secrets": {
+    "kubeApply": [
+      {
+        "block": 2,
+        "before": 1,
+        "expect": "ready"
+      }
+    ]
+  },
+  "kubernetes/storage": {
+    "kubeApply": [
+      {
+        "block": 2,
+        "expect": "ready"
+      }
+    ]
+  },
+  "kubernetes/rbac-security": {
+    "kubeApply": [
+      {
+        "block": 3,
+        "expect": "ready"
+      }
+    ]
+  },
+  "kubernetes/troubleshooting": {
+    "kubeApply": [
+      {
+        "block": 2,
+        "expect": "image-pull-error"
+      }
+    ]
+  },
+  "devops-cloud-interviews/kubernetes-first-response": {
+    "kubeApply": [
+      {
+        "block": 6,
+        "expect": "crash-loop",
+        "exitCode": 1,
+        "reason": "Error"
+      },
+      {
+        "block": 7,
+        "expect": "crash-loop",
+        "exitCode": 137,
+        "reason": "OOMKilled"
+      },
+      {
+        "block": 8,
+        "expect": "not-ready"
+      },
+      {
+        "block": 9,
+        "expect": "config-error"
+      },
+      {
+        "block": 10,
+        "expect": "pending"
+      }
+    ]
+  },
+  "llms/how-llms-work": {
+    "pip": [
+      "numpy==2.5.5"
+    ]
+  },
+  "transformers/attention": {
+    "pip": [
+      "numpy==2.5.5"
+    ]
+  },
+  "transformers/architecture": {
+    "pip": [
+      "numpy==2.5.5"
+    ]
+  },
+  "machine-learning/ml-fundamentals": {
+    "pip": [
+      "numpy==2.5.5"
+    ]
+  },
+  "machine-learning/evaluation": {
+    "pip": [
+      "scikit-learn==1.9.1",
+      "numpy==2.5.5",
+      "pandas==3.1.2"
+    ]
+  },
+  "machine-learning/features-pipelines": {
+    "pip": [
+      "scikit-learn==1.9.1",
+      "numpy==2.5.5",
+      "pandas==3.1.2"
+    ]
+  },
+  "deep-learning/cnns-rnns": {
+    "pip": [
+      "torch==2.15.0+cpu",
+      "scikit-learn==1.9.1",
+      "numpy==2.5.5"
+    ],
+    "pipIndex": "https://download.pytorch.org/whl/cpu"
+  },
+  "transformers/hugging-face": {
+    "pip": [
+      "torch==2.15.0+cpu",
+      "transformers==5.26.0"
+    ],
+    "pipIndex": "https://download.pytorch.org/whl/cpu",
+    "ignore": [
+      "'score': [0-9.]+"
+    ]
+  },
   "kafka/reliability": {
     "project": {
       "files": {
@@ -847,9 +1141,21 @@
       "run": "java -cp \"out$(node -e 'process.stdout.write(require(\"path\").delimiter)')lib/*\" LessonCountsTest"
     }
   },
-  "databricks/spark-basics": {"pip":["pyspark==4.3.0"]},
-  "databricks/structured-streaming": {"pip":["pyspark==4.3.0"]},
-  "databricks/performance-cost": {"pip":["pyspark==4.3.0"]},
+  "databricks/spark-basics": {
+    "pip": [
+      "pyspark==4.3.0"
+    ]
+  },
+  "databricks/structured-streaming": {
+    "pip": [
+      "pyspark==4.3.0"
+    ]
+  },
+  "databricks/performance-cost": {
+    "pip": [
+      "pyspark==4.3.0"
+    ]
+  },
   "kafka/produce-consume": {
     "project": {
       "files": {
@@ -894,7 +1200,9 @@
       ],
       "run": "terraform apply -auto-approve -input=false -no-color > out.txt && terraform plan -input=false -no-color >> out.txt && sed '/./,$!d' out.txt"
     },
-    "ignore": ["[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"]
+    "ignore": [
+      "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    ]
   },
   "terraform/first-configuration": {
     "project": {
@@ -1106,5 +1414,19 @@
       "run": "mvn -q -B package -DskipTests && java -Djarmode=tools -jar target/sec-0.0.1-SNAPSHOT.jar list-layers",
       "expect": 1
     }
+  },
+  "java/testing-junit": {
+    "project": {
+      "files": {
+        "1": "pom.xml",
+        "2": "src/main/java/com/example/Cart.java",
+        "3": "src/test/java/com/example/CartTest.java"
+      },
+      "run": "mvn -B test"
+    },
+    "contains": [
+      "Tests run: 14, Failures: 0, Errors: 0, Skipped: 0",
+      "BUILD SUCCESS"
+    ]
   }
 }

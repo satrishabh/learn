@@ -11584,5 +11584,62 @@
       "answer": 1,
       "explain": "Deserialization of untrusted data is inherently dangerous and should be avoided; if it is needed, use an ObjectInputFilter."
     }
+  ],
+  "java/testing-junit": [
+    {
+      "question": "A test class has three @Test methods and a field set in one of them. What does the second test see?",
+      "options": [
+        "A fresh instance, because JUnit creates one per test method",
+        "The value set by the first test, since they share an instance",
+        "Whatever the last @AfterAll method left in that field",
+        "It depends on the order the tests happen to run in"
+      ],
+      "answer": 0,
+      "explain": "The default per-method lifecycle creates a new test class instance before each test method."
+    },
+    {
+      "question": "Which call checks that cart.add(\"x\", -1) throws, and lets you check the message?",
+      "options": [
+        "assertEquals(IllegalArgumentException.class, cart.add(\"x\", -1))",
+        "var e = assertThrows(IllegalArgumentException.class, () -> cart.add(\"x\", -1))",
+        "try { cart.add(\"x\", -1); } catch (IllegalArgumentException e) { }",
+        "assertAll(() -> cart.add(\"x\", -1)) with the message as the last argument"
+      ],
+      "answer": 1,
+      "explain": "assertThrows fails if nothing (or another type) is thrown, and returns the exception so you can assert on its message."
+    },
+    {
+      "question": "Without @TestInstance(Lifecycle.PER_CLASS), what must be true of a @BeforeAll method?",
+      "options": [
+        "It must be public, so that the engine can call it",
+        "It must return the shared fixture for the tests",
+        "It must be static, as it runs before any instance exists",
+        "It must be declared in a separate base class"
+      ],
+      "answer": 2,
+      "explain": "@BeforeAll and @AfterAll methods must be static unless the per-class test instance lifecycle is used."
+    },
+    {
+      "question": "assertEquals(cart.total(), 108000) fails with total 106667. What does the message say?",
+      "options": [
+        "expected: <106667> but was: <106667>, since both are the same call",
+        "Nothing useful, because assertEquals only reports that values differ",
+        "expected: <108000> but was: <106667>, the same as the correct order",
+        "expected: <106667> but was: <108000>, the reverse of the truth"
+      ],
+      "answer": 3,
+      "explain": "assertEquals takes the expected value first; swapping the arguments makes the message read backwards."
+    },
+    {
+      "question": "What does the junit-bom do in a Maven build?",
+      "options": [
+        "It runs the tests in place of the Surefire plugin",
+        "It keeps every JUnit artifact on the same version",
+        "It adds JUnit to the application's runtime classpath",
+        "It turns on parameterised tests, which are off by default"
+      ],
+      "answer": 1,
+      "explain": "Importing the BOM aligns the versions of all JUnit artifacts, so dependencies can omit the version."
+    }
   ]
 }
