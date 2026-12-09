@@ -483,8 +483,8 @@
           },
           {
             "id": 47,
-            "slug": "collections-streams",
-            "title": "Collections and streams",
+            "slug": "collections",
+            "title": "Collections: choosing List, Set, Map and Deque, equality and immutability",
             "step": 11,
             "stage": "INTERMEDIATE"
           },

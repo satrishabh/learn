@@ -1,4 +1,4 @@
-**Baseline:** Java 21. **Prerequisites:** "Collections and streams" and "OOP, generics and concurrent work".
+**Baseline:** Java 21. **Prerequisites:** "Collections: choosing List, Set, Map and Deque, equality and immutability" and "OOP, generics and concurrent work".
 
 ## What you will learn
 This lab builds the book catalogue for the full-stack track. You will choose collections by the operations the

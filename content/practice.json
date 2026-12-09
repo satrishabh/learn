@@ -7107,5 +7107,34 @@
       "static <T> List<T> topN(Collection<? extends T> items, Comparator<? super T> order, int n): copy into an ArrayList<T>, sort, return subList(0, min(n, size)).",
       "Run on JDK 25: saving streams twice keeps one entry with the new name; findById sql -> none; Comparator.comparing(Named::name) gives top 2 courses [Generics, Records] and learners [Asha, Meera]; the longest course is Generics (55 minutes)."
     ]
+  },
+  {
+    "id": "java-lesson-history",
+    "category": "Coding",
+    "title": "Choose the collections for a lesson history",
+    "difficulty": "Beginner",
+    "minutes": 25,
+    "topic": "java",
+    "prompt": "Build a LessonHistory with view(slug), recent() and viewsOf(slug). recent() returns the last N distinct lessons viewed, most recent first, so viewing a lesson again moves it to the front. viewsOf counts every view. Choose a collection for each job and justify it from its documented behaviour, make sure callers can't change the history through what you return, and show the output on JDK 25.",
+    "constraints": [
+      "N below 1 is rejected in the constructor.",
+      "recent() never holds duplicates or more than N slugs.",
+      "Changing a list returned by recent() throws, and does not affect later calls."
+    ],
+    "hints": [
+      "Which set keeps an order and, since Java 21, can move an existing element to the front?",
+      "What should a getter return so callers get a snapshot rather than a live view?"
+    ],
+    "criteria": [
+      "I used a LinkedHashSet (a SequencedSet) with addFirst and removeLast for the recent list, and explained why a List would need a contains check and a remove.",
+      "I counted views with Map.merge in a map whose order I chose on purpose.",
+      "recent() returns List.copyOf, and I showed that an old snapshot does not change.",
+      "I tested a repeated view, going past the limit, and a slug never viewed."
+    ],
+    "outline": [
+      "Fields: SequencedSet<String> recent = new LinkedHashSet<>(); Map<String, Integer> views = new TreeMap<>(). view(slug): recent.addFirst(slug); if (recent.size() > limit) recent.removeLast(); views.merge(slug, 1, Integer::sum).",
+      "recent() returns List.copyOf(recent); viewsOf uses getOrDefault(slug, 0).",
+      "Run on JDK 25 with limit 3 and views setup, types, strings, types, generics, setup: recent [setup, generics, types]; views of types 2, of sql 0, 4 lessons viewed; recent().add throws UnsupportedOperationException; after viewing records the old snapshot is unchanged and the new one is [records, setup, generics]."
+    ]
   }
 ]

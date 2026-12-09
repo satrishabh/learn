@@ -1,4 +1,4 @@
-**Baseline:** Java 21. **Prerequisites:** "Collections and streams", lambdas and exceptions.
+**Baseline:** Java 21. **Prerequisites:** "Collections: choosing List, Set, Map and Deque, equality and immutability", lambdas and exceptions.
 
 ## What you will learn
 You will run tasks through an executor and learn when Java 21 virtual threads help.

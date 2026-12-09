@@ -103,5 +103,10 @@
     "from": "/topics/java/modern-patterns",
     "to": "/topics/java/records-enums-sealed",
     "lessonId": 46
+  },
+  {
+    "from": "/topics/java/collections-streams",
+    "to": "/topics/java/collections",
+    "lessonId": 47
   }
 ]

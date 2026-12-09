@@ -5993,39 +5993,61 @@
       "explain": "TypeScript types exist only while you write and compile code. External data must be checked when it arrives."
     }
   ],
-  "java/collections-streams": [
+  "java/collections": [
     {
-      "question": "`words` was created with `List.of(...)`. What does `words.add(\"rust\")` do?",
+      "question": "A class overrides equals but not hashCode. Two equal instances go into a HashSet. What is the usual result?",
       "options": [
-        "Adds `rust` to the end of the list and returns `true`",
-        "Returns `false` and leaves the unmodifiable list unchanged",
-        "Throws `UnsupportedOperationException`: the list is unmodifiable",
-        "Fails to compile, because `List.of` returns an array, not a `List`"
+        "The set keeps one, because add calls equals before it stores anything",
+        "The set throws IllegalStateException when the second one is added",
+        "Both stay, because their default hash codes usually differ",
+        "The set keeps one, because javac generates the missing hashCode"
       ],
       "answer": 2,
-      "explain": "`List.of`, `Set.of` and `Map.of` create unmodifiable collections, and calling `add` on one throws `UnsupportedOperationException`."
+      "explain": "Hash-based collections compare hash codes first. The Object contract requires equal objects to have equal hash codes; javac -Xlint warns when only equals is overridden."
     },
     {
-      "question": "A stream pipeline has `filter` and `map` but no terminal operation. What runs?",
+      "question": "A key's name field changes after map.put(key, 80). What does map.get(key) return?",
       "options": [
-        "Both operations run and update the source list",
-        "The `filter` runs, but the `map` waits",
-        "Both run at once and cache their results",
-        "Nothing, because intermediate operations are lazy"
+        "null: the new hash code points to a different bucket",
+        "80, because the map stores a reference to the same key object",
+        "It throws ConcurrentModificationException because the key changed",
+        "80, because HashMap rehashes keys whenever they are read"
+      ],
+      "answer": 0,
+      "explain": "The Map Javadoc says behaviour is unspecified when a key changes in a way that affects equals. In the worked example the entry stays (size 1) but no key reaches it."
+    },
+    {
+      "question": "new BigDecimal(\"4.0\") and new BigDecimal(\"4.00\") go into a HashSet and into a TreeSet. What are the sizes?",
+      "options": [
+        "1 and 1, because both hold the same number",
+        "2 and 2, because the two values have different scales",
+        "1 and 2, because the tree set keeps both scales",
+        "2 and 1: equals differs, but compareTo returns 0"
       ],
       "answer": 3,
-      "explain": "Intermediate operations do nothing until a terminal operation such as `collect` asks for results."
+      "explain": "A TreeSet uses compareTo. BigDecimal's natural ordering is not consistent with equals, so the two sets disagree."
     },
     {
-      "question": "You replace `new TreeSet<>(words)` with `new HashSet<>(words)`. What happens to the printed order?",
+      "question": "source is an ArrayList [a, b]. view = Collections.unmodifiableList(source), copy = List.copyOf(source). After source.add(\"c\"), what do they show?",
       "options": [
-        "It stays alphabetical, because strings always sort themselves on insert",
-        "It is no longer guaranteed, because `HashSet` defines no iteration order",
-        "It becomes the order in which the words were inserted into the set",
-        "It becomes reverse alphabetical, the exact opposite of the TreeSet's order"
+        "view [a, b], copy [a, b, c]",
+        "view [a, b, c], copy [a, b]",
+        "Both [a, b, c]",
+        "Both [a, b]"
       ],
       "answer": 1,
-      "explain": "`HashSet` defines no iteration order. Use `TreeSet` for sorted order or `LinkedHashSet` for insertion order."
+      "explain": "An unmodifiable view reads through to its source; copyOf makes an unmodifiable snapshot."
+    },
+    {
+      "question": "scores is a List<Integer> [90, 40, 75, 1]. What does scores.remove(1) do?",
+      "options": [
+        "Removes the value 1, at the end of the list",
+        "Removes the element at index 1, which is 40",
+        "Removes every element equal to 1",
+        "It does not compile, because the call is ambiguous"
+      ],
+      "answer": 1,
+      "explain": "The int argument picks remove(int index). Use remove(Integer.valueOf(1)) to remove the value."
     }
   ],
   "java-concurrency/concurrency": [
