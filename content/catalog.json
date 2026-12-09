@@ -1953,6 +1953,13 @@
             "title": "Stacks: brackets, minimum stack, postfix evaluation and a queue from two stacks",
             "step": 8,
             "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 309,
+            "slug": "monotonic-stacks",
+            "title": "Monotonic stacks: days until a higher value, spans and the largest rectangle",
+            "step": 9,
+            "stage": "INTERMEDIATE"
           }
         ]
       },

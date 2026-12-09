@@ -11106,5 +11106,62 @@
       "answer": 1,
       "explain": "Pass the original as the cause, so getCause() and the stack trace keep the real reason. Throwable does not copy the cause's message into yours."
     }
+  ],
+  "java-dsa-interviews/monotonic-stacks": [
+    {
+      "question": "A loop pushes each index once and has a while loop inside that pops. Why is the whole scan O(n)?",
+      "options": [
+        "The while loop stops after a fixed number of pops per index",
+        "The stack holds a constant number of items in the worst case",
+        "Each index is pushed once and popped at most once over the whole scan",
+        "Java's ArrayDeque makes each pop cost O(1/n) on average"
+      ],
+      "answer": 2,
+      "explain": "The pops are paid for by earlier pushes: at most n pushes and n pops in total, so 2n stack operations."
+    },
+    {
+      "question": "For each day you need the number of days until a strictly higher value. What does the stack hold?",
+      "options": [
+        "Indices of days still waiting, with values decreasing from bottom to top",
+        "Values of days still waiting, with values increasing from bottom to top",
+        "Indices of days already answered, in the order they were answered",
+        "The highest value seen so far, replaced whenever a higher one arrives"
+      ],
+      "answer": 0,
+      "explain": "A higher day pops and answers every lower waiting day. Indices are needed to compute the distance i - day."
+    },
+    {
+      "question": "A span counts consecutive days ending today with a value at most today's. What goes wrong if you pop on < instead of <=?",
+      "options": [
+        "Nothing changes, because equal values cancel out in the span",
+        "The span becomes too long, because equal days are counted twice",
+        "It throws NoSuchElementException on the first repeated value",
+        "An equal earlier value stays on the stack, so the span stops too early"
+      ],
+      "answer": 3,
+      "explain": "The previous greater day ends the span. An equal day left on the stack looks like that boundary: the worked example's second 85 gets 1 instead of 7."
+    },
+    {
+      "question": "Heights reach 1,000,000,000. Which expression computes the area h[bar] * width safely?",
+      "options": [
+        "(long) (h[bar] * width)",
+        "(long) h[bar] * width",
+        "Math.max(h[bar], width) * 2L",
+        "h[bar] * width + 0L"
+      ],
+      "answer": 1,
+      "explain": "Casting one operand first makes the multiplication long (JLS 5.6). The other forms multiply two ints first, and an int overflow keeps only the low-order bits (JLS 15.17.1)."
+    },
+    {
+      "question": "In the largest-rectangle stack, bar b is popped when bar i arrives. Which bars bound b's rectangle?",
+      "options": [
+        "Bar i on the left and the bar after it on the right",
+        "Bar 0 on the left and the last bar on the right",
+        "The index below b on the stack on the left, and bar i on the right",
+        "The tallest bar on the stack on the left, and bar i on the right"
+      ],
+      "answer": 2,
+      "explain": "Both are the nearest lower bars, so the width is i - left - 1 and the area is h[b] times that width."
+    }
   ]
 }

@@ -7049,5 +7049,34 @@
       "load(text): try (BufferedReader r = new BufferedReader(new StringReader(text))) { loop over readLine(), skip blank and # lines, try parseLine, catch SettingsException into a list } catch (IOException e) { throw new UncheckedIOException(e); }",
       "Run on JDK 25 with questions = 10, minutes=fifteen, pass mark 60, questions = 12, retries = 2: loaded {questions=10, retries=2}; line 3: value of minutes is not a number (cause: For input string: \"fifteen\"); line 4: expected key=value; line 5: duplicate key questions. A clean file gives 0 errors."
     ]
+  },
+  {
+    "id": "java-dsa-smallest-after-removals",
+    "category": "Coding",
+    "title": "Remove k digits to make the smallest number",
+    "difficulty": "Intermediate",
+    "minutes": 25,
+    "topic": "java-dsa-interviews",
+    "prompt": "A string holds the digits of a non-negative number, and you may delete exactly k of them while keeping the others in order. Return the smallest possible result as a string without leading zeros (\"0\" if nothing is left). Solve it with a monotonic stack, state the time and space cost, and check it against a brute force that tries every choice of digits to keep.",
+    "constraints": [
+      "0 <= k <= the number of digits.",
+      "The answer may be longer than a long can hold, so work with characters, not numbers.",
+      "Leading zeros are removed, and an empty result is \"0\"."
+    ],
+    "hints": [
+      "When a digit is followed by a smaller one, what happens to the number if you delete the bigger digit?",
+      "What do you do with removals that are left after the scan?"
+    ],
+    "criteria": [
+      "I kept a stack of digits that never decreases from bottom to top, popping while k > 0 and the top is bigger than the new digit.",
+      "I removed leftover k from the end, then stripped leading zeros.",
+      "I stated O(n) time and O(n) space, and why each digit is pushed and popped at most once.",
+      "I tested repeated digits, a falling number, zeros inside the number, and k equal to the length."
+    ],
+    "outline": [
+      "StringBuilder as the stack: for each digit d, while k > 0 and the last digit > d, delete it and k--; append d. Then drop k digits from the end and strip leading zeros.",
+      "Brute force: try every bit mask with n - k bits set, build the kept digits, strip zeros, and keep the smallest (shorter first, then compareTo).",
+      "Run on JDK 25: 4319 k=1 -> 319; 4319 k=2 -> 19; 10200 k=1 -> 200; 10 k=2 -> 0; 12345 k=2 -> 123; 98765 k=3 -> 65; 1000 k=1 -> 0; 2,000 random cases match the brute force."
+    ]
   }
 ]
