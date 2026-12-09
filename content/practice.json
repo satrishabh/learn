@@ -7821,5 +7821,34 @@
       "Poll; skip if the entry's distance is greater than dist[server]; relax each link and add improved servers. Finally return -1 if any distance is still Long.MAX_VALUE, else the largest distance.",
       "Run on JDK 25: the four-link example gave 7; three servers with one link gave -1; one server gave 0; two links of 2,000,000,000 gave 4000000000."
     ]
+  },
+  {
+    "id": "java-dsa-counting-sort-scores",
+    "category": "Coding",
+    "title": "Sort a million scores without comparing them",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "java-dsa",
+    "prompt": "Scores are whole numbers from 0 to 100. Write countingSort(int[] scores) that sorts the array in place in O(n + k) time, where k = 101 is the number of possible values, by counting each value instead of comparing elements. Check it against Arrays.sort on a million random scores and state the time and space complexity.",
+    "constraints": [
+      "Do not call Arrays.sort or any other sort inside countingSort.",
+      "Reject a score outside 0 to 100 with an IllegalArgumentException that names the score.",
+      "Use O(k) extra space, not a second array of n elements."
+    ],
+    "hints": [
+      "An int[101] holds how many times each score appears.",
+      "Write the values back in order: value 0 count[0] times, then value 1, and so on."
+    ],
+    "criteria": [
+      "{72, 0, 100, 72, 55, 0} becomes [0, 0, 55, 72, 72, 100].",
+      "A million random scores give the same array as Arrays.sort.",
+      "{50, 101} throws with the message \"score out of range: 101\".",
+      "I stated O(n + k) time and O(k) extra space."
+    ],
+    "outline": [
+      "int[] count = new int[101]; for each score, check the range and count[s]++.",
+      "Walk value from 0 to 100 and write value count[value] times back into the array.",
+      "Run on JDK 25: the small array printed [0, 0, 55, 72, 72, 100], a million scores matched Arrays.sort (true), and 101 gave \"score out of range: 101\"."
+    ]
   }
 ]

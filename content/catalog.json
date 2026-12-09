@@ -643,6 +643,13 @@
             "title": "Graphs, part 2: topological sort, cycle detection, and shortest paths with Dijkstra",
             "step": 9,
             "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 332,
+            "slug": "sorting-searching",
+            "title": "Sorting and searching: classic sorts, stability, what Arrays.sort uses, and binary search without off-by-one errors",
+            "step": 10,
+            "stage": "INTERMEDIATE"
           }
         ]
       },

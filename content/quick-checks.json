@@ -12483,5 +12483,62 @@
       "answer": 2,
       "explain": "Dijkstra settles the closest vertex, 1 at distance 2, assuming nothing later can be shorter. The -2 edge from vertex 2 comes later, so the true distance of 1 is missed (line 6)."
     }
+  ],
+  "java-dsa/sorting-searching": [
+    {
+      "question": "Insertion sort took 1,999 compares on 2,000 already sorted numbers. Why so few?",
+      "options": [
+        "The JIT compiler skipped the inner loop after it noticed the array was sorted",
+        "Each new element is compared once with its left neighbour and stays put",
+        "Insertion sort switches to binary search when the input is sorted",
+        "The compare counter overflowed and wrapped around to a small number"
+      ],
+      "answer": 1,
+      "explain": "On sorted input the inner loop stops after one comparison per element, so the cost is about n. On random input it shifts about half the sorted part each time, about n squared over 4 (line 1)."
+    },
+    {
+      "question": "What does it mean that a sort is stable?",
+      "options": [
+        "It gives the same running time for sorted, reversed and random input",
+        "It cannot throw an exception, whatever comparator it is given",
+        "It sorts in place without allocating a temporary array",
+        "Elements that compare as equal keep their original relative order"
+      ],
+      "answer": 3,
+      "explain": "Stability is about equal elements: they stay in the order they had. That is why sorting by name and then stably by score gives ties in name order (line 2)."
+    },
+    {
+      "question": "Arrays.binarySearch returns -6 for the key 75. What does that mean?",
+      "options": [
+        "75 is not in the array; it would be inserted at index 5",
+        "75 was found 6 times in the array",
+        "75 is at index 6, counted from the end of the array",
+        "The array was not sorted, so the search gave up after 6 steps"
+      ],
+      "answer": 0,
+      "explain": "A missing key gives -(insertion point) - 1, so -6 means insertion point 5, the first index whose value is greater than 75 (line 4)."
+    },
+    {
+      "question": "Why can mid = (lo + hi) / 2 fail with int indexes?",
+      "options": [
+        "Integer division rounds the result up for odd sums",
+        "The division is slower than a shift and makes the search time out on large arrays",
+        "lo + hi can exceed Integer.MAX_VALUE and wrap negative",
+        "It picks the same mid twice, so the loop never ends"
+      ],
+      "answer": 2,
+      "explain": "For large lo and hi the sum overflows int and becomes negative. (lo + hi) >>> 1 treats the sum as unsigned, and lo + (hi - lo) / 2 never overflows (line 6)."
+    },
+    {
+      "question": "The comparator (a, b) -> a < b ? -1 : 1 never returns 0. What can Arrays.sort on objects do with it?",
+      "options": [
+        "Throw IllegalArgumentException, or leave the order wrong",
+        "Fall back to Dual-Pivot Quicksort, which ignores the comparator for equal elements",
+        "Sort correctly but more slowly, because it compares every pair",
+        "Refuse to compile, because the comparator breaks the contract"
+      ],
+      "answer": 0,
+      "explain": "The contract requires compare(a, a) to be 0. The object sort may detect the violation and throw IllegalArgumentException (line 3); the check is optional, so a wrong order without an exception is also possible."
+    }
   ]
 }
