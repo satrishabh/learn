@@ -682,6 +682,22 @@
         ]
       },
       {
+        "id": 48,
+        "slug": "java-modern",
+        "name": "Modern Java, Release by Release",
+        "summary": "What each Java release added, from Java 8 to 25 and after, with the JEPs, before-and-after code and the lessons that teach each feature.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 337,
+            "slug": "java-8",
+            "title": "Java 8: lambdas, streams, default methods, Optional and java.time, and what else the release changed",
+            "step": 1,
+            "stage": "INTERMEDIATE"
+          }
+        ]
+      },
+      {
         "id": 44,
         "slug": "java-concurrency",
         "name": "Java Concurrency",

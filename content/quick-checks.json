@@ -12768,5 +12768,62 @@
       "answer": 0,
       "explain": "Half-open [0, 60) frees its room before [60, 120) starts. If 60 is inside both classes, three classes overlap at minute 60 (line 8)."
     }
+  ],
+  "java-modern/java-8": [
+    {
+      "question": "Which JEP added lambda expressions, method references and default methods in Java 8?",
+      "options": [
+        "JEP 107, which added streams and bulk operations to the collections",
+        "JEP 126, Lambda Expressions and Virtual Extension Methods",
+        "JEP 155, Concurrency Updates, which added CompletableFuture",
+        "JEP 150, the Date and Time API that replaced Calendar"
+      ],
+      "answer": 1,
+      "explain": "JEP 126 added lambda expressions with method references, enhanced type inference and virtual extension methods (default methods). JEP 107 added streams on top of them."
+    },
+    {
+      "question": "A class implements two interfaces that both have a default label() method, and it does not override label(). What happens?",
+      "options": [
+        "The default from the first interface in the implements list wins",
+        "The JVM picks one at run time and logs a warning",
+        "Both run, one after the other, in declaration order",
+        "It does not compile until the class overrides label()"
+      ],
+      "answer": 3,
+      "explain": "JLS 8.4.8.4 makes this a compile-time error. The override can call one of them with Badge.super.label() (line 4)."
+    },
+    {
+      "question": "Calendar's set(2026, 3, 20) and LocalDate.of(2026, 3, 20) give different dates. Why?",
+      "options": [
+        "Calendar numbers months from 0, java.time from 1",
+        "Calendar uses the default time zone, which moves the date by a day",
+        "LocalDate counts days from 0, so it is one day earlier",
+        "Calendar is lenient and rolls 20 April over to 20 March"
+      ],
+      "answer": 0,
+      "explain": "In Calendar, JANUARY is 0, so 3 is April. In java.time, 3 is March (line 6)."
+    },
+    {
+      "question": "In London, how long is it from 09:00 on 28 March 2026 to 09:00 on 29 March 2026, and why?",
+      "options": [
+        "24 hours, because ZonedDateTime ignores daylight saving",
+        "25 hours, because the clocks go back that night in March",
+        "23 hours, because the clocks go forward that night",
+        "24 hours, because Duration counts calendar days, not hours"
+      ],
+      "answer": 2,
+      "explain": "Europe/London moves from GMT to BST on 29 March 2026, so that local day is 23 hours long. Duration.between on the two ZonedDateTime values gives PT23H (line 6)."
+    },
+    {
+      "question": "What does Collectors.toList() promise about the list it returns?",
+      "options": [
+        "It is an unmodifiable list, like the one Stream.toList returns",
+        "Nothing about its type, mutability or thread-safety",
+        "It is an ArrayList that callers can safely add elements to",
+        "It is thread-safe, so parallel streams can share it"
+      ],
+      "answer": 1,
+      "explain": "The Collectors documentation gives no guarantees on the type, mutability, serializability or thread-safety. Stream.toList, added in Java 16, returns an unmodifiable list."
+    }
   ]
 }

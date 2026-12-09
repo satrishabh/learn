@@ -7962,5 +7962,89 @@
       "Add the widened session between the first and third groups.",
       "Run on JDK 25: [80,130] gave [[0, 30], [60, 150], [200, 240]], [30,60] gave [[0, 90], [120, 150], [200, 240]], and an empty list gave [[5, 10]]."
     ]
+  },
+  {
+    "id": "java-modern-track-report",
+    "category": "Coding",
+    "title": "A track report with Java 8 collectors",
+    "difficulty": "Intermediate",
+    "minutes": 25,
+    "topic": "java-modern",
+    "prompt": "Results are (learner, track, score) records. Write report(results) that returns, for each track in alphabetical order, the number of learners, the average score and the top learner, in one stream pipeline with Collectors.groupingBy instead of loops and maps of lists. Break a tie for the top score by the alphabetically first name, and state the time and space complexity.",
+    "constraints": [
+      "Use groupingBy with a TreeMap so that the tracks come out sorted.",
+      "No explicit loops and no Map.get or Map.put calls.",
+      "An empty input gives an empty map."
+    ],
+    "hints": [
+      "Collectors.collectingAndThen(Collectors.toList(), list -> ...) lets you build a summary from each group.",
+      "Comparator.comparingInt(score).thenComparing(name, Comparator.reverseOrder()) with max picks the first name on a tie."
+    ],
+    "criteria": [
+      "dev java 80, asha java 92, ben spring 92, chen java 75, esi spring 92, farah sql 64 give java 3 learners, average 82.33, top asha; spring 2, 92.0, ben; sql 1, 64.0, farah.",
+      "An empty list gives {}.",
+      "I stated O(n log t) time for n results and t tracks, and O(n) space."
+    ],
+    "outline": [
+      "results.stream().collect(groupingBy(Result::track, TreeMap::new, collectingAndThen(toList(), list -> new Summary(...)))).",
+      "In the summary: list.size(), list.stream().mapToInt(Result::score).average().orElse(0), and max with the tie-breaking comparator.",
+      "Run on JDK 25: java Summary[learners=3, average=82.33333333333333, top=asha], spring Summary[learners=2, average=92.0, top=ben], sql Summary[learners=1, average=64.0, top=farah], and {} for no results."
+    ]
+  },
+  {
+    "id": "java-modern-deadlines-java-time",
+    "category": "Coding",
+    "title": "Deadlines in the learner's time zone with java.time",
+    "difficulty": "Intermediate",
+    "minutes": 25,
+    "topic": "java-modern",
+    "prompt": "Replace Calendar code with java.time. Write deadline(start, days, zone) that returns 18:00 local time, a given number of days after a start date, in the learner's time zone, and compute how many whole hours remain from a given UTC instant. Explain why the same local deadline is a different instant in London and Kolkata, and state the complexity.",
+    "constraints": [
+      "Use LocalDate, LocalTime, ZoneId and ZonedDateTime; no Date or Calendar.",
+      "Take the current instant as a parameter so that the result is testable.",
+      "Month and day arithmetic must handle month ends, such as 31 January plus 29 days."
+    ],
+    "hints": [
+      "ZonedDateTime.of(start.plusDays(days), LocalTime.of(18, 0), zone).",
+      "Duration.between(now, deadline.toInstant()).toHours() truncates to whole hours."
+    ],
+    "criteria": [
+      "20 March 2026 plus 14 days is 2026-04-03T18:00+01:00[Europe/London] (17:00Z) and 2026-04-03T18:00+05:30[Asia/Kolkata] (12:30Z).",
+      "From 2026-03-28T12:00Z there are 149 whole hours left in London and 144 in Kolkata, and 31 January 2026 plus 29 days is 2026-03-01.",
+      "I stated that each call is O(1) time and space."
+    ],
+    "outline": [
+      "deadline: ZonedDateTime.of(start.plusDays(days), LocalTime.of(18, 0), zone).",
+      "hours left: Duration.between(now, deadline.toInstant()).toHours(), with now passed in as an Instant.",
+      "Run on JDK 25: London 2026-04-03T18:00+01:00 = 17:00Z with 149 hours left, Kolkata 18:00+05:30 = 12:30Z with 144 hours left, and 2026-03-01 for 31 January plus 29 days."
+    ]
+  },
+  {
+    "id": "java-modern-evolve-interface",
+    "category": "Coding",
+    "title": "Add to a published interface without breaking anyone",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "java-modern",
+    "prompt": "A ProgressStore interface has one method, finished(learner), returning the lessons a learner finished, and other teams implement it. Add hasFinished(learner, lesson) so that their classes keep compiling unchanged. Then make one implementation also implement two interfaces that each have a default describe() method, and resolve the conflict so that it returns both descriptions.",
+    "constraints": [
+      "The existing implementation must compile without changes to its finished method.",
+      "Resolve the describe() conflict with Interface.super.describe(), not by renaming.",
+      "An unknown learner has finished nothing."
+    ],
+    "hints": [
+      "A default method can call the interface's abstract method.",
+      "Without an override, javac reports that the two interfaces are incompatible."
+    ],
+    "criteria": [
+      "A store where asha finished streams and lambdas answers true for (asha, streams), false for (asha, optional) and false for (ben, streams).",
+      "describe() returns auditable+exportable.",
+      "I removed the override once and saw the compile error \"types Auditable and Exportable are incompatible\"."
+    ],
+    "outline": [
+      "default boolean hasFinished(String learner, String lesson) { return finished(learner).contains(lesson); }",
+      "In the class: public String describe() { return Auditable.super.describe() + \"+\" + Exportable.super.describe(); }, and finished uses getOrDefault(learner, List.of()).",
+      "Run on JDK 25: true false false, then auditable+exportable; without the override javac 25 reported \"types Auditable and Exportable are incompatible\"."
+    ]
   }
 ]
