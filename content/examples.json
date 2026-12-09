@@ -1428,5 +1428,19 @@
       "Tests run: 14, Failures: 0, Errors: 0, Skipped: 0",
       "BUILD SUCCESS"
     ]
+  },
+  "java/testing-mockito": {
+    "project": {
+      "files": {
+        "1": "pom.xml",
+        "2": "src/main/java/com/example/Signup.java",
+        "3": "src/test/java/com/example/SignupTest.java"
+      },
+      "run": "mvn -B test"
+    },
+    "contains": [
+      "Tests run: 3, Failures: 0, Errors: 0, Skipped: 0",
+      "BUILD SUCCESS"
+    ]
   }
 }

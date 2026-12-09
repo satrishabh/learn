@@ -11641,5 +11641,62 @@
       "answer": 1,
       "explain": "Importing the BOM aligns the versions of all JUnit artifacts, so dependencies can omit the version."
     }
+  ],
+  "java/testing-mockito": [
+    {
+      "question": "A test needs a repository that remembers what was saved, so a later lookup finds it. Which double fits best?",
+      "options": [
+        "A fake, such as a small in-memory implementation",
+        "A stub that returns one canned answer per call",
+        "A mock, verified once for each save in the test",
+        "An ArgumentCaptor on the repository's save method"
+      ],
+      "answer": 0,
+      "explain": "A fake is a small working implementation, so state carries over between calls without scripting each answer."
+    },
+    {
+      "question": "How do you make a mocked void method, mailer.send(email), throw?",
+      "options": [
+        "when(mailer.send(any())).thenThrow(new MailException(\"down\"))",
+        "doThrow(new MailException(\"down\")).when(mailer).send(any())",
+        "verify(mailer).send(any()) followed by thenThrow(new MailException(\"down\"))",
+        "mailer.send(any()) inside assertThrows(MailException.class, ...)"
+      ],
+      "answer": 1,
+      "explain": "A void method can't go inside when(...), because the compiler does not accept it; use the doThrow().when(mock) form."
+    },
+    {
+      "question": "verify(repo).save(any(), \"draft\") throws a Mockito error. Why?",
+      "options": [
+        "verify needs times(1) written out explicitly in every call",
+        "any() only works when stubbing a method, not when verifying",
+        "If one argument uses a matcher, all of them must (eq(\"draft\"))",
+        "save has two parameters, so Mockito cannot verify it at all"
+      ],
+      "answer": 2,
+      "explain": "If you are using argument matchers, all arguments have to be provided by matchers."
+    },
+    {
+      "question": "With MockitoExtension, a test stubs a method that the code under test never calls. What happens?",
+      "options": [
+        "The stub is ignored and the test passes as usual",
+        "Mockito logs a warning, but the test still passes",
+        "The test passes, but the stub stays for the next test",
+        "The test fails with UnnecessaryStubbingException"
+      ],
+      "answer": 3,
+      "explain": "The extension handles strict stubbings: unused stubs fail the test, since they usually mean the test is wrong or out of date."
+    },
+    {
+      "question": "On Java 21 and later, what does Mockito's documentation recommend for its inline mock maker?",
+      "options": [
+        "Downgrade to the subclass mock maker for every test",
+        "Load mockito-core as a Java agent when the test JVM starts",
+        "Run all tests with --enable-preview and a newer Mockito",
+        "Ignore the warning, since Java will keep allowing it"
+      ],
+      "answer": 1,
+      "explain": "JEP 451 warns when agents are loaded dynamically; Mockito's docs show passing -javaagent through Surefire's argLine."
+    }
   ]
 }

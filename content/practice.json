@@ -7340,5 +7340,34 @@
       "@NullAndEmptySource plus @ValueSource(strings = {\"   \", \"\\n\"}) for the required rule; a @CsvSource with delimiter '|' of input and expected message for the other rules, including a reserved name in mixed case.",
       "Run with mvn test on JDK 25: Tests run: 14, Failures: 0, Errors: 0, Skipped: 0 and BUILD SUCCESS."
     ]
+  },
+  {
+    "id": "java-reminders-mockito-tests",
+    "category": "Coding",
+    "title": "Test a reminder service with a fake, a mock and a captor",
+    "difficulty": "Intermediate",
+    "minutes": 35,
+    "topic": "java",
+    "prompt": "Reminders.sendDue() asks a Learners source for every learner and sends one message through a Notifier to each learner who hasn't studied for 3 days or more, returning how many it sent. Write JUnit 6 and Mockito tests in a Maven project: use a fake for the learners, a mock for the notifier and an ArgumentCaptor for the messages, and a fixed Clock. Cover the 3-day boundary from both sides, nobody due, and nobody at all. Run them with mvn test on JDK 25 with Mockito loaded as a Java agent.",
+    "constraints": [
+      "Don't mock the Clock or the records; use real ones.",
+      "Mockito through mockito-junit-jupiter and MockitoExtension, with strict stubs on.",
+      "No dynamic agent warning in the build output."
+    ],
+    "hints": [
+      "Learners has one method, so what is the shortest way to write a fake for it?",
+      "Which captor method returns every captured value in order?",
+      "Which verification says a mock was never touched?"
+    ],
+    "criteria": [
+      "Exactly 3 days away is due; one second less is not.",
+      "The test checks who was messaged, not how the loop works.",
+      "mvn test passes with no 'Mockito is currently self-attaching' line."
+    ],
+    "outline": [
+      "The fake is a lambda over a List: () -> List.copyOf(people). The notifier is a @Mock and the captor a @Captor ArgumentCaptor<Message>.",
+      "remindsOnlyLearnersAwayForThreeDaysOrMore: learners 1 day, exactly 3 days, 3 days minus 1 second and 10 days away; expect 2 sent, verify(notifier, times(2)).send(captor.capture()), and the recipients ravi and zoya in order.",
+      "sendsNothingWhenEveryoneIsActive and noLearnersMeansNoMessages use verifyNoInteractions(notifier). Run on JDK 25: Tests run: 3, Failures: 0, Errors: 0, Skipped: 0 and BUILD SUCCESS."
+    ]
   }
 ]

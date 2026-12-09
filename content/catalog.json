@@ -538,10 +538,17 @@
             "stage": "INTERMEDIATE"
           },
           {
+            "id": 318,
+            "slug": "testing-mockito",
+            "title": "Test doubles with Mockito: stubs, mocks and fakes, verification, captors and when not to mock",
+            "step": 19,
+            "stage": "INTERMEDIATE"
+          },
+          {
             "id": 69,
             "slug": "modern-java-clean-code-design",
             "title": "Modern Java patterns and clean code",
-            "step": 19,
+            "step": 20,
             "stage": "ADVANCED"
           }
         ]
