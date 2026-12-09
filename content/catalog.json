@@ -524,10 +524,17 @@
             "stage": "INTERMEDIATE"
           },
           {
+            "id": 316,
+            "slug": "files-io",
+            "title": "Files and I/O: Path and Files, text and charsets, closing streams and serialization pitfalls",
+            "step": 17,
+            "stage": "INTERMEDIATE"
+          },
+          {
             "id": 69,
             "slug": "modern-java-clean-code-design",
             "title": "Modern Java patterns and clean code",
-            "step": 17,
+            "step": 18,
             "stage": "ADVANCED"
           }
         ]

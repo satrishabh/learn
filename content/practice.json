@@ -7283,5 +7283,33 @@
       "Run on JDK 25 from 2026-03-06T20:00Z at 07:00: 2026-03-07T12:00:00Z, 2026-03-08T11:00:00Z, 2026-03-09T11:00:00Z (07:00 local each day).",
       "At 02:30: 2026-03-07T07:30:00Z, 2026-03-08T07:30:00Z (03:30 local, shifted by the gap), 2026-03-09T06:30:00Z. With the clock at 2026-03-10T10:00Z (06:00 local) and time 06:00, the next is 2026-03-11T10:00:00Z."
     ]
+  },
+  {
+    "id": "java-csv-results-report",
+    "category": "Coding",
+    "title": "Import a CSV of lesson results and write a report safely",
+    "difficulty": "Intermediate",
+    "minutes": 35,
+    "topic": "java",
+    "prompt": "results.csv has a header and lines of learner,lesson,score. Read it as a stream of lines, skip blank lines, and reject lines that don't have three fields, have a blank learner or lesson, or have a score that isn't a whole number from 0 to 100. Write report.csv with one line per lesson (lesson,results,average with one decimal place, sorted by lesson) and a final line with the number of rejected lines. Replace any existing report in one step, so a reader never sees a half-written file. Show the output on JDK 25.",
+    "constraints": [
+      "Files.lines inside try-with-resources; don't read the whole file into a List.",
+      "Write to a temporary file in the same directory, then move it over report.csv.",
+      "The average uses a fixed Locale, so it prints 72.5 on every machine."
+    ],
+    "hints": [
+      "Which StandardCopyOption makes the move a single file-system operation?",
+      "Why should the temporary file be in the same directory as the report?"
+    ],
+    "criteria": [
+      "I tested a blank line, a score that isn't a number, a score of 101 and a blank learner.",
+      "The old report is replaced, and no temporary file is left behind.",
+      "I can say what happens to the open file if parsing throws halfway through."
+    ],
+    "outline": [
+      "parse(line) splits on commas and returns null for a bad line; writeReport streams the lines with skip(1), filters blank ones, and adds each Result to a TreeMap<String, int[]> of count and total.",
+      "Build the report lines, Files.write them to Files.createTempFile(report's directory, ...), then Files.move(tmp, report, ATOMIC_MOVE).",
+      "Run on JDK 25 with 8 data lines (one blank, three bad): generics,1,72.0 / records,1,90.0 / streams,2,72.5 / rejected,3; the directory then holds only report.csv and results.csv."
+    ]
   }
 ]

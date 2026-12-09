@@ -11527,5 +11527,62 @@
       "answer": 1,
       "explain": "The Clock Javadoc recommends passing a Clock into methods that need the current time; tests use Clock.fixed and Clock.offset."
     }
+  ],
+  "java/files-io": [
+    {
+      "question": "Files.writeString(path, text) is called on a file that already has content. What happens?",
+      "options": [
+        "The file is emptied first, then the text is written",
+        "The text is added after the existing content",
+        "It throws FileAlreadyExistsException",
+        "The text overwrites only the first bytes of the file"
+      ],
+      "answer": 0,
+      "explain": "With no options it acts as CREATE, TRUNCATE_EXISTING and WRITE. Pass StandardOpenOption.APPEND to add to the end."
+    },
+    {
+      "question": "Why should Files.lines(path) be used inside try-with-resources?",
+      "options": [
+        "Because it reads the whole file into memory at once",
+        "Because the returned stream keeps the file open until closed",
+        "Because it throws a checked exception for every line read",
+        "Because the stream cannot be used twice without closing"
+      ],
+      "answer": 1,
+      "explain": "The returned stream contains a reference to an open file, which is closed by closing the stream."
+    },
+    {
+      "question": "A file was written in UTF-8 and is read with ISO-8859-1. What is the usual result for text such as café?",
+      "options": [
+        "MalformedInputException, since the bytes are invalid",
+        "The same text, because both charsets cover é",
+        "Wrong characters such as cafÃ©, with no error raised",
+        "An empty string, because decoding stops at the first é"
+      ],
+      "answer": 2,
+      "explain": "Every byte is valid ISO-8859-1, so decoding succeeds but é's two UTF-8 bytes become two wrong characters."
+    },
+    {
+      "question": "Since Java 18 (JEP 400), what is the default charset?",
+      "options": [
+        "The operating system's charset, chosen at startup",
+        "ISO-8859-1, unless file.encoding sets another one",
+        "UTF-16, the charset of Java's char and String",
+        "UTF-8, unless changed in an implementation-specific way"
+      ],
+      "answer": 3,
+      "explain": "Charset.defaultCharset is UTF-8 unless changed; the JDK's file.encoding=COMPAT restores the old behaviour."
+    },
+    {
+      "question": "What does the ObjectInputStream Javadoc say about deserializing untrusted data?",
+      "options": [
+        "It is safe once the class declares a serialVersionUID",
+        "It is inherently dangerous and should be avoided",
+        "It is safe for records, since their fields are final",
+        "It is safe when the stream was compressed first"
+      ],
+      "answer": 1,
+      "explain": "Deserialization of untrusted data is inherently dangerous and should be avoided; if it is needed, use an ObjectInputFilter."
+    }
   ]
 }
