@@ -629,6 +629,13 @@
             "title": "Heaps and priority queues: a binary heap by hand, PriorityQueue and comparators, and top-k",
             "step": 7,
             "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 330,
+            "slug": "graphs-bfs-dfs",
+            "title": "Graphs, part 1: adjacency lists, breadth-first and depth-first search, and connected components",
+            "step": 8,
+            "stage": "INTERMEDIATE"
           }
         ]
       },

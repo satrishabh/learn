@@ -7765,5 +7765,33 @@
       "Seed the heap with index 0 of each non-empty list; then poll, append the value, and add the cursor's next index if it is in range.",
       "Run on JDK 25: the four lists above gave [1, 3, 5, 9, 9, 14, 20, 22]; two empty lists gave []; [7, 7] and [7] gave [7, 7, 7]."
     ]
+  },
+  {
+    "id": "java-dsa-grid-fewest-moves",
+    "category": "Coding",
+    "title": "Fewest moves across a grid with walls",
+    "difficulty": "Intermediate",
+    "minutes": 30,
+    "topic": "java-dsa",
+    "prompt": "A map is given as rows of characters: S is the start, E the exit, # a wall and . open floor. You may move up, down, left or right, one cell at a time, never into a wall or off the map. Return the fewest moves from S to E, or -1 if E cannot be reached. Treat each cell as a vertex and solve it with BFS, then state the time and space complexity.",
+    "constraints": [
+      "Do not build an explicit adjacency list; compute a cell's neighbours on the fly.",
+      "Each cell enters the queue at most once.",
+      "Return -1 when E cannot be reached."
+    ],
+    "hints": [
+      "Keep a distance per cell, -1 for not yet reached; that doubles as the visited set.",
+      "You can stop as soon as you take E out of the queue."
+    ],
+    "criteria": [
+      "The 5 × 8 map in the outline gives 15.",
+      "S#E gives -1, SE gives 1, and a single column S . E gives 2.",
+      "I stated O(rows × cols) time and space."
+    ],
+    "outline": [
+      "int[][] dist filled with -1; put S in an ArrayDeque<int[]> with distance 0.",
+      "Poll a cell; if it is E, return its distance; otherwise for each of the four moves that stays on the map, is not #, and has distance -1, set distance + 1 and add it to the queue.",
+      "Run on JDK 25: the map S..#.... / .#.#.##. / .#...#.. / .####.#. / ......#E gave 15; S#E gave -1; SE gave 1; S, ., E in one column gave 2."
+    ]
   }
 ]

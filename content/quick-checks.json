@@ -12369,5 +12369,62 @@
       "answer": 0,
       "explain": "The PriorityQueue documentation says ties for least value are broken arbitrarily. Add thenComparing to fix the order, as line 4 does with the learner's name."
     }
+  ],
+  "java-dsa/graphs-bfs-dfs": [
+    {
+      "question": "A graph has 50,000 vertices and 120,000 edges. Which way of storing it usually fits best?",
+      "options": [
+        "An adjacency matrix, because checking one edge is O(1)",
+        "Adjacency lists: O(V + E) space for a sparse graph",
+        "A single sorted array of all vertices, searched with binary search",
+        "An adjacency matrix, since it needs less memory than lists when edges are few"
+      ],
+      "answer": 1,
+      "explain": "A matrix needs V² cells, 2,500,000,000 here, whatever the number of edges. Adjacency lists grow with V + E. Line 2 compares the two for a smaller graph: 100,000,000 cells against 60,000 entries."
+    },
+    {
+      "question": "Why does BFS find a shortest path in a graph where every edge counts as one step?",
+      "options": [
+        "Because it uses a stack, so the newest vertex is always nearest",
+        "Because it tries every path and keeps the shortest one it has found so far",
+        "Because it visits vertices in alphabetical order",
+        "Vertices leave its queue in order of distance from the start"
+      ],
+      "answer": 3,
+      "explain": "BFS finishes all vertices at distance d before any at distance d + 1, so the first time it reaches a vertex is along a shortest path. It does not try every path; each vertex is queued once."
+    },
+    {
+      "question": "A BFS marks a vertex as visited only when it is taken out of the queue. What goes wrong?",
+      "options": [
+        "The same vertex can be added to the queue many times",
+        "BFS then returns paths that are longer than necessary in most graphs",
+        "It throws ConcurrentModificationException",
+        "Nothing; it is the same as marking on entry"
+      ],
+      "answer": 0,
+      "explain": "Until it is taken out, the vertex is not marked, so every neighbour that reaches it adds it again. Mark it when you add it to the queue."
+    },
+    {
+      "question": "In the worked example, what happened when recursive DFS ran along a chain of 1,000,000 vertices?",
+      "options": [
+        "It visited all 1,000,000, because the JIT turns the recursion into a loop",
+        "It took O(n²) time and finished slowly",
+        "It threw StackOverflowError; the iterative version did not",
+        "It ran out of heap memory with OutOfMemoryError"
+      ],
+      "answer": 2,
+      "explain": "Each recursive call uses thread stack space, and the JVM throws StackOverflowError when a thread needs more than it has. The version with an explicit ArrayDeque visited all 1,000,000 (line 6)."
+    },
+    {
+      "question": "How do you find the number of connected components in an undirected graph?",
+      "options": [
+        "Run one BFS from vertex 0 and count the levels",
+        "Count the vertices that have no edges",
+        "Divide the number of edges by the number of vertices and round the result up",
+        "Start a search from each unseen vertex; count the searches"
+      ],
+      "answer": 3,
+      "explain": "Each search marks a whole component as seen, so a new search starts once per component. With a shared seen set the total is still O(V + E) (line 5)."
+    }
   ]
 }
