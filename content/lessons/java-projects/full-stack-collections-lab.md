@@ -1,11 +1,20 @@
-**Baseline:** Java 21. **Prerequisites:** "Collections: choosing List, Set, Map and Deque, equality and immutability" and "OOP, generics and concurrent work".
+**Baseline:** Java 25; everything here behaves the same on Java 21. **Prerequisites:** "Collections: choosing List,
+Set, Map and Deque, equality and immutability", "Atomics, concurrent collections and coordination" and "OOP,
+generics and concurrent work".
 
-## What you will learn
-This lab builds the book catalogue for the full-stack track. You will choose collections by the operations the
-catalogue needs, define orderings that handle ties, reject duplicates instead of losing data, and make a
-reservation safe when many requests arrive at once.
+## What you will build
+
+This lab builds the book catalogue for the full-stack track. It applies what the prerequisite lessons teach:
+
+- choosing each collection from the operations the catalogue needs,
+- an ordering with a tie-breaker, so a page of results is the same on every run,
+- rejecting duplicate IDs instead of silently losing a book,
+- a reservation that stays correct when 1,000 requests arrive at once.
+
+The lab teaches no new library features. When a step needs the theory, it names the lesson that explains it.
 
 ## Start from the operations
+
 Write down what the code must do before you pick a type. For the catalogue:
 
 | Operation | Contract | Choice |
@@ -15,58 +24,47 @@ Write down what the code must do before you pick a type. For the catalogue:
 | Show authors alphabetically | sorted keys | `TreeMap` |
 | Track which books are reserved, under concurrency | atomic per-key updates | `ConcurrentHashMap` |
 
-`HashMap` defines no iteration order, so output built from one can change between runs or JDK versions. When
-order is part of the result, choose a collection that defines it. Java 21 adds **sequenced collections**: lists,
-deques, `LinkedHashSet` and sorted sets gain `getFirst()`, `getLast()` and `reversed()`, and `LinkedHashMap` and
-sorted maps gain `firstEntry()`, `lastEntry()` and `reversed()`.
+`Book` is a record, so its `equals` and `hashCode` come from its components. The collections lesson explains why
+that matters for keys, and why a `HashMap` would make the printed order unreliable.
 
-Keys must not change while they are in a map. A record makes a good key because `equals` and `hashCode` come from
-its components, as long as those components are immutable too.
+## Step 1: index the books, and reject duplicates
 
-## Orderings and ties
-`Comparable` gives a type one **natural order**, as `String` and `Integer` have. A `Comparator` defines an order
-for one use: `Comparator.comparingInt(Book::year).reversed().thenComparing(Book::id)` sorts newest first and
-breaks ties by ID. Without a tie-breaker, books from the same year come out in whatever order they went in, and a
-paginated list can show a book on two pages.
+`Collectors.toMap(Book::id, book -> book)` throws `IllegalStateException` when two books share an ID. Its Javadoc:
+"If the mapped keys contain duplicates (according to Object.equals(Object)), an IllegalStateException is thrown when
+the collection operation is performed." Throwing is better than silently keeping one book, but the message doesn't
+say which book. `index` uses the four-argument `toMap`:
 
-A `TreeMap` or `TreeSet` uses the comparator **instead of** `equals`. If the comparator looks only at the author, a
-`TreeSet<Book>` treats two books by the same author as duplicates and silently keeps one.
+- a **merge function** that throws an `IllegalArgumentException` naming the duplicate ID,
+- a **map supplier**, `LinkedHashMap::new`, so the index keeps the input order.
 
-## Collectors decide the result's shape
-`Collectors.toMap(Book::id, b -> b)` throws `IllegalStateException` on a duplicate key. That is better than
-silently keeping one book, but the message is generic. Pass a merge function that throws your own error, and a
-map supplier such as `LinkedHashMap::new` to fix the order. `toMap` also throws `NullPointerException` for a null
-value.
+## Step 2: group available titles by author
 
-`groupingBy(classifier, mapFactory, downstream)` chooses the map type and what each group holds. With
-`mapping(Book::title, toList())`, each group keeps the stream's encounter order, so sort *before* grouping.
+`availableByAuthor` filters out unavailable books, sorts, and then groups:
 
-Keep lambdas free of side effects. Adding to an outside `ArrayList` from `forEach` breaks as soon as someone makes
-the stream parallel.
+- `Comparator.comparingInt(Book::year).reversed().thenComparing(Book::id)` sorts newest first and breaks ties by ID.
+  Without the tie-breaker, two books from the same year come out in input order, and a paginated list can show a
+  book on two pages (the collections lesson explains why sorted collections and pages need one).
+- `groupingBy(Book::author, TreeMap::new, mapping(Book::title, toList()))` picks a sorted map for the authors and a
+  list of titles for each.
 
-## Concurrency: atomic per key, not per method
-`ConcurrentHashMap` makes each method call thread-safe. A sequence of calls is still a race:
+**Sort before grouping.** `groupingBy` hands each element to the downstream collector in the order the stream
+presents it; its Javadoc points to `groupingByConcurrent` for when that order is not required. `toList()` collects
+"in encounter order". So the titles in each group follow the sort.
 
-```java
-if (!reservedBy.containsKey(id)) {   // two threads can both see "not reserved"...
-    reservedBy.put(id, user);        // ...and both "win"
-}
-```
+## Step 3: reserve a book under concurrency
 
-Use a single method that checks and updates atomically: `putIfAbsent`, `computeIfAbsent`, `compute` or
-`replace(key, expected, newValue)`. Keep the function you pass to `compute` short, and never do I/O in it,
-because it runs while that part of the map is locked. A rule that spans two keys, such as "at most three
-reservations per user", needs a lock or a database transaction.
+`ConcurrentHashMap` makes each method call thread-safe, but `containsKey` followed by `put` is two calls: two threads
+can both see "not reserved" and both win. `putIfAbsent` does the check and the update in one atomic call. Its Javadoc
+describes it as equivalent to the `containsKey`/`put` pair "except that the action is performed atomically", and it
+returns `null` only for the caller that inserted. "Atomics, concurrent collections and coordination" covers the other
+atomic methods (`computeIfAbsent`, `merge`, `replace`) and where a concurrent collection stops protecting you.
 
-Two more tools, with their costs:
-- `CopyOnWriteArrayList` copies the whole array on every write. Reads are cheap and iteration never throws
-  `ConcurrentModificationException`. That suits a listener list that rarely changes, not a busy write path.
-- **Parallel streams** split work across the common fork-join pool. They help only for large, CPU-bound work on
-  sources that split cheaply, such as `ArrayList` or arrays. They hurt for small inputs, blocking I/O and
-  order-dependent steps such as `findFirst`. Measure with JMH before and after.
+The worked example submits 1,000 reservation attempts with `Executors.newVirtualThreadPerTaskExecutor()` and counts
+the winners.
 
 ## Worked example
-Save as `CatalogueLab.java`.
+
+Save as `CatalogueLab.java` and run `java CatalogueLab.java`.
 
 ```java
 import java.util.ArrayList;
@@ -147,7 +145,7 @@ public class CatalogueLab {
 }
 ```
 
-Compile with `javac --release 21 CatalogueLab.java`, then run `java CatalogueLab`. Expected output:
+Output on JDK 25 (the same on JDK 21):
 
 ```text
 ids in input order: [b1, b2, b3, b4, b5, b6]
@@ -157,10 +155,11 @@ rejected: duplicate book id b2
 1000 concurrent reservations of b2, winners: 1
 ```
 
-`b5` and `b6` share the year 2011, so the ID tie-breaker puts *The Clean Coder* first. `b3` is not available, so
-it is filtered out. Of 1,000 concurrent attempts, exactly one reservation succeeded.
+`b5` and `b6` share the year 2011, so the ID tie-breaker puts *The Clean Coder* first. `b3` is not available, so it
+is filtered out. Of 1,000 concurrent attempts, exactly one reservation succeeded.
 
 ## Practice and self-review
+
 - Remove `.thenComparing(Book::id)` and swap `b5` and `b6` in the input. What changes, and why is that a problem
   for a paginated page?
 - Replace the merge function with the two-argument `toMap`. Which exception and message do you get now?
@@ -171,7 +170,8 @@ it is filtered out. Of 1,000 concurrent attempts, exactly one reservation succee
 - Collect the books into a `TreeSet` ordered only by author. How many books does it keep, and why?
 
 ## References
-- [Java Collections Framework overview (Java 21)](https://docs.oracle.com/en/java/javase/21/core/java-collections-framework.html)
-- [`Collectors` (Java 21 API)](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Collectors.html)
-- [`ConcurrentHashMap` (Java 21 API)](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
-- [Sequenced collections (JEP 431)](https://openjdk.org/jeps/431)
+
+- [Collectors (JDK 25 API): toMap, groupingBy, mapping, toList](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
+- [ConcurrentHashMap (JDK 25 API): putIfAbsent](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
+- [Executors (JDK 25 API): newVirtualThreadPerTaskExecutor](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Executors.html)
+- [Java Collections Framework overview (JDK 25)](https://docs.oracle.com/en/java/javase/25/core/java-collections-framework.html)
