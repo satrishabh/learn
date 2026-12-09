@@ -12939,5 +12939,62 @@
       "answer": 1,
       "explain": "Record fields are final, but a final reference to a mutable list still allows the list to change. Copy it with List.copyOf in the compact constructor if that matters."
     }
+  ],
+  "java-modern/java-18-to-21": [
+    {
+      "question": "Which features became final in Java 21 after previews in Java 19 and 20?",
+      "options": [
+        "Records, sealed classes and text blocks, after previews in 19 and 20",
+        "String templates, scoped values and structured concurrency",
+        "Virtual threads, record patterns and pattern matching for switch",
+        "Sequenced collections, unnamed classes and generational ZGC"
+      ],
+      "answer": 2,
+      "explain": "JEP 444 (virtual threads), JEP 440 (record patterns) and JEP 441 (pattern matching for switch) are final in 21. Switch patterns were also previewed in 17 and 18."
+    },
+    {
+      "question": "What does JEP 400 change for new FileReader(path) with no charset?",
+      "options": [
+        "It reads UTF-8 on every platform, from Java 18 on",
+        "It reads the operating system's charset, as it did in 17",
+        "It fails to compile until a charset is passed explicitly",
+        "It detects the file's encoding from its first bytes"
+      ],
+      "answer": 0,
+      "explain": "JEP 400 specified UTF-8 as the default charset of the standard Java APIs in Java 18. -Dfile.encoding=COMPAT restores the old choice while you migrate (line 1)."
+    },
+    {
+      "question": "Why does a switch over the sealed Activity type need no default branch?",
+      "options": [
+        "Sealed types return null for cases the switch leaves out",
+        "A default branch is added by the compiler at run time",
+        "switch on records cannot throw, so a default is redundant",
+        "The compiler checks that every permitted subtype is covered"
+      ],
+      "answer": 3,
+      "explain": "A pattern switch over a sealed type is checked for exhaustiveness, so adding a fourth subtype breaks the build until each switch handles it (line 2)."
+    },
+    {
+      "question": "A virtual thread blocks inside a synchronized block on Java 21. What happens?",
+      "options": [
+        "It unmounts as usual, and the carrier runs other work",
+        "It stays pinned, so its carrier thread is blocked too",
+        "The JVM throws IllegalStateException for the blocking call",
+        "It is converted into a platform thread for the rest of its life"
+      ],
+      "answer": 1,
+      "explain": "JEP 444 lists synchronized code and native methods as the two cases where a virtual thread is pinned. JEP 491 removed the synchronized case in Java 24."
+    },
+    {
+      "question": "What happened to string templates, which Java 21 previewed?",
+      "options": [
+        "They were withdrawn and removed from JDK 23",
+        "They became final in Java 23 without further changes",
+        "They became final in 25 together with scoped values",
+        "They are still in preview, with the same syntax as in 21"
+      ],
+      "answer": 0,
+      "explain": "JEP 430 previewed them in 21 and JEP 459 in 22; JEP 465 records that the feature was withdrawn and removed from JDK 23."
+    }
   ]
 }

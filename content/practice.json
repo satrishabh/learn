@@ -8102,5 +8102,33 @@
       "minutes(Activity) with an instanceof chain; label(int) with switch (total / 60) and yield for the days case.",
       "Run on JDK 25: 225 minutes, 1 study day; under an hour, an afternoon, under an hour, 3 study days; a quiz needs a question; true for equal readings."
     ]
+  },
+  {
+    "id": "java-modern-submission-feedback",
+    "category": "Coding",
+    "title": "Feedback with record patterns and a newest-first map",
+    "difficulty": "Intermediate",
+    "minutes": 25,
+    "topic": "java-modern",
+    "prompt": "Learner submissions are a sealed interface with three records: QuizResult(learner, Score(correct, total)), CodeReview(learner, comments, passed) and Skipped(learner). Write feedback(submission) as one exhaustive switch with nested record patterns and when guards, and latestFirst(submissions) that returns a SequencedMap of each learner's latest feedback, newest first. Use Java 21 features, and state the time and space complexity.",
+    "constraints": [
+      "No default branch: adding a fourth submission type must break the build.",
+      "An empty quiz (total 0) gets its own message, before any division.",
+      "latestFirst uses putFirst so that a learner who submits again moves to the front."
+    ],
+    "hints": [
+      "case QuizResult(var who, Score(int c, int t)) when c * 100 >= t * 80 compares without division.",
+      "Order matters: the guarded cases come before the general one for the same record."
+    ],
+    "criteria": [
+      "asha 9/10 gives \"asha: well done (9/10)\", chen 5/10 \"review the lesson (5/10)\", ben's failed review with 3 comments \"fix 3 comments\", dev \"try it next time\", esi 0/0 \"empty quiz\".",
+      "For the week asha, ben, chen, dev, asha, esi the keys newest first are [esi, asha, dev, chen, ben], and an empty week gives {}.",
+      "I stated O(n) time and O(n) space for n submissions."
+    ],
+    "outline": [
+      "Records Score, QuizResult, CodeReview and Skipped; sealed interface Submission permits the last three.",
+      "feedback: switch (s) with nested record patterns and when guards, no default; latestFirst: a LinkedHashMap and putFirst(learner, feedback).",
+      "Run on JDK 25: the six feedback lines, [esi, asha, dev, chen, ben], esi=esi: empty quiz as the first entry, and {} for no submissions."
+    ]
   }
 ]

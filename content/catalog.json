@@ -708,6 +708,13 @@
             "title": "Java 12 to 17: switch expressions, text blocks, records, sealed classes, instanceof patterns and helpful NPEs",
             "step": 3,
             "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 340,
+            "slug": "java-18-to-21",
+            "title": "Java 18 to 21: UTF-8 by default, pattern matching for switch, record patterns, sequenced collections and virtual threads",
+            "step": 4,
+            "stage": "INTERMEDIATE"
           }
         ]
       },
