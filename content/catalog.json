@@ -503,10 +503,17 @@
             "stage": "INTERMEDIATE"
           },
           {
+            "id": 313,
+            "slug": "optional",
+            "title": "Optional: return types for no result, and where not to use it",
+            "step": 14,
+            "stage": "INTERMEDIATE"
+          },
+          {
             "id": 69,
             "slug": "modern-java-clean-code-design",
             "title": "Modern Java patterns and clean code",
-            "step": 14,
+            "step": 15,
             "stage": "ADVANCED"
           }
         ]

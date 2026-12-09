@@ -7194,5 +7194,34 @@
       "top = views.entrySet().stream().sorted(Map.Entry.<String, Long>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey())).limit(3).",
       "Run on JDK 25: minutes {asha=35, dev=20, meera=55, ravi=15}; top lessons [streams=3, lambdas=2, records=2]; under 30 minutes [dev, ravi]; an empty week gives {}, [] and []."
     ]
+  },
+  {
+    "id": "java-display-name-fallbacks",
+    "category": "Coding",
+    "title": "Build a display name from optional sources",
+    "difficulty": "Beginner",
+    "minutes": 20,
+    "topic": "java",
+    "prompt": "A learner's display name is their nickname if set; otherwise the first name from their profile, which may not exist; otherwise the part of their email before @; otherwise \"Learner <id>\". Blank values count as missing. Write each source as a method returning Optional<String>, combine them without null checks or get(), and test five learners that each stop at a different step. Show the output on JDK 25.",
+    "constraints": [
+      "Each source method returns Optional<String> and never null.",
+      "No isPresent(), get() or if (x != null) in displayName.",
+      "Blank nicknames and first names fall through to the next source."
+    ],
+    "hints": [
+      "Which Java 9 method tries another Optional-returning source when the first is empty?",
+      "Which ending runs a supplier only when every source was empty?"
+    ],
+    "criteria": [
+      "I used Optional.ofNullable at the points where null comes in, and filter to drop blank values.",
+      "displayName chains or(...) and ends with orElseGet.",
+      "I tested a nickname, a profile name, a blank nickname with an email, an email without @, and nothing at all.",
+      "I can explain why orElseGet suits the last step better than orElse."
+    ],
+    "outline": [
+      "nickname(l) = Optional.ofNullable(l.nickname()).filter(n -> !n.isBlank()); firstName(l) = Optional.ofNullable(PROFILES.get(l.id())).map(Profile::firstName).filter(...); emailName(l) = ofNullable(email).filter(has @ after the first character).map(part before @).",
+      "displayName(l) = nickname(l).or(() -> firstName(l)).or(() -> emailName(l)).orElseGet(() -> \"Learner \" + l.id()).",
+      "Run on JDK 25: 1 -> Ash, 2 -> Ravi, 3 -> meera (blank nickname and blank profile name), 4 -> Learner 4 (email without @), 5 -> Learner 5."
+    ]
   }
 ]

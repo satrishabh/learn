@@ -11356,5 +11356,62 @@
       "answer": 3,
       "explain": "IntStream.average returns an OptionalDouble that is empty when the stream is empty."
     }
+  ],
+  "java/optional": [
+    {
+      "question": "According to its Javadoc, what is Optional primarily intended for?",
+      "options": [
+        "Method return types where \"no result\" must be shown clearly",
+        "Fields of entities, so that null columns are easy to spot",
+        "Method parameters that callers are allowed to leave out",
+        "Wrapping collections that might contain no elements"
+      ],
+      "answer": 0,
+      "explain": "The Javadoc: primarily intended for use as a method return type where there is a clear need to represent \"no result\"."
+    },
+    {
+      "question": "opt holds a value. What happens in opt.orElse(buildDefault())?",
+      "options": [
+        "buildDefault() is skipped, because the value is present",
+        "buildDefault() runs, and its result is thrown away",
+        "buildDefault() runs later, the first time the result is read",
+        "It throws, because orElse needs an empty Optional"
+      ],
+      "answer": 1,
+      "explain": "Arguments are evaluated before the call (JLS 15.12.4). Use orElseGet(supplier) when the default costs something."
+    },
+    {
+      "question": "findCourse returns Optional<Course> and findMentor returns Optional<Mentor>. How do you chain them?",
+      "options": [
+        "findCourse(s).map(c -> findMentor(c.email())) to get Optional<Mentor>",
+        "findCourse(s).get() then findMentor, after checking isPresent()",
+        "findCourse(s).filter(c -> findMentor(c.email()).isPresent())",
+        "findCourse(s).flatMap(c -> findMentor(c.email()))"
+      ],
+      "answer": 3,
+      "explain": "flatMap takes a function that returns an Optional and does not wrap it again; map would give Optional<Optional<Mentor>>."
+    },
+    {
+      "question": "What does Optional.of(map.get(\"kotlin\")) do when the map has no \"kotlin\" key?",
+      "options": [
+        "Returns an empty Optional, the same as ofNullable",
+        "Returns an Optional that holds a null reference",
+        "Throws NullPointerException, because of needs a non-null value",
+        "Throws NoSuchElementException, because the key is missing"
+      ],
+      "answer": 2,
+      "explain": "Optional.of throws NullPointerException for null. Use Optional.ofNullable at the point where null can come in."
+    },
+    {
+      "question": "A Course record has a mentor that may be missing. What is the usual advice for the field's type?",
+      "options": [
+        "Optional<Mentor>, so the field documents that it may be empty",
+        "Mentor, possibly null, with an accessor returning Optional<Mentor>",
+        "OptionalMentor, a subclass of Optional made for the field",
+        "List<Mentor> with zero or one element, never Optional"
+      ],
+      "answer": 1,
+      "explain": "Optional is meant for return types, does not implement Serializable, and adds a wrapper to every instance; expose it from the method instead."
+    }
   ]
 }
