@@ -12198,5 +12198,62 @@
       "answer": 3,
       "explain": "One score can pop many indexes, but each index is popped at most once in the whole run, so the total work is O(n). The stack also needs O(n) extra space."
     }
+  ],
+  "java-dsa/hash-tables": [
+    {
+      "question": "A key class overrides equals but not hashCode. What does a HashMap get with an equal (but different) key object usually do?",
+      "options": [
+        "It misses: the equal key hashes to a different bucket",
+        "It finds the entry, because HashMap compares keys with equals before looking at hash codes",
+        "It throws IllegalStateException for the broken contract",
+        "It finds the entry, but more slowly than with hashCode overridden"
+      ],
+      "answer": 0,
+      "explain": "Without an override, hashCode comes from Object and usually differs between two equal objects. The lookup goes to the bucket for that hash code and never reaches the stored entry."
+    },
+    {
+      "question": "Why does HashMap mix a key's hash with h ^ (h >>> 16) before choosing a bucket?",
+      "options": [
+        "To make the hash code positive so the index cannot be negative",
+        "To scramble keys so that attackers cannot predict their buckets in advance",
+        "The index keeps only low bits, so high bits must affect them",
+        "To turn the table length into a prime number of buckets"
+      ],
+      "answer": 2,
+      "explain": "The index is hash & (length - 1), which keeps only the low bits. Mixing in the high half makes hash codes that differ only in their high bits land in different buckets (line 4: 1 bucket without spreading, 16 with it)."
+    },
+    {
+      "question": "When does new HashMap<>(1000) first resize?",
+      "options": [
+        "Never, because 1,000 is the number of entries it is sized for",
+        "On the 769th entry: the capacity becomes 1,024, and 1,024 × 0.75 = 768",
+        "On the 751st entry, which is 1,000 × 0.75 with no rounding",
+        "On the 1,001st entry, when the map is exactly full and has to make room for one more"
+      ],
+      "answer": 1,
+      "explain": "The argument is a capacity, which is rounded up to a power of two (1,024), and the load factor 0.75 gives a threshold of 768. Use HashMap.newHashMap(1000), since Java 19, to size for 1,000 entries."
+    },
+    {
+      "question": "1,000 Comparable keys share one hash code in a HashMap with a large table. Roughly what does one get cost?",
+      "options": [
+        "About log n compareTo calls: the bucket becomes a tree",
+        "1,000 equals calls, because a bucket is a linked list in every case",
+        "O(1), because HashMap caches the last key it looked up",
+        "About n / 2 equals calls on average, since it still walks the bucket from the start"
+      ],
+      "answer": 0,
+      "explain": "A bucket of 8 or more entries in a table of at least 64 buckets becomes a red-black tree, and Comparable keys let a lookup follow one path. Line 5 found its key after 9 compareTo calls."
+    },
+    {
+      "question": "A Learner used as a HashMap key has its email changed, and hashCode uses the email. What does get(learner) return now?",
+      "options": [
+        "The value, because HashMap stores a reference to the same object",
+        "It throws ConcurrentModificationException",
+        "Usually null: it looks in the bucket for the new hash code",
+        "The value, because HashMap recomputes every stored hash code before each lookup"
+      ],
+      "answer": 2,
+      "explain": "The entry stays in the bucket chosen by the old hash code. The lookup uses the new one, so get returns null and containsKey false, although iteration still finds the entry (line 7)."
+    }
   ]
 }

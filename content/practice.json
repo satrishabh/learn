@@ -7681,5 +7681,33 @@
       "back(): if back is empty return false; otherwise push current onto forward and pop back into current. forward() is the mirror image.",
       "Run on JDK 25: from home, three visits then two backs leaves \"at java back [home] forward [java/streams, java/optional]\"; a visit to java-dsa then clears forward, and the fourth back in a row returns false at home."
     ]
+  },
+  {
+    "id": "java-dsa-composite-key-hash",
+    "category": "Coding",
+    "title": "Hash codes for a two-part key",
+    "difficulty": "Intermediate",
+    "minutes": 30,
+    "topic": "java-dsa",
+    "prompt": "Progress rows are keyed by (learner, lesson), with learners 0 to 99 and lessons 0 to 99: 10,000 keys. Compare five hash codes for this key: learner + lesson, 31 * learner + lesson, Objects.hash(learner, lesson), a record Progress(int learner, int lesson), and learner * 100_003 + lesson. For each, count the distinct hash codes and the longest bucket in a table of 16,384 buckets, indexing the way HashMap does. Explain the results.",
+    "constraints": [
+      "Index with (h ^ (h >>> 16)) & (buckets - 1), as HashMap does.",
+      "Do not assume how the record computes its hash code; measure it.",
+      "Equal keys must still get equal hash codes in every version."
+    ],
+    "hints": [
+      "How many different sums can two numbers from 0 to 99 have?",
+      "31 * learner + lesson: when do two different pairs give the same value?"
+    ],
+    "criteria": [
+      "I found that learner + lesson has only 199 distinct hash codes and a longest bucket of 100.",
+      "I explained why 31 * learner + lesson collides when lesson can be larger than 31.",
+      "I said that a record's hashCode algorithm is unspecified, so the result for the record is what this JDK did, not a guarantee."
+    ],
+    "outline": [
+      "For each hash function, loop over all 10,000 pairs, add each hash code to a Set, and count entries per bucket in an int[16_384].",
+      "Run on JDK 25: learner + lesson gave 199 distinct hash codes and a longest bucket of 100; 31 * learner + lesson, Objects.hash and the record each gave 3,169 and 4; learner * 100_003 + lesson gave 10,000 and 3.",
+      "Pairs such as (0, 31) and (1, 0) collide under 31 * learner + lesson because lesson reaches past 31; the multiplier needs to exceed the second part's range to keep every pair distinct."
+    ]
   }
 ]

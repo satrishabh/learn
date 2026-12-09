@@ -608,6 +608,13 @@
             "title": "Stacks, queues and deques: a circular deque by hand, ArrayDeque over Stack, and monotonic stacks and queues",
             "step": 4,
             "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 327,
+            "slug": "hash-tables",
+            "title": "Hash tables: a chained hash map by hand, how HashMap resizes and treeifies, and hashCode in practice",
+            "step": 5,
+            "stage": "INTERMEDIATE"
           }
         ]
       },
