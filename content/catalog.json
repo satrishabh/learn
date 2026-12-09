@@ -650,6 +650,13 @@
             "title": "Sorting and searching: classic sorts, stability, what Arrays.sort uses, and binary search without off-by-one errors",
             "step": 10,
             "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 333,
+            "slug": "recursion-backtracking",
+            "title": "Recursion and backtracking: the call stack, StackOverflowError, subsets, permutations and pruning",
+            "step": 11,
+            "stage": "INTERMEDIATE"
           }
         ]
       },

@@ -7850,5 +7850,33 @@
       "Walk value from 0 to 100 and write value count[value] times back into the array.",
       "Run on JDK 25: the small array printed [0, 0, 55, 72, 72, 100], a million scores matched Arrays.sort (true), and 101 gave \"score out of range: 101\"."
     ]
+  },
+  {
+    "id": "java-dsa-balanced-brackets",
+    "category": "Coding",
+    "title": "Every balanced string of brackets",
+    "difficulty": "Intermediate",
+    "minutes": 25,
+    "topic": "java-dsa",
+    "prompt": "Write balanced(int n) that returns every string of n opening and n closing round brackets in which no prefix has more closing than opening brackets, such as (()()) for n = 3. Use backtracking with a StringBuilder, prune instead of generating all 2^(2n) strings and filtering, and state the time and space complexity.",
+    "constraints": [
+      "Never build a string that is already invalid: prune while building.",
+      "Use one StringBuilder and undo each append, instead of creating a new string for every call.",
+      "n = 0 returns a list holding one empty string."
+    ],
+    "hints": [
+      "You may add \"(\" while fewer than n are open, and \")\" while fewer are closed than open.",
+      "A string is finished when its length is 2n."
+    ],
+    "criteria": [
+      "n = 3 gives the 5 strings ((())), (()()), (())(), ()(()) and ()()().",
+      "The counts for n = 1 to 10 are 1 2 5 14 42 132 429 1430 4862 16796.",
+      "I explained that the time is proportional to the number of results times 2n, and the stack depth is 2n."
+    ],
+    "outline": [
+      "build(n, open, close, sb, out): if sb.length() == 2 * n, add sb.toString() and return.",
+      "If open < n: append '(', recurse with open + 1, then delete the last character. If close < open: the same with ')'.",
+      "Run on JDK 25: n = 0 printed [] (one empty string), n = 1 printed [()], n = 3 printed the five strings, and the counts for 1 to 10 were 1 2 5 14 42 132 429 1430 4862 16796."
+    ]
   }
 ]

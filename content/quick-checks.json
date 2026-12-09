@@ -12540,5 +12540,62 @@
       "answer": 0,
       "explain": "The contract requires compare(a, a) to be 0. The object sort may detect the violation and throw IllegalArgumentException (line 3); the check is optional, so a wrong order without an exception is also possible."
     }
+  ],
+  "java-dsa/recursion-backtracking": [
+    {
+      "question": "The deepest call before StackOverflowError changes between runs and JDKs. What sets the limit?",
+      "options": [
+        "The heap size given with -Xmx, because frames are stored on the heap",
+        "The number of CPU cores, since each core runs its own stack",
+        "The thread's stack size and how big each frame is",
+        "A fixed count of calls written into the JVM specification"
+      ],
+      "answer": 2,
+      "explain": "The JVM throws StackOverflowError when a thread needs a larger stack than is permitted. The stack size comes from -Xss or the Thread stackSize argument, and frame size depends on the method (line 2)."
+    },
+    {
+      "question": "The naive fib(30) makes 2,692,537 calls. Why so many?",
+      "options": [
+        "The JVM restarts the method after each StackOverflowError it catches",
+        "Each call makes two more, and the same values are recomputed",
+        "Integer addition is slow, so the JDK splits it into calls",
+        "fib(30) is larger than Integer.MAX_VALUE, so it overflows"
+      ],
+      "answer": 1,
+      "explain": "fib(n) calls fib(n - 1) and fib(n - 2), which repeat the same smaller values. The count is 2 × fib(31) - 1 (line 3); memoisation removes the repeats."
+    },
+    {
+      "question": "A subsets method calls out.add(current) instead of out.add(new ArrayList<>(current)). What does it return for three items?",
+      "options": [
+        "The correct eight subsets, because add copies the list it is given",
+        "Just the full subset, since later adds replace earlier ones",
+        "A ConcurrentModificationException from the shared list",
+        "Eight references to one list, which is empty at the end"
+      ],
+      "answer": 3,
+      "explain": "add stores a reference, not a copy. Every entry is the same list, and after the last un-choose it is empty: [[], [], [], [], [], [], [], []] (line 6)."
+    },
+    {
+      "question": "What is the un-choose step in backtracking for?",
+      "options": [
+        "It restores the shared state before the next choice is tried",
+        "It frees the stack frame early so recursion can go deeper",
+        "It sorts the partial solution so duplicates are skipped later",
+        "It tells the JIT compiler which branch to optimise first"
+      ],
+      "answer": 0,
+      "explain": "All calls share one mutable list. Removing the last choice after exploring it puts the list back the way it was, so the next choice starts from the right state."
+    },
+    {
+      "question": "Why can the study-plan search break out of its loop when a lesson is longer than the minutes left?",
+      "options": [
+        "A plan has to use the lessons in the order they were given",
+        "Breaking early prevents a StackOverflowError on long lists",
+        "The minutes are sorted, so later lessons are longer still",
+        "The first plan found is the best, so the search can end"
+      ],
+      "answer": 2,
+      "explain": "After sorting, every later lesson is at least as long, so none of them can fit either. That prune, plus stopping at 0 minutes left, cuts 4,095 calls to 69 with the same 14 plans (lines 7 and 8)."
+    }
   ]
 }
