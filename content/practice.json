@@ -7934,5 +7934,33 @@
       "For each entry, find both roots; if they differ, link the smaller under the larger, and return the entry's time when groups reaches 1.",
       "Run on JDK 25: the six-learner log gave 41, the split log gave -1, one learner gave 0, and the three-learner log gave 7."
     ]
+  },
+  {
+    "id": "java-dsa-insert-session",
+    "category": "Coding",
+    "title": "Insert a study session and merge",
+    "difficulty": "Intermediate",
+    "minutes": 25,
+    "topic": "java-dsa",
+    "prompt": "A learner's sessions are half-open intervals [start, end) in minutes, sorted by start and not overlapping. Write insert(sessions, add) that returns a new sorted list with the new session added, merging every session it overlaps or touches. Do it in one pass without sorting, and state the time and space complexity.",
+    "constraints": [
+      "Do not change the input list; return a new one.",
+      "Sessions that only touch, such as [30, 60) and [60, 90), are merged.",
+      "An empty list gives a list holding only the new session."
+    ],
+    "hints": [
+      "Copy the sessions that end before the new one starts, then absorb every session that starts no later than the new one ends.",
+      "Absorbing means taking the smaller start and the larger end."
+    ],
+    "criteria": [
+      "Sessions [0,30] [60,90] [120,150] [200,240] plus [80,130] give [0,30] [60,150] [200,240].",
+      "Plus [160,180] gives five sessions with it in the middle; plus [30,60] gives [0,90] [120,150] [200,240]; plus [300,310] adds it at the end.",
+      "I stated O(n) time and O(n) space for the result."
+    ],
+    "outline": [
+      "Three loops over one index: sessions entirely before, sessions that overlap or touch (widen start and end), then the rest.",
+      "Add the widened session between the first and third groups.",
+      "Run on JDK 25: [80,130] gave [[0, 30], [60, 150], [200, 240]], [30,60] gave [[0, 90], [120, 150], [200, 240]], and an empty list gave [[5, 10]]."
+    ]
   }
 ]

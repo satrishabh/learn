@@ -671,6 +671,13 @@
             "title": "Tries and union-find: prefix search over lesson names, and grouping with disjoint sets",
             "step": 13,
             "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 336,
+            "slug": "bits-intervals",
+            "title": "Bit manipulation and intervals: operators and shifts, bit tricks, EnumSet and BitSet, and merging and scheduling intervals",
+            "step": 14,
+            "stage": "INTERMEDIATE"
           }
         ]
       },

@@ -12711,5 +12711,62 @@
       "answer": 3,
       "explain": "union finds both roots first; equal roots mean a path already connects a and b, so in an undirected graph this edge is redundant (line 4)."
     }
+  ],
+  "java-dsa/bits-intervals": [
+    {
+      "question": "Why does 1 << 32 evaluate to 1 when the left operand is an int?",
+      "options": [
+        "Shifting past bit 31 wraps the bits round to the right-hand side",
+        "The compiler caps the distance at 31 and adds the carry back",
+        "The shift distance is taken from its low five bits, so 32 acts as 0",
+        "int overflow resets a shifted value to 1 when it leaves the range"
+      ],
+      "answer": 2,
+      "explain": "JLS 15.19: for an int, only the five lowest-order bits of the distance are used, so 32 becomes 0. 1L << 32 uses six bits and gives 4294967296 (line 1)."
+    },
+    {
+      "question": "What is -13 >> 1 in Java?",
+      "options": [
+        "-7, because >> rounds down, towards minus infinity",
+        "-6, because >> rounds towards zero like integer division",
+        "2147483641, because >> fills the top bit with zero",
+        "A compile error, because >> needs a non-negative left operand"
+      ],
+      "answer": 0,
+      "explain": "n >> s is floor(n / 2^s), so -6.5 becomes -7, while -13 / 2 is -6. Filling with zeros is >>> (line 1)."
+    },
+    {
+      "question": "Why prefer EnumSet over int bit flags for learner settings in your own code?",
+      "options": [
+        "It uses less memory than an int for up to 32 settings",
+        "It is stored as bit vectors but is type-safe and prints names",
+        "It stores the settings in a sorted map for faster lookups",
+        "It lets settings be compared with == instead of a bitmask test"
+      ],
+      "answer": 1,
+      "explain": "The EnumSet documentation says enum sets are represented internally as bit vectors and recommends them as a typesafe alternative to int-based bit flags. They print as [DARK_MODE, CAPTIONS, OFFLINE] (line 3)."
+    },
+    {
+      "question": "Why must the study sessions be sorted by start time before merging?",
+      "options": [
+        "Sorting by end time would merge sessions that do not overlap",
+        "Arrays.sort removes duplicate sessions as it sorts them",
+        "Merging needs a binary search, and that requires sorted data",
+        "So that sessions that overlap sit next to each other in the walk"
+      ],
+      "answer": 3,
+      "explain": "After sorting by start, a session can only overlap the merged one just before it, so one pass that extends or starts a merged session is enough (line 7)."
+    },
+    {
+      "question": "Classes run 0-60, 30-90, 60-120 and 100-130. Why do half-open times need 2 rooms and inclusive times 3?",
+      "options": [
+        "With inclusive ends, the class ending at 60 still holds its room at 60",
+        "Inclusive times add one minute to each class, which moves the 100 start",
+        "The priority queue sorts inclusive end times in reverse order",
+        "Half-open times ignore the last class because it ends after 120"
+      ],
+      "answer": 0,
+      "explain": "Half-open [0, 60) frees its room before [60, 120) starts. If 60 is inside both classes, three classes overlap at minute 60 (line 8)."
+    }
   ]
 }
