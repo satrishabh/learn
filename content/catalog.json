@@ -594,6 +594,13 @@
             "title": "Arrays and dynamic arrays: array rules, a growable array by hand, and how ArrayList works",
             "step": 2,
             "stage": "STARTER"
+          },
+          {
+            "id": 325,
+            "slug": "linked-lists",
+            "title": "Linked lists: nodes and links by hand, reversing a list, and why ArrayList usually wins",
+            "step": 3,
+            "stage": "STARTER"
           }
         ]
       },

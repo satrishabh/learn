@@ -12084,5 +12084,62 @@
       "answer": 2,
       "explain": "After the remove the size is 2 and the iterator's cursor is 2, so hasNext returns false and the loop ends before \"c\" (line 9). The documentation warns that fail-fast behaviour cannot be guaranteed; use removeIf."
     }
+  ],
+  "java-dsa/linked-lists": [
+    {
+      "question": "What does get(i) cost on a java.util.LinkedList of n elements?",
+      "options": [
+        "O(1), because LinkedList keeps an index of its nodes for random access",
+        "O(n): it follows links from the nearer end",
+        "O(log n), because it searches from both ends at once",
+        "O(1) for the first half of the list and O(n) for the rest"
+      ],
+      "answer": 1,
+      "explain": "A linked list has no index arithmetic. LinkedList walks from the head or the tail, whichever is closer, which halves the walk but leaves it O(n). Line 2 shows get(500) taking 499 hops in a list of 1,000."
+    },
+    {
+      "question": "When reversing a singly linked list with prev, current and next, why is current.next saved in next first?",
+      "options": [
+        "So the method can return the old head at the end",
+        "Because Java passes the node by value and the change would be lost otherwise",
+        "To make the method O(1) space instead of O(n)",
+        "Changing current.next would otherwise lose the rest of the list"
+      ],
+      "answer": 3,
+      "explain": "The next step points current.next back at prev. After that, the only way to reach the rest of the list is the reference saved beforehand."
+    },
+    {
+      "question": "Which class is usually the best choice for a first-in, first-out queue of lesson ids?",
+      "options": [
+        "ArrayDeque",
+        "LinkedList, because adding and removing at the ends is O(1) for it",
+        "ArrayList, using add and remove(0)",
+        "Stack, pushing at one end and reading from the other"
+      ],
+      "answer": 0,
+      "explain": "The ArrayDeque documentation says it is likely to be faster than LinkedList when used as a queue. ArrayList.remove(0) shifts every element, and Stack is a last-in, first-out structure."
+    },
+    {
+      "question": "for (int i = 0; i < list.size(); i++) total += list.get(i); runs over a LinkedList of n elements. What is the cost?",
+      "options": [
+        "O(n), because get walks from the nearer end each time",
+        "O(n log n), because each get halves the distance it walks",
+        "O(n²): each get walks up to n / 2 links",
+        "O(n), since the JIT turns the index loop into an iterator loop"
+      ],
+      "answer": 2,
+      "explain": "Each get(i) is O(n), and the loop calls it n times. Line 3 counts 249,500 hops for 1,000 elements against 1,000 for an iterator; line 7 shows the time gap."
+    },
+    {
+      "question": "ArrayList implements RandomAccess and LinkedList does not. What is that marker for?",
+      "options": [
+        "LinkedList is not allowed to implement get(int)",
+        "ArrayList stores elements in a random order to spread out hash collisions",
+        "Only ArrayList can be passed to Collections.sort",
+        "Generic algorithms can check it and avoid index access on a LinkedList"
+      ],
+      "answer": 3,
+      "explain": "RandomAccess marks lists with fast (generally constant time) random access, so algorithms can switch strategy. Collections.binarySearch, for example, uses an iterator-based search on a large list without it."
+    }
   ]
 }
