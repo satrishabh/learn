@@ -1539,5 +1539,16 @@
       "run": "block:4",
       "expect": 1
     }
+  },
+  "spring-core/proxies-aop-self-invocation": {
+    "project": {
+      "write": {
+        "pom.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<project xmlns=\"http://maven.apache.org/POM/4.0.0\">\n  <modelVersion>4.0.0</modelVersion>\n  <groupId>learn</groupId>\n  <artifactId>learn-aop</artifactId>\n  <version>1.0</version>\n  <properties>\n    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>\n    <maven.compiler.release>25</maven.compiler.release>\n  </properties>\n  <dependencies>\n    <dependency>\n      <groupId>org.springframework</groupId>\n      <artifactId>spring-context</artifactId>\n      <version>7.1.0</version>\n    </dependency>\n    <dependency>\n      <groupId>org.aspectj</groupId>\n      <artifactId>aspectjweaver</artifactId>\n      <version>1.9.27</version>\n    </dependency>\n  </dependencies>\n  <build>\n    <plugins>\n      <plugin>\n        <groupId>org.codehaus.mojo</groupId>\n        <artifactId>exec-maven-plugin</artifactId>\n        <version>3.8.0</version>\n        <configuration>\n          <mainClass>learn.LessonApp</mainClass>\n        </configuration>\n      </plugin>\n    </plugins>\n  </build>\n</project>\n"
+      },
+      "files": {
+        "2": "src/main/java/learn/LessonApp.java"
+      },
+      "run": "block:3"
+    }
   }
 }

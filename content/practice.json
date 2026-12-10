@@ -8436,5 +8436,33 @@
       "Run with prod, read the failure, then run again with the -D option.",
       "Run with no profile and explain why ProdConfig's placeholder is never resolved."
     ]
+  },
+  {
+    "id": "spring-core-audit-per-item",
+    "category": "Coding",
+    "title": "Make per-item auditing work",
+    "difficulty": "Intermediate",
+    "minutes": 25,
+    "topic": "spring-core",
+    "prompt": "An ImportService bean has importAll(List<String> rows), which calls importOne(row) on itself for each row. An @Aspect should record every importOne call, but with three rows it records nothing for importOne. Explain why, then restructure the code so that each importOne call is recorded, without AopContext and without AspectJ weaving. Print what the aspect recorded and the proxy type of each bean.",
+    "constraints": [
+      "Plain Spring 7.1.0 with @EnableAspectJAutoProxy and aspectjweaver 1.9.27.",
+      "No AopContext.currentProxy() and no load-time weaving.",
+      "ImportService keeps its public importAll method."
+    ],
+    "hints": [
+      "Advice only runs for calls that go through the proxy; a call on this goes straight to the target.",
+      "Move importOne into its own bean, say RowImporter, and inject it into ImportService. Its calls then go through RowImporter's proxy."
+    ],
+    "criteria": [
+      "Before the change, importing three rows records importAll but no importOne, and I explained why.",
+      "After the change, importing three rows records importOne three times.",
+      "I printed whether each bean is a JDK or CGLIB proxy (AopUtils) and explained the difference with and without an interface."
+    ],
+    "outline": [
+      "Write the aspect with @Around on importOne and importAll, recording method names in a list.",
+      "Run the original design, then move importOne to a RowImporter bean injected through ImportService's constructor.",
+      "Run again, print the recorded names and AopUtils.isJdkDynamicProxy / isCglibProxy for both beans."
+    ]
   }
 ]

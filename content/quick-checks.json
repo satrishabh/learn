@@ -13694,5 +13694,62 @@
       "answer": 1,
       "explain": "`SystemEnvironmentPropertySource` also tries the name with underscores for dots and in upper case. `LEARN_REMINDER_HOUR=5` set the hour in the worked example."
     }
+  ],
+  "spring-core/proxies-aop-self-invocation": [
+    {
+      "question": "`gradeAll` on a Spring bean calls `this.grade(a)` for each of three answers, and an aspect advises both methods. A caller invokes `gradeAll` through the proxy. How many times does the advice run?",
+      "options": [
+        "Four times: once for `gradeAll` and once for each of the three `grade` calls",
+        "Zero times, because nested calls cancel the outer advice",
+        "Three times, once per `grade` call, since `gradeAll` just delegates",
+        "Once, for `gradeAll`; the inner calls are on `this`, not the proxy"
+      ],
+      "answer": 3,
+      "explain": "Only calls that go through the proxy are advised. The worked example recorded `[gradeAll]`; moving the loop to `Gradebook` recorded `grade` three times."
+    },
+    {
+      "question": "A bean class implements an interface. In plain Spring with `@EnableAspectJAutoProxy` defaults, what proxy does it get, and what happens if you look it up by its class?",
+      "options": [
+        "A CGLIB subclass, so a lookup by its class finds it",
+        "A JDK dynamic proxy; a lookup by its class finds no bean",
+        "A JDK dynamic proxy, which also extends the class for lookups",
+        "No proxy, because interfaces make advice unnecessary"
+      ],
+      "answer": 1,
+      "explain": "With an interface and `proxyTargetClass = false`, Spring uses a JDK proxy that implements the interfaces. Looking up `QuizGrading` gave `NoSuchBeanDefinitionException`; with `proxyTargetClass = true` it worked."
+    },
+    {
+      "question": "Why does advice not run for a `final` method of a bean that has a CGLIB proxy?",
+      "options": [
+        "The proxy is a subclass, and it can't override a `final` method",
+        "CGLIB proxies skip methods that are declared in the same package",
+        "Final methods are inlined by javac, so no method call remains",
+        "Spring treats `final` methods as constants and caches their result"
+      ],
+      "answer": 0,
+      "explain": "The Spring reference: `final` methods can't be advised, because they can't be overridden. In the worked example, `preview` wasn't recorded."
+    },
+    {
+      "question": "In Spring Boot 4 with default settings, an advised bean implements an interface. What kind of proxy does it get?",
+      "options": [
+        "A JDK dynamic proxy, because the bean has an interface",
+        "No proxy, since Boot weaves aspects into the bytecode at build time",
+        "A CGLIB proxy, Boot's default for Spring AOP",
+        "Whichever proxy type the first aspect it finds asks for"
+      ],
+      "answer": 2,
+      "explain": "Spring Boot's documentation: auto-configuration makes Spring AOP use CGLIB proxies by default; set `spring.aop.proxy-target-class=false` for JDK proxies."
+    },
+    {
+      "question": "`saveAll` calls `this.save(item)`, and `save` is marked `@Transactional(propagation = REQUIRES_NEW)`. A caller invokes `saveAll` through the proxy. What happens?",
+      "options": [
+        "Each item is saved in a new transaction of its own",
+        "Spring throws, because REQUIRES_NEW can't be used from inside a bean",
+        "The first item gets a new transaction, the others share it",
+        "The annotation on `save` has no effect for these calls"
+      ],
+      "answer": 3,
+      "explain": "The Spring reference: in proxy mode only external calls are intercepted, and self-invocation doesn't lead to a transaction even on a `@Transactional` method. Move `save` into another bean."
+    }
   ]
 }

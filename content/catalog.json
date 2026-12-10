@@ -1373,7 +1373,7 @@
         "id": 49,
         "slug": "spring-core",
         "name": "Spring Core: the Container Underneath Spring Boot",
-        "summary": "How the Spring container creates and wires your objects: beans, component scanning, @Bean methods, constructor injection and choosing between candidates, then properties, profiles and the Environment.",
+        "summary": "How the Spring container creates and wires your objects: beans, component scanning, @Bean methods, constructor injection and choosing between candidates; properties, profiles and the Environment; and the proxies behind AOP and @Transactional.",
         "level": "INTERMEDIATE",
         "lessons": [
           {
@@ -1389,6 +1389,13 @@
             "title": "Configuration, profiles, properties and the Environment",
             "step": 2,
             "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 349,
+            "slug": "proxies-aop-self-invocation",
+            "title": "Proxies, AOP and why self-invocation skips them",
+            "step": 3,
+            "stage": "ADVANCED"
           }
         ]
       },
