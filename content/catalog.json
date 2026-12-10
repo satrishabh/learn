@@ -2295,6 +2295,13 @@
             "title": "Linked lists: reversal, fast and slow pointers, merging and the LRU cache",
             "step": 12,
             "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 354,
+            "slug": "tree-traversals",
+            "title": "Trees: depth-first and breadth-first walks, depth, diameter and path sums",
+            "step": 13,
+            "stage": "INTERMEDIATE"
           }
         ]
       },

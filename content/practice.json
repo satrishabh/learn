@@ -8604,5 +8604,33 @@
       "shift = k % n; if it is 0, return the head.",
       "Walk to the new tail, cut after it, join the old tail to the old head and return the new head."
     ]
+  },
+  {
+    "id": "java-dsa-interviews-record-nodes",
+    "category": "Coding",
+    "title": "Count the record-setting lessons in a course tree",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "java-dsa-interviews",
+    "prompt": "A course is a binary tree of lessons, each with a score (it may be negative). A lesson sets a record if its score is at least every score on the path from the root down to it; the root always does. Write countRecords(Node root) and return how many lessons set a record. Check it against a brute force on random trees and state the time and space complexity.",
+    "constraints": [
+      "0 <= the number of nodes <= 100,000.",
+      "Scores fit in an int and may be negative or repeated.",
+      "One walk over the tree: no list of paths in the final solution."
+    ],
+    "hints": [
+      "Pass the largest score seen so far down the recursion. Start it below any int, for example Long.MIN_VALUE.",
+      "Ties count: compare with >=."
+    ],
+    "criteria": [
+      "[5, 2, 8, 6, null, 7, 9] gives 4: 5, 8 and 9, and 6, which sits under 2 but is at least 5.",
+      "[4, 4, null, 4] gives 3, a one-node tree gives 1 and an empty tree 0.",
+      "It matches a brute force that rechecks every root-to-node path on 2,000 random trees, and I stated O(n) time and O(h) stack, h the height."
+    ],
+    "outline": [
+      "count(node, maxAbove): 0 for null; 1 if node.val >= maxAbove, else 0; plus both children with max(maxAbove, node.val).",
+      "Call count(root, Long.MIN_VALUE).",
+      "Say how you would avoid deep recursion on a tree shaped like a list: an explicit stack of (node, maxAbove) pairs."
+    ]
   }
 ]

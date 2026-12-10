@@ -14001,5 +14001,62 @@
       "answer": 1,
       "explain": "`accessOrder = true` orders entries from least to most recently accessed, and `removeEldestEntry` drops the eldest. The default constructor keeps insertion order, which gives first-in, first-out eviction."
     }
+  ],
+  "java-dsa-interviews/tree-traversals": [
+    {
+      "question": "In a level-order walk with a queue, why read `queue.size()` once before the inner loop?",
+      "options": [
+        "To stop the queue from growing past the width of the tree",
+        "Because `ArrayDeque.size()` is too slow to call once per node",
+        "To know how many nodes belong to the level being read",
+        "To skip the null children before they are added to the queue"
+      ],
+      "answer": 2,
+      "explain": "At the start of a level the queue holds exactly that level. Children added during the loop belong to the next level, so the count has to be taken first."
+    },
+    {
+      "question": "A brute-force diameter computes both subtree heights at every node, walking the subtree each time. What does it cost on a tree of n nodes shaped like a list?",
+      "options": [
+        "O(n²), as every height call walks its subtree again",
+        "O(n log n), as every height call halves the tree",
+        "O(n), as each node is the bend point only once",
+        "O(h), as only the longest path is followed"
+      ],
+      "answer": 0,
+      "explain": "On a list-shaped tree the subtrees have n − 1, n − 2, ... nodes, so the height calls add up to about n²/2 steps. Returning the height from one post-order walk makes it O(n)."
+    },
+    {
+      "question": "For the tree `[4, 1]` (root 4 with a left child 1), is there a root-to-leaf path adding up to 4?",
+      "options": [
+        "Yes: the root alone adds up to 4, so the path is found",
+        "Yes: an empty right subtree makes the root count as a leaf",
+        "No: a path has to contain at least two nodes to count",
+        "No: the root has a child, so it isn't a leaf"
+      ],
+      "answer": 3,
+      "explain": "A leaf has no children. The root has a left child, so the only root-to-leaf path is 4, 1, which adds up to 5. A one-node tree would be its own leaf."
+    },
+    {
+      "question": "What does `new ArrayDeque<Node>().offer(null)` do?",
+      "options": [
+        "It adds null, and a later `poll` returns it",
+        "It throws `NullPointerException`: nulls are prohibited",
+        "It ignores the element and returns false",
+        "It adds an empty placeholder node in its place"
+      ],
+      "answer": 1,
+      "explain": "The ArrayDeque documentation says null elements are prohibited, and `offer` throws NullPointerException for null. Check each child before adding it."
+    },
+    {
+      "question": "In the largest path sum, what does the recursive call return to its parent?",
+      "options": [
+        "`val + left + right`, because the path bends at the node",
+        "The best sum recorded anywhere in the subtree so far",
+        "`val` plus the better side, a losing side counted as 0",
+        "`max(left, right)`, leaving the node's own value out"
+      ],
+      "answer": 2,
+      "explain": "A parent can extend a path down only one side, so the call returns the node plus its better side. The bent path `val + left + right` is recorded at the node but not returned."
+    }
   ]
 }

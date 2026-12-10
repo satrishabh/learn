@@ -1611,5 +1611,8 @@
   },
   "java-dsa-interviews/linked-lists": {
     "jdk": 25
+  },
+  "java-dsa-interviews/tree-traversals": {
+    "jdk": 25
   }
 }
