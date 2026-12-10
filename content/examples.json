@@ -1525,5 +1525,19 @@
       },
       "run": "block:3"
     }
+  },
+  "spring-core/environment-profiles-properties": {
+    "project": {
+      "borrow": {
+        "pom.xml": "spring-core/ioc-dependency-injection#1"
+      },
+      "files": {
+        "1": "src/main/resources/learn.properties",
+        "2": "src/main/resources/learn-prod.properties",
+        "3": "src/main/java/learn/LessonApp.java"
+      },
+      "run": "block:4",
+      "expect": 1
+    }
   }
 }

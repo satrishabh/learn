@@ -13637,5 +13637,62 @@
       "answer": 2,
       "explain": "Neither can be built first. The worked example's `Course` and `Enrolment` failed with `UnsatisfiedDependencyException`, caused by `BeanCurrentlyInCreationException`. Move the shared logic into a third class."
     }
+  ],
+  "spring-core/environment-profiles-properties": [
+    {
+      "question": "In a plain Spring context, `learn.reminder.hour` is 19 in a `@PropertySource` file, the environment variable `LEARN_REMINDER_HOUR` is 5, and the JVM runs with `-Dlearn.reminder.hour=7`. What does `@Value(\"${learn.reminder.hour}\")` inject?",
+      "options": [
+        "19, because the file is the application's own configuration",
+        "7, because system properties come first",
+        "5, because environment variables outrank system properties",
+        "The start-up fails, since the key is defined three times"
+      ],
+      "answer": 1,
+      "explain": "`StandardEnvironment` searches system properties, then environment variables; `@PropertySource` files come after them. The worked example's runs gave 7 with all three, and 5 without the `-D`."
+    },
+    {
+      "question": "A `@Value(\"${learn.banner}\")` parameter names a key that no source defines, and there is no `PropertySourcesPlaceholderConfigurer` bean. What gets injected?",
+      "options": [
+        "null, because the property doesn't exist in any source",
+        "An empty string, the default for a missing String property",
+        "Nothing: the context fails to start with a clear error",
+        "The literal text `${learn.banner}`"
+      ],
+      "answer": 3,
+      "explain": "Spring's default resolver for `@Value` is lenient and passes the unresolved placeholder through. A static `PropertySourcesPlaceholderConfigurer` bean makes it fail at start-up instead."
+    },
+    {
+      "question": "No profile is active in a Spring context. Which beans are registered?",
+      "options": [
+        "Beans without `@Profile`, plus those marked `@Profile(\"default\")`",
+        "Beans without `@Profile`; `@Profile(\"default\")` ones need to be activated",
+        "The beans of each profile, since no profile was chosen to filter them",
+        "No beans, because a context needs an active profile to start"
+      ],
+      "answer": 0,
+      "explain": "With no active profile, the `default` profile is active. Once any profile is activated, `@Profile(\"default\")` beans are left out."
+    },
+    {
+      "question": "Why must a `@Bean` method that returns a `PropertySourcesPlaceholderConfigurer` be `static`?",
+      "options": [
+        "So that each context created later gets its own copy of the configurer",
+        "Because Spring can't call instance methods of `@Configuration` classes",
+        "It is needed before the beans of its configuration class are created",
+        "Static methods are cheaper to call, and Spring calls it on each lookup"
+      ],
+      "answer": 2,
+      "explain": "It is a `BeanFactoryPostProcessor`, which runs before ordinary beans exist. Spring 7.1 logs that a non-static one stops `@Autowired` and similar annotations from being processed in its configuration class."
+    },
+    {
+      "question": "Which environment variable name does Spring's standard environment find for the property `learn.reminder.hour`?",
+      "options": [
+        "`SPRING_LEARN_REMINDER_HOUR`, with the SPRING prefix",
+        "`LEARN_REMINDER_HOUR`",
+        "`LearnReminderHour`, in camel case",
+        "`APP_LEARN_REMINDER_HOUR`, the prefix Spring adds to application keys"
+      ],
+      "answer": 1,
+      "explain": "`SystemEnvironmentPropertySource` also tries the name with underscores for dots and in upper case. `LEARN_REMINDER_HOUR=5` set the hour in the worked example."
+    }
   ]
 }

@@ -8408,5 +8408,33 @@
       "Register Grader and Quiz in an AnnotationConfigApplicationContext and call score.",
       "Call the constructor directly in a test, then try the field-injected class with new and catch the exception."
     ]
+  },
+  {
+    "id": "spring-core-fail-fast-config",
+    "category": "Coding",
+    "title": "Fail fast on missing production configuration",
+    "difficulty": "Intermediate",
+    "minutes": 25,
+    "topic": "spring-core",
+    "prompt": "Start from the worked example. In production the email sender address must be supplied at run time, not from a file in the repository. Remove learn.mail.from from learn-prod.properties, make the context fail at start-up when it is missing, and show that it starts when the address is given as a system property. Keep development (no profile) working without any address.",
+    "constraints": [
+      "Plain Spring 7.1.0, no Spring Boot.",
+      "The address must not appear in any file under src/.",
+      "A missing address must stop the prod context from starting; it must not reach the notifier as the text ${learn.mail.from}."
+    ],
+    "hints": [
+      "Without a PropertySourcesPlaceholderConfigurer, the missing placeholder is injected as its own text. Declare one with a static @Bean method.",
+      "-Dlearn.mail.from=... on the mvn exec:java command line reaches the program as a system property, which comes before the properties files."
+    ],
+    "criteria": [
+      "With prod and no address, start-up fails with a message naming learn.mail.from.",
+      "With prod and -Dlearn.mail.from=reminders@example.com, the notifier reports that address.",
+      "With no profile, the context starts and uses the log notifier, and I explained why the missing address doesn't matter there."
+    ],
+    "outline": [
+      "Delete the address from learn-prod.properties and add a static PropertySourcesPlaceholderConfigurer @Bean.",
+      "Run with prod, read the failure, then run again with the -D option.",
+      "Run with no profile and explain why ProdConfig's placeholder is never resolved."
+    ]
   }
 ]
