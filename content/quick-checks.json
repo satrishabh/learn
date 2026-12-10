@@ -13435,5 +13435,62 @@
       "answer": 2,
       "explain": "The midpoint rounds down to 3, 3 * 3 <= 10, and lo = mid changes nothing. Round up with (lo + hi + 1) >>> 1 when the move is lo = mid."
     }
+  ],
+  "jvm/jmh-benchmarking": [
+    {
+      "question": "A JMH benchmark calls `Math.log(minutes)` and ignores the result. On JDK 25 it scores 0.4 ns/op. What is the likely explanation?",
+      "options": [
+        "The JIT removed the call, because its result was unused",
+        "`Math.log` is served from a cache after the first call, so later calls are free",
+        "JMH subtracts its own loop overhead, which happened to exceed the call's cost",
+        "The warm-up iterations computed the value and JMH reused their result"
+      ],
+      "answer": 0,
+      "explain": "That is dead-code elimination. Return the result or pass it to `Blackhole.consume`; both measured about 7 ns in the worked example. On JDK 21 the same call was kept, so don't rely on either behaviour."
+    },
+    {
+      "question": "A JMH project built on JDK 25 has `jmh-generator-annprocess` as an ordinary dependency, no `-proc` option and no `annotationProcessorPaths`. `org.openjdk.jmh.Main` fails: it can't find `/META-INF/BenchmarkList`. Why?",
+      "options": [
+        "JMH 1.37 doesn't read class files compiled for JDK 25, so it skips the benchmarks",
+        "The benchmark classes have to be packaged into an executable JAR before Main can find them",
+        "Main looks for the benchmark list in the working directory instead of on the class path",
+        "javac didn't run the processor, since JDK 25 needs it configured explicitly"
+      ],
+      "answer": 3,
+      "explain": "The JDK 25 javac docs: without `-proc`, processing runs only if an option configures it. Name the processor in `annotationProcessorPaths`, or add `-proc:full`."
+    },
+    {
+      "question": "Why does JMH run each benchmark in a freshly forked JVM?",
+      "options": [
+        "A fresh JVM starts with an empty heap, so garbage collection stays out of the measurement",
+        "Forking lets JMH run the warm-up and the measurement iterations in parallel on two JVMs",
+        "The JIT optimises from profiles, and benchmarks sharing a JVM mix their profiles",
+        "Each fork runs in the interpreter, so results don't depend on what the JIT decides"
+      ],
+      "answer": 2,
+      "explain": "JMH's forking sample: profiles from one benchmark can change how the JIT compiles the next one. A separate JVM per benchmark keeps them apart."
+    },
+    {
+      "question": "A `@State(Scope.Benchmark)` class holds a list, and the benchmark runs with 4 threads. What do the threads see?",
+      "options": [
+        "Each thread gets its own copy of the list, built by its own `@Setup` call",
+        "The threads take turns, so one thread at a time runs the benchmark method",
+        "JMH rejects the run, because shared state needs `Scope.Group` with 4 threads",
+        "One shared instance, so the 4 threads read the same list"
+      ],
+      "answer": 3,
+      "explain": "`Scope.Benchmark` shares one instance between all threads of the benchmark. `Scope.Thread` gives each thread its own copy."
+    },
+    {
+      "question": "`listContains` scores 10.750 ± 2.490 ns/op and a changed version scores 12.100 ± 2.300 ns/op. What can you conclude?",
+      "options": [
+        "The error intervals overlap, so this run doesn't show a real difference",
+        "The change is about 12% slower, which is outside JMH's measurement noise",
+        "The change is faster, because JMH reports throughput here and higher is better",
+        "The comparison needs Throughput mode, since average time hides the variance"
+      ],
+      "answer": 0,
+      "explain": "8.26 to 13.24 and 9.80 to 14.40 overlap. ns/op is average time, where lower is better. Run longer, or with more forks, before claiming a difference."
+    }
   ]
 }

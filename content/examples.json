@@ -1496,5 +1496,25 @@
       ],
       "run": "java -jar target/enrol-1.0.0.jar"
     }
+  },
+  "jvm/jmh-benchmarking": {
+    "project": {
+      "files": {
+        "1": "pom.xml",
+        "2": "src/main/java/learn/CompletedLessonsBenchmark.java",
+        "3": "src/main/java/learn/DeadCodeBenchmark.java"
+      },
+      "run": "mvn -q -B compile dependency:build-classpath -Dmdep.outputFile=cp.txt && java -cp \"target/classes$(node -e 'process.stdout.write(require(\"path\").delimiter)')$(cat cp.txt)\" org.openjdk.jmh.Main"
+    },
+    "contains": [
+      "# Run complete.",
+      "(completed)  Mode  Cnt",
+      "CompletedLessonsBenchmark.listContains           10  avgt    5",
+      "CompletedLessonsBenchmark.listContains        10000  avgt    5",
+      "CompletedLessonsBenchmark.setContains         10000  avgt    5",
+      "DeadCodeBenchmark.resultDiscarded               N/A  avgt    5",
+      "DeadCodeBenchmark.resultReturned                N/A  avgt    5",
+      "DeadCodeBenchmark.resultToBlackhole             N/A  avgt    5"
+    ]
   }
 }

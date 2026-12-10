@@ -838,6 +838,13 @@
             "title": "Performance lab: JFR, GC logs and memory budgets",
             "step": 4,
             "stage": "DEEP_DIVE"
+          },
+          {
+            "id": 346,
+            "slug": "jmh-benchmarking",
+            "title": "Benchmarking with JMH: forks, warm-up, state and dead code",
+            "step": 5,
+            "stage": "DEEP_DIVE"
           }
         ]
       },

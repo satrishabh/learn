@@ -8298,5 +8298,33 @@
       "Binary search k from 1 to the largest pile for the first k with hours(k) <= h: hi = mid when it fits, lo = mid + 1 otherwise.",
       "Run the criteria cases and a random comparison against the brute force on JDK 25."
     ]
+  },
+  {
+    "id": "jvm-jmh-sorted-array",
+    "category": "Coding",
+    "title": "Benchmark a third way to check completed lessons",
+    "difficulty": "Intermediate",
+    "minutes": 30,
+    "topic": "jvm",
+    "prompt": "Start from the JMH project in the worked example. Add a benchmark, sortedArraySearch, that answers \"has the learner completed this lesson?\" with Arrays.binarySearch on a sorted long[] of the same IDs. Run the CompletedLessonsBenchmark benchmarks for 10, 1,000 and 100,000 completed lessons, put the scores and errors in a table, and explain each curve with the time complexity of the lookup.",
+    "constraints": [
+      "Build the long[] in the @Setup method, not in the benchmark method.",
+      "Return the lookup result from the benchmark, so it can't be removed as dead code.",
+      "Change the sizes with -p on the command line, not by editing @Param."
+    ],
+    "hints": [
+      "java -cp ... org.openjdk.jmh.Main CompletedLessons -p completed=10,1000,100000 runs only the benchmarks whose names match, for the three sizes.",
+      "Arrays.binarySearch returns a negative number when the key is missing, so compare the result with 0."
+    ],
+    "criteria": [
+      "The table has nine rows: three benchmarks for three sizes, each with score and error.",
+      "The list grows roughly in step with the size, the sorted array grows slowly, and the set stays about flat; I tied each to O(n), O(log n) and O(1).",
+      "I pointed out any row whose error is a large share of its score, and said what I would do about it (longer iterations, more forks)."
+    ],
+    "outline": [
+      "Add a long[] field, fill it with 0 to completed - 1 in @Setup, and add sortedArraySearch returning binarySearch(...) >= 0.",
+      "Build with mvn compile dependency:build-classpath, then run with the pattern and -p.",
+      "Copy the summary into a table and explain the three curves and the error bars."
+    ]
   }
 ]
