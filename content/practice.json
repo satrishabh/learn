@@ -8326,5 +8326,87 @@
       "Build with mvn compile dependency:build-classpath, then run with the pattern and -p.",
       "Copy the summary into a table and explain the three curves and the error bars."
     ]
+  },
+  {
+    "id": "spring-core-reminder-fallback",
+    "category": "Coding",
+    "title": "A reminder service with a fallback sender",
+    "difficulty": "Intermediate",
+    "minutes": 25,
+    "topic": "spring-core",
+    "prompt": "Build a ReminderService that sends a lesson reminder through a ReminderSender. There are two senders: EmailReminderSender, the normal one, and SmsReminderSender, used when there is no other sender. Wire them with plain Spring (AnnotationConfigApplicationContext, no Spring Boot) and constructor injection, so that ReminderService never names either implementation. Show that email is used when both beans exist, that SMS is used when it is the only one, and that ReminderService can be tested without a container.",
+    "constraints": [
+      "ReminderService has a single constructor and no @Autowired, @Qualifier or field injection.",
+      "Choose the sender with an annotation on one of the sender classes, not on ReminderService.",
+      "Use Spring Framework 7.1.0 and run on JDK 25."
+    ],
+    "hints": [
+      "@Fallback (since Spring Framework 6.2) marks a bean to use only when no regular bean matches. @Primary on the email sender also works; say which reads better here and why.",
+      "The test needs no Spring at all: ReminderSender has one method, so a lambda is a sender."
+    ],
+    "criteria": [
+      "With both senders registered, remind(\"asha\") goes through email.",
+      "With only SmsReminderSender registered, the same call goes through SMS, with no change to ReminderService.",
+      "A plain test builds ReminderService with a lambda sender and checks the result, and I explained what happens if I remove the annotation (two candidates, NoUniqueBeanDefinitionException)."
+    ],
+    "outline": [
+      "Write the ReminderSender interface, the two senders and ReminderService with constructor injection.",
+      "Annotate SmsReminderSender with @Fallback, then start one context with both senders and one with SMS only.",
+      "Call new ReminderService(learner -> \"fake to \" + learner) directly for the container-free test."
+    ]
+  },
+  {
+    "id": "spring-core-break-constructor-cycle",
+    "category": "Coding",
+    "title": "Break a constructor cycle between two beans",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "spring-core",
+    "prompt": "Course needs Enrolment in its constructor so it can count enrolled learners, and Enrolment needs Course so it can check the seat limit. The context fails at start-up with BeanCurrentlyInCreationException. Redesign the classes so the cycle disappears, keeping constructor injection, with a course of two seats: the third learner is refused, and Course reports two enrolled.",
+    "constraints": [
+      "Keep constructor injection; no setter or field injection to hide the cycle, and no @Lazy.",
+      "Neither Course nor Enrolment may depend on the other."
+    ],
+    "hints": [
+      "Find what both classes really need from each other: here, the list of taken seats.",
+      "Move that state into a third bean that both depend on. Each class then has one dependency and the graph has no loop."
+    ],
+    "criteria": [
+      "The context starts with the three beans registered, and the old cycle is gone from the constructors.",
+      "Enrolling three learners prints true, true, false, and Course reports 2 enrolled.",
+      "I can explain why the container can now build the beans: the third bean has no dependencies, so it is created first."
+    ],
+    "outline": [
+      "Write a SeatRegistry with take(learner) and taken(), holding the seats and the limit.",
+      "Give Course and Enrolment a SeatRegistry constructor parameter each, and remove their references to each other.",
+      "Start an AnnotationConfigApplicationContext with the three classes, enrol three learners and print the counts."
+    ]
+  },
+  {
+    "id": "spring-core-field-to-constructor",
+    "category": "Coding",
+    "title": "Replace field injection and test without a container",
+    "difficulty": "Beginner",
+    "minutes": 15,
+    "topic": "spring-core",
+    "prompt": "A Quiz class gets its Grader through an @Autowired field. Rewrite it to take the Grader through its constructor, keep it working inside a Spring context, and write a test that builds Quiz without Spring. Then show what happens if you create the old field-injected class with new.",
+    "constraints": [
+      "The Grader field becomes private final.",
+      "No @Autowired annotation remains in Quiz."
+    ],
+    "hints": [
+      "A single constructor is used by Spring without @Autowired.",
+      "An object created with new gets no injection, so the old class's field stays null."
+    ],
+    "criteria": [
+      "Inside the context, both versions score a non-blank answer 10.",
+      "new Quiz(new Grader()) works with no context, and scores a blank answer 0.",
+      "new FieldQuiz().score(...) throws NullPointerException, and I explained why."
+    ],
+    "outline": [
+      "Add a constructor taking Grader and make the field private final.",
+      "Register Grader and Quiz in an AnnotationConfigApplicationContext and call score.",
+      "Call the constructor directly in a test, then try the field-injected class with new and catch the exception."
+    ]
   }
 ]

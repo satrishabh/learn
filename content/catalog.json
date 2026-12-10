@@ -1370,6 +1370,22 @@
     "icon": null,
     "topics": [
       {
+        "id": 49,
+        "slug": "spring-core",
+        "name": "Spring Core: the Container Underneath Spring Boot",
+        "summary": "How the Spring container creates and wires your objects: beans, component scanning, @Bean methods, constructor injection, and choosing between several candidates with @Primary, @Qualifier and @Fallback.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 347,
+            "slug": "ioc-dependency-injection",
+            "title": "The IoC container and dependency injection",
+            "step": 1,
+            "stage": "INTERMEDIATE"
+          }
+        ]
+      },
+      {
         "id": 18,
         "slug": "spring-boot",
         "name": "Spring Boot",

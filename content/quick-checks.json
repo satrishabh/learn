@@ -13580,5 +13580,62 @@
       "answer": 0,
       "explain": "8.26 to 13.24 and 9.80 to 14.40 overlap. ns/op is average time, where lower is better. Run longer, or with more forks, before claiming a difference."
     }
+  ],
+  "spring-core/ioc-dependency-injection": [
+    {
+      "question": "A Spring bean class has one constructor taking a `ProgressStore`, with no `@Autowired`. What does Spring do?",
+      "options": [
+        "Uses that constructor and injects a `ProgressStore` bean",
+        "Creates it with no arguments and leaves the store null",
+        "Refuses to create it until `@Autowired` is added to the constructor",
+        "Injects the store into a field of the same type after construction"
+      ],
+      "answer": 0,
+      "explain": "The Spring reference: `@Autowired` on such a constructor is not necessary if the bean defines a single constructor; that constructor is used."
+    },
+    {
+      "question": "Two beans implement `ProgressStore`, neither is `@Primary` or `@Fallback`, and a constructor asks for one `ProgressStore` with no `@Qualifier`. Its parameter name matches neither bean name. What happens?",
+      "options": [
+        "Spring injects whichever of the two beans it registered first",
+        "Spring injects a proxy that calls both beans in turn",
+        "Start-up fails: there is no unique `ProgressStore` bean",
+        "Spring picks the bean whose class name sorts first alphabetically"
+      ],
+      "answer": 2,
+      "explain": "Nothing breaks the tie, so creating the bean fails with an `UnsatisfiedDependencyException` caused by `NoUniqueBeanDefinitionException` (run on Spring 7.1.0)."
+    },
+    {
+      "question": "Which injection style does the Spring team generally recommend for required dependencies?",
+      "options": [
+        "Field injection with `@Autowired`, since it needs the least code",
+        "Setter injection, so dependencies can be changed after start-up",
+        "Lookup through `context.getBean` inside each method that needs one",
+        "Constructor injection"
+      ],
+      "answer": 3,
+      "explain": "The Spring reference \"generally advocates constructor injection\" and keeps setters for optional dependencies with reasonable defaults. Constructor parameters can be `final` and tests can call the constructor directly."
+    },
+    {
+      "question": "A constructor takes `List<Notifier>`. Three beans implement `Notifier`, each with an `@Order` value. What does the list contain?",
+      "options": [
+        "All three, sorted by their `@Order` values",
+        "Just the bean with the lowest `@Order` value, as the primary",
+        "An empty list until one bean is marked `@Primary`",
+        "The three beans in alphabetical order of their bean names"
+      ],
+      "answer": 0,
+      "explain": "A collection of a type receives every bean of that type, ordered by `@Order` or `Ordered`, otherwise by registration order. In the worked example, `@Order(1)` push came before `@Order(2)` email."
+    },
+    {
+      "question": "`A` needs `B` in its constructor, and `B` needs `A` in its constructor. Both are singleton beans. What happens at start-up?",
+      "options": [
+        "Spring builds A with a null B first, then sets the field once B is ready",
+        "Spring creates two instances of each to break the cycle",
+        "The context fails, with `BeanCurrentlyInCreationException` as the cause",
+        "Spring builds both lazily, on the first call to either one"
+      ],
+      "answer": 2,
+      "explain": "Neither can be built first. The worked example's `Course` and `Enrolment` failed with `UnsatisfiedDependencyException`, caused by `BeanCurrentlyInCreationException`. Move the shared logic into a third class."
+    }
   ]
 }

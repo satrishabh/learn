@@ -1516,5 +1516,14 @@
       "DeadCodeBenchmark.resultReturned                N/A  avgt    5",
       "DeadCodeBenchmark.resultToBlackhole             N/A  avgt    5"
     ]
+  },
+  "spring-core/ioc-dependency-injection": {
+    "project": {
+      "files": {
+        "1": "pom.xml",
+        "2": "src/main/java/learn/LessonApp.java"
+      },
+      "run": "block:3"
+    }
   }
 }
