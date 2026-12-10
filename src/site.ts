@@ -9,3 +9,10 @@ export const BASE_PATH = import.meta.env.BASE_URL;
 
 /** The public address used for canonical and share URLs. */
 export const SITE_URL = ((import.meta.env.VITE_SITE_URL as string | undefined) || "https://learn.sarvaikam.com").replace(/\/$/, "");
+
+/**
+ * The Sarvaikam app that hosts the Claude assistant, from VITE_ASSISTANT_URL (the ASSISTANT_URL repository variable in
+ * the Pages build). Empty, the default: lessons show no "Ask Claude" link. Lessons link to <app>/assistant?lesson=...,
+ * which reads the lesson's public JSON from this site; this site never calls the app.
+ */
+export const ASSISTANT_URL = ((import.meta.env.VITE_ASSISTANT_URL as string | undefined) || "").replace(/\/$/, "");

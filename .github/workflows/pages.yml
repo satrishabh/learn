@@ -26,6 +26,8 @@ jobs:
       SITE_URL: ${{ vars.CUSTOM_DOMAIN && format('https://{0}', vars.CUSTOM_DOMAIN) || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
       VITE_SITE_URL: ${{ vars.CUSTOM_DOMAIN && format('https://{0}', vars.CUSTOM_DOMAIN) || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
       BASE_PATH: ${{ vars.CUSTOM_DOMAIN && '/' || format('/{0}/', github.event.repository.name) }}
+      # The app hosting the Claude assistant, e.g. https://app.sarvaikam.com. Unset: no "Ask Claude" link on lessons.
+      VITE_ASSISTANT_URL: ${{ vars.ASSISTANT_URL }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

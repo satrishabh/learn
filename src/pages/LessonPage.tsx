@@ -31,7 +31,7 @@ import MermaidDiagram, { mermaidSource } from "../components/MermaidDiagram";
 import ReaderSettings from "../components/ReaderSettings";
 import ReadingPosition from "../components/ReadingPosition";
 import useReaderPreferences from "../useReaderPreferences";
-import { SITE_URL, STATIC_SITE } from "../site";
+import { ASSISTANT_URL, SITE_URL, STATIC_SITE } from "../site";
 import {
   lessonCards,
   outlineFromMarkdown,
@@ -577,6 +577,20 @@ export default function LessonPage() {
           </ReactMarkdown>
         </div>
         <QuickCheck topicSlug={topicSlug} lessonSlug={lesson.slug} />
+        {ASSISTANT_URL && (
+          <section aria-labelledby="ask-claude" className="mt-10 rounded-2xl border border-line bg-surface p-6">
+            <h2 id="ask-claude" className="text-xl font-semibold">
+              Stuck on something?
+            </h2>
+            <p className="mt-2 text-sm text-muted">
+              Ask Claude about this lesson in the Sarvaikam app. You sign in there. Answers can be wrong, so check
+              them against the lesson's references.
+            </p>
+            <a className="btn mt-4" href={`${ASSISTANT_URL}/assistant?lesson=${topicSlug}/${lesson.slug}`}>
+              Ask Claude about this lesson
+            </a>
+          </section>
+        )}
         <section className="reader-reflection mt-10 rounded-2xl border border-accent/15 bg-accent-soft p-6">
           <p className="text-sm font-medium">Before you move on</p>
           <h2 className="mt-3 text-xl font-semibold">
