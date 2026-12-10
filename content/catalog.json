@@ -722,6 +722,13 @@
             "title": "Java 22 to 25: unnamed variables, the FFM API, stream gatherers, compact source files, module imports, flexible constructors and scoped values",
             "step": 5,
             "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 342,
+            "slug": "after-java-25",
+            "title": "After Java 25: JDK 26 and 27, the JDK 28 plan, reading a JEP and the preview process",
+            "step": 6,
+            "stage": "INTERMEDIATE"
           }
         ]
       },

@@ -13053,5 +13053,62 @@
       "answer": 3,
       "explain": "Structured concurrency is in its fifth preview in 25 (JEP 505). Scoped values (JEP 506) and module imports (JEP 511) became final in 25, gatherers in 24."
     }
+  ],
+  "java-modern/after-java-25": [
+    {
+      "question": "With no collector named on the command line, which collector does JDK 27 choose in a one-CPU container with a 1.5 GB heap?",
+      "options": [
+        "Serial, because a one-CPU machine is not a server-class machine",
+        "Parallel, because it gives the best throughput on a single CPU",
+        "G1, which JEP 523 made the default in all environments",
+        "ZGC, which became the default collector for small heaps"
+      ],
+      "answer": 2,
+      "explain": "JEP 523 (JDK 27) makes G1 the default everywhere. PrintFlagsFinal with one CPU and -Xmx1500m shows Serial chosen on JDK 25 and G1 on JDK 27."
+    },
+    {
+      "question": "A class compiled on JDK 25 with --release 25 --enable-preview is started on JDK 25 without --enable-preview. What happens?",
+      "options": [
+        "It fails to load with UnsupportedClassVersionError (version 69.65535)",
+        "It runs and prints a warning that preview features are in use",
+        "It runs normally, since the flag matters to the compiler and not the JVM",
+        "The JVM recompiles the class without the preview feature and runs it"
+      ],
+      "answer": 0,
+      "explain": "The minor version 65535 marks preview use; the JVM loads such a class only on its own release with preview enabled, and otherwise throws UnsupportedClassVersionError."
+    },
+    {
+      "question": "On 10 December 2026 the JEP 543 page shows Status: Integrated, Release: 28. What does that mean?",
+      "options": [
+        "JDK 28 has shipped, so structured concurrency is final in production JDKs",
+        "It is an idea on the roadmap with no release chosen yet",
+        "It was withdrawn and moved to a later release",
+        "Its code is in the JDK 28 line, but 28 has not shipped yet"
+      ],
+      "answer": 3,
+      "explain": "Integrated means the code and unit tests are in the code base for that release. JDK 28 is planned for 9 March 2027; only Closed / Delivered follows a shipped release."
+    },
+    {
+      "question": "Which JDK 26 change can make an older program fail at run time?",
+      "options": [
+        "HTTP/3 became the HttpClient default, so HTTP/2-only servers stop answering",
+        "The Applet API was removed, so code that loads java.applet classes fails",
+        "Reflective writes to final fields throw IllegalAccessException by default",
+        "Structured concurrency became final, so its preview flag is rejected"
+      ],
+      "answer": 1,
+      "explain": "JEP 504 removed the Applet API in 26. HTTP/3 is opt-in (the default stays HTTP/2), final field mutation only warns by default, and structured concurrency is still a preview in 26 and 27."
+    },
+    {
+      "question": "How does code on the class path use an incubator module such as jdk.incubator.vector?",
+      "options": [
+        "With --enable-preview, the same flag that preview language features use",
+        "It needs no flag: incubator modules are resolved like other JDK modules",
+        "It passes --add-modules jdk.incubator.vector so the module is resolved",
+        "By adding a requires line to a module-info file on the class path"
+      ],
+      "answer": 2,
+      "explain": "JEP 11: incubator modules are not resolved by default for the class path, so applications request them with --add-modules."
+    }
   ]
 }
