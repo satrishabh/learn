@@ -8632,5 +8632,33 @@
       "Call count(root, Long.MIN_VALUE).",
       "Say how you would avoid deep recursion on a tree shaped like a list: an explicit stack of (node, maxAbove) pairs."
     ]
+  },
+  {
+    "id": "spring-boot-actuator-readiness",
+    "category": "Coding",
+    "title": "Readiness that reflects the lesson search index",
+    "difficulty": "Intermediate",
+    "minutes": 35,
+    "topic": "spring-boot",
+    "prompt": "The Learn platform builds a lesson search index at start-up, which takes a while. Write a health indicator for the index that reports OUT_OF_SERVICE while it is building and UP once it is ready, include it in the readiness group only, and show it to operators but not to anonymous callers. Prove the behaviour with HTTP calls.",
+    "constraints": [
+      "Spring Boot 4.2.0 with spring-boot-starter-actuator, spring-boot-starter-webmvc and spring-boot-starter-security.",
+      "Liveness must not depend on the index: a slow index is not a reason to restart the application.",
+      "Only health and info are public; every other exposed endpoint needs an OPS role."
+    ],
+    "hints": [
+      "management.endpoint.health.group.readiness.include can list readinessState and your indicator's name, which is its bean name without the HealthIndicator suffix.",
+      "OUT_OF_SERVICE maps to HTTP 503 by default, which is what a load balancer or probe reads."
+    ],
+    "criteria": [
+      "While the index is building, /actuator/health/readiness answers 503 and /actuator/health/liveness answers 200.",
+      "Once it is ready, both answer 200, and the readiness group shows the index details only to an OPS user.",
+      "I explained why the index belongs in readiness and not in liveness."
+    ],
+    "outline": [
+      "Write a SearchIndex bean with a ready flag that a background task sets, and an indicator that reads it.",
+      "Configure the readiness group and show-details: when-authorized with roles: OPS.",
+      "Start the application and call both probe paths, anonymously and as the OPS user, before and after the index is ready."
+    ]
   }
 ]

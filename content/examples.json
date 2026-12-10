@@ -1614,5 +1614,30 @@
   },
   "java-dsa-interviews/tree-traversals": {
     "jdk": 25
+  },
+  "spring-boot/actuator": {
+    "project": {
+      "template": "spring-boot",
+      "name": "learn",
+      "starters": [
+        "webmvc",
+        "actuator",
+        "security"
+      ],
+      "files": {
+        "1": "src/main/java/com/example/learn/CatalogHealthIndicator.java",
+        "2": "src/main/java/com/example/learn/LessonController.java",
+        "3": "src/main/java/com/example/learn/ActuatorSecurity.java",
+        "4": "src/main/resources/application.yml"
+      },
+      "setup": [
+        "mvn -q -B package -DskipTests"
+      ],
+      "serve": {
+        "cmd": "env OPS_PASSWORD=local-demo java -jar target/learn-0.0.1-SNAPSHOT.jar",
+        "url": "http://localhost:8080/actuator/health"
+      },
+      "run": "block:6"
+    }
   }
 }

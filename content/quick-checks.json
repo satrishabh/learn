@@ -14058,5 +14058,62 @@
       "answer": 2,
       "explain": "A parent can extend a path down only one side, so the call returns the node plus its better side. The bent path `val + left + right` is recorded at the node but not returned."
     }
+  ],
+  "spring-boot/actuator": [
+    {
+      "question": "You add `spring-boot-starter-actuator` and change nothing else. Which endpoints answer over HTTP?",
+      "options": [
+        "Every endpoint except `shutdown` and `heapdump`",
+        "Only `health`, which is the single endpoint exposed by default",
+        "`health`, `info` and `metrics`, the three monitoring endpoints",
+        "None until `management.endpoints.web.base-path` is set"
+      ],
+      "answer": 1,
+      "explain": "The docs: by default, only the health endpoint is exposed over HTTP and JMX. Access is a separate setting: it is unrestricted for every endpoint except shutdown and heapdump, but an endpoint also has to be exposed."
+    },
+    {
+      "question": "`management.endpoints.web.exposure.include` is `*` and `exclude` is `env`. Is `/actuator/env` reachable?",
+      "options": [
+        "Yes, because `*` in include matches every endpoint",
+        "Yes, but only for users with an admin role",
+        "Only over JMX, since exclude covers HTTP alone",
+        "No: exclude takes precedence over include"
+      ],
+      "answer": 3,
+      "explain": "The docs say the exclude property takes precedence over the include property. In the worked example, an endpoint that isn't exposed answers 404."
+    },
+    {
+      "question": "A bean named `catalogHealthIndicator` implements `HealthIndicator`. Under which name does it appear in `/actuator/health`?",
+      "options": [
+        "`catalog`: the bean name without the suffix",
+        "`catalogHealthIndicator`, the full bean name",
+        "`CatalogHealthIndicator`, the class name",
+        "`health.catalog`, under a health prefix"
+      ],
+      "answer": 0,
+      "explain": "The docs: the identifier is the bean name without the HealthIndicator suffix, if it has one. The worked example's output shows `catalog`."
+    },
+    {
+      "question": "What HTTP status does `/actuator/health` return when the aggregate status is `DOWN`, with the default mapping?",
+      "options": [
+        "200, with the status written in the JSON body",
+        "500, as for any error inside the application",
+        "503, as `DOWN` and `OUT_OF_SERVICE` map to it",
+        "404, since a failed indicator removes the endpoint"
+      ],
+      "answer": 2,
+      "explain": "By default, DOWN and OUT_OF_SERVICE map to 503 and every other status, including UP, to 200. Load balancers and Kubernetes probes read that status code."
+    },
+    {
+      "question": "Spring Security is on the class path and the application defines its own `SecurityFilterChain` with no rules for actuator paths. What happens to Spring Boot's default actuator security?",
+      "options": [
+        "It still secures every endpoint except `health`",
+        "It merges with your chain and adds a role check",
+        "It moves the endpoints to a separate management port",
+        "It backs off, and your chain decides the rules"
+      ],
+      "answer": 3,
+      "explain": "The docs: with no SecurityFilterChain of your own, every endpoint except health is secured. Once you define one, the auto-configuration backs off, so add rules for the endpoints, for example with EndpointRequest."
+    }
   ]
 }

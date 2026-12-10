@@ -1456,24 +1456,31 @@
             "stage": "INTERMEDIATE"
           },
           {
+            "id": 355,
+            "slug": "actuator",
+            "title": "Actuator: health, info, metrics, exposure and securing the endpoints",
+            "step": 7,
+            "stage": "INTERMEDIATE"
+          },
+          {
             "id": 125,
             "slug": "exception-handling",
             "title": "Global error handling and API design",
-            "step": 7,
+            "step": 8,
             "stage": "ADVANCED"
           },
           {
             "id": 126,
             "slug": "caching-messaging",
             "title": "Caching, async messaging and resilience",
-            "step": 8,
+            "step": 9,
             "stage": "ADVANCED"
           },
           {
             "id": 127,
             "slug": "native-and-deploy",
             "title": "Production: Docker, native images and Kubernetes",
-            "step": 9,
+            "step": 10,
             "stage": "DEEP_DIVE"
           }
         ]
