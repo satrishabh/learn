@@ -13110,5 +13110,62 @@
       "answer": 2,
       "explain": "JEP 11: incubator modules are not resolved by default for the class path, so applications request them with --add-modules."
     }
+  ],
+  "java-modern/migrating-8-to-25": [
+    {
+      "question": "A class compiled with javac --release 8 calls javax.xml.bind.DatatypeConverter. What happens when that code runs on JDK 25?",
+      "options": [
+        "It runs, because --release 8 bundles the Java SE 8 API into the class file",
+        "The JVM prints a warning and loads JAXB from a compatibility module",
+        "Nothing runs: javac on JDK 25 refused to compile it in the first place",
+        "It fails with NoClassDefFoundError when that code runs"
+      ],
+      "answer": 3,
+      "explain": "JAXB is in the Java SE 8 API, so --release 8 compiles it, but JEP 320 removed the module in Java 11, so JDK 25 throws NoClassDefFoundError at run time."
+    },
+    {
+      "question": "Why is --release 8 safer than -source 8 -target 8 when you build on a newer JDK?",
+      "options": [
+        "It produces faster bytecode, because the optimizer targets the old JVM directly",
+        "It also compiles against the Java SE 8 API, so newer methods are rejected",
+        "It suppresses the obsolete-option warnings that -source prints",
+        "It turns off the deprecation warnings for APIs removed after Java 8"
+      ],
+      "answer": 1,
+      "explain": "JEP 247: --release uses the old release's API as well as its language level, so a call to String.isBlank (Java 11) fails to compile. -source and -target compile it against the new library."
+    },
+    {
+      "question": "What does jdeps --jdk-internals report?",
+      "options": [
+        "Deprecated methods of the JDK that your code calls, with their removal dates",
+        "Classes your code needs that are missing from the class path",
+        "Uses of JDK internal APIs such as sun.misc.Unsafe, with replacements",
+        "Modules of the JDK that your application can leave out of a runtime image"
+      ],
+      "answer": 2,
+      "explain": "It finds class-level dependences on JDK internal APIs and prints suggested replacements; --missing-deps finds missing classes and jdeprscan finds deprecated APIs."
+    },
+    {
+      "question": "From which release can the Security Manager not be enabled at all, even with -Djava.security.manager=allow?",
+      "options": [
+        "Java 24, by JEP 486",
+        "Java 17, by JEP 411",
+        "Java 18, when the default became disallow",
+        "Java 11, when the Java EE modules were removed"
+      ],
+      "answer": 0,
+      "explain": "JEP 411 deprecated it in 17 and 18 made disallow the default, but allow still worked on 21. JEP 486 disabled it permanently in 24: JDK 25 stops at startup when allow is set."
+    },
+    {
+      "question": "On JDK 25, what does java --illegal-access=permit do?",
+      "options": [
+        "Opens the JDK packages to code on the class path, as in JDK 9 to 15",
+        "Prints a warning that the option is ignored, and changes nothing",
+        "Stops the JVM at startup with an unrecognized option error",
+        "Allows reflection into java.base but blocks other modules"
+      ],
+      "answer": 1,
+      "explain": "JEP 403 made the option obsolete in 17. JDK 21 and 25 print 'Ignoring option --illegal-access=permit; support was removed in 17.0' and setAccessible on String.value still fails."
+    }
   ]
 }

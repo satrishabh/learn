@@ -8186,5 +8186,33 @@
       "If minor == 0xFFFF the class needs major == newest and preview features enabled.",
       "Otherwise return yes. Run the six cases on JDK 25 and compare with the criteria."
     ]
+  },
+  {
+    "id": "java-modern-version-major",
+    "category": "Coding",
+    "title": "Read the Java major version from any version string",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "java-modern",
+    "prompt": "A support tool reads java.version strings from many servers, some still on Java 8 and some on Java 25. Write major(String version) that returns the feature release for both the old 1.x format and the format of JEP 223 (Java 9 and later), using Runtime.Version for the new one. Reject empty and malformed strings with IllegalArgumentException. State the time and space complexity.",
+    "constraints": [
+      "Strings that start with \"1.\" use the old scheme: the major version is the number after \"1.\".",
+      "Every other string goes to Runtime.Version.parse, and its feature() is the answer.",
+      "Empty or malformed input throws IllegalArgumentException instead of returning a guess."
+    ],
+    "hints": [
+      "Split the old format on dots, underscores and dashes with the regex \"[._-]\".",
+      "Runtime.Version.parse accepts \"21-ea\" and \"17.0.10+7\" and throws IllegalArgumentException for text it cannot read."
+    ],
+    "criteria": [
+      "\"1.8.0_402\" gives 8, \"1.7.0_80\" gives 7, \"11.0.22\" gives 11, \"17.0.10+7\" gives 17.",
+      "\"21-ea\" gives 21, \"25\" and \"25.0.5.1+2\" give 25; \"\" and \"java8\" throw IllegalArgumentException.",
+      "I stated O(n) time and space in the length of the string."
+    ],
+    "outline": [
+      "Reject null or blank input first.",
+      "If the string starts with \"1.\", split on [._-] and parse the second part.",
+      "Otherwise return Runtime.Version.parse(version).feature(); run the nine inputs from the criteria on JDK 25."
+    ]
   }
 ]
