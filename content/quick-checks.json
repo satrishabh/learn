@@ -13887,5 +13887,62 @@
       "answer": 3,
       "explain": "The docs: use `excludeName` with the fully qualified name when the class isn't on the class path, or list it in the `spring.autoconfigure.exclude` property."
     }
+  ],
+  "spring-boot/configuration-properties": [
+    {
+      "question": "A properties record has `Duration interval` with no `@DurationUnit`, and `application.yml` sets `interval: 30`. What is bound?",
+      "options": [
+        "30 seconds, the unit Spring Boot assumes for intervals",
+        "30 minutes, because the component is named interval",
+        "30 milliseconds, the default unit for `Duration`",
+        "Start-up fails, since the value has no unit"
+      ],
+      "answer": 2,
+      "explain": "The docs: the default unit for `Duration` is milliseconds unless `@DurationUnit` says otherwise. In the lesson's project, `--learn.reminders.interval=30` printed `PT0.03S`."
+    },
+    {
+      "question": "A `@ConfigurationProperties` record is bound through its constructor. How should it be registered as a bean?",
+      "options": [
+        "With `@ConfigurationPropertiesScan` or `@EnableConfigurationProperties`",
+        "By adding `@Component` so that component scanning picks it up",
+        "With a `@Bean` method that calls its constructor with nulls",
+        "By adding `@ConstructorBinding` to its canonical constructor"
+      ],
+      "answer": 0,
+      "explain": "Constructor binding doesn't work with beans created by the regular Spring mechanisms such as `@Component`. A record with one constructor needs no `@ConstructorBinding`."
+    },
+    {
+      "question": "Following Spring Boot's documented rules, which environment variable sets `learn.reminders.max-per-day`?",
+      "options": [
+        "`LEARN_REMINDERS_MAX_PER_DAY`",
+        "`LEARN.REMINDERS.MAX-PER-DAY`",
+        "`LearnRemindersMaxPerDay`",
+        "`LEARN_REMINDERS_MAXPERDAY`"
+      ],
+      "answer": 3,
+      "explain": "Replace dots with underscores, remove dashes, and convert to upper case. Underscores in place of the dashes would split the name into extra levels."
+    },
+    {
+      "question": "`application.yml` sets `channels: [email]`, and its `prod` document sets `channels: [push]`. With the `prod` profile active, what is bound?",
+      "options": [
+        "`[email, push]`, as lists from both documents are merged",
+        "`[push]`, as the higher-priority list replaces the other",
+        "`[email]`, as the first document in the file is kept",
+        "Start-up fails, since the key is defined twice"
+      ],
+      "answer": 1,
+      "explain": "The docs: when a list is set in several places, only the one with the highest priority is used. Repeat the items you want to keep."
+    },
+    {
+      "question": "A `@Validated` properties record has a nested `QuietHours` record with `@Max(23)` on `from`, but the component has no `@Valid`. What happens with `quiet-hours.from=25`?",
+      "options": [
+        "Start-up fails, because `@Validated` covers nested records",
+        "The binder clamps the value to 23 and logs a warning",
+        "It starts: nested validation needs `@Valid` on that component",
+        "It starts, and validation runs on the first call to `from()`"
+      ],
+      "answer": 2,
+      "explain": "The docs: to cascade validation to nested properties, the field must be annotated with `@Valid`. Without it, the lesson's project started and printed `quiet 25:00-07:00`."
+    }
   ]
 }

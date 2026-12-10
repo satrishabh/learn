@@ -1585,5 +1585,28 @@
       ],
       "run": "java -jar target/learn-0.0.1-SNAPSHOT.jar --spring.main.banner-mode=off --logging.level.root=off"
     }
+  },
+  "spring-boot/configuration-properties": {
+    "project": {
+      "template": "spring-boot",
+      "name": "learn",
+      "app": false,
+      "starters": [],
+      "testStarters": [],
+      "deps": [
+        "org.springframework.boot:spring-boot-starter-validation",
+        "org.springframework.boot:spring-boot-starter-test"
+      ],
+      "files": {
+        "1": "src/main/java/com/example/learn/ReminderProperties.java",
+        "2": "src/main/resources/application.yml",
+        "3": "src/main/java/com/example/learn/LearnApplication.java",
+        "5": "src/test/java/com/example/learn/ReminderPropertiesTest.java"
+      },
+      "setup": [
+        "mvn -q -B package"
+      ],
+      "run": "block:4"
+    }
   }
 }

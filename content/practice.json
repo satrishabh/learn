@@ -8548,5 +8548,33 @@
       "List the class in the imports file.",
       "Write three ApplicationContextRunner tests with withConfiguration(AutoConfigurations.of(...)), withUserConfiguration and withPropertyValues."
     ]
+  },
+  {
+    "id": "spring-boot-export-settings",
+    "category": "Coding",
+    "title": "Typed, validated settings for the progress export",
+    "difficulty": "Intermediate",
+    "minutes": 30,
+    "topic": "spring-boot",
+    "prompt": "The Learn platform exports learners' progress to a storage bucket every night. Replace its scattered @Value fields with one @ConfigurationProperties record under learn.export: the bucket name, a request timeout, a maximum file size, the export formats and a nested retry group (attempts and back-off). Make a bad value stop the application at start-up, and test the binding.",
+    "constraints": [
+      "Spring Boot 4.2.0 with spring-boot-starter-validation; the record is registered with @ConfigurationPropertiesScan, not @Component.",
+      "Defaults: a 2-minute timeout, a 10MB maximum file size and 3 retry attempts, set with @DefaultValue.",
+      "The bucket name is required, and retry attempts must be between 1 and 5, including inside the nested group."
+    ],
+    "hints": [
+      "Duration and DataSize convert from strings such as 2m and 10MB; a plain number would be milliseconds or bytes.",
+      "Put @Valid on the nested retry component, or its constraints won't run."
+    ],
+    "criteria": [
+      "An ApplicationContextRunner test binds kebab-case properties and finds the defaults where nothing was set.",
+      "A test with retry attempts set to 9 fails to start, and the failure names the property.",
+      "Starting the jar with LEARN_EXPORT_BUCKET set as an environment variable binds the bucket, and I explained the name."
+    ],
+    "outline": [
+      "Write the record with @ConfigurationProperties(\"learn.export\"), @Validated and the constraints.",
+      "Add @ConfigurationPropertiesScan to the application class and inject the record where the @Value fields were.",
+      "Write the ApplicationContextRunner tests for defaults, a valid override and the failure."
+    ]
   }
 ]
