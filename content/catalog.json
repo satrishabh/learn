@@ -794,6 +794,13 @@
             "title": "CompletableFuture and structured concurrency boundaries",
             "step": 7,
             "stage": "ADVANCED"
+          },
+          {
+            "id": 344,
+            "slug": "scoped-values-structured-concurrency",
+            "title": "Scoped values and structured concurrency: request context and subtasks that end together",
+            "step": 8,
+            "stage": "ADVANCED"
           }
         ]
       },

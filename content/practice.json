@@ -8242,5 +8242,33 @@
       "After the executor closes, call get() on each future, adding results and catching ExecutionException.",
       "Sort the failed ids and run the three cases from the criteria on JDK 25."
     ]
+  },
+  {
+    "id": "java-concurrency-request-id-log",
+    "category": "Coding",
+    "title": "Prefix every log line with the request id, without passing it",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "java-concurrency",
+    "prompt": "The Learn API passes a requestId parameter through every method only so that the logger can print it. Replace it with a ScopedValue<String> REQUEST_ID: handle(requestId, work) binds it for one request, and log(message) records \"[id] message\", or \"[no-request] message\" when nothing is bound. An audit step inside a request runs under its own id, such as \"r-1/audit\", and the request's id must come back after it. This needs Java 25. State the time and space complexity.",
+    "constraints": [
+      "No method other than handle takes the request id as a parameter.",
+      "log must not throw when it runs outside a request.",
+      "Use ScopedValue.where(...).run(...); there is no set method to call."
+    ],
+    "hints": [
+      "REQUEST_ID.orElse(\"no-request\") reads the binding or the fallback in one call.",
+      "A nested where(REQUEST_ID, \"r-1/audit\").run(...) hides the outer binding only while it runs."
+    ],
+    "criteria": [
+      "Request r-1 that logs, runs an audit step and logs again gives [r-1] open lesson, [r-1/audit] write audit row, [r-1] save progress.",
+      "A log call outside any request gives [no-request] startup check, and a second request gives [r-2] open lesson.",
+      "I stated O(1) time per log call besides building the string, and O(1) extra space per binding."
+    ],
+    "outline": [
+      "Declare static final ScopedValue<String> REQUEST_ID = ScopedValue.newInstance().",
+      "handle(id, work) calls ScopedValue.where(REQUEST_ID, id).run(work); log uses REQUEST_ID.orElse(\"no-request\").",
+      "Run the r-1 request with its audit step, a log call outside, and request r-2 on JDK 25; compare with the criteria."
+    ]
   }
 ]

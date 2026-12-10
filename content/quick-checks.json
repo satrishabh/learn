@@ -13189,5 +13189,62 @@
       "answer": 1,
       "explain": "JEP 403 made the option obsolete in 17. JDK 21 and 25 print 'Ignoring option --illegal-access=permit; support was removed in 17.0' and setAccessible on String.value still fails."
     }
+  ],
+  "java-concurrency/scoped-values-structured-concurrency": [
+    {
+      "question": "A request handler binds the scoped value LEARNER to \"asha\" and calls three methods deep. What does the deepest method get from LEARNER.get()?",
+      "options": [
+        "Nothing, because a scoped value is visible just in the method that bound it",
+        "\"asha\", for as long as the call that bound it is running",
+        "null, unless each method passes the value along as a parameter",
+        "The value from the most recent binding on any thread in the JVM"
+      ],
+      "answer": 1,
+      "explain": "A binding made with ScopedValue.where(...).call or run is visible to every method called on that thread until the call returns (line 1 of the worked example)."
+    },
+    {
+      "question": "Why can a ThreadLocal leak data from one request into another?",
+      "options": [
+        "Because ThreadLocal values are copied to the other threads in the same executor",
+        "Because the garbage collector clears it at unpredictable moments",
+        "Because ThreadLocal.get() returns the value of the parent thread",
+        "A pooled thread keeps the value until remove() is called"
+      ],
+      "answer": 3,
+      "explain": "JEP 506 calls this unbounded lifetime: the value stays for the life of the thread unless removed, so the next task on a pooled thread reads it (line 6)."
+    },
+    {
+      "question": "Inside ScopedValue.where(LEARNER, \"asha\").run(...), a task is submitted to a virtual-thread-per-task executor. What does LEARNER.isBound() return in that task?",
+      "options": [
+        "false: ordinary executor tasks do not inherit the binding",
+        "true: virtual threads copy the scoped values of the thread that made them",
+        "It throws NoSuchElementException instead of returning",
+        "true, because the executor was created inside the binding"
+      ],
+      "answer": 0,
+      "explain": "Bindings are inherited by subtasks forked in a StructuredTaskScope, not by tasks submitted to an ExecutorService (line 5 prints false)."
+    },
+    {
+      "question": "In a StructuredTaskScope opened with open(), one subtask fails while another is still running. What happens?",
+      "options": [
+        "The running subtask finishes normally, and join() returns both results",
+        "join() returns null and the scope logs the failure",
+        "The scope interrupts the running subtask, and join() reports the failure",
+        "The JVM keeps the running subtask alive after the try block ends, as a daemon"
+      ],
+      "answer": 2,
+      "explain": "With the default policy, the first failure cancels the scope: unfinished subtasks are interrupted and join() throws (on JDK 27, an ExecutionException whose cause is the subtask's exception)."
+    },
+    {
+      "question": "Dashboard.java catches ExecutionException from join(). Why does that catch not run on JDK 25 with --enable-preview?",
+      "options": [
+        "JDK 25 runs the forked subtasks one after another, so the failing one is skipped",
+        "--enable-preview turns off the exceptions thrown by subtasks",
+        "JDK 25 retries the failed subtask until it succeeds",
+        "In JDK 25, join() throws the unchecked StructuredTaskScope.FailedException"
+      ],
+      "answer": 3,
+      "explain": "In the JDK 25 preview (JEP 505), join() reports failure with FailedException. JEP 533 changed it to ExecutionException in JDK 27, the shape JEP 543 plans to finalize."
+    }
   ]
 }
