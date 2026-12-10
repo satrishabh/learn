@@ -6600,6 +6600,28 @@
       ],
       "answer": 3,
       "explain": "`CountDownLatch` is a one-shot gate; `CyclicBarrier` supports repeated rendezvous."
+    },
+    {
+      "question": "Eight threads call putIfAbsent(\"book-42\", member) on one ConcurrentHashMap. How does a thread know its call made the reservation?",
+      "options": [
+        "Its call returned null, because no value was mapped before",
+        "Its call returned true, and the losing calls returned false",
+        "Its call returned normally, while the losing calls threw an exception",
+        "The map's size had grown by one when its call returned to the thread"
+      ],
+      "answer": 0,
+      "explain": "putIfAbsent returns the previous value, or null if there was none. ConcurrentHashMap does not allow null values, so null means this call inserted. The winner's value is what the others get back."
+    },
+    {
+      "question": "A producer calls put on a full ArrayBlockingQueue with capacity 2. What happens?",
+      "options": [
+        "It returns false at once and the element is dropped",
+        "The queue grows past its capacity to hold the element",
+        "It throws IllegalStateException, because the queue is full",
+        "It waits until a consumer takes an element"
+      ],
+      "answer": 3,
+      "explain": "put blocks, which is the backpressure. add throws IllegalStateException when there is no space, offer returns false, and offer with a timeout gives up after the wait (BlockingQueue summary table)."
     }
   ],
   "java-concurrency/java21-virtual-threads": [
@@ -6635,6 +6657,28 @@
       ],
       "answer": 3,
       "explain": "Java 21 pinning cases include blocking inside a `synchronized` monitor and native interactions. Later JDKs change monitor pinning."
+    },
+    {
+      "question": "10,000 tasks each run a long CPU-bound calculation. Does moving them to virtual threads make them finish sooner?",
+      "options": [
+        "Yes, because millions of virtual threads can run at the same time",
+        "No, because virtual threads are for tasks that use sockets",
+        "No: the work never unmounts, so the CPU cores still limit it",
+        "Yes, because virtual threads run each instruction faster than platform threads"
+      ],
+      "answer": 2,
+      "explain": "Oracle's guide: virtual threads 'do not run code any faster than platform threads' and give scale, not speed. They help tasks that spend their time waiting, because a waiting thread releases its carrier."
+    },
+    {
+      "question": "On JDK 25, a virtual thread calls Thread.sleep inside a synchronized block. What happens to its carrier thread?",
+      "options": [
+        "It is released to run other virtual threads during the sleep",
+        "It stays pinned to that virtual thread until the block exits",
+        "The sleep throws IllegalMonitorStateException inside a monitor",
+        "The scheduler starts one extra carrier for each sleeping thread"
+      ],
+      "answer": 0,
+      "explain": "Since JDK 24 (JEP 491) blocking inside synchronized unmounts the virtual thread; the JDK 25 guide lists only native methods and foreign functions as pinning. The lesson's example records no pinned event on 25, and one on 21."
     }
   ],
   "java-concurrency/async-composition-structured-concurrency": [
@@ -6670,6 +6714,28 @@
       ],
       "answer": 0,
       "explain": "Structured concurrency and scoped values are preview APIs in Java 21, so they need preview flags and may change."
+    },
+    {
+      "question": "orTimeout(50, MILLISECONDS) fires while the supplyAsync task behind the future is still running. What happens to that task?",
+      "options": [
+        "Its thread is interrupted, and the future completes with a TimeoutException",
+        "It is cancelled through cancel(true), which interrupts it",
+        "It stops at its next blocking call, because the timeout shuts its executor down",
+        "It keeps running; only the future completes with a TimeoutException"
+      ],
+      "answer": 3,
+      "explain": "orTimeout only completes the future exceptionally. CompletableFuture does not use interrupts, so even cancel(true) would not stop the task: it must check a flag or time out its own call."
+    },
+    {
+      "question": "A supplyAsync task throws IllegalArgumentException. What does join() on that future throw?",
+      "options": [
+        "The IllegalArgumentException itself, unwrapped",
+        "Nothing: join() returns null for a failed future",
+        "A CompletionException with the IllegalArgumentException as cause",
+        "A checked ExecutionException whose cause is the IllegalArgumentException"
+      ],
+      "answer": 2,
+      "explain": "join() throws the unchecked CompletionException wrapping the failure; get() throws the checked ExecutionException with the same cause. Use getCause() to reach the original exception."
     }
   ],
   "jvm/gc-mechanics-collector-selection": [
