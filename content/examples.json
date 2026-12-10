@@ -1608,5 +1608,8 @@
       ],
       "run": "block:4"
     }
+  },
+  "java-dsa-interviews/linked-lists": {
+    "jdk": 25
   }
 }

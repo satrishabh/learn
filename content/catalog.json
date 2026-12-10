@@ -2288,6 +2288,13 @@
             "title": "Binary search: first and last position, rotated arrays and searching the answer space",
             "step": 11,
             "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 353,
+            "slug": "linked-lists",
+            "title": "Linked lists: reversal, fast and slow pointers, merging and the LRU cache",
+            "step": 12,
+            "stage": "INTERMEDIATE"
           }
         ]
       },

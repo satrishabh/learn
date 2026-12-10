@@ -13944,5 +13944,62 @@
       "answer": 2,
       "explain": "The docs: to cascade validation to nested properties, the field must be annotated with `@Valid`. Without it, the lesson's project started and printed `quiet 25:00-07:00`."
     }
+  ],
+  "java-dsa-interviews/linked-lists": [
+    {
+      "question": "In the iterative reversal, what must the loop keep before it sets `curr.next = prev`?",
+      "options": [
+        "`prev.next`, so the earlier nodes stay reachable afterwards",
+        "`curr.next`, or the rest of the list is lost",
+        "The original head, so the loop can return it at the end",
+        "The length of the list, so the loop knows when to stop"
+      ],
+      "answer": 1,
+      "explain": "Once `curr.next` points back at `prev`, the only reference to the rest of the list is the one you saved. The new head to return is `prev`, not the original head."
+    },
+    {
+      "question": "Floyd's slow and fast pointers have just met inside a loop. How do you find the node where the loop starts?",
+      "options": [
+        "Keep moving `fast` two nodes at a time until it reaches the head again",
+        "Count the loop's length, then restart both pointers at the meeting node",
+        "Return the meeting node, as the pointers meet where the loop begins",
+        "Put one pointer back at the head and step both by one until they meet"
+      ],
+      "answer": 3,
+      "explain": "With `a` nodes before the loop and the meeting point `b` nodes into it, `a + b` is a whole number of laps, so `a` steps from the head and from the meeting point end at the same node: the loop's start."
+    },
+    {
+      "question": "When removing the k-th node from the end in one pass, why start both pointers at a dummy node before the head?",
+      "options": [
+        "It gives the head a node before it, for when the head is removed",
+        "It stops the leading pointer from running past the last node",
+        "It lowers the extra space from O(n) to O(1) for long lists",
+        "It keeps the remaining nodes in sorted order during removal"
+      ],
+      "answer": 0,
+      "explain": "The trailing pointer has to stop just before the node to remove. When k equals the length, that node is the head, and the dummy is the node before it. Return `dummy.next`."
+    },
+    {
+      "question": "What does `for (int i = 0; i < list.size(); i++) list.get(i)` cost in total on a `java.util.LinkedList` of n elements?",
+      "options": [
+        "O(n), as the list remembers the position it read last",
+        "O(n log n), as `get` jumps through an index of nodes",
+        "O(n²), as each `get` walks from the nearer end",
+        "O(1) for each call, as it does on an `ArrayList`"
+      ],
+      "answer": 2,
+      "explain": "The LinkedList documentation says operations that index into the list traverse it from the beginning or the end, whichever is closer. Use an iterator or a for-each loop instead."
+    },
+    {
+      "question": "Which gives an LRU cache with constant-time get and put in Java?",
+      "options": [
+        "`new LinkedHashMap<>()` with `removeEldestEntry` overridden",
+        "`new LinkedHashMap<>(16, 0.75f, true)` with `removeEldestEntry` overridden",
+        "A `HashMap` plus a `LinkedList` of keys, calling `remove(Object)` on each access",
+        "A `TreeMap` of keys sorted by name, removing the first key when full"
+      ],
+      "answer": 1,
+      "explain": "`accessOrder = true` orders entries from least to most recently accessed, and `removeEldestEntry` drops the eldest. The default constructor keeps insertion order, which gives first-in, first-out eviction."
+    }
   ]
 }
