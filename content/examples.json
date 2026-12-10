@@ -1561,5 +1561,29 @@
       },
       "run": "block:3"
     }
+  },
+  "spring-boot/auto-configuration": {
+    "project": {
+      "template": "spring-boot",
+      "name": "learn",
+      "app": false,
+      "starters": [],
+      "testStarters": [],
+      "deps": [
+        "org.springframework.boot:spring-boot-starter",
+        "org.springframework.boot:spring-boot-starter-test"
+      ],
+      "files": {
+        "1": "src/main/java/com/example/autoconfig/GreetingAutoConfiguration.java",
+        "2": "src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports",
+        "3": "src/main/java/com/example/custom/CustomGreeter.java",
+        "4": "src/main/java/com/example/learn/LearnApplication.java",
+        "6": "src/test/java/com/example/autoconfig/GreetingAutoConfigurationTest.java"
+      },
+      "setup": [
+        "mvn -q -B package"
+      ],
+      "run": "java -jar target/learn-0.0.1-SNAPSHOT.jar --spring.main.banner-mode=off --logging.level.root=off"
+    }
   }
 }

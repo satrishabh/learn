@@ -13830,5 +13830,62 @@
       "answer": 2,
       "explain": "The target is fully created, init callbacks included, before the proxy is applied; and a call on `this` never goes through a proxy."
     }
+  ],
+  "spring-boot/auto-configuration": [
+    {
+      "question": "An application defines its own `Greeter` bean. A library's auto-configuration has `@Bean @ConditionalOnMissingBean Greeter defaultGreeter()`. Which `Greeter` beans exist?",
+      "options": [
+        "Both, and start-up fails when one Greeter is injected",
+        "The application's alone; the default backs off",
+        "The library's alone, because auto-configuration runs last",
+        "Both, with the library's bean marked as primary"
+      ],
+      "answer": 1,
+      "explain": "With no attributes, `@ConditionalOnMissingBean` on a `@Bean` method matches the return type, and auto-configurations are processed after your own beans. The conditions report named `friendlyGreeter` as the bean it found."
+    },
+    {
+      "question": "An auto-configuration has `@ConditionalOnProperty(prefix = \"learn.greeting\", name = \"enabled\", havingValue = \"true\")`, and nobody sets the property. Does it apply?",
+      "options": [
+        "Yes, because a missing property counts as true",
+        "Yes, once the property has been read for the first time",
+        "Start-up fails, since the property is required",
+        "No: `matchIfMissing` defaults to false"
+      ],
+      "answer": 3,
+      "explain": "The Javadoc: `matchIfMissing` defaults to `false`. Add `matchIfMissing = true` for a feature that is on unless switched off, as the worked example does."
+    },
+    {
+      "question": "How does Spring Boot find a library's auto-configuration classes?",
+      "options": [
+        "From `META-INF/spring/...AutoConfiguration.imports` files on the class path",
+        "By component-scanning the packages of each jar on the class path",
+        "From a list compiled into the `spring-boot-autoconfigure` jar alone",
+        "From classes whose names end in `AutoConfiguration`, found at start-up"
+      ],
+      "answer": 0,
+      "explain": "Each imports file lists `@AutoConfiguration` classes, one per line. The docs say they must be loaded only that way, never by component scanning."
+    },
+    {
+      "question": "Why do the Spring Boot docs recommend `@ConditionalOnMissingBean` only on auto-configuration classes?",
+      "options": [
+        "It is slower on regular configuration classes because of proxying",
+        "Regular configuration classes can't declare conditions at all",
+        "Auto-configurations load after user beans, so the check sees them",
+        "The annotation is deprecated on regular configuration classes"
+      ],
+      "answer": 2,
+      "explain": "Bean conditions depend on what has been registered so far. Auto-configurations are guaranteed to load after user-defined bean definitions."
+    },
+    {
+      "question": "A team wants to exclude an auto-configuration whose class isn't on their compile class path, so they can't refer to it in code. Which option works?",
+      "options": [
+        "`@SpringBootApplication(exclude = TheAutoConfiguration.class)`",
+        "Removing the auto-configuration's line from Spring Boot's own jar",
+        "`@ConditionalOnMissingClass` on the main application class",
+        "`excludeName` with its full name, or `spring.autoconfigure.exclude`"
+      ],
+      "answer": 3,
+      "explain": "The docs: use `excludeName` with the fully qualified name when the class isn't on the class path, or list it in the `spring.autoconfigure.exclude` property."
+    }
   ]
 }

@@ -1421,45 +1421,52 @@
             "stage": "STARTER"
           },
           {
+            "id": 351,
+            "slug": "auto-configuration",
+            "title": "Auto-configuration: conditions, backing off and writing your own",
+            "step": 2,
+            "stage": "INTERMEDIATE"
+          },
+          {
             "id": 122,
             "slug": "rest-controllers",
             "title": "REST controllers and validation",
-            "step": 2,
+            "step": 3,
             "stage": "STARTER"
           },
           {
             "id": 123,
             "slug": "data-jpa",
             "title": "Spring Data JPA and Flyway",
-            "step": 3,
+            "step": 4,
             "stage": "INTERMEDIATE"
           },
           {
             "id": 124,
             "slug": "security-testing",
             "title": "Security, testing and observability",
-            "step": 4,
+            "step": 5,
             "stage": "INTERMEDIATE"
           },
           {
             "id": 125,
             "slug": "exception-handling",
             "title": "Global error handling and API design",
-            "step": 5,
+            "step": 6,
             "stage": "ADVANCED"
           },
           {
             "id": 126,
             "slug": "caching-messaging",
             "title": "Caching, async messaging and resilience",
-            "step": 6,
+            "step": 7,
             "stage": "ADVANCED"
           },
           {
             "id": 127,
             "slug": "native-and-deploy",
             "title": "Production: Docker, native images and Kubernetes",
-            "step": 7,
+            "step": 8,
             "stage": "DEEP_DIVE"
           }
         ]

@@ -8520,5 +8520,33 @@
       "Start the jar three ways: --spring.profiles.active=dev; APP_GREETING=... with --app.greeting=...; APP_GREETING=... alone and then with dev.",
       "Call /hello after each start and note which source won."
     ]
+  },
+  {
+    "id": "spring-boot-reminder-autoconfig",
+    "category": "Coding",
+    "title": "Auto-configure a reminder clock",
+    "difficulty": "Intermediate",
+    "minutes": 30,
+    "topic": "spring-boot",
+    "prompt": "Write a small library auto-configuration that provides a ReminderClock bean, which tells an application when the next study reminder is due. It should apply by default, back off when the application defines its own ReminderClock, and switch off with learn.reminders.enabled=false. Register it correctly and prove each behaviour with ApplicationContextRunner tests.",
+    "constraints": [
+      "Spring Boot 4.2.0; the auto-configuration lives in a package the application doesn't scan.",
+      "Register it in META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports, not with @ComponentScan or @Import.",
+      "No Spring context started by hand in the tests: use ApplicationContextRunner."
+    ],
+    "hints": [
+      "@ConditionalOnProperty with havingValue = \"true\" and matchIfMissing = true keeps it on unless switched off.",
+      "@ConditionalOnMissingBean on the @Bean method backs off on the method's return type."
+    ],
+    "criteria": [
+      "A test with only the auto-configuration finds one ReminderClock from the library.",
+      "A test with a user configuration finds exactly the user's ReminderClock, and one with learn.reminders.enabled=false finds none.",
+      "Starting the application with --debug shows the auto-configuration under Positive matches, and I explained each line of its entry."
+    ],
+    "outline": [
+      "Write the ReminderClock interface and an @AutoConfiguration class with the property condition and a @ConditionalOnMissingBean @Bean method.",
+      "List the class in the imports file.",
+      "Write three ApplicationContextRunner tests with withConfiguration(AutoConfigurations.of(...)), withUserConfiguration and withPropertyValues."
+    ]
   }
 ]
