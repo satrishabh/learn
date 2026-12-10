@@ -8214,5 +8214,33 @@
       "If the string starts with \"1.\", split on [._-] and parse the second part.",
       "Otherwise return Runtime.Version.parse(version).feature(); run the nine inputs from the criteria on JDK 25."
     ]
+  },
+  {
+    "id": "java-concurrency-load-progress",
+    "category": "Coding",
+    "title": "Load progress for many learners on virtual threads",
+    "difficulty": "Intermediate",
+    "minutes": 25,
+    "topic": "java-concurrency",
+    "prompt": "A dashboard needs the progress of thousands of learners, and each lookup is a database call of about 100 ms. Write loadAll(ids) that runs one task per learner on Executors.newVirtualThreadPerTaskExecutor(), adds up the lessons completed, and returns the sorted ids of the learners whose lookup failed, without letting one failure stop the others. Simulate the lookup with a 100 ms sleep that returns id % 10, and throws for the ids in a given set. State the time and space complexity.",
+    "constraints": [
+      "Use try-with-resources so every task has finished before you read the results.",
+      "A failed lookup shows up as an ExecutionException from Future.get; record the id and carry on.",
+      "No shared mutable counter is updated from the tasks: each task returns its value."
+    ],
+    "hints": [
+      "Keep the futures in a LinkedHashMap from id to Future so you know which id failed.",
+      "Elapsed time should be close to one lookup, not the sum of them."
+    ],
+    "criteria": [
+      "Ids 0 to 9,999 with 42 failing give 44,998 lessons and failed [42], in well under 5 seconds.",
+      "Ids 0 to 99 with 7 and 13 failing give 440 lessons and failed [7, 13]; an empty list gives 0 and [].",
+      "I stated O(n) work and O(n) space for the futures, with elapsed time near one lookup."
+    ],
+    "outline": [
+      "Submit one task per id and keep id -> Future in insertion order.",
+      "After the executor closes, call get() on each future, adding results and catching ExecutionException.",
+      "Sort the failed ids and run the three cases from the criteria on JDK 25."
+    ]
   }
 ]

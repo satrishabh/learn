@@ -6074,37 +6074,59 @@
   ],
   "java-concurrency/concurrency": [
     {
-      "question": "Why do 10,000 tasks that each sleep 100 ms finish in well under 5 seconds on virtual threads?",
+      "question": "Two threads each run count++ a million times on a shared int field. Why is the result usually below 2,000,000?",
       "options": [
-        "The JVM shortens any sleep that runs on a virtual thread to save time",
-        "Each virtual thread gets its own operating-system thread to sleep on",
-        "Virtual threads run the tasks one after another, but much faster than usual",
-        "A sleeping virtual thread unmounts its carrier, so the sleeps overlap"
+        "The JIT compiler drops some of the increments when it optimizes the hot loop",
+        "Each thread gets its own copy of the field, and only one copy is kept",
+        "count++ is three steps, so one thread's write can overwrite the other's",
+        "int overflows after a million additions and wraps around to a smaller value"
       ],
-      "answer": 3,
-      "explain": "When a virtual thread blocks, the JVM unmounts it and the carrier runs another. A pool of 100 platform threads would need about 10 seconds."
+      "answer": 2,
+      "explain": "count++ reads, adds and writes. Two unordered accesses to the same field are a data race (JLS 17.4.5), and updates get lost; AtomicInteger.incrementAndGet does it as one step."
     },
     {
-      "question": "You replace the sleep with 100 ms of computation in each task. Do virtual threads still help?",
+      "question": "A task submitted to an ExecutorService throws IllegalStateException. What does Future.get() do?",
       "options": [
-        "Not much, because the tasks now need CPU rather than waiting",
-        "Yes, they make CPU-heavy work faster by using more carriers",
-        "Yes, as long as the executor is closed with try-with-resources",
-        "No, the code no longer compiles with a virtual-thread executor"
+        "Throws ExecutionException, with the IllegalStateException as its cause",
+        "Throws the IllegalStateException itself, unchanged",
+        "Returns null, and the executor logs the exception",
+        "Waits until a timeout, because the failed task never completes its future"
       ],
       "answer": 0,
-      "explain": "Virtual threads make waiting cheap. They help when tasks mostly wait, not with CPU-heavy work."
+      "explain": "Future.get throws ExecutionException if the computation threw; getCause() returns the task's own exception (line 5 of the worked example)."
     },
     {
-      "question": "A submitted task throws an exception. How does the caller see it?",
+      "question": "2,000 tasks each wait 100 ms. Roughly how long do they take on a fixed pool of 100 platform threads?",
       "options": [
-        "`submit` throws the task's exception straight back to the caller",
-        "`Future.get()` throws an `ExecutionException` that wraps it",
-        "The executor logs it, and `get()` returns `null` for the result",
-        "The whole JVM exits and prints the exception's stack trace"
+        "About 100 ms, since the pool runs the 2,000 tasks together",
+        "About 200 seconds, since the tasks run one after another",
+        "About 20 seconds, as each thread handles twenty tasks of one second",
+        "About 2 seconds: 20 rounds of 100 waits of 100 ms"
+      ],
+      "answer": 3,
+      "explain": "Only 100 tasks can wait at a time, so 2,000 take 20 rounds. The measured run took 2031 ms on the pool and 122 ms with a virtual thread per task."
+    },
+    {
+      "question": "When do virtual threads give the biggest gain?",
+      "options": [
+        "When tasks are CPU-bound, such as resizing images or hashing passwords",
+        "When many tasks spend most of their time waiting on I/O",
+        "When they are kept in a fixed-size pool and reused for each request",
+        "When the code wraps its calls in synchronized blocks"
       ],
       "answer": 1,
-      "explain": "A `Future`'s `get()` either returns the result or throws an `ExecutionException` wrapping the task's exception."
+      "explain": "A blocked virtual thread unmounts from its carrier, so waiting is cheap. They do not add CPU time, and JEP 444 says to create one per task and never pool them."
+    },
+    {
+      "question": "What does close() on an ExecutorService do in Java 19 and later?",
+      "options": [
+        "Interrupts the running tasks at once and returns without waiting",
+        "Returns at once, and the tasks keep running in the background until the JVM exits",
+        "Stops new tasks and waits until the submitted tasks finish",
+        "Cancels the tasks that have not started and runs nothing more"
+      ],
+      "answer": 2,
+      "explain": "close() starts an orderly shutdown: no new tasks are accepted, previously submitted tasks run, and the method waits until they have completed (ExecutorService API, since 19)."
     }
   ],
   "java-projects/full-stack-oop-design": [
