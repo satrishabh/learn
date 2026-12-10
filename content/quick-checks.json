@@ -7499,7 +7499,7 @@
         "Only the method-level @PreAuthorize rules"
       ],
       "answer": 1,
-      "explain": "@WebMvcTest does not scan @Configuration classes, so without the import the default rules apply and the tests pass or fail for the wrong reasons."
+      "explain": "@WebMvcTest scans controllers and MVC components, but not a @Configuration class that declares your SecurityFilterChain. Without the import, Spring Boot's default rules apply, and the tests pass or fail for the wrong reasons."
     },
     {
       "question": "Why does the example's rule list end with anyRequest().authenticated()?",
@@ -7511,6 +7511,28 @@
       ],
       "answer": 3,
       "explain": "Rules are checked in order and the first match wins, so a closing catch-all means anything not listed needs a login."
+    },
+    {
+      "question": "A rule says `hasRole(\"EDITOR\")`. Which authority must the user have?",
+      "options": [
+        "`ROLE_EDITOR`, as `hasRole` adds the ROLE_ prefix",
+        "`EDITOR`, the exact string written in the rule",
+        "`SCOPE_EDITOR`, the prefix used for token scopes",
+        "Any authority whose name ends in `EDITOR`"
+      ],
+      "answer": 0,
+      "explain": "The Spring Security docs: hasRole is a shortcut for hasAuthority that prefixes ROLE_. For a token scope or another exact string, use hasAuthority."
+    },
+    {
+      "question": "A test is annotated with `@WithMockUser` and no attributes. Who does it run as?",
+      "options": [
+        "User `admin` with role `ROLE_ADMIN`, passing every rule",
+        "User `user` with password `password` and role `ROLE_USER`",
+        "No user, so only `permitAll` endpoints answer 200",
+        "The first user in the application's user manager"
+      ],
+      "answer": 1,
+      "explain": "The Spring Security testing docs give those defaults. `roles = \"EDITOR\"` gives the user ROLE_EDITOR instead."
     }
   ],
   "spring-boot/exception-handling": [
