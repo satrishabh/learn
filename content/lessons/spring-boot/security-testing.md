@@ -1,6 +1,6 @@
 **Baseline:** Spring Boot 4.2.0 (Spring Framework 7.1.0, Spring Security 7.2.0) on Java 25; the example also runs
 on Java 21.
-**Prerequisites:** "REST controllers and validation" and "Spring Data JPA and Flyway" in this topic.
+**Prerequisites:** "REST controllers and validation" in the Spring Web topic and "Spring Data JPA and Flyway" in this topic.
 
 ## What you will learn
 - How Spring Security's filter chain decides between 401, 403 and your controller, and how to write the rules.

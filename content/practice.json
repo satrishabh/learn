@@ -3197,7 +3197,7 @@
     "title": "Give a Spring API one error format",
     "difficulty": "Intermediate",
     "minutes": 20,
-    "topic": "spring-boot",
+    "topic": "spring-web",
     "prompt": "A Spring Boot 4.2 lessons API returns errors in three shapes: `{\"error\": \"...\"}` from some controllers, Spring's default error JSON from others, and 500 responses whose message includes the SQL that failed. The mobile app decides what to show by matching words in the message. Design one error contract and the Spring code that produces it.",
     "constraints": [
       "The mobile app must be able to branch on the kind of error without parsing text.",
@@ -3223,6 +3223,68 @@
       "Catch everything else in a last handler: log the exception with a correlation id, and return a 500 whose `detail` says only that something went wrong, plus that id. Boot's `server.error.include-stacktrace` and `include-message` already default to `never`; keep them there.",
       "`spring.mvc.problemdetails.enabled=true` is a quick start when you have no advice of your own; it is off by default.",
       "Test each mapping with MockMvc: the status, `Content-Type: application/problem+json`, the `type`, and that no SQL appears in the body."
+    ]
+  },
+  {
+    "id": "spring-web-create-lesson",
+    "category": "Coding",
+    "title": "An endpoint that creates lessons, and refuses bad ones",
+    "difficulty": "Foundation",
+    "minutes": 20,
+    "topic": "spring-web",
+    "prompt": "Authors need `POST /lessons` in a Spring Boot 4.2 service. A lesson has a slug (lowercase words joined by hyphens, used in its URL), a title of at most 120 characters and a length in minutes from 1 to 180. Write the request type and the controller method so a valid request creates the lesson and invalid ones never reach the service, and add `GET /lessons/{slug}`.",
+    "constraints": [
+      "The client must not be able to set fields the server owns, such as an id or the author.",
+      "A created lesson must be answered with `201 Created` and the URL where it can be read.",
+      "Reading a slug that doesn't exist must give `404`, not `200` with an empty body."
+    ],
+    "hints": [
+      "Which annotation on the parameter makes Spring check the constraints on a request record before your method runs?",
+      "`ResponseEntity` has static factory methods for a created resource and for an `Optional` result."
+    ],
+    "criteria": [
+      "I wrote a separate request record with `@NotBlank`, `@Pattern`, `@Size` and `@Min`/`@Max`, not the stored type.",
+      "The `@RequestBody` parameter carries `@Valid`, and an invalid body gives `400` without calling the service.",
+      "Creation returns `ResponseEntity.created(...)` with the lesson's URL in `Location`, and the read uses `ResponseEntity.of(optional)`.",
+      "A MockMvc test covers a valid create, a read back, a missing slug and at least three invalid bodies."
+    ],
+    "outline": [
+      "Define `CreateLesson(slug, title, minutes)` as a record: `@NotBlank @Pattern(regexp = \"[a-z0-9]+(-[a-z0-9]+)*\")` on the slug, `@NotBlank @Size(max = 120)` on the title, `@Min(1) @Max(180)` on minutes. It has no id or author, so a client can't send them.",
+      "In the controller, `@PostMapping` with `@Valid @RequestBody CreateLesson request`. Call the service, then return `ResponseEntity.created(URI.create(\"/lessons/\" + slug)).body(lesson)`: the Javadoc says it builds a CREATED status with the location header set.",
+      "`@GetMapping(\"/{slug}\")` returns `ResponseEntity.of(service.find(slug))`, which is `200` with the body or `404` for `Optional.empty()`.",
+      "Test with `@WebMvcTest(LessonController.class)` and `@Import(LessonService.class)`. Invalid bodies (a slug with a space, a blank title, 0 or 181 minutes) give `400`, and `getResolvedException()` is a `MethodArgumentNotValidException`. Broken JSON also gives `400`.",
+      "Keep the controller thin: the service owns storage and rules, so a message consumer could create lessons without HTTP."
+    ]
+  },
+  {
+    "id": "spring-web-page-lessons",
+    "category": "Coding",
+    "title": "Page through lessons without letting clients ask for everything",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "spring-web",
+    "prompt": "`GET /lessons` returns every lesson, and one client now asks for pages with `?page=3&size=5000`, which loads the whole table into one response. Add `page` and `size` query parameters to the Spring Boot 4.2 controller with sensible defaults, and reject values outside the limits with a `400` before the service runs.",
+    "constraints": [
+      "Callers that send no parameters must still work, and get the first page.",
+      "`size` must be between 1 and 100, and `page` can't be negative.",
+      "Use the validation Spring MVC already has, not hand-written `if` checks in the controller."
+    ],
+    "hints": [
+      "What happens when you put a constraint such as `@Max` directly on a `@RequestParam` parameter?",
+      "Spring Framework raises a different exception for parameter constraints than for a `@Valid` request body. Which one?"
+    ],
+    "criteria": [
+      "`page` and `size` are `@RequestParam` with `defaultValue`, so a request without them returns the first page.",
+      "`@Min`/`@Max` sit directly on the parameters, and the controller class has no `@Validated`.",
+      "A test shows `size=500`, `size=0` and `page=-1` give `400` with `HandlerMethodValidationException`, and `size=ten` gives `400` too.",
+      "The ordering is stable (sorted by slug), so the same page always returns the same lessons."
+    ],
+    "outline": [
+      "Write `list(@RequestParam(defaultValue = \"0\") @Min(0) int page, @RequestParam(defaultValue = \"20\") @Min(1) @Max(100) int size)`. Request parameters are required by default, so the defaults are what keep old callers working.",
+      "The Spring Framework docs: Bean Validation is applied to the method when constraint annotations are declared directly on its parameters, and the exception raised is `HandlerMethodValidationException`. In the solution's test each out-of-range value gave `400` with that exception.",
+      "Don't put `@Validated` on the controller: the docs say that routes validation through an AOP proxy and you should remove it to use the built-in support.",
+      "A value that isn't a number, such as `size=ten`, fails earlier, during conversion: the test saw `400` with `MethodArgumentTypeMismatchException`.",
+      "Sort before skipping (`skip((long) page * size).limit(size)`), and in a real repository use a database query with an ORDER BY and a limit, so the server never loads everything."
     ]
   },
   {

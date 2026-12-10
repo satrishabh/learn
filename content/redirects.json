@@ -108,5 +108,15 @@
     "from": "/topics/java/collections-streams",
     "to": "/topics/java/collections",
     "lessonId": 47
+  },
+  {
+    "from": "/topics/spring-boot/rest-controllers",
+    "to": "/topics/spring-web/rest-controllers",
+    "lessonId": 122
+  },
+  {
+    "from": "/topics/spring-boot/exception-handling",
+    "to": "/topics/spring-web/exception-handling",
+    "lessonId": 125
   }
 ]

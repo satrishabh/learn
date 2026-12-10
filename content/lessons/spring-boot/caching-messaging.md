@@ -1,7 +1,7 @@
 **Baseline:** Spring Boot 4.2.0 (Spring Framework 7.1.0, Spring for Apache Kafka 4.2.0, Spring Data Redis 4.2.0),
 Resilience4j 2.4.0, on Java 25; the example also runs on Java 21.
-**Prerequisites:** "Spring Data JPA and Flyway" and "Global error handling and API design" in this topic, and
-"Proxies, AOP and why self-invocation skips them" in the Spring Core topic.
+**Prerequisites:** "Spring Data JPA and Flyway" in this topic, "Global error handling and API design" in the Spring Web topic,
+and "Proxies, AOP and why self-invocation skips them" in the Spring Core topic.
 
 ## What you will learn
 - Cache expensive reads with Spring's cache abstraction, back the caches with Redis, and know its defaults.

@@ -1410,7 +1410,7 @@
         "id": 18,
         "slug": "spring-boot",
         "name": "Spring Boot",
-        "summary": "Build REST APIs in Java with Spring Boot 4, JPA, security and testing.",
+        "summary": "Spring Boot 4: start a project, auto-configuration and typed settings, data access, security and testing, Actuator, caching and messaging, and deployment.",
         "level": "INTERMEDIATE",
         "lessons": [
           {
@@ -1435,53 +1435,62 @@
             "stage": "INTERMEDIATE"
           },
           {
-            "id": 122,
-            "slug": "rest-controllers",
-            "title": "REST controllers and validation",
-            "step": 4,
-            "stage": "STARTER"
-          },
-          {
             "id": 123,
             "slug": "data-jpa",
             "title": "Spring Data JPA and Flyway",
-            "step": 5,
+            "step": 4,
             "stage": "INTERMEDIATE"
           },
           {
             "id": 124,
             "slug": "security-testing",
             "title": "Security, testing and observability",
-            "step": 6,
+            "step": 5,
             "stage": "INTERMEDIATE"
           },
           {
             "id": 355,
             "slug": "actuator",
             "title": "Actuator: health, info, metrics, exposure and securing the endpoints",
-            "step": 7,
+            "step": 6,
             "stage": "INTERMEDIATE"
-          },
-          {
-            "id": 125,
-            "slug": "exception-handling",
-            "title": "Global error handling and API design",
-            "step": 8,
-            "stage": "ADVANCED"
           },
           {
             "id": 126,
             "slug": "caching-messaging",
             "title": "Caching, async messaging and resilience",
-            "step": 9,
+            "step": 7,
             "stage": "ADVANCED"
           },
           {
             "id": 127,
             "slug": "native-and-deploy",
             "title": "Production: Docker, native images and Kubernetes",
-            "step": 10,
+            "step": 8,
             "stage": "DEEP_DIVE"
+          }
+        ]
+      },
+      {
+        "id": 50,
+        "slug": "spring-web",
+        "name": "Spring Web: REST APIs with Spring MVC",
+        "summary": "Spring's web layer on Spring Boot 4: REST controllers, request validation, and one consistent error format for your API.",
+        "level": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": 122,
+            "slug": "rest-controllers",
+            "title": "REST controllers and validation",
+            "step": 1,
+            "stage": "STARTER"
+          },
+          {
+            "id": 125,
+            "slug": "exception-handling",
+            "title": "Global error handling and API design",
+            "step": 2,
+            "stage": "ADVANCED"
           }
         ]
       },

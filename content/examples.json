@@ -78,7 +78,7 @@
       "run": "curl -s localhost:8080/hello; echo"
     }
   },
-  "spring-boot/rest-controllers": {
+  "spring-web/rest-controllers": {
     "project": {
       "template": "spring-boot",
       "name": "demo",
@@ -158,7 +158,7 @@
       "run": "block:3"
     }
   },
-  "spring-boot/exception-handling": {
+  "spring-web/exception-handling": {
     "project": {
       "template": "spring-boot",
       "name": "errors",
