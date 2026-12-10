@@ -7659,7 +7659,29 @@
         "It needs no build step beyond the plain jar"
       ],
       "answer": 1,
-      "explain": "Native images use a closed-world assumption: profiles, conditions and the classpath are decided when the image is built."
+      "explain": "The Spring Boot docs: the classpath is fixed at build time and the beans can't change at run time, so profiles have limitations and properties such as @ConditionalOnProperty are not supported."
+    },
+    {
+      "question": "The image's JDK is upgraded to a newer release, but `app.aot` was trained on the old one. With the default `-XX:AOTMode`, what happens at start-up?",
+      "options": [
+        "The JVM refuses to start until the cache is rebuilt",
+        "The JVM starts without the cache, so start-up is slow again",
+        "The JVM rebuilds the cache in place during the first start",
+        "The JVM keeps only the cached classes that still match"
+      ],
+      "answer": 1,
+      "explain": "An AOT cache is tied to a JDK release and must be recreated when it changes. With AOTMode auto, the java man page says the JVM continues without the cache, so nothing fails: the service just loses the faster start."
+    },
+    {
+      "question": "`terminationGracePeriodSeconds` is 30, the preStop hook sleeps 10 s, and Spring's shutdown phase uses its default 30 s. What can happen?",
+      "options": [
+        "Kubernetes adds the hook's 10 s on top of the 30 s grace period",
+        "The container gets SIGKILL while requests are still running",
+        "Spring shortens its shutdown phase to fit the remaining 20 s",
+        "Kubernetes skips the preStop hook because it is too long"
+      ],
+      "answer": 1,
+      "explain": "The hook runs inside the grace period (the kubelet adds only a one-off 2 s if the hook itself overruns). That leaves about 20 s after SIGTERM, then SIGKILL, so make the grace period longer than 10 + 30 s."
     }
   ],
   "typescript-nestjs/typescript-essentials": [
