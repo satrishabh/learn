@@ -7384,6 +7384,28 @@
       ],
       "answer": 3,
       "explain": "Each auto-configuration is conditional and backs off when you define your own bean."
+    },
+    {
+      "question": "The `@SpringBootApplication` class is in `com.example.demo`, and `GreetingController` is in `com.other`. What happens on a request to `/hello`?",
+      "options": [
+        "It works, because Boot scans the whole class path for controllers",
+        "Start-up fails, because the controller is outside the main package",
+        "A 404: component scanning starts in `com.example.demo` and misses it",
+        "It works once, then Boot moves the controller into the main package"
+      ],
+      "answer": 2,
+      "explain": "`@SpringBootApplication` includes `@ComponentScan`, which scans from the main class's package down. The docs recommend putting the main class in a root package above the rest."
+    },
+    {
+      "question": "`application-dev.yml` sets `app.greeting`, the `dev` profile is active, and the environment variable `APP_GREETING` is set too. Which value does the app use?",
+      "options": [
+        "The environment variable's, because it outranks config data files",
+        "The dev file's, since profile-specific files are applied last",
+        "The `application.yml` value, the base for the other files",
+        "Start-up fails, since the key is set in two places at once"
+      ],
+      "answer": 0,
+      "explain": "OS environment variables come after config data in Spring Boot's order, so they override it, profile files included. With `APP_GREETING=Hi` and `dev`, `/hello` returned `Hi`."
     }
   ],
   "spring-boot/rest-controllers": [

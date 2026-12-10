@@ -8492,5 +8492,33 @@
       "Declare it as a prototype @Bean, and give QuizService an ObjectProvider<AttemptTimer> constructor parameter.",
       "In attempt(), use try (AttemptTimer t = timers.getObject()) { ... }, run three attempts and close the context."
     ]
+  },
+  {
+    "id": "spring-boot-one-jar-three-environments",
+    "category": "Coding",
+    "title": "One jar, three environments",
+    "difficulty": "Beginner",
+    "minutes": 20,
+    "topic": "spring-boot",
+    "prompt": "Build the greeting application from the worked example once, as a jar. Without rebuilding, run it so that development uses the dev profile's greeting, a test run overrides the greeting from the command line, and production takes the greeting from an environment variable. Then show what happens when production also activates the dev profile by mistake.",
+    "constraints": [
+      "Build the jar once; change only how it is started.",
+      "No greeting text in Java code.",
+      "Spring Boot 4.2.0; run on JDK 25."
+    ],
+    "hints": [
+      "--spring.profiles.active=dev loads application-dev.yml on top of application.yml.",
+      "app.greeting becomes APP_GREETING as an environment variable: dots to underscores, upper case. Environment variables come after config data files in Spring Boot's order, and command-line arguments after them."
+    ],
+    "criteria": [
+      "Development returns the dev profile's greeting.",
+      "The test run returns the command-line value even with APP_GREETING set.",
+      "Production with APP_GREETING returns that value, and still does with dev active by mistake; I explained why from the property source order."
+    ],
+    "outline": [
+      "Run ./mvnw package once.",
+      "Start the jar three ways: --spring.profiles.active=dev; APP_GREETING=... with --app.greeting=...; APP_GREETING=... alone and then with dev.",
+      "Call /hello after each start and note which source won."
+    ]
   }
 ]
