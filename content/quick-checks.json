@@ -6267,6 +6267,28 @@
       ],
       "answer": 1,
       "explain": "One successful run does not prove safety. Lost updates depend on timing and may not show every time."
+    },
+    {
+      "question": "Another thread interrupts a thread that is blocked in Thread.sleep. What does the sleeping thread see?",
+      "options": [
+        "Nothing until the sleep ends, and then isInterrupted() returns true",
+        "The sleep ends early and returns normally with the flag still set",
+        "sleep throws InterruptedException, and the interrupt status is cleared",
+        "The thread is stopped at once and its finally blocks are skipped by the JVM"
+      ],
+      "answer": 2,
+      "explain": "Thread.sleep throws InterruptedException and clears the interrupted status (JDK 25 API); the worked example prints 'sleeper interrupted, flag now false'. Restore it with Thread.currentThread().interrupt() if you cannot rethrow."
+    },
+    {
+      "question": "A worker thread writes 42 to a plain int field. When is main guaranteed to read 42?",
+      "options": [
+        "After main sleeps long enough for the worker to finish its write",
+        "After main returns from join() on the worker thread",
+        "As soon as the worker has executed the assignment statement",
+        "When the field is read twice in a row and both reads agree on the value"
+      ],
+      "answer": 1,
+      "explain": "Every action in a thread happens-before another thread returns from join() on it (JLS 17.4.5). Thread.sleep creates no happens-before edge."
     }
   ],
   "java-concurrency/executors-futures-cancellation": [
@@ -6302,6 +6324,28 @@
       ],
       "answer": 1,
       "explain": "The worker count is bounded but the queue is not. A bounded `ThreadPoolExecutor` queue and a rejection policy are needed."
+    },
+    {
+      "question": "A task submitted with submit() throws, and nobody calls get(). What happens to the exception?",
+      "options": [
+        "It is printed by the worker thread's uncaught-exception handler",
+        "It is thrown from the next call to submit on the same executor",
+        "It stays captured in the Future, so the failure goes unnoticed",
+        "The executor shuts down and rethrows it when you call close() later"
+      ],
+      "answer": 2,
+      "explain": "Tasks created by submit catch and keep their exception (ThreadPoolExecutor.afterExecute note in the JDK 25 API); only get() reports it, as an ExecutionException. execute has no Future, so its exception reaches the uncaught-exception handler."
+    },
+    {
+      "question": "A ThreadPoolExecutor has one thread, a queue of capacity 2 and the default policy. A fourth task arrives while the first is running. What happens?",
+      "options": [
+        "It waits in the queue, which grows past its capacity to make room",
+        "The pool starts a second thread for it, beyond the maximum size",
+        "The task is dropped silently and execute returns normally to the caller",
+        "execute throws RejectedExecutionException to the caller"
+      ],
+      "answer": 3,
+      "explain": "One task runs, two fill the queue, and the maximum size is reached, so the task is rejected. AbortPolicy, the default handler, throws RejectedExecutionException (the worked example: accepted 3, rejected 1)."
     }
   ],
   "java/modern-java-clean-code-design": [
@@ -6499,6 +6543,28 @@
       ],
       "answer": 0,
       "explain": "In `withdraw`, an early `return false` or an exception would otherwise leave the lock held forever."
+    },
+    {
+      "question": "A thread holds the read lock of a ReentrantReadWriteLock and calls writeLock().lock(). What happens?",
+      "options": [
+        "The read lock is upgraded to the write lock in place",
+        "The call throws IllegalMonitorStateException immediately",
+        "It blocks, because a read lock cannot be upgraded to the write lock",
+        "It succeeds when it is the single reader, and fails when other readers exist"
+      ],
+      "answer": 2,
+      "explain": "The ReentrantReadWriteLock docs allow downgrading but say upgrading from a read lock to the write lock is not possible: the write lock waits for every read lock, including the caller's own."
+    },
+    {
+      "question": "After reading fields under StampedLock.tryOptimisticRead(), what must the code do before using them?",
+      "options": [
+        "Call unlockRead(stamp) to release the optimistic read lock it acquired",
+        "Call validate(stamp), and retry under a read lock if it fails",
+        "Continue, since optimistic reads keep writers out until the method returns",
+        "Call tryConvertToWriteLock before using the values it read"
+      ],
+      "answer": 1,
+      "explain": "An optimistic read takes no lock. validate(stamp) returns true only if no write lock was acquired since the stamp; otherwise the values may be inconsistent, so fall back to a real read lock."
     }
   ],
   "java-concurrency/coordination-atomics-concurrent-collections": [
