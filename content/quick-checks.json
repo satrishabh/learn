@@ -1489,6 +1489,28 @@
       ],
       "answer": 2,
       "explain": "A heap dump records every object and its references, so the analyser can show retained sizes and paths to GC roots."
+    },
+    {
+      "question": "A JDK 25 service runs in a container with a 2 GB memory limit and no heap flags. About how large can its heap grow?",
+      "options": [
+        "About 512 MB, a quarter of the limit, by default",
+        "About 1.5 GB, leaving a quarter for non-heap memory",
+        "The whole 2 GB, since the heap grows until the container stops it",
+        "Up to the host machine's physical memory, ignoring the container"
+      ],
+      "answer": 0,
+      "explain": "`-XX:MaxRAMPercentage` defaults to 25. With 2 GB of memory the JVM chose a 536,870,912-byte (512 MB) maximum heap on JDK 25 and 21. Set the percentage yourself and leave room for non-heap memory."
+    },
+    {
+      "question": "Two objects reference each other, and nothing else references either of them. What does the garbage collector do?",
+      "options": [
+        "Keeps both, since each one still has a reference pointing at it",
+        "Reclaims them after the cycle survives enough young collections",
+        "Reclaims both, since neither can be reached from a GC root",
+        "Leaves them for you to break with null before it can reclaim them"
+      ],
+      "answer": 2,
+      "explain": "Liveness is reachability from the roots, not a reference count. A weak reference to one of the pair was cleared after `System.gc()` on JDK 25 and 21."
     }
   ],
   "nodejs-interviews/how-nodejs-interviews-work": [
@@ -6771,6 +6793,28 @@
       ],
       "answer": 3,
       "explain": "Resource cleanup belongs in deterministic lifecycle management, such as try-with-resources, not in the timing of collection."
+    },
+    {
+      "question": "A Java 21 service starts with `-XX:+UseZGC` and no other GC flag. Which ZGC runs?",
+      "options": [
+        "Generational ZGC, because that has been the default mode since ZGC was added",
+        "Generational ZGC, after a warning about the missing flag",
+        "Single-generation ZGC; Java 21 needs `-XX:+ZGenerational` for generational",
+        "Whichever mode suits the heap size that the JVM detects at start-up"
+      ],
+      "answer": 2,
+      "explain": "JDK 21.0.13 logged \"Using legacy single-generation mode\". Generational became the default in JDK 23 (JEP 474), and JDK 24 removed the old mode (JEP 490)."
+    },
+    {
+      "question": "A JDK 25 service runs in a container limited to one CPU, with no GC flag. Which collector does the JVM pick?",
+      "options": [
+        "G1, because it has been the default since JDK 9",
+        "ZGC, because a single CPU benefits most from a concurrent collector",
+        "Parallel, because it is tuned for small machines",
+        "Serial, because one CPU makes the machine not server-class"
+      ],
+      "answer": 3,
+      "explain": "Oracle's JDK 25 ergonomics page: G1 on server-class machines (two or more processors and at least 1792 MB), Serial otherwise. A one-CPU run logged \"Using Serial\". JDK 27 makes G1 the default everywhere (JEP 523)."
     }
   ],
   "jvm/jvm-execution-memory-deep-dive": [
@@ -6806,6 +6850,28 @@
       ],
       "answer": 3,
       "explain": "Each call adds a frame with locals and an operand stack to the thread's stack; unbounded recursion overflows it."
+    },
+    {
+      "question": "`Config` has `static final int PORT = 8080;` and a static initialiser that prints a line. `main` prints `Config.PORT`. Is the line printed?",
+      "options": [
+        "Yes, because reading a static field is an active use of the class",
+        "Yes, once the JIT has compiled the method that reads the field",
+        "No, because a nested class waits for its outer class to be initialised",
+        "No, `javac` copied the constant 8080 into the reading class"
+      ],
+      "answer": 3,
+      "explain": "JLS 12.4.1: reading a constant variable does not initialise the class, and JLS 13.1 resolves it at compile time. Only 8080 was printed on JDK 25 and 21."
+    },
+    {
+      "question": "On Java 9 and later, which built-in class loader loads `java.sql.Connection`?",
+      "options": [
+        "The platform class loader",
+        "The bootstrap loader, which shows as null in Java",
+        "The application class loader, from the class path",
+        "A new loader that DriverManager creates for each driver"
+      ],
+      "answer": 0,
+      "explain": "`java.sql` is a Java SE module outside `java.base`. `Connection.class.getClassLoader().getName()` printed `platform` on JDK 25 and 21; `String` shows `null`, the bootstrap loader."
     }
   ],
   "jvm/jvm-performance-investigation": [
@@ -6841,6 +6907,28 @@
       ],
       "answer": 0,
       "explain": "JMH is built to handle the JVM effects that make naive microbenchmarks misleading."
+    },
+    {
+      "question": "With JFR's `default` settings, a thread waits 5 ms to enter a `synchronized` block. Is a `jdk.JavaMonitorEnter` event recorded?",
+      "options": [
+        "No, the default settings record waits over 20 ms",
+        "Yes, each monitor wait is recorded together with its duration",
+        "Yes, though the event appears after the recording is dumped",
+        "No, monitor events need the `profile` settings file instead"
+      ],
+      "answer": 0,
+      "explain": "`lib/jfr/default.jfc` sets the locking threshold to 20 ms in JDK 25 and 21; `profile` uses 10 ms. Lower the threshold to catch shorter waits."
+    },
+    {
+      "question": "A service runs its requests on virtual threads. Which `jcmd` command gives a thread dump that includes them?",
+      "options": [
+        "`jcmd PID Thread.print -l`, with the lock details turned on",
+        "`jcmd PID VM.info`, which lists each thread's carrier",
+        "`jcmd PID GC.heap_dump`, since virtual threads live on the heap",
+        "`jcmd PID Thread.dump_to_file -format=json threads.json`"
+      ],
+      "answer": 3,
+      "explain": "Oracle's virtual-threads guide: the `jcmd` thread dump lists platform and virtual threads. On JDK 25, `Thread.print` did not show a sleeping virtual thread; `Thread.dump_to_file` did."
     }
   ],
   "nodejs/event-loop": [
