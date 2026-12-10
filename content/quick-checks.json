@@ -13312,5 +13312,62 @@
       "answer": 3,
       "explain": "In the JDK 25 preview (JEP 505), join() reports failure with FailedException. JEP 533 changed it to ExecutionException in JDK 27, the shape JEP 543 plans to finalize."
     }
+  ],
+  "java-dsa-interviews/binary-search": [
+    {
+      "question": "Arrays.binarySearch(a, 50) runs on the sorted array [35, 50, 50, 50, 72, 72, 90]. What does its documentation promise?",
+      "options": [
+        "One of the indexes 1, 2 or 3, with no promise about which",
+        "Index 1, the first 50, because the search moves left on a tie",
+        "Index 3, the last 50, because the search moves right on a tie",
+        "-2, because a repeated key has no single insertion point to report"
+      ],
+      "answer": 0,
+      "explain": "The JDK 25 docs say there is no guarantee which of several equal elements is found. The worked example got 3. Use a lower and an upper bound for the first and last."
+    },
+    {
+      "question": "lo is 2,000,000,000 and hi is 2,100,000,000, both int. What does (lo + hi) / 2 give in Java?",
+      "options": [
+        "2,050,000,000, because Java widens the sum of two ints to long",
+        "An ArithmeticException, because the int addition overflowed",
+        "-97,483,648, because the int sum wraps around",
+        "2,147,483,647, because the int sum stops at Integer.MAX_VALUE"
+      ],
+      "answer": 2,
+      "explain": "JLS 15.18.2: an overflowing int addition keeps the low-order bits, so the sum is negative. (lo + hi) >>> 1 or lo + (hi - lo) / 2 gives 2,050,000,000."
+    },
+    {
+      "question": "Finding the smallest value of a rotated sorted array, why compare a[mid] with the last element of the range and not the first?",
+      "options": [
+        "Reading the last element is cheaper, because the JVM keeps it cached",
+        "The last element is the smallest value of a rotated array",
+        "Comparing with the first element needs a midpoint that rounds up",
+        "Against the first element, an unrotated array looks like a high run"
+      ],
+      "answer": 3,
+      "explain": "a[mid] > a[hi] means the drop is to the right of mid. Against the first element, an unrotated array and the high run of a rotated one look alike."
+    },
+    {
+      "question": "Searching for the smallest daily limit, why does lo start at the longest lesson?",
+      "options": [
+        "No smaller limit fits that lesson into a single day",
+        "The greedy day count needs lo to be a value from the array",
+        "The longest lesson is the median of the possible answers",
+        "Starting there halves the number of steps the search takes"
+      ],
+      "answer": 0,
+      "explain": "Lessons are whole, so a limit below the longest lesson fits in no number of days. The total is the upper end, because one day then holds everything."
+    },
+    {
+      "question": "A search for the largest r with r * r <= x uses lo = mid when the check passes and mid = (lo + hi) >>> 1. What happens at lo = 3, hi = 4 with x = 10?",
+      "options": [
+        "mid is 4, and the search returns 4 instead of 3",
+        "The loop ends with lo = 3, the correct floor of the root",
+        "mid is 3 every time, so the loop never ends",
+        "An IndexOutOfBoundsException, because hi is past the end of the range"
+      ],
+      "answer": 2,
+      "explain": "The midpoint rounds down to 3, 3 * 3 <= 10, and lo = mid changes nothing. Round up with (lo + hi + 1) >>> 1 when the move is lo = mid."
+    }
   ]
 }

@@ -2223,6 +2223,13 @@
             "title": "Queues and deques: the largest value in every window, a stack from a queue and a circular buffer",
             "step": 10,
             "stage": "INTERMEDIATE"
+          },
+          {
+            "id": 345,
+            "slug": "binary-search",
+            "title": "Binary search: first and last position, rotated arrays and searching the answer space",
+            "step": 11,
+            "stage": "INTERMEDIATE"
           }
         ]
       },

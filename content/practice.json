@@ -8270,5 +8270,33 @@
       "handle(id, work) calls ScopedValue.where(REQUEST_ID, id).run(work); log uses REQUEST_ID.orElse(\"no-request\").",
       "Run the r-1 request with its audit step, a log call outside, and request r-2 on JDK 25; compare with the criteria."
     ]
+  },
+  {
+    "id": "java-dsa-interviews-grading-speed",
+    "category": "Coding",
+    "title": "The slowest grading speed that finishes on time",
+    "difficulty": "Intermediate",
+    "minutes": 25,
+    "topic": "java-dsa-interviews",
+    "prompt": "A teaching assistant has piles of papers to grade, piles[i] papers each, and h hours. Each hour they pick one pile and grade up to k papers from it; if the pile has fewer than k left, they finish it and rest for the rest of that hour. Write slowestSpeed(int[] piles, long h) that returns the smallest whole k that finishes every pile within h hours. h is at least the number of piles. Use binary search on the answer, check it against a brute force on random inputs, and state the time and space complexity.",
+    "constraints": [
+      "1 <= piles.length <= 100,000 and 1 <= piles[i] <= 1,000,000,000.",
+      "piles.length <= h <= 1,000,000,000.",
+      "Use whole-number arithmetic only; no floating point."
+    ],
+    "hints": [
+      "A pile of p papers takes ceil(p / k) hours, which is (p + k - 1) / k for positive values. Do it in long, and sum the hours in long.",
+      "A faster speed never needs more hours, so \"finishes within h\" is false and then true as k grows. k = the largest pile always finishes, because h is at least the number of piles."
+    ],
+    "criteria": [
+      "[3, 6, 7, 11] with h = 8 gives 4.",
+      "[30, 11, 23, 4, 20] gives 30 with h = 5 and 23 with h = 6; [1000000000] with h = 2 gives 500000000.",
+      "It matches a brute force that tries k = 1, 2, 3, ... on 2,000 random cases, and I stated O(n log m) time, m the largest pile, and O(1) extra space."
+    ],
+    "outline": [
+      "hours(k): the sum of (p + k - 1) / k over the piles, in long.",
+      "Binary search k from 1 to the largest pile for the first k with hours(k) <= h: hi = mid when it fits, lo = mid + 1 otherwise.",
+      "Run the criteria cases and a random comparison against the brute force on JDK 25."
+    ]
   }
 ]
