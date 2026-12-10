@@ -204,7 +204,8 @@
       "setup": [
         "mvn -q -B package -DskipTests"
       ],
-      "run": "block:3"
+      "run": "block:3",
+      "expect": 1
     }
   },
   "typescript-nestjs/nest-architecture": {

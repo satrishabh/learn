@@ -1,45 +1,88 @@
-**Baseline:** Spring Boot 4.2.0 (Spring Framework 7.1, Spring for Apache Kafka 4.2, Spring Data Redis 4.2),
-Resilience4j 2.4, Java 21.
-**Prerequisites:** *Spring Data JPA and Flyway* and *Global error handling and API design*.
+**Baseline:** Spring Boot 4.2.0 (Spring Framework 7.1.0, Spring for Apache Kafka 4.2.0, Spring Data Redis 4.2.0),
+Resilience4j 2.4.0, on Java 25; the example also runs on Java 21.
+**Prerequisites:** "Spring Data JPA and Flyway" and "Global error handling and API design" in this topic, and
+"Proxies, AOP and why self-invocation skips them" in the Spring Core topic.
 
 ## What you will learn
-You will cache expensive reads with Spring's cache abstraction and Redis, react to events with a Kafka
-listener, and protect calls to other services with timeouts, retries and a circuit breaker.
+- Cache expensive reads with Spring's cache abstraction, back the caches with Redis, and know its defaults.
+- React to events with a Kafka listener, and why it has to handle the same event twice.
+- Protect calls to other services with timeouts, retries and a circuit breaker, in that order.
 
 ## Caching with the cache abstraction
-`@EnableCaching` goes on one configuration class, once per application. Then `@Cacheable` on a public method
-means: look in the cache first, and only run the method on a miss. `@CacheEvict` removes an entry when the data
-changes. Add `spring-boot-starter-data-redis` and Spring Boot backs the caches with Redis, so every replica
-shares them. `spring.cache.redis.time-to-live=10m` adds a safety net: entries never expire by default.
+The Spring Boot docs: "Spring Boot auto-configures the cache infrastructure as long as caching support is enabled
+by using the @EnableCaching annotation." Put it on a configuration class of its own; the docs advise against
+adding it to the main application class. Then `@Cacheable` on a public method means: look in the cache first, and
+run the method only on a miss. `@CacheEvict` removes an entry when the data changes.
 
-The traps:
-- **Self-invocation.** Caching works through a proxy around the bean. A call from another method *in the same
-  class* skips the proxy, so it skips the cache.
-- **Serialisation.** The default Redis cache serialiser is Java serialisation, so cached types must implement
-  `Serializable`. A changed class can't read old entries. Configure a JSON serialiser for long-lived caches.
-- **Nulls.** `spring.cache.redis.cache-null-values` is `true` by default, so a "not found" is cached too. Add
-  `unless = "#result == null"` if a missing record may appear soon.
-- **Invalidation.** Evict on every write path, including admin tools and message consumers, or readers see
-  stale data until the TTL ends.
+With no cache library, Spring Boot uses a simple in-memory provider built on concurrent maps. Add
+`spring-boot-starter-data-redis`, and a `RedisCacheManager` is configured when Redis is available, so every
+instance of the application shares the same entries. Know its defaults (Spring Boot 4.2.0 configuration metadata
+and the Spring Data Redis reference):
+
+| Setting | Default | What it means |
+|---|---|---|
+| `spring.cache.redis.time-to-live` | not set | "By default the entries never expire" |
+| `spring.cache.redis.cache-null-values` | `true` | A `null` result is cached too |
+| Value serializer | `JdkSerializationRedisSerializer` | Cached types must be `Serializable` |
+
+Set a time to live as a safety net, add `unless = "#result == null"` if a missing record may appear soon, and
+consider a JSON serializer for caches that outlive a release.
+
+Caching works through a proxy around the bean, the same mechanism as in "Proxies, AOP and why
+self-invocation skips them". A call from another method of the same class skips the proxy, so it skips the cache. Run against this
+lesson's example, a method in `TopicService` that called `getTopic("java")` twice printed the database line both
+times.
 
 ## Async messaging with Kafka
 Publishing an event such as `LessonCompleted` lets progress tracking, statistics and email each react, without
-the publisher calling, or waiting for, any of them. `@KafkaListener(topics = "lesson-completed")` runs a method
-for each record. Every listener needs a `group-id`: instances in one group share the topic's partitions.
+the publisher calling, or waiting for, any of them. `@KafkaListener(topics = "lesson-completed")` runs a method for
+each record. Every listener belongs to a consumer group, set with `spring.kafka.consumer.group-id`.
 
-Kafka delivers **at least once**, so a listener can see the same event twice after a crash or a rebalance.
-Make handlers idempotent: store the event ID and skip IDs you have seen. Failures go to the container's
-`DefaultErrorHandler`, which retries and can then hand the record to a `DeadLetterPublishingRecoverer`, so
-one bad message doesn't block the partition. Saving to the database and then publishing is two writes that
-can't share a transaction: see the outbox pattern in *Data ownership, sagas and the outbox*.
+**Expect duplicates.** Spring for Apache Kafka commits the offset after processing: it sets `enable.auto.commit`
+to `false`, and the default `AckMode` is `BATCH`, which commits "when all the records returned by the `poll()` have
+been processed". If the application stops after handling a record but before that commit, the record is delivered
+again. Make handlers idempotent: store the event id and skip ids you have seen.
+
+**Failures** go to the container's `DefaultErrorHandler`. Its default back-off is `FixedBackOff(0L, 9)`: nine
+retries with no delay, after which the record is logged at `ERROR` level. Give it a back-off and a
+`DeadLetterPublishingRecoverer`, which publishes the failed record to a dead-letter topic, so one bad message
+doesn't hold up the partition. Saving to the database and then publishing is two writes that can't share a
+transaction: see the outbox pattern in "Data ownership, sagas and the outbox".
 
 ## Resilience for calls to other services
-1. **Timeouts first.** Give every HTTP client connect and read timeouts, for example `RestClient` with a
-   `JdkClientHttpRequestFactory`. Without them, a hung dependency holds your threads for ever.
-2. **Retries**, only for idempotent calls, with growing delays. Spring Framework 7 has them built in:
-   `@EnableResilientMethods` turns on `@Retryable` and `@ConcurrencyLimit`.
-3. **A circuit breaker** stops calling a dependency that keeps failing and answers from a fallback.
-   Resilience4j (`resilience4j-spring-boot4` plus `spring-boot-starter-aspectj`) adds `@CircuitBreaker`.
+```mermaid
+flowchart LR
+  C["summary(userId)"] --> B{"Circuit<br/>open?"}
+  B -->|"yes"| F["fallback"]
+  B -->|"no"| R["@Retryable fetch:<br/>up to 1 + maxRetries attempts"]
+  R -->|"an attempt succeeds"| OK["result; breaker records a success"]
+  R -->|"every attempt fails"| X["breaker records a failure"]
+  X --> F
+```
+
+1. **Timeouts first.** The JDK's `HttpRequest` documentation says not setting a timeout is the same as an infinite
+   one, "i.e. block forever". For the clients Spring Boot builds, set `spring.http.clients.connect-timeout` and
+   `spring.http.clients.read-timeout`; neither has a default.
+2. **Retries**, only for idempotent calls, with growing delays. Spring Framework has them built in:
+   `@EnableResilientMethods` turns on `@Retryable` and `@ConcurrencyLimit`. In 7.1.0, `@Retryable` defaults to 3
+   retries after the first failure, a 1,000 ms delay and a multiplier of 1.0 (no growth), for any exception.
+3. **A circuit breaker** stops calling a dependency that keeps failing and answers from a fallback. Resilience4j
+   (`resilience4j-spring-boot4` plus `spring-boot-starter-aspectj`; release 2.4.0 added Spring Boot 4 support) adds
+   `@CircuitBreaker`. Its defaults are a sliding window of 100 calls, at least 100 calls before it can open, a 50%
+   failure threshold and 60 s in the open state, which is why the example lowers them.
+
+Two Resilience4j facts surprise people. The fallback is not only for an open circuit: "every exception is
+forwarded to a fallback method executor", "independently of the current state of the circuit breaker". And the
+breaker can't open before `minimumNumberOfCalls`: the docs give the example of a breaker that has recorded only 9 calls
+staying closed even though all 9 failed.
+
+## Common mistakes
+- **Self-invocation:** calling a `@Cacheable` or `@Retryable` method from the same class, where no proxy runs.
+- **No time to live** on a Redis cache, so stale entries stay until someone evicts them.
+- **Evicting on one write path only.** Admin tools and message consumers change data too.
+- **A non-idempotent listener**, which double-counts a lesson when a record is delivered again.
+- **Retrying a call that isn't idempotent**, such as a payment, or retrying without a timeout.
+- **Reading a fallback result as "the circuit is open".** It ran because the call threw.
 
 ## Worked example
 Generate a project with **Spring Cache Abstraction**, **Spring Data Redis** and **Spring for Apache Kafka**.
@@ -166,7 +209,7 @@ Build with `./mvnw package -DskipTests`. With no Redis server, switch to the in-
 java -jar target/cache-0.0.1-SNAPSHOT.jar --spring.cache.type=simple --spring.main.banner-mode=off --logging.level.root=warn
 ```
 
-Expected output:
+Output on Java 25 (Java 21 prints the same):
 
 ```text
   (database query for spring-boot)
@@ -180,22 +223,42 @@ Expected output:
 progress: asha has completed 4 lessons
 ```
 
-The second read is served from the cache, so the database line doesn't appear. The eviction forces the third
-read back to the database, and it returns the new name. The first two calls to the progress service fail and
-`@Retryable` tries again after 100 ms and then 200 ms; the third attempt succeeds, so the breaker stays closed.
+In the output, the second read is served from the cache, so the database line doesn't appear. The eviction sends
+the third read back to the database, which returns the new name. The first two calls to the progress service fail
+and `@Retryable` tries again after 100 ms and then 200 ms; the third attempt succeeds, so the breaker records a
+success.
 
-A trap worth knowing for interviews: a Resilience4j `fallbackMethod` runs whenever the call throws, not only
-when the circuit is open. If all three attempts fail, `summary` returns "progress unavailable" while the
-breaker is still `CLOSED` with one failed call recorded, because it needs four calls before it can open.
+Changing `attempt < 3` to `attempt < 10` and printing the breaker's state afterwards gave this, on the same run:
+
+```text
+progress: progress unavailable
+breaker: CLOSED, failed calls 1
+```
+
+All three attempts failed, so `summary` threw once, the breaker recorded one failure and stayed closed (it needs
+four calls before it can open), and the fallback answered anyway.
+
+**In real projects and interviews:** caching, events and resilience are where a working service meets production
+load. "Why didn't my `@Cacheable` work?", "what happens if a Kafka consumer crashes?" and "retry or circuit
+breaker?" are common questions, and the answers above are the ones that show you have run these in production.
 
 ## Practice and self-review
 - Call `getTopic` from a new method inside `TopicService` and run again. Why does the cache stop working?
-- Change `attempt < 3` to `attempt < 10`. What does `summary` return now, and which component decided that?
+- Change `attempt < 3` to `attempt < 10`. What does `summary` return, and which component decided that?
 - The listener receives the same `LessonCompleted` twice. Sketch how `eventId` makes the second delivery harmless.
 - Remove `implements Serializable` and run against a real Redis. Where and when does it fail?
+- Configure a `DefaultErrorHandler` with three attempts a second apart and a `DeadLetterPublishingRecoverer`.
 
 ## References
-- [Spring Boot: caching](https://docs.spring.io/spring-boot/reference/io/caching.html)
-- [Spring Framework: resilience features](https://docs.spring.io/spring-framework/reference/core/resilience.html)
-- [Spring for Apache Kafka reference](https://docs.spring.io/spring-kafka/reference/)
-- [Resilience4j: CircuitBreaker](https://resilience4j.readme.io/docs/circuitbreaker)
+- [Spring Boot: caching (@EnableCaching, the simple provider, Redis)](https://docs.spring.io/spring-boot/reference/io/caching.html)
+- [Spring Boot: common application properties (spring.cache.redis.*, spring.http.clients.*, spring.kafka.*)](https://docs.spring.io/spring-boot/appendix/application-properties/index.html)
+- [Spring Framework: cache annotations and proxy mode](https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html)
+- [Spring Data Redis: Redis cache and the RedisCacheConfiguration defaults](https://docs.spring.io/spring-data/redis/reference/redis/redis-cache.html)
+- [Spring for Apache Kafka: committing offsets and AckMode](https://docs.spring.io/spring-kafka/reference/kafka/receiving-messages/message-listener-container.html)
+- [Spring for Apache Kafka: error handling, DefaultErrorHandler and dead-letter publishing](https://docs.spring.io/spring-kafka/reference/kafka/annotation-error-handling.html)
+- [Spring Boot: Apache Kafka support](https://docs.spring.io/spring-boot/reference/messaging/kafka.html)
+- [Spring Framework: resilience features (@Retryable, @ConcurrencyLimit)](https://docs.spring.io/spring-framework/reference/core/resilience.html)
+- [HttpRequest.Builder.timeout (JDK 25 API)](https://docs.oracle.com/en/java/javase/25/docs/api/java.net.http/java/net/http/HttpRequest.Builder.html#timeout(java.time.Duration))
+- [Resilience4j: CircuitBreaker (defaults, minimum number of calls)](https://resilience4j.readme.io/docs/circuitbreaker)
+- [Resilience4j: Spring Boot getting started (fallback methods)](https://resilience4j.readme.io/docs/getting-started-3)
+- [Resilience4j releases (2.4.0: Spring Boot 4 support)](https://github.com/resilience4j/resilience4j/releases)

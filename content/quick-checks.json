@@ -7591,7 +7591,7 @@
         "Turn off the error handler's retries"
       ],
       "answer": 1,
-      "explain": "After a crash or rebalance a record can be delivered again, so handlers must be idempotent, for example by storing event IDs."
+      "explain": "Spring for Apache Kafka commits offsets after records are processed. If the application stops after handling a record but before the commit, the record is delivered again, so handlers must be idempotent, for example by storing event ids."
     },
     {
       "question": "In the example, @Retryable(maxRetries = 2) wraps a call that fails twice and then succeeds. What does the caller get?",
@@ -7603,6 +7603,28 @@
       ],
       "answer": 2,
       "explain": "Two retries mean up to three attempts. The third attempt succeeds, so the breaker sees a success and no fallback runs."
+    },
+    {
+      "question": "Spring Boot backs `@Cacheable` with Redis and you set no cache properties. When do the entries expire?",
+      "options": [
+        "After 10 minutes, the default time to live",
+        "When the application that wrote them stops",
+        "After an hour, unless the entry is read again",
+        "Never: no time to live is set by default"
+      ],
+      "answer": 3,
+      "explain": "The 4.2.0 metadata for spring.cache.redis.time-to-live says by default the entries never expire, and the Spring Data Redis defaults list no key expiration. Set a time to live, and evict on writes."
+    },
+    {
+      "question": "A Resilience4j `@CircuitBreaker` has a `fallbackMethod`. The circuit is CLOSED and the call throws. What happens?",
+      "options": [
+        "The exception reaches the caller, as the circuit is closed",
+        "The fallback runs, whatever the state of the circuit",
+        "The breaker opens at once and then runs the fallback",
+        "The call is retried until the breaker reaches its minimum"
+      ],
+      "answer": 1,
+      "explain": "The Resilience4j docs: every exception is forwarded to the fallback, independently of the breaker's state. In the lesson's run the fallback answered while the breaker was CLOSED with one failed call."
     }
   ],
   "spring-boot/native-and-deploy": [
