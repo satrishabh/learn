@@ -13751,5 +13751,62 @@
       "answer": 3,
       "explain": "The Spring reference: in proxy mode only external calls are intercepted, and self-invocation doesn't lead to a transaction even on a `@Transactional` method. Move `save` into another bean."
     }
+  ],
+  "spring-core/lifecycle-scopes-events": [
+    {
+      "question": "A bean has a `@PostConstruct` method, implements `InitializingBean`, and its `@Bean` names an `initMethod`. In what order do they run?",
+      "options": [
+        "The init method, then `afterPropertiesSet`, then `@PostConstruct`",
+        "`afterPropertiesSet`, then `@PostConstruct`, then the init method",
+        "`@PostConstruct`, then `afterPropertiesSet`, then the init method",
+        "Spring runs just one of them, the annotation, and skips the rest"
+      ],
+      "answer": 2,
+      "explain": "The Spring reference lists that order, and the worked example printed it: 2 @PostConstruct, 3 afterPropertiesSet, 4 initMethod."
+    },
+    {
+      "question": "A singleton's constructor takes a prototype-scoped `QuizAttempt` and uses it for every quiz. How many `QuizAttempt` instances does the singleton see?",
+      "options": [
+        "One, created when the singleton was created",
+        "A new one for each method call that uses the field",
+        "A new one for each thread that calls the singleton",
+        "One per quiz, because prototype beans are recreated on each use"
+      ],
+      "answer": 0,
+      "explain": "Dependencies are resolved when the singleton is created. Inject `ObjectProvider<QuizAttempt>` and call `getObject()` for a new one each time."
+    },
+    {
+      "question": "What does Spring do with a prototype bean's `@PreDestroy` method when the context closes?",
+      "options": [
+        "Calls it once for each prototype instance it created",
+        "Calls it on the most recently created prototype instance",
+        "Throws an exception, since prototypes can't declare it",
+        "It isn't called; Spring doesn't destroy prototype beans"
+      ],
+      "answer": 3,
+      "explain": "The reference: for prototypes, configured destruction callbacks are not called. The worked example printed no `attempt N: @PreDestroy` line."
+    },
+    {
+      "question": "A service calls `publishEvent(event)`, and a plain `@EventListener` for that event takes 2 seconds. When does `publishEvent` return?",
+      "options": [
+        "Straight away; listeners run on a background thread pool",
+        "After the listener finishes, about 2 seconds later",
+        "When the current transaction commits, if there is one",
+        "After the next `ContextRefreshedEvent` is published"
+      ],
+      "answer": 1,
+      "explain": "Listeners are synchronous by default: `publishEvent()` blocks until all of them have finished, on the publisher's thread."
+    },
+    {
+      "question": "Why does a `@Transactional` method called from the same bean's `@PostConstruct` not run in a transaction?",
+      "options": [
+        "Transactions are switched off until the context has fully started",
+        "`@PostConstruct` methods have to be static, which proxies can't advise",
+        "The proxy is applied after init callbacks, and the call is on `this`",
+        "`@PostConstruct` runs on a separate thread without a transaction"
+      ],
+      "answer": 2,
+      "explain": "The target is fully created, init callbacks included, before the proxy is applied; and a call on `this` never goes through a proxy."
+    }
   ]
 }

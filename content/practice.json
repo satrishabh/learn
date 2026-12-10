@@ -8464,5 +8464,33 @@
       "Run the original design, then move importOne to a RowImporter bean injected through ImportService's constructor.",
       "Run again, print the recorded names and AopUtils.isJdkDynamicProxy / isCglibProxy for both beans."
     ]
+  },
+  {
+    "id": "spring-core-prototype-cleanup",
+    "category": "Coding",
+    "title": "Clean up prototype beans yourself",
+    "difficulty": "Intermediate",
+    "minutes": 20,
+    "topic": "spring-core",
+    "prompt": "Each quiz attempt needs its own AttemptTimer, which must be stopped when the attempt ends. Make AttemptTimer a prototype bean, have a singleton QuizService get a new timer for each attempt, and make sure every timer is stopped. Show what Spring does with the timers when the context closes.",
+    "constraints": [
+      "Plain Spring 7.1.0; AttemptTimer is a @Bean with @Scope(\"prototype\").",
+      "QuizService is a singleton and gets timers through ObjectProvider<AttemptTimer>, not by injecting AttemptTimer directly.",
+      "Don't rely on Spring to stop the timers."
+    ],
+    "hints": [
+      "Spring doesn't call destruction callbacks for prototypes, so whoever asks for one cleans it up.",
+      "If AttemptTimer implements AutoCloseable, try-with-resources around getObject() stops it at the end of the attempt."
+    ],
+    "criteria": [
+      "Three attempts start and stop three different timers, each stopped before the next starts.",
+      "Closing the context stops no timers, and I explained why.",
+      "I explained what goes wrong if QuizService injects AttemptTimer through its constructor instead."
+    ],
+    "outline": [
+      "Write AttemptTimer implementing AutoCloseable, printing when it starts and stops.",
+      "Declare it as a prototype @Bean, and give QuizService an ObjectProvider<AttemptTimer> constructor parameter.",
+      "In attempt(), use try (AttemptTimer t = timers.getObject()) { ... }, run three attempts and close the context."
+    ]
   }
 ]
