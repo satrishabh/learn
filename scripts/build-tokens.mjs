@@ -103,6 +103,9 @@ function scalarDecls() {
 
 // Reader themes: a palette per theme on :root (Reader settings swatches use it), then the
 // data-reader-theme blocks that point --reader-* at one palette. The first theme is the default.
+// Each block also sets the app palette that matches its colour scheme, so the header, logo and buttons around
+// the page agree with it: a reader who picks White on a dark device gets a light page, not dark chrome on white.
+// The :root selector (0,2,0) comes after the data-theme blocks, so it wins over the device's setting.
 function readerCss() {
   const readerThemes = entries(base.reader);
   if (!readerThemes.length) return { palette: [], blocks: [] };
@@ -110,15 +113,15 @@ function readerCss() {
   const blocks = [];
   readerThemes.forEach(([theme, group], index) => {
     const decls = [];
-    const scheme = group.$extensions?.["com.sarvaikam"]?.colorScheme;
-    if (scheme) decls.push(`color-scheme: ${scheme};`);
+    const scheme = group.$extensions?.["com.sarvaikam"]?.colorScheme ?? "light";
+    decls.push(`color-scheme: ${scheme};`, ...colorDecls(scheme === "dark" ? themes.dark : baseColors));
     for (const [role, token] of entries(group)) {
       const value = String(token.$value).toLowerCase();
       if (!HEX.test(value)) fail(`reader.${theme}.${role}: "${value}" is not a #rgb or #rrggbb colour`);
       palette.push(`--reader-${kebab(theme)}-${kebab(role)}: ${value};`);
       decls.push(`--reader-${kebab(role)}: var(--reader-${kebab(theme)}-${kebab(role)});`);
     }
-    blocks.push(block(index === 0 ? "html[data-reader-theme]" : `html[data-reader-theme="${theme}"]`, decls));
+    blocks.push(block(index === 0 ? ":root[data-reader-theme]" : `:root[data-reader-theme="${theme}"]`, decls));
   });
   return { palette, blocks };
 }

@@ -46,7 +46,7 @@ const KEY = "sarvaikam.reader.v1";
 export const defaultReaderPreferences: ReaderPreferences = {
   size: 18,
   font: "sans",
-  theme: "day",
+  theme: "device",
   spacing: "comfortable",
 };
 // Returns settings only when every field is a known value, so stored or account data can never break the reader.
