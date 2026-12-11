@@ -167,7 +167,7 @@ export default function PathsPage() {
                             to={`/topics/${topic.slug}`}
                           >
                             <span
-                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-semibold ${complete && signedIn ? "border-accent bg-accent text-white" : "border-line bg-canvas text-muted"}`}
+                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-semibold ${complete && signedIn ? "border-accent bg-accent text-on-accent" : "border-line bg-canvas text-muted"}`}
                             >
                               {complete && signedIn ? (
                                 <Icon name="check" className="h-4 w-4" />

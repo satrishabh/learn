@@ -166,7 +166,7 @@ function SubjectCard({
               className="group flex min-h-[72px] items-center gap-3 py-3"
             >
               <span
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${t.done === t.total && t.total > 0 ? "border-accent bg-accent text-white" : t.done > 0 ? "border-accent bg-accent-soft text-accent" : "border-line text-muted"}`}
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${t.done === t.total && t.total > 0 ? "border-accent bg-accent text-on-accent" : t.done > 0 ? "border-accent bg-accent-soft text-accent" : "border-line text-muted"}`}
               >
                 {t.done === t.total && t.total > 0 ? (
                   <Icon name="check" className="h-3.5 w-3.5" />

@@ -123,7 +123,7 @@ export default function TopicPage() {
                       className={`group flex items-center gap-4 p-5 transition-colors hover:bg-canvas sm:p-6 ${next?.id === lesson.id ? "bg-accent-soft/40" : ""}`}
                     >
                       <span
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-xs font-semibold ${finished ? "border-accent bg-accent text-white" : "border-line bg-canvas text-muted"}`}
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-xs font-semibold ${finished ? "border-accent bg-accent text-on-accent" : "border-line bg-canvas text-muted"}`}
                       >
                         {finished ? (
                           <Icon name="check" className="h-4 w-4" />

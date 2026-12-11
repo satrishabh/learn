@@ -183,7 +183,7 @@ export default function HomePage() {
                       />
                     )}
                     <span
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${i === 2 ? "bg-accent text-white" : "border border-line bg-white/70 text-accent"}`}
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${i === 2 ? "bg-accent text-on-accent" : "border border-line bg-white/70 text-accent"}`}
                     >
                       <Icon name={item.icon} className="h-5 w-5" />
                     </span>
