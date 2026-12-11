@@ -35,12 +35,16 @@ const problems = [];
 for (const file of walk(SRC)) {
   const rel = relative(root, file).replace(/\\/g, "/");
   if (ALLOWED_FILES.has(rel)) continue;
+  let inApply = false; // an @apply list can run over several lines until its ";"
   readFileSync(file, "utf8")
     .split(/\r?\n/)
     .forEach((line, index) => {
+      const applying = inApply || /@apply\s/.test(line);
+      inApply = applying && !line.includes(";");
       if (line.includes("allow-raw-color")) return;
       for (const match of line.matchAll(RAW_HEX)) problems.push(`${rel}:${index + 1}:${match.index + 1}  ${match[0]}`);
-      if (!CLASS_FILES.has(extname(file))) return;
+      // Class strings in code, and @apply lists in CSS (where .btn once hid text-white).
+      if (!CLASS_FILES.has(extname(file)) && !applying) return;
       for (const match of line.matchAll(RAW_CLASS)) problems.push(`${rel}:${index + 1}:${match.index + 1}  ${match[0]}`);
     });
 }
