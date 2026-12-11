@@ -70,7 +70,7 @@ export default function MermaidDiagram({
     <figure
       tabIndex={0}
       aria-label="Diagram, scrolls sideways on small screens"
-      className="not-prose my-6 overflow-x-auto rounded-xl border border-line p-4"
+      className="not-prose my-6 overflow-x-auto rounded-card border border-line p-4"
     >
       <div className="[&_svg]:mx-auto [&_svg]:block lg:[&_svg]:h-auto lg:[&_svg]:max-w-full" dangerouslySetInnerHTML={{ __html: svg }} />
     </figure>

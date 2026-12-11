@@ -33,7 +33,7 @@ export default function QuickCheck({ topicSlug, lessonSlug }: { topicSlug: strin
       return next;
     });
   return (
-    <section aria-labelledby="quick-check" className="mt-10 rounded-2xl border border-line bg-surface p-6">
+    <section aria-labelledby="quick-check" className="mt-10 rounded-card border border-line bg-surface p-6">
       <p className="text-callout font-medium text-muted">
         {questions.length} questions · about a minute
       </p>
@@ -58,7 +58,7 @@ export default function QuickCheck({ topicSlug, lessonSlug }: { topicSlug: strin
               return (
                 <label
                   key={option}
-                  className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border p-3 text-callout ${right ? "border-accent bg-accent-soft" : wrong ? "border-danger/40 bg-danger/5" : "border-line"}`}
+                  className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-card border p-3 text-callout ${right ? "border-accent bg-accent-soft" : wrong ? "border-danger/40 bg-danger/5" : "border-line"}`}
                 >
                   <input
                     type="radio"

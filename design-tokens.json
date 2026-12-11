@@ -26,12 +26,7 @@
       "goldSoft": { "$type": "color", "$value": "{color.gold-soft}", "$description": "Alias kept for the old token name." },
       "brand": { "$type": "color", "$value": "#10231E", "$description": "Logo colour; also the active mobile tab pill." },
       "on-brand": { "$type": "color", "$value": "#FFFFFF", "$description": "Text on a brand fill." },
-      "chrome-ink": { "$type": "color", "$value": "#12325A", "$description": "Legacy cool navy used by mobile chrome (sheet, reader options). Fold into ink in the visual pass." },
-      "chrome-muted": { "$type": "color", "$value": "#4A5A70", "$description": "Legacy: mobile search and sheet secondary text." },
-      "chrome-subtle": { "$type": "color", "$value": "#526579", "$description": "Legacy: mobile tab labels and reel captions." },
-      "chrome-line": { "$type": "color", "$value": "#E3E7ED", "$description": "Legacy: mobile chrome borders." },
-      "chrome-line-strong": { "$type": "color", "$value": "#D4DCE5", "$description": "Legacy: mobile control borders." },
-      "chrome-fill": { "$type": "color", "$value": "#EDF0F4", "$description": "Legacy: mobile segmented controls and close buttons." },
+      "line-strong": { "$type": "color", "$value": "#D5D9DF", "$description": "Borders of controls: fields, segmented controls, sheet edges." },
       "reel-ink": { "$type": "color", "$value": "#1F2D3D", "$description": "Reel body text." },
       "reel-wash": { "$type": "color", "$value": "#FFF6EF", "$description": "End of the reel card gradient." },
       "tone-violet": { "$type": "color", "$value": "#6251B8", "$description": "Path icon tone." },
@@ -99,11 +94,15 @@
         "body": { "$type": "dimension", "$value": "17px" },
         "title": { "$type": "dimension", "$value": "22px" },
         "headline": { "$type": "dimension", "$value": "28px" },
-        "display": { "$type": "dimension", "$value": "40px" }
+        "display": { "$type": "dimension", "$value": "40px" },
+        "hero": { "$type": "dimension", "$value": "clamp(2.5rem, 5vw, 4.25rem)", "$description": "Marketing hero headline (home, sign-in). Fluid: 40px on phones to 68px.", "$extensions": { "com.sarvaikam": { "lineHeight": "display" } } },
+        "page-title": { "$type": "dimension", "$value": "clamp(2rem, 6vw, 3.5rem)", "$description": "The h1 of a page (paths, skills, topic, practice, interview prep). Fluid: 32px to 56px.", "$extensions": { "com.sarvaikam": { "lineHeight": "display" } } },
+        "section-title": { "$type": "dimension", "$value": "clamp(1.75rem, 4vw, 2.5rem)", "$description": "Lesson titles, card decks and reels. Fluid: 28px to 40px.", "$extensions": { "com.sarvaikam": { "lineHeight": "heading" } } }
       },
       "lineHeight": {
         "body": { "$type": "number", "$value": 1.5 },
-        "heading": { "$type": "number", "$value": 1.2 }
+        "heading": { "$type": "number", "$value": 1.2 },
+        "display": { "$type": "number", "$value": 1.08, "$description": "Large display headings: the bigger the type, the tighter the leading." }
       }
     },
     "space": {
@@ -140,8 +139,6 @@
     "dimension": {
       "control": { "$type": "dimension", "$value": "44px" },
       "spaceUnit": { "$type": "dimension", "$value": "4px" },
-      "fieldRadius": { "$type": "dimension", "$value": "12px" },
-      "surfaceRadius": { "$type": "dimension", "$value": "16px" },
       "contentWidth": { "$type": "dimension", "$value": "1080px" }
     }
   },
@@ -166,12 +163,7 @@
       "shadow": { "$type": "color", "$value": "#000000" },
       "brand": { "$type": "color", "$value": "#E8EAEE" },
       "on-brand": { "$type": "color", "$value": "#0F1318" },
-      "chrome-ink": { "$type": "color", "$value": "#E2EAF0" },
-      "chrome-muted": { "$type": "color", "$value": "#B2C2CE" },
-      "chrome-subtle": { "$type": "color", "$value": "#A9B6C3" },
-      "chrome-line": { "$type": "color", "$value": "#2C333D" },
-      "chrome-line-strong": { "$type": "color", "$value": "#3B4C59" },
-      "chrome-fill": { "$type": "color", "$value": "#222830" },
+      "line-strong": { "$type": "color", "$value": "#3B434E" },
       "reel-ink": { "$type": "color", "$value": "#DDE3EA" },
       "reel-wash": { "$type": "color", "$value": "#241A14" },
       "tone-violet": { "$type": "color", "$value": "#B4A9F5" },
@@ -197,12 +189,7 @@
       "danger": { "$type": "color", "$value": "#8A0F1A" },
       "shadow": { "$type": "color", "$value": "#000000" },
       "brand": { "$type": "color", "$value": "#000000" },
-      "chrome-ink": { "$type": "color", "$value": "#000000" },
-      "chrome-muted": { "$type": "color", "$value": "#262626" },
-      "chrome-subtle": { "$type": "color", "$value": "#262626" },
-      "chrome-line": { "$type": "color", "$value": "#000000" },
-      "chrome-line-strong": { "$type": "color", "$value": "#000000" },
-      "chrome-fill": { "$type": "color", "$value": "#E6E6E6" },
+      "line-strong": { "$type": "color", "$value": "#000000" },
       "reel-ink": { "$type": "color", "$value": "#000000" },
       "reel-wash": { "$type": "color", "$value": "#FFFFFF" },
       "tone-violet": { "$type": "color", "$value": "#3D2C94" },

@@ -142,6 +142,10 @@ function buildCss({ withReader }) {
   return parts.join("\n\n") + "\n";
 }
 
+// A size names its line height in $extensions; otherwise headline and display use heading, the rest body.
+const sizeLeading = (name, t) =>
+  t.$extensions?.["com.sarvaikam"]?.lineHeight ?? (["display", "headline"].includes(kebab(name)) ? "heading" : "body");
+
 function buildPreset() {
   const colors = {};
   for (const name of Object.keys(baseColors)) {
@@ -156,9 +160,9 @@ function buildPreset() {
         colors,
         fontFamily: Object.fromEntries(entries(base.font?.family).map(([name, t]) => [kebab(name), t.$value])),
         fontSize: Object.fromEntries(
-          entries(base.font?.size).map(([name]) => [
+          entries(base.font?.size).map(([name, t]) => [
             kebab(name),
-            [`var(--text-${kebab(name)})`, { lineHeight: kebab(name) === "display" || kebab(name) === "headline" ? "var(--leading-heading)" : "var(--leading-body)" }],
+            [`var(--text-${kebab(name)})`, { lineHeight: `var(--leading-${sizeLeading(name, t)})` }],
           ]),
         ),
         borderRadius: map(base.radius, "radius"),

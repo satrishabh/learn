@@ -41,7 +41,7 @@ export default function CourseEditor({ categories, refresh, openLessons }: {
     <section className="surface space-y-5 p-6">
       <h2 className="text-title font-semibold">Create or update a course</h2>
       <p className="text-callout text-muted">Give the course a name, choose its subject, then add lesson steps. Use Learning paths to put it in an engineering sequence.</p>
-      {error && <p role="alert" className="text-danger">{error}</p>}{status && <p role="status" className="rounded-xl bg-accent-soft p-4">{status}</p>}
+      {error && <p role="alert" className="text-danger">{error}</p>}{status && <p role="status" className="rounded-card bg-accent-soft p-4">{status}</p>}
       <label className="field">Course to edit<select className="input" value={selected} disabled={busy} onChange={e => choose(e.target.value)}><option value="">Create a new course</option>{courses.map(t => <option key={t.slug} value={t.slug}>{t.name}</option>)}</select></label>
       <form onSubmit={save}><fieldset disabled={busy} className="space-y-4">
         <label className="field">Course name<input className="input" required maxLength={200} value={form.name} onChange={e => setForm({ ...form, name: e.target.value, slug: selected ? form.slug : authoringSlug(e.target.value) })} /></label>

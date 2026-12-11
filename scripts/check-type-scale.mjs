@@ -1,7 +1,9 @@
 #!/usr/bin/env node
-// Fails when a font size in src/ is set outside the type scale in design-tokens.json (13/15/17/22/28/40).
-// Use the token utilities (text-caption, text-callout, text-body, text-title, text-headline, text-display) in
-// class strings and @apply, and var(--text-*) in CSS. Fluid sizes (clamp()) and relative sizes (em, %) are allowed.
+// Fails when a font size in src/ is set outside the type scale in design-tokens.json: the fixed steps
+// (13/15/17/22/28/40) and the fluid heading roles (hero, page-title, section-title).
+// Use the token utilities (text-caption … text-display, text-hero, text-page-title, text-section-title) in class
+// strings and @apply, and var(--text-*) in CSS. Relative sizes (em, %) are allowed; a new fluid size belongs in
+// design-tokens.json as its own role, not as a clamp() in a component.
 // Escape hatch for a deliberate exception: put `allow-raw-type` in a comment on the same line.
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, extname, join, relative } from "node:path";
@@ -12,9 +14,9 @@ const SRC = join(root, "src");
 const ALLOWED_FILES = new Set(["src/styles/tokens.css"]);
 const CLASS_FILES = new Set([".ts", ".tsx", ".js", ".jsx", ".html"]);
 const CSS_FILES = new Set([".css"]);
-// Tailwind's own size steps, and hand-typed px or rem sizes such as text-[11px].
-const RAW_CLASS = /(?<![\w-])text-(?:xs|sm|base|lg|xl|[2-9]xl|\[[\d.]+(?:px|rem)\])(?![\w-])/g;
-const RAW_FONT_SIZE = /font-size:\s*[\d.]+(?:px|rem)\s*(?:!important\s*)?(?:;|$)/g;
+// Tailwind's own size steps, and hand-typed sizes such as text-[11px] or text-[clamp(2rem,5vw,3rem)].
+const RAW_CLASS = /(?<![\w-])text-(?:xs|sm|base|lg|xl|[2-9]xl|\[(?:[\d.]+(?:px|rem)|clamp\([^\]]*\))\])(?![\w-])/g;
+const RAW_FONT_SIZE = /font-size:\s*(?:[\d.]+(?:px|rem)|clamp\([^;]*\))\s*(?:!important\s*)?(?:;|$)/g;
 
 function* walk(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -46,7 +48,7 @@ if (problems.length) {
   console.error(`lint:type: ${problems.length} font size(s) outside the type scale:`);
   for (const problem of problems) console.error(`  ${problem}`);
   console.error(
-    "Use text-caption (13), text-callout (15), text-body (17), text-title (22), text-headline (28) or text-display (40), or var(--text-*) in CSS.",
+    "Use text-caption (13), text-callout (15), text-body (17), text-title (22), text-headline (28), text-display (40), or the fluid text-hero, text-page-title and text-section-title; var(--text-*) in CSS.",
   );
   process.exit(1);
 }

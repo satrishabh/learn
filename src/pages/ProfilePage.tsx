@@ -115,7 +115,7 @@ export function BusinessAccessPage() {
           </h2>
           <p className="mt-2 text-body text-muted">{description}</p>
           {user.reviewNote && (
-            <div className="mt-5 rounded-xl bg-track p-4 text-body">
+            <div className="mt-5 rounded-card bg-track p-4 text-body">
               <p className="font-medium">Review feedback</p>
               <p className="mt-1 whitespace-pre-wrap">{user.reviewNote}</p>
             </div>
@@ -250,7 +250,7 @@ function SavedLessons() {
     };
   }, []);
   return (
-    <section className="soft-panel rounded-2xl p-6 sm:p-8" aria-labelledby="saved-heading">
+    <section className="soft-panel rounded-card p-6 sm:p-8" aria-labelledby="saved-heading">
       <h2 id="saved-heading" className="text-title font-semibold">
         Saved lessons
       </h2>
@@ -310,7 +310,7 @@ export default function ProfilePage() {
 
         <div className="space-y-6">
           <SavedLessons />
-          <section className="soft-panel rounded-2xl p-6 sm:p-8">
+          <section className="soft-panel rounded-card p-6 sm:p-8">
             <h2 className="text-title font-semibold">
               Make time for your next skill.
             </h2>
@@ -362,7 +362,7 @@ function AccountSummary({ user }: { user: User }) {
     <aside className="surface p-6">
       <div
         aria-hidden="true"
-        className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-accent-soft text-title font-semibold"
+        className="mb-5 flex h-16 w-16 items-center justify-center rounded-card bg-accent-soft text-title font-semibold"
       >
         {user.name.charAt(0).toUpperCase()}
       </div>

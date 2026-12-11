@@ -50,7 +50,7 @@ export default function Onboarding({
     }
   };
   return (
-    <section aria-labelledby="onboarding-title" className="rounded-2xl border border-accent/20 bg-accent-soft p-6 sm:p-8">
+    <section aria-labelledby="onboarding-title" className="rounded-card border border-accent/20 bg-accent-soft p-6 sm:p-8">
       <p className="text-callout font-medium text-accent-strong">Welcome, {user!.name.split(" ")[0]}</p>
       <h2 id="onboarding-title" className="mt-2 text-title font-semibold">
         Let’s set up your learning.
@@ -68,7 +68,7 @@ export default function Onboarding({
             {paths.map((p) => (
               <label
                 key={p.slug}
-                className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border bg-surface p-4 text-callout ${path === p.slug ? "border-accent" : "border-line"}`}
+                className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-card border bg-surface p-4 text-callout ${path === p.slug ? "border-accent" : "border-line"}`}
               >
                 <input
                   type="radio"

@@ -130,7 +130,7 @@ function Session({
             {question.hints.slice(0, hint).map((item, i) => (
               <p
                 key={item}
-                className="mt-3 rounded-xl bg-accent-soft p-4 text-callout"
+                className="mt-3 rounded-card bg-accent-soft p-4 text-callout"
               >
                 <span className="font-semibold">Hint {i + 1}. </span>
                 {item}
@@ -292,7 +292,7 @@ function Session({
               {question.criteria.map((criterion, i) => (
                 <label
                   key={criterion}
-                  className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl bg-canvas p-3 text-callout"
+                  className="flex min-h-11 cursor-pointer items-start gap-3 rounded-card bg-canvas p-3 text-callout"
                 >
                   <input
                     className="mt-0.5 h-5 w-5 shrink-0 accent-accent"
@@ -311,7 +311,7 @@ function Session({
                 </label>
               ))}
             </fieldset>
-            <details className="mt-5 rounded-xl border border-line p-4">
+            <details className="mt-5 rounded-card border border-line p-4">
               <summary className="cursor-pointer text-callout font-semibold text-accent">
                 Compare with an approach outline
               </summary>
@@ -341,7 +341,7 @@ function Session({
             {summary && (
               <div
                 role="status"
-                className="mt-5 rounded-xl bg-accent-soft p-4 text-callout"
+                className="mt-5 rounded-card bg-accent-soft p-4 text-callout"
               >
                 <p className="font-semibold">
                   A useful session, with a next step.
@@ -391,7 +391,7 @@ function PracticeRoom({ practiceQuestions }: { practiceQuestions: PracticeQuesti
             <Icon name="chevron" className="h-3 w-3 rotate-180" />
             Back to interview prep
           </Link>
-          <h1 className="mt-3 hidden text-[clamp(2rem,5vw,3.3rem)] font-semibold leading-tight tracking-tightest lg:block">
+          <h1 className="mt-3 hidden text-page-title font-semibold tracking-tightest lg:block">
             A little practice.
             <br />A clearer next attempt.
           </h1>

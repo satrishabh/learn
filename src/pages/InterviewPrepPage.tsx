@@ -196,10 +196,10 @@ export default function InterviewPrepPage() {
   const selected = sessions[day];
   return (
     <div className="page-stack">
-      <section className="interview-intro grid overflow-hidden rounded-[24px] border border-line bg-surface lg:grid-cols-[1.1fr_.9fr]">
+      <section className="interview-intro grid overflow-hidden rounded-card border border-line bg-surface lg:grid-cols-[1.1fr_.9fr]">
         <div className="p-7 sm:p-12">
           <p className="eyebrow">THE INTERVIEW WORKSHOP</p>
-          <h1 className="mt-5 text-[clamp(2.4rem,5vw,3.8rem)] font-semibold leading-[1.08] tracking-tightest">
+          <h1 className="mt-5 text-page-title font-semibold tracking-tightest">
             Know your stuff.
             <br />
             <span className="text-accent">Show your thinking.</span>
@@ -344,7 +344,7 @@ export default function InterviewPrepPage() {
               })}
             <Link
               to="/practice"
-              className="soft-panel flex flex-col items-start justify-between rounded-2xl p-7 text-ink"
+              className="soft-panel flex flex-col items-start justify-between rounded-card p-7 text-ink"
             >
               <Icon name="target" className="h-8 w-8 text-accent" />
               <div className="mt-8">
@@ -372,7 +372,7 @@ export default function InterviewPrepPage() {
           title="Build a rhythm that fits your week."
           description="Use these as seven sessions, not a deadline. Repeat or skip a session to match your goals."
         />
-        <div className="grid overflow-hidden rounded-2xl border border-line bg-surface md:grid-cols-[300px_1fr]">
+        <div className="grid overflow-hidden rounded-card border border-line bg-surface md:grid-cols-[300px_1fr]">
           <div
             className="border-b border-line p-4 md:border-b-0 md:border-r"
             role="group"
@@ -388,7 +388,7 @@ export default function InterviewPrepPage() {
                 <button
                   key={key}
                   aria-pressed={plan === key}
-                  className={`min-h-11 flex-1 rounded-xl px-3 text-callout ${plan === key ? "bg-accent-soft font-semibold text-accent-strong" : "text-muted hover:bg-canvas"}`}
+                  className={`min-h-11 flex-1 rounded-control px-3 text-callout ${plan === key ? "bg-accent-soft font-semibold text-accent-strong" : "text-muted hover:bg-canvas"}`}
                   onClick={() => {
                     setPlan(key);
                     setDay(0);
@@ -402,7 +402,7 @@ export default function InterviewPrepPage() {
               <button
                 key={item.title}
                 aria-pressed={day === i}
-                className={`flex min-h-14 w-full items-center gap-4 rounded-xl px-4 py-3 text-left text-callout ${day === i ? "bg-accent-soft font-semibold text-accent-strong" : "text-muted hover:bg-canvas"}`}
+                className={`flex min-h-14 w-full items-center gap-4 rounded-control px-4 py-3 text-left text-callout ${day === i ? "bg-accent-soft font-semibold text-accent-strong" : "text-muted hover:bg-canvas"}`}
                 onClick={() => setDay(i)}
               >
                 <span className="font-mono text-caption">0{i + 1}</span>
@@ -441,7 +441,7 @@ export default function InterviewPrepPage() {
           </div>
         </div>
       </section>
-      <section className="flex flex-wrap items-center justify-between gap-7 rounded-2xl bg-accent-soft p-7 sm:p-9">
+      <section className="flex flex-wrap items-center justify-between gap-7 rounded-card bg-accent-soft p-7 sm:p-9">
         <div className="max-w-2xl">
           <p className="eyebrow">BUILD THE KNOWLEDGE BEHIND THE ANSWER</p>
           <h2 className="mt-3 text-title font-semibold">

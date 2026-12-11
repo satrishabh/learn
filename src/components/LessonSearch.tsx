@@ -30,7 +30,7 @@ export default function LessonSearch({ markdown }: { markdown: string }) {
         <ul className="mt-3 max-h-72 space-y-2 overflow-y-auto text-caption">
           {matches.map((match, index) => (
             <li key={`${match.sectionId}-${index}`}>
-              <a href={`#${match.sectionId}`} className="block rounded-lg p-2.5 hover:bg-track">
+              <a href={`#${match.sectionId}`} className="block rounded-control p-2.5 hover:bg-track">
                 <span className="font-semibold text-accent-strong">{match.sectionText}</span>
                 <span className="mt-1 block text-muted">{match.snippet}</span>
               </a>

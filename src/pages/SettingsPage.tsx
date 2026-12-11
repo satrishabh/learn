@@ -71,7 +71,7 @@ export default function SettingsPage() {
           {shortcuts.map(([keys, action]) => (
             <div key={keys} className="flex items-center justify-between gap-4 border-b border-line pb-3 last:border-0">
               <dt>
-                <kbd className="rounded-md border border-line bg-canvas px-2 py-1 font-mono text-caption">{keys}</kbd>
+                <kbd className="rounded-control border border-line bg-canvas px-2 py-1 font-mono text-caption">{keys}</kbd>
               </dt>
               <dd className="text-right text-muted">{action}</dd>
             </div>

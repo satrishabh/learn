@@ -139,7 +139,7 @@ export default function Momentum({
             >
               <div
                 title={`${d.count} ${d.count === 1 ? "step" : "steps"}`}
-                className={`h-9 w-full max-w-[40px] rounded-lg transition-colors ${d.count >= goal ? "bg-gold" : d.count > 0 ? "bg-accent" : "bg-track"}
+                className={`h-9 w-full max-w-[40px] rounded-control transition-colors ${d.count >= goal ? "bg-gold" : d.count > 0 ? "bg-accent" : "bg-track"}
                      ${i === 6 ? "ring-2 ring-ink/15 ring-offset-2 ring-offset-surface" : ""}`}
               />
               <span

@@ -59,7 +59,7 @@ function CodeBlock({ children }: { children?: ReactNode }) {
     }
   };
   return (
-    <div className="not-prose my-6 overflow-hidden rounded-xl border border-line bg-code-surface">
+    <div className="not-prose my-6 overflow-hidden rounded-card border border-line bg-code-surface">
       <div className="flex min-h-11 items-center justify-between gap-3 border-b border-code-ink/10 px-4 text-caption text-code-muted">
         <span>Code example</span>
         <button
@@ -351,7 +351,7 @@ export default function LessonPage() {
           key={item.id}
           to={`/topics/${topicSlug}/${item.slug}`}
           aria-current={item.id === lesson.id ? "page" : undefined}
-          className={`flex min-h-11 items-start gap-2 rounded-lg p-2.5 text-caption ${item.id === lesson.id ? "bg-accent-soft font-semibold text-accent-strong" : "text-muted hover:bg-track"}`}
+          className={`flex min-h-11 items-start gap-2 rounded-control p-2.5 text-caption ${item.id === lesson.id ? "bg-accent-soft font-semibold text-accent-strong" : "text-muted hover:bg-track"}`}
         >
           <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center font-mono text-caption">
             {completedIds.includes(item.id) ? (
@@ -427,7 +427,7 @@ export default function LessonPage() {
         <LessonSearch markdown={lesson.contentMd} />
         <LessonOutline items={outline} />
         <Link
-          className="mt-7 flex items-center gap-2 rounded-xl border border-line bg-surface p-4 text-caption font-medium text-accent"
+          className="mt-7 flex items-center gap-2 rounded-card border border-line bg-surface p-4 text-caption font-medium text-accent"
           to={practiceLink}
         >
           <Icon name="target" className="h-4 w-4 shrink-0" />
@@ -460,7 +460,7 @@ export default function LessonPage() {
           <span className="badge">{stageName(lesson.stage)}{lesson.stage === "DEEP_DIVE" ? " · Optional" : ""}</span>
           {lesson.exclusive && <span className="badge">Exclusive</span>}
         </div>
-        <h1 className="mt-5 text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.15] tracking-tightest">
+        <h1 className="mt-5 text-section-title font-semibold tracking-tightest">
           {lesson.title}
         </h1>
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-y border-line py-3">
@@ -508,7 +508,7 @@ export default function LessonPage() {
           <a
             href={`#${resumeItem.id}`}
             onClick={() => setResumeId("")}
-            className="mt-5 flex min-h-11 items-center gap-2 rounded-xl bg-accent-soft p-4 text-callout font-medium text-accent-strong"
+            className="mt-5 flex min-h-11 items-center gap-2 rounded-card bg-accent-soft p-4 text-callout font-medium text-accent-strong"
           >
             <Icon name="chevron" className="h-4 w-4 shrink-0" />
             <span>Continue from “{resumeItem.text}”</span>
@@ -517,7 +517,7 @@ export default function LessonPage() {
         {saveError && (
           <div
             role="alert"
-            className="mt-5 rounded-xl bg-danger/5 p-4 text-callout text-danger"
+            className="mt-5 rounded-card bg-danger/5 p-4 text-callout text-danger"
           >
             <p>{saveError}</p>
             <button
@@ -538,7 +538,7 @@ export default function LessonPage() {
                 ? '"Playfair Display", Georgia, "Times New Roman", serif'
                 : "inherit",
           }}
-          className="reader-copy prose mt-8 max-w-none leading-[1.85] prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-ink prose-p:text-ink/90 prose-a:text-accent prose-strong:text-ink prose-code:rounded prose-code:bg-track prose-code:px-1 prose-code:font-normal prose-code:text-ink prose-code:before:content-none prose-code:after:content-none prose-pre:rounded-xl prose-li:text-ink/90 prose-blockquote:border-accent prose-blockquote:font-normal prose-blockquote:text-muted prose-table:text-callout [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-code-ink [&_img]:max-w-full"
+          className="reader-copy prose mt-8 max-w-none leading-[1.85] prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-ink prose-p:text-ink/90 prose-a:text-accent prose-strong:text-ink prose-code:rounded-control prose-code:bg-track prose-code:px-1 prose-code:font-normal prose-code:text-ink prose-code:before:content-none prose-code:after:content-none prose-pre:rounded-card prose-li:text-ink/90 prose-blockquote:border-accent prose-blockquote:font-normal prose-blockquote:text-muted prose-table:text-callout [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-code-ink [&_img]:max-w-full"
         >
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
@@ -578,7 +578,7 @@ export default function LessonPage() {
         </div>
         <QuickCheck topicSlug={topicSlug} lessonSlug={lesson.slug} />
         {ASSISTANT_URL && (
-          <section aria-labelledby="ask-claude" className="mt-10 rounded-2xl border border-line bg-surface p-6">
+          <section aria-labelledby="ask-claude" className="mt-10 rounded-card border border-line bg-surface p-6">
             <h2 id="ask-claude" className="text-title font-semibold">
               Stuck on something?
             </h2>
@@ -591,7 +591,7 @@ export default function LessonPage() {
             </a>
           </section>
         )}
-        <section className="reader-reflection mt-10 rounded-2xl border border-accent/15 bg-accent-soft p-6">
+        <section className="reader-reflection mt-10 rounded-card border border-accent/15 bg-accent-soft p-6">
           <p className="text-callout font-medium">Before you move on</p>
           <h2 className="mt-3 text-title font-semibold">
             Explain one idea without your notes.
@@ -605,7 +605,7 @@ export default function LessonPage() {
         {/* File attachments live in a storage bucket behind the server; the static site has none. */}
         {!STATIC_SITE && <LessonAssets key={lesson.id} lessonId={lesson.id} />}
         {!lesson.next && (
-          <section aria-labelledby="whats-next" className="mt-10 rounded-2xl border border-line bg-surface p-6">
+          <section aria-labelledby="whats-next" className="mt-10 rounded-card border border-line bg-surface p-6">
             <p className="text-callout font-medium text-muted">
               Last lesson in {lesson.topicName}
             </p>

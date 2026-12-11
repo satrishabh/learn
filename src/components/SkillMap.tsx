@@ -154,7 +154,7 @@ function SubjectCard({
           />
         </div>
       ) : (
-        <p className="mt-5 rounded-lg bg-canvas px-3 py-2 text-caption text-muted">
+        <p className="mt-5 rounded-control bg-canvas px-3 py-2 text-caption text-muted">
           Explore a topic below. Sign in to save your progress.
         </p>
       )}
@@ -194,7 +194,7 @@ function SubjectCard({
       </ul>
       {subject.topics.length > 2 && (
         <button
-          className="mt-2 min-h-11 w-full rounded-lg border border-line text-caption font-semibold hover:bg-canvas"
+          className="mt-2 min-h-11 w-full rounded-control border border-line text-caption font-semibold hover:bg-canvas"
           aria-expanded={expanded}
           aria-controls={`subject-${subject.slug}`}
           onClick={() => setExpanded(!expanded)}

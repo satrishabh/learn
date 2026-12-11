@@ -42,7 +42,7 @@ export default function LessonResults({ query }: { query: string }) {
             : `${hits.length} ${hits.length === 1 ? "lesson mentions" : "lessons mention"} “${q}”`}
       </p>
       {hits && hits.length > 0 && (
-        <ul className="mt-4 divide-y divide-line rounded-2xl border border-line bg-surface">
+        <ul className="mt-4 divide-y divide-line rounded-card border border-line bg-surface">
           {hits.map((hit) => (
             <li key={hit.id}>
               <Link
@@ -61,7 +61,7 @@ export default function LessonResults({ query }: { query: string }) {
                     …
                     {snippetParts(hit.snippet).map((part, i) =>
                       part.match ? (
-                        <mark key={i} className="rounded bg-accent-soft px-0.5 text-ink">
+                        <mark key={i} className="rounded-control bg-accent-soft px-0.5 text-ink">
                           {part.text}
                         </mark>
                       ) : (

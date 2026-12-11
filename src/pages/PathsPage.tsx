@@ -30,7 +30,7 @@ export default function PathsPage() {
     <div className="page-stack">
       <header className="max-w-3xl">
         <p className="eyebrow">LEARNING PATHS / SOFTWARE ENGINEERING</p>
-        <h1 className="mt-4 text-[clamp(2.2rem,5vw,3.6rem)] font-semibold leading-[1.1] tracking-tightest">
+        <h1 className="mt-4 text-page-title font-semibold tracking-tightest">
           Give your learning
           <br />a direction.
         </h1>
@@ -72,7 +72,7 @@ export default function PathsPage() {
             <section
               id={path.slug}
               key={path.slug}
-              className="overflow-hidden rounded-2xl border border-line bg-surface"
+              className="overflow-hidden rounded-card border border-line bg-surface"
             >
               <div className="grid lg:grid-cols-[.8fr_1.2fr]">
                 <div
@@ -198,7 +198,7 @@ export default function PathsPage() {
                       library while content is added.
                     </p>
                   )}
-                  <div className="mt-6 flex items-start gap-3 rounded-xl bg-accent-soft p-4">
+                  <div className="mt-6 flex items-start gap-3 rounded-card bg-accent-soft p-4">
                     <Icon
                       name="target"
                       className="mt-0.5 h-5 w-5 shrink-0 text-accent"

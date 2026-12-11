@@ -90,7 +90,7 @@ export default function TopicPage() {
             {topic.lessons.length} guided lessons
           </span>
         </div>
-        <h1 className="mt-4 max-w-3xl text-[clamp(2.3rem,5vw,3.6rem)] font-semibold leading-tight tracking-tightest">
+        <h1 className="mt-4 max-w-3xl text-page-title font-semibold tracking-tightest">
           {topic.name}
         </h1>
         <p className="page-lead mt-4 max-w-2xl text-body text-muted">{topic.summary}</p>
@@ -230,7 +230,7 @@ export default function TopicPage() {
               </Link>
             )}
           </div>
-          <div className="hidden rounded-2xl bg-accent-soft p-6 lg:block">
+          <div className="hidden rounded-card bg-accent-soft p-6 lg:block">
             <Icon name="target" className="h-6 w-6 text-accent" />
             <h3 className="mt-4 font-semibold">Can you explain the idea?</h3>
             <p className="mt-2 text-callout text-muted">

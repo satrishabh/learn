@@ -77,7 +77,7 @@ export default function LoginPage() {
     <div className="grid gap-12 lg:grid-cols-[1fr_440px] lg:items-start">
       <section className="order-2 pt-4 lg:sticky lg:top-28 lg:order-1">
         <p className="eyebrow">YOUR NEXT CHAPTER</p>
-        <h1 className="mt-4 max-w-lg text-[clamp(2.5rem,5vw,4rem)] font-semibold leading-[1.08] tracking-tightest">
+        <h1 className="mt-4 max-w-lg text-hero font-semibold tracking-tightest">
           One account.
           <br />A world to learn.
         </h1>
@@ -164,7 +164,7 @@ export default function LoginPage() {
               : "We will email you a secure link to continue."}
         </p>
         {business && (
-          <p className="mt-4 rounded-xl bg-accent-soft p-3 text-callout">
+          <p className="mt-4 rounded-card bg-accent-soft p-3 text-callout">
             Create or sign in to your account, then continue to your business
             application.
           </p>
@@ -270,7 +270,7 @@ export default function LoginPage() {
           {(error || authError) && (
             <p
               role="alert"
-              className="rounded-xl bg-danger/5 p-3 text-body text-danger"
+              className="rounded-card bg-danger/5 p-3 text-body text-danger"
             >
               {error || authError}
             </p>
@@ -278,7 +278,7 @@ export default function LoginPage() {
           {notice && (
             <div
               role="status"
-              className="rounded-xl bg-accent-soft p-4 text-body"
+              className="rounded-card bg-accent-soft p-4 text-body"
             >
               <p>{notice}</p>
               <button
@@ -335,12 +335,12 @@ function KeycloakSignIn({ destination, business, failed, message }: {
         You sign in on the secure Sarvaikam account page, then come straight back here.
       </p>
       {business && (
-        <p className="mt-4 rounded-xl bg-accent-soft p-3 text-callout">
+        <p className="mt-4 rounded-card bg-accent-soft p-3 text-callout">
           Create or sign in to your account, then continue to your business application.
         </p>
       )}
       {(failed || message) && (
-        <p role="alert" className="mt-4 rounded-xl bg-danger/5 p-3 text-body text-danger">
+        <p role="alert" className="mt-4 rounded-card bg-danger/5 p-3 text-body text-danger">
           {failed
             ? "Sign-in did not finish. Try again. If it keeps failing, check that your email address is verified."
             : message}

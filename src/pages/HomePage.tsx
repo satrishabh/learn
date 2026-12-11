@@ -68,7 +68,7 @@ export default function HomePage() {
             ? `Welcome back, ${user.name.split(" ")[0]}.`
             : "Your engineering notebook"}
         </p>
-        <h1 className="reveal mt-2 text-[clamp(1.9rem,7.5vw,2.6rem)] font-semibold leading-tight tracking-tightest">
+        <h1 className="reveal mt-2 text-section-title font-semibold tracking-tightest">
           What will you learn next?
         </h1>
         <p className="reveal mt-3 text-body text-muted" style={{ animationDelay: "120ms" }}>
@@ -90,14 +90,14 @@ export default function HomePage() {
           <Icon name="chevron" className="ml-auto h-4 w-4" />
         </a>
       </section>
-      <section className="soft-panel relative isolate hidden overflow-hidden rounded-[24px] p-7 text-ink sm:p-12 lg:block lg:p-14">
+      <section className="soft-panel relative isolate hidden overflow-hidden rounded-card p-7 text-ink sm:p-12 lg:block lg:p-14">
         <div className="grid items-center gap-12 lg:grid-cols-[1.15fr_1fr]">
           <div>
             <p className="flex items-center gap-2 text-caption font-semibold uppercase tracking-[.2em] text-accent">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" />A WORKSPACE
               FOR YOUR NEXT CHAPTER
             </p>
-            <h1 className="reveal mt-6 max-w-xl text-[clamp(2.6rem,5vw,4.5rem)] font-semibold leading-[1.06] tracking-tightest text-ink">
+            <h1 className="reveal mt-6 max-w-xl text-hero font-semibold tracking-tightest text-ink">
               Learn deeply.
               <br />
               Build confidently.
@@ -140,7 +140,7 @@ export default function HomePage() {
           </div>
           <div className="relative mx-auto w-full max-w-[420px]">
             <div
-              className="reveal rounded-2xl border border-line bg-surface/90 p-5 shadow-lg shadow-ink/5 sm:p-7"
+              className="reveal rounded-card border border-line bg-surface/90 p-5 shadow-lg shadow-ink/5 sm:p-7"
               style={{ animationDelay: "160ms" }}
             >
               <div className="flex items-center justify-between border-b border-line pb-5">
@@ -183,7 +183,7 @@ export default function HomePage() {
                       />
                     )}
                     <span
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${i === 2 ? "bg-accent text-on-accent" : "border border-line bg-surface text-accent"}`}
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-card ${i === 2 ? "bg-accent text-on-accent" : "border border-line bg-surface text-accent"}`}
                     >
                       <Icon name={item.icon} className="h-5 w-5" />
                     </span>
@@ -201,7 +201,7 @@ export default function HomePage() {
                   </li>
                 ))}
               </ol>
-              <div className="mt-7 flex items-center gap-3 rounded-xl border border-line bg-surface p-3">
+              <div className="mt-7 flex items-center gap-3 rounded-card border border-line bg-surface p-3">
                 <Icon name="spark" className="h-5 w-5 text-accent" />
                 <p className="text-caption text-muted">
                   You choose the pace. We make the next step clear.
@@ -209,7 +209,7 @@ export default function HomePage() {
               </div>
             </div>
             <div
-              className="reveal mt-5 rounded-2xl border border-line bg-surface/90 p-5 shadow-lg shadow-ink/5"
+              className="reveal mt-5 rounded-card border border-line bg-surface/90 p-5 shadow-lg shadow-ink/5"
               style={{ animationDelay: "320ms" }}
             >
               <p className="text-caption font-medium text-muted">TRY IT · SWIPE A LESSON</p>
@@ -221,9 +221,9 @@ export default function HomePage() {
                   </p>
                   <p className="mt-2 text-body font-semibold text-ink">Your first configuration</p>
                   <div className="mt-4 space-y-2">
-                    <span className="block h-2 w-full rounded bg-line" />
-                    <span className="block h-2 w-5/6 rounded bg-line" />
-                    <span className="block h-2 w-2/3 rounded bg-line" />
+                    <span className="block h-2 w-full rounded-control bg-line" />
+                    <span className="block h-2 w-5/6 rounded-control bg-line" />
+                    <span className="block h-2 w-2/3 rounded-control bg-line" />
                   </div>
                 </div>
               </div>
@@ -299,7 +299,7 @@ export default function HomePage() {
         )}
       </section>
 
-      <section className="grid overflow-hidden rounded-2xl border border-line bg-surface lg:grid-cols-[.9fr_1.1fr]">
+      <section className="grid overflow-hidden rounded-card border border-line bg-surface lg:grid-cols-[.9fr_1.1fr]">
         <div className="bg-accent-soft/50 p-7 sm:p-9">
           <p className="eyebrow">THE INTERVIEW WORKSHOP</p>
           <h2 className="mt-4 text-headline font-semibold leading-tight tracking-tightest">
@@ -481,7 +481,7 @@ export default function HomePage() {
       </section>
       {/* Business access is an account feature, so the static site leaves it out. */}
       {!STATIC_SITE && (
-      <section className="flex flex-wrap items-center justify-between gap-7 rounded-2xl border border-line bg-accent-soft p-7 sm:p-9">
+      <section className="flex flex-wrap items-center justify-between gap-7 rounded-card border border-line bg-accent-soft p-7 sm:p-9">
         <div>
           <p className="eyebrow">BETTER, TOGETHER</p>
           <h2 className="mt-2 text-title font-semibold">

@@ -25,7 +25,7 @@ export function SectionHeading({
     <div className="section-heading">
       <div>
         {kicker && <p className="eyebrow">{kicker}</p>}
-        <h2 className="mt-2 text-[clamp(1.6rem,3vw,2.2rem)] font-semibold leading-tight tracking-tightest">
+        <h2 className="mt-2 text-section-title font-semibold tracking-tightest">
           {title}
         </h2>
         {description && (
