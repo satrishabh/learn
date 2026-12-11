@@ -51,8 +51,8 @@ export default function Onboarding({
   };
   return (
     <section aria-labelledby="onboarding-title" className="rounded-2xl border border-accent/20 bg-accent-soft p-6 sm:p-8">
-      <p className="text-sm font-medium text-accent-strong">Welcome, {user!.name.split(" ")[0]}</p>
-      <h2 id="onboarding-title" className="mt-2 text-2xl font-semibold">
+      <p className="text-callout font-medium text-accent-strong">Welcome, {user!.name.split(" ")[0]}</p>
+      <h2 id="onboarding-title" className="mt-2 text-title font-semibold">
         Let’s set up your learning.
       </h2>
       <form
@@ -68,7 +68,7 @@ export default function Onboarding({
             {paths.map((p) => (
               <label
                 key={p.slug}
-                className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border bg-surface p-4 text-sm ${path === p.slug ? "border-accent" : "border-line"}`}
+                className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border bg-surface p-4 text-callout ${path === p.slug ? "border-accent" : "border-line"}`}
               >
                 <input
                   type="radio"
@@ -94,7 +94,7 @@ export default function Onboarding({
             {GOAL_OPTIONS.map((g) => (
               <label
                 key={g}
-                className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-full border bg-surface px-4 text-sm ${goal === g ? "border-accent" : "border-line"}`}
+                className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-full border bg-surface px-4 text-callout ${goal === g ? "border-accent" : "border-line"}`}
               >
                 <input type="radio" name="onboarding-goal" checked={goal === g} onChange={() => setGoal(g)} />
                 {g} {g === 1 ? "lesson" : "lessons"}
@@ -103,7 +103,7 @@ export default function Onboarding({
           </div>
         </fieldset>
         {error && (
-          <p role="alert" className="text-sm text-danger">
+          <p role="alert" className="text-callout text-danger">
             {error}
           </p>
         )}

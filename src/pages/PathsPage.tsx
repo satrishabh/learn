@@ -34,7 +34,7 @@ export default function PathsPage() {
           Give your learning
           <br />a direction.
         </h1>
-        <p className="mt-5 max-w-2xl text-lg text-muted">
+        <p className="page-lead mt-5 max-w-2xl text-body text-muted">
           A useful sequence, a clear outcome, and room to explore. Pick a role,
           follow the foundations, and bring your knowledge into interview
           practice.
@@ -53,7 +53,7 @@ export default function PathsPage() {
       </nav>
       {(!categories || !paths) && <LoadState error={error || pathsError} retry={() => { retry(); retryPaths(); }} />}
       {progressError && (
-        <p role="alert" className="surface p-4 text-sm text-muted">
+        <p role="alert" className="surface p-4 text-callout text-muted">
           {progressError}
         </p>
       )}
@@ -84,19 +84,19 @@ export default function PathsPage() {
                     </span>
                     <p className="eyebrow">PATH {String(path.priority).padStart(2, "0")}</p>
                   </div>
-                  <h2 className="mt-6 text-3xl font-semibold leading-tight">
+                  <h2 className="mt-6 text-headline font-semibold leading-tight">
                     {path.name}
                   </h2>
-                  <p className="mt-4 text-sm leading-relaxed text-muted">
+                  <p className="mt-4 text-callout leading-relaxed text-muted">
                     {path.description}
                   </p>
-                  <h3 className="mt-7 text-xs font-semibold uppercase tracking-widest text-muted">
+                  <h3 className="mt-7 text-caption font-semibold uppercase tracking-widest text-muted">
                     What you’ll work towards
                   </h3>
                   <ul className="mt-4 space-y-3">
                     {path.outcomes.map((outcome) => (
                       <li
-                        className="flex items-start gap-2 text-sm"
+                        className="flex items-start gap-2 text-callout"
                         key={outcome}
                       >
                         <Icon
@@ -107,7 +107,7 @@ export default function PathsPage() {
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-7 text-xs text-muted">
+                  <p className="mt-7 text-caption text-muted">
                     {topics.length} available {topics.length === 1 ? "topic" : "topics"} · {total} guided {total === 1 ? "lesson" : "lessons"}
                   </p>
                   {signedIn && !progressError && !progressLoading && (
@@ -117,7 +117,7 @@ export default function PathsPage() {
                         total={total}
                         label={`${path.name} lessons completed`}
                       />
-                      <p className="mt-2 text-xs text-muted">
+                      <p className="mt-2 text-caption text-muted">
                         {done} of {total} lessons complete
                       </p>
                     </div>
@@ -135,7 +135,7 @@ export default function PathsPage() {
                     </Link>
                   )}
                   <button
-                    className="link mt-4 block min-h-11 text-sm"
+                    className="link mt-4 block min-h-11 text-callout"
                     onClick={() => follow(path.slug)}
                     aria-pressed={focus === path.slug}
                   >
@@ -146,14 +146,14 @@ export default function PathsPage() {
                 </div>
                 <div className="p-7 sm:p-9">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-lg font-semibold">
+                    <h3 className="text-body font-semibold">
                       Your learning sequence
                     </h3>
                     {focus === path.slug && (
                       <span className="badge">Your focus</span>
                     )}
                   </div>
-                  <p className="mt-1 text-xs text-muted">
+                  <p className="mt-1 text-caption text-muted">
                     Start at the top or jump to a topic you need.
                   </p>
                   <ol className="mt-6 divide-y divide-line">
@@ -167,7 +167,7 @@ export default function PathsPage() {
                             to={`/topics/${topic.slug}`}
                           >
                             <span
-                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-semibold ${complete && signedIn ? "border-accent bg-accent text-on-accent" : "border-line bg-canvas text-muted"}`}
+                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-caption font-semibold ${complete && signedIn ? "border-accent bg-accent text-on-accent" : "border-line bg-canvas text-muted"}`}
                             >
                               {complete && signedIn ? (
                                 <Icon name="check" className="h-4 w-4" />
@@ -176,10 +176,10 @@ export default function PathsPage() {
                               )}
                             </span>
                             <span className="min-w-0 flex-1">
-                              <span className="block text-sm font-semibold group-hover:text-accent">
+                              <span className="block text-callout font-semibold group-hover:text-accent">
                                 {topic.name}
                               </span>
-                              <span className="mt-1 block text-xs text-muted">
+                              <span className="mt-1 block text-caption text-muted">
                                 {topic.lessonCount} lessons
                                 {signedIn && !progressError && !progressLoading
                                   ? ` · ${topicState(doneByTopic.get(topic.slug) ?? 0, topic.lessonCount)}`
@@ -203,7 +203,7 @@ export default function PathsPage() {
                       name="target"
                       className="mt-0.5 h-5 w-5 shrink-0 text-accent"
                     />
-                    <p className="text-xs leading-relaxed">
+                    <p className="text-caption leading-relaxed">
                       After each topic, explain one idea without your notes.
                       Then{" "}
                       <Link className="link" to="/practice">

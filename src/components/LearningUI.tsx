@@ -45,7 +45,7 @@ export function LoadState({
 }) {
   return error ? (
     <div role="alert" className="surface p-7">
-      <h2 className="text-xl font-semibold">
+      <h2 className="text-title font-semibold">
         The learning library couldn’t load.
       </h2>
       <p className="mt-2 text-muted">
@@ -117,11 +117,11 @@ export function PathCard({
           className="h-5 w-5 text-muted transition-transform group-hover:translate-x-1"
         />
       </div>
-      <p className="path-card-label mt-7 text-xs font-semibold uppercase tracking-widest text-muted">
+      <p className="path-card-label mt-7 text-caption font-semibold uppercase tracking-widest text-muted">
         PATH {String(path.priority).padStart(2, "0")}
       </p>
-      <h3 className="mt-2 text-2xl font-semibold">{path.name}</h3>
-      <p className="mt-2 text-sm text-muted">{path.subtitle}</p>
+      <h3 className="mt-2 text-title font-semibold">{path.name}</h3>
+      <p className="mt-2 text-callout text-muted">{path.subtitle}</p>
       <div className="path-card-topics mt-6 flex flex-wrap gap-2">
         {topics.slice(0, 3).map((t) => (
           <span className="topic-tag" key={t.slug}>
@@ -129,7 +129,7 @@ export function PathCard({
           </span>
         ))}
       </div>
-      <p className="path-card-count mt-6 border-t border-line pt-4 text-sm font-medium">
+      <p className="path-card-count mt-6 border-t border-line pt-4 text-callout font-medium">
         {topics.length} {topics.length === 1 ? "topic" : "topics"} <span className="mx-2 text-line">/</span>{" "}
         {topics.reduce((n, t) => n + t.lessonCount, 0)} {topics.reduce((n, t) => n + t.lessonCount, 0) === 1 ? "lesson" : "lessons"}
       </p>
@@ -154,13 +154,13 @@ export function TopicCard({
           className="h-4 w-4 text-muted transition-transform group-hover:translate-x-1"
         />
       </div>
-      <h3 className="mt-5 text-lg font-semibold leading-snug group-hover:text-accent">
+      <h3 className="mt-5 text-body font-semibold leading-snug group-hover:text-accent">
         {topic.name}
       </h3>
-      <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">
+      <p className="mt-2 flex-1 text-callout leading-relaxed text-muted">
         {topic.summary}
       </p>
-      <div className="mt-6 flex items-center justify-between gap-2 border-t border-line pt-4 text-xs font-medium">
+      <div className="mt-6 flex items-center justify-between gap-2 border-t border-line pt-4 text-caption font-medium">
         <span>{topic.lessonCount} lessons</span>
         <span className={done ? "text-accent" : "text-muted"}>
           {signedIn ? topicState(done, topic.lessonCount) : "Explore topic"}

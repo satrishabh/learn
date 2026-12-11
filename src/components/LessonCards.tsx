@@ -185,9 +185,9 @@ export default function LessonCards({
   return (
     <div className="lesson-deck" role="dialog" aria-modal="true" aria-label={`${title}: swipe cards`} >
       <div className="lesson-deck-top">
-        <p className="min-w-0 truncate text-sm font-medium text-muted">{title}</p>
+        <p className="min-w-0 truncate text-callout font-medium text-muted">{title}</p>
         <div className="flex shrink-0 items-center gap-3">
-          <span className="text-sm tabular-nums text-muted" aria-live="polite">
+          <span className="text-callout tabular-nums text-muted" aria-live="polite">
             {index + 1} / {cards.length}
           </span>
           <button ref={closeRef} className="sheet-close" onClick={onClose} aria-label="Close cards">
@@ -222,16 +222,16 @@ export default function LessonCards({
           ))}
         </div>
         <div className="flex items-center justify-between gap-3">
-          <button className="btn-quiet px-3 text-sm" onClick={() => go(-1)} disabled={index === 0}>
+          <button className="btn-quiet px-3 text-callout" onClick={() => go(-1)} disabled={index === 0}>
             Back
           </button>
-          <p className="text-xs text-muted">Swipe right or up to continue</p>
+          <p className="text-caption text-muted">Swipe right or up to continue</p>
           {index < last ? (
-            <button className="btn px-5 text-sm" onClick={() => go(1)}>
+            <button className="btn px-5 text-callout" onClick={() => go(1)}>
               Next
             </button>
           ) : (
-            <button className="btn px-5 text-sm" onClick={onClose}>
+            <button className="btn px-5 text-callout" onClick={onClose}>
               Back to lesson
             </button>
           )}

@@ -60,7 +60,7 @@ function CodeBlock({ children }: { children?: ReactNode }) {
   };
   return (
     <div className="not-prose my-6 overflow-hidden rounded-xl border border-line bg-code-surface">
-      <div className="flex min-h-11 items-center justify-between gap-3 border-b border-code-ink/10 px-4 text-[11px] text-code-muted">
+      <div className="flex min-h-11 items-center justify-between gap-3 border-b border-code-ink/10 px-4 text-caption text-code-muted">
         <span>Code example</span>
         <button
           className="min-h-11 px-2 font-medium text-code-accent"
@@ -77,14 +77,14 @@ function CodeBlock({ children }: { children?: ReactNode }) {
         tabIndex={0}
         role="region"
         aria-label="Scrollable code example"
-        className="!m-0 overflow-x-auto !rounded-none !bg-transparent !p-5 text-[13px] leading-relaxed text-code-ink"
+        className="!m-0 overflow-x-auto !rounded-none !bg-transparent !p-5 text-caption leading-relaxed text-code-ink"
       >
         {children}
       </pre>
-      <p className="px-5 pb-3 text-xs !text-code-muted lg:hidden">
+      <p className="px-5 pb-3 text-caption !text-code-muted lg:hidden">
         Swipe sideways to read long lines of code.
       </p>
-      {status && <p className="px-5 pb-3 text-xs text-code-accent">{status}</p>}
+      {status && <p className="px-5 pb-3 text-caption text-code-accent">{status}</p>}
     </div>
   );
 }
@@ -302,7 +302,7 @@ export default function LessonPage() {
     return (
       <div className="surface mx-auto max-w-2xl p-9">
         <p className="eyebrow">LESSON UNAVAILABLE</p>
-        <h1 className="mt-3 text-3xl font-semibold">
+        <h1 className="mt-3 text-headline font-semibold">
           Let’s find your next step.
         </h1>
         <p className="mt-4 text-muted">{error}</p>
@@ -351,9 +351,9 @@ export default function LessonPage() {
           key={item.id}
           to={`/topics/${topicSlug}/${item.slug}`}
           aria-current={item.id === lesson.id ? "page" : undefined}
-          className={`flex min-h-11 items-start gap-2 rounded-lg p-2.5 text-xs ${item.id === lesson.id ? "bg-accent-soft font-semibold text-accent-strong" : "text-muted hover:bg-track"}`}
+          className={`flex min-h-11 items-start gap-2 rounded-lg p-2.5 text-caption ${item.id === lesson.id ? "bg-accent-soft font-semibold text-accent-strong" : "text-muted hover:bg-track"}`}
         >
-          <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center font-mono text-[10px]">
+          <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center font-mono text-caption">
             {completedIds.includes(item.id) ? (
               <Icon name="check" className="h-3.5 w-3.5 text-accent" />
             ) : (
@@ -380,8 +380,8 @@ export default function LessonPage() {
         title="Lesson details"
         onClose={() => setDetailsOpen(false)}
       >
-        <p className="text-lg font-semibold">{lesson.topicName}</p>
-        <p className="mt-2 text-sm text-muted">
+        <p className="text-body font-semibold">{lesson.topicName}</p>
+        <p className="mt-2 text-callout text-muted">
           Lesson {lesson.stepNumber} of {lesson.totalSteps}. Choose a lesson to
           continue.
         </p>
@@ -415,19 +415,19 @@ export default function LessonPage() {
       <aside className="hidden lg:sticky lg:top-28 lg:block">
         <Link
           to={`/topics/${topicSlug}`}
-          className="link inline-flex min-h-11 items-center gap-2 text-xs"
+          className="link inline-flex min-h-11 items-center gap-2 text-caption"
         >
           <Icon name="chevron" className="h-3 w-3 rotate-180" />
           Back to {lesson.topicName}
         </Link>
-        <p className="mt-6 text-[10px] font-semibold uppercase tracking-widest text-muted">
+        <p className="mt-6 text-caption font-semibold uppercase tracking-widest text-muted">
           In this topic
         </p>
         {sequence}
         <LessonSearch markdown={lesson.contentMd} />
         <LessonOutline items={outline} />
         <Link
-          className="mt-7 flex items-center gap-2 rounded-xl border border-line bg-surface p-4 text-xs font-medium text-accent"
+          className="mt-7 flex items-center gap-2 rounded-xl border border-line bg-surface p-4 text-caption font-medium text-accent"
           to={practiceLink}
         >
           <Icon name="target" className="h-4 w-4 shrink-0" />
@@ -445,10 +445,10 @@ export default function LessonPage() {
             aria-label="Reading settings"
             aria-haspopup="dialog"
           >
-            <span className="font-serif text-base">Aa</span>Reading settings
+            <span className="font-serif text-body">Aa</span>Reading settings
           </button>
         </div>
-        <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
+        <div className="flex flex-wrap items-center gap-3 text-caption text-muted">
           <span>
             Lesson {lesson.stepNumber} / {lesson.totalSteps}
           </span>
@@ -466,7 +466,7 @@ export default function LessonPage() {
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-y border-line py-3">
           <Link
             to={`/topics/${topicSlug}`}
-            className="text-xs font-medium text-accent"
+            className="text-caption font-medium text-accent"
           >
             {lesson.topicName}
           </Link>
@@ -474,7 +474,7 @@ export default function LessonPage() {
           <button
             onClick={() => setCardsOpen(true)}
             aria-haspopup="dialog"
-            className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-accent"
+            className="inline-flex min-h-11 items-center gap-2 text-callout font-medium text-accent"
           >
             <Icon name="layers" className="h-4 w-4" />
             Swipe cards
@@ -483,24 +483,24 @@ export default function LessonPage() {
             <button
               onClick={() => void toggleBookmark()}
               aria-pressed={bookmarked}
-              className="inline-flex min-h-11 items-center gap-2 text-sm text-accent"
+              className="inline-flex min-h-11 items-center gap-2 text-callout text-accent"
             >
               <Icon name="check" className={bookmarked ? "h-4 w-4" : "hidden"} />
               {bookmarked ? "Saved for later" : "Save for later"}
             </button>
           )}
           <button
-            className="reader-desktop-settings hidden min-h-11 items-center gap-2 text-sm lg:inline-flex"
+            className="reader-desktop-settings hidden min-h-11 items-center gap-2 text-callout lg:inline-flex"
             onClick={() => setSettingsOpen(true)}
             aria-label="Reading settings"
             aria-haspopup="dialog"
           >
-            <span className="font-serif text-lg">Aa</span>Reading settings
+            <span className="font-serif text-body">Aa</span>Reading settings
           </button>
           </div>
         </div>
         {bookmarkError && (
-          <p role="alert" className="mt-4 text-sm text-accent-strong">
+          <p role="alert" className="mt-4 text-callout text-accent-strong">
             Could not update saved lessons: {bookmarkError}
           </p>
         )}
@@ -508,7 +508,7 @@ export default function LessonPage() {
           <a
             href={`#${resumeItem.id}`}
             onClick={() => setResumeId("")}
-            className="mt-5 flex min-h-11 items-center gap-2 rounded-xl bg-accent-soft p-4 text-sm font-medium text-accent-strong"
+            className="mt-5 flex min-h-11 items-center gap-2 rounded-xl bg-accent-soft p-4 text-callout font-medium text-accent-strong"
           >
             <Icon name="chevron" className="h-4 w-4 shrink-0" />
             <span>Continue from “{resumeItem.text}”</span>
@@ -517,7 +517,7 @@ export default function LessonPage() {
         {saveError && (
           <div
             role="alert"
-            className="mt-5 rounded-xl bg-danger/5 p-4 text-sm text-danger"
+            className="mt-5 rounded-xl bg-danger/5 p-4 text-callout text-danger"
           >
             <p>{saveError}</p>
             <button
@@ -538,7 +538,7 @@ export default function LessonPage() {
                 ? '"Playfair Display", Georgia, "Times New Roman", serif'
                 : "inherit",
           }}
-          className="reader-copy prose mt-8 max-w-none leading-[1.85] prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-ink prose-p:text-ink/90 prose-a:text-accent prose-strong:text-ink prose-code:rounded prose-code:bg-track prose-code:px-1 prose-code:font-normal prose-code:text-ink prose-code:before:content-none prose-code:after:content-none prose-pre:rounded-xl prose-li:text-ink/90 prose-blockquote:border-accent prose-blockquote:font-normal prose-blockquote:text-muted prose-table:text-sm [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-code-ink [&_img]:max-w-full"
+          className="reader-copy prose mt-8 max-w-none leading-[1.85] prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-ink prose-p:text-ink/90 prose-a:text-accent prose-strong:text-ink prose-code:rounded prose-code:bg-track prose-code:px-1 prose-code:font-normal prose-code:text-ink prose-code:before:content-none prose-code:after:content-none prose-pre:rounded-xl prose-li:text-ink/90 prose-blockquote:border-accent prose-blockquote:font-normal prose-blockquote:text-muted prose-table:text-callout [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-code-ink [&_img]:max-w-full"
         >
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
@@ -579,10 +579,10 @@ export default function LessonPage() {
         <QuickCheck topicSlug={topicSlug} lessonSlug={lesson.slug} />
         {ASSISTANT_URL && (
           <section aria-labelledby="ask-claude" className="mt-10 rounded-2xl border border-line bg-surface p-6">
-            <h2 id="ask-claude" className="text-xl font-semibold">
+            <h2 id="ask-claude" className="text-title font-semibold">
               Stuck on something?
             </h2>
-            <p className="mt-2 text-sm text-muted">
+            <p className="mt-2 text-callout text-muted">
               Ask Claude about this lesson in the Sarvaikam app. You sign in there. Answers can be wrong, so check
               them against the lesson's references.
             </p>
@@ -592,11 +592,11 @@ export default function LessonPage() {
           </section>
         )}
         <section className="reader-reflection mt-10 rounded-2xl border border-accent/15 bg-accent-soft p-6">
-          <p className="text-sm font-medium">Before you move on</p>
-          <h2 className="mt-3 text-xl font-semibold">
+          <p className="text-callout font-medium">Before you move on</p>
+          <h2 className="mt-3 text-title font-semibold">
             Explain one idea without your notes.
           </h2>
-          <p className="mt-3 text-sm text-muted">
+          <p className="mt-3 text-callout text-muted">
             What did you learn? Where would you use it? What assumption would
             change your answer? If something feels unclear, revisit the example
             before marking the lesson complete.
@@ -606,10 +606,10 @@ export default function LessonPage() {
         {!STATIC_SITE && <LessonAssets key={lesson.id} lessonId={lesson.id} />}
         {!lesson.next && (
           <section aria-labelledby="whats-next" className="mt-10 rounded-2xl border border-line bg-surface p-6">
-            <p className="text-sm font-medium text-muted">
+            <p className="text-callout font-medium text-muted">
               Last lesson in {lesson.topicName}
             </p>
-            <h2 id="whats-next" className="mt-2 text-xl font-semibold">
+            <h2 id="whats-next" className="mt-2 text-title font-semibold">
               What’s next
             </h2>
             <div className="mt-5 flex flex-wrap gap-3">
@@ -637,7 +637,7 @@ export default function LessonPage() {
       </article>
       <div className="reading-controls fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-2 px-5 py-3 sm:px-8">
-          <div className="hidden max-w-[30%] text-xs lg:block">
+          <div className="hidden max-w-[30%] text-caption lg:block">
             <p className="truncate font-medium">{lesson.topicName}</p>
             <p className="text-muted">
               Lesson {lesson.stepNumber} of {lesson.totalSteps}
@@ -646,7 +646,7 @@ export default function LessonPage() {
           <div className="flex w-full items-center justify-between gap-2 lg:w-auto">
             {lesson.previous ? (
               <Link
-                className="btn-quiet px-3 text-xs"
+                className="btn-quiet px-3 text-caption"
                 to={`/topics/${topicSlug}/${lesson.previous.slug}`}
               >
                 <Icon name="chevron" className="h-4 w-4 rotate-180" />
@@ -655,7 +655,7 @@ export default function LessonPage() {
             ) : (
               <Link
                 to={`/topics/${topicSlug}`}
-                className="btn-quiet px-3 text-xs"
+                className="btn-quiet px-3 text-caption"
               >
                 Overview
               </Link>
@@ -667,8 +667,8 @@ export default function LessonPage() {
                 aria-pressed={completed}
                 className={
                   completed
-                    ? "outline-btn px-4 text-xs text-accent"
-                    : "btn px-4 text-xs"
+                    ? "outline-btn px-4 text-caption text-accent"
+                    : "btn px-4 text-caption"
                 }
               >
                 {completed && <Icon name="check" className="h-4 w-4" />}
@@ -681,13 +681,13 @@ export default function LessonPage() {
                       : "Mark complete"}
               </button>
             ) : (
-              <Link to="/login" className="btn-quiet px-3 text-xs text-accent">
+              <Link to="/login" className="btn-quiet px-3 text-caption text-accent">
                 Sign in to save
               </Link>
             )}
             {lesson.next ? (
               <Link
-                className="btn-quiet px-3 text-xs"
+                className="btn-quiet px-3 text-caption"
                 to={`/topics/${topicSlug}/${lesson.next.slug}`}
               >
                 <span>Next</span>
@@ -695,7 +695,7 @@ export default function LessonPage() {
               </Link>
             ) : nextTopic ? (
               <Link
-                className="btn-quiet px-3 text-xs"
+                className="btn-quiet px-3 text-caption"
                 to={`/topics/${nextTopic.topic.slug}`}
                 aria-label={`Finish topic and go to ${nextTopic.topic.name}`}
               >
@@ -704,7 +704,7 @@ export default function LessonPage() {
               </Link>
             ) : (
               <Link
-                className="btn-quiet px-3 text-xs"
+                className="btn-quiet px-3 text-caption"
                 to={`/topics/${topicSlug}`}
               >
                 Finish topic

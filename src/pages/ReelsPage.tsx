@@ -88,8 +88,8 @@ export default function ReelsPage() {
       </div>
       <header className="mb-5">
         <p className="eyebrow">Reels</p>
-        <h1 className="mt-2 text-3xl font-semibold">Recent lessons in short bites</h1>
-        <p className="mt-2 text-sm text-muted">
+        <h1 className="mt-2 text-headline font-semibold">Recent lessons in short bites</h1>
+        <p className="mt-2 text-callout text-muted">
           Swipe up for the next one. Swipe right, or use Open lesson, to read the whole lesson.
         </p>
         {courses.length > 1 && (
@@ -99,7 +99,7 @@ export default function ReelsPage() {
                 key={slug || "all"}
                 type="button"
                 aria-pressed={course === slug}
-                className={`shrink-0 whitespace-nowrap ${course === slug ? "btn" : "outline-btn"} min-h-11 px-4 text-xs`}
+                className={`shrink-0 whitespace-nowrap ${course === slug ? "btn" : "outline-btn"} min-h-11 px-4 text-caption`}
                 onClick={() => {
                   setCourse(slug);
                   setIndex(0);
@@ -111,7 +111,7 @@ export default function ReelsPage() {
           </div>
         )}
         {saveError && (
-          <p role="alert" className="mt-3 text-sm text-danger">
+          <p role="alert" className="mt-3 text-callout text-danger">
             {saveError}
           </p>
         )}
@@ -123,7 +123,7 @@ export default function ReelsPage() {
         <LoadState error={error} retry={() => setAttempt((n) => n + 1)} />
       ) : reels.length === 0 ? (
         <div className="surface p-7">
-          <h2 className="text-xl font-semibold">No reels yet</h2>
+          <h2 className="text-title font-semibold">No reels yet</h2>
           <p className="mt-2 text-muted">Recent lessons will appear here once they are published.</p>
         </div>
       ) : (

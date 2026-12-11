@@ -68,7 +68,7 @@ export default function SkillsPage() {
             <br />
             actually use.
           </h1>
-          <p className="mt-4 text-lg text-muted">
+          <p className="page-lead mt-4 text-body text-muted">
             Every subject, every topic, and a clear way forward. Pick up where
             you left off or choose something new.
           </p>
@@ -84,7 +84,7 @@ export default function SkillsPage() {
             <h2 className="font-semibold">
               This is your map of the learning library.
             </h2>
-            <p className="mt-1 text-sm text-muted">
+            <p className="mt-1 text-callout text-muted">
               Sign in to see your own completed lessons and topics in progress.
             </p>
           </div>
@@ -128,18 +128,18 @@ export default function SkillsPage() {
             },
           ].map((stat) => (
             <div key={stat.label} className="surface p-5">
-              <p className="text-xs font-medium text-muted">{stat.label}</p>
-              <p className="mt-3 text-3xl font-semibold tabular-nums tracking-tight">
+              <p className="text-caption font-medium text-muted">{stat.label}</p>
+              <p className="mt-3 text-headline font-semibold tabular-nums tracking-tight">
                 {stat.value}
               </p>
-              <p className="mt-2 text-xs text-muted">{stat.detail}</p>
+              <p className="mt-2 text-caption text-muted">{stat.detail}</p>
             </div>
           ))}
         </section>
       )}
       {progressError && (
         <div role="alert" className="surface p-6">
-          <p className="text-sm text-muted">{progressError}</p>
+          <p className="text-callout text-muted">{progressError}</p>
           <button className="outline-btn mt-4" onClick={reloadProgress}>
             Reload saved progress
           </button>
@@ -149,10 +149,10 @@ export default function SkillsPage() {
         <div className="section-heading">
           <div>
             <p className="eyebrow">SUBJECTS & TOPICS</p>
-            <h2 className="mt-2 text-2xl font-semibold">
+            <h2 className="mt-2 text-title font-semibold">
               Your next step is on the map.
             </h2>
-            <p className="mt-2 text-sm text-muted">
+            <p className="mt-2 text-callout text-muted">
               Completion tracks lessons you marked done. It is not a skill
               assessment.
             </p>
@@ -199,7 +199,7 @@ export default function SkillsPage() {
         ) : progressLoading ? (
           <LoadState />
         ) : progressError ? (
-          <p className="surface p-6 text-sm text-muted">
+          <p className="surface p-6 text-callout text-muted">
             Reload your progress to see your map accurately.
           </p>
         ) : shown.length ? (
@@ -207,14 +207,14 @@ export default function SkillsPage() {
         ) : (
           <div className="surface p-10 text-center">
             <Icon name="chart" className="mx-auto h-8 w-8 text-accent" />
-            <h3 className="mt-4 text-xl font-semibold">
+            <h3 className="mt-4 text-title font-semibold">
               {filter === "complete"
                 ? "Your first finished topic is ahead."
                 : filter === "active"
                   ? "Ready to start a topic?"
                   : "No topics match this view."}
             </h3>
-            <p className="mt-2 text-sm text-muted">
+            <p className="mt-2 text-callout text-muted">
               {filter === "active" || filter === "complete"
                 ? "Choose a path and mark your first lesson complete to start shaping your map."
                 : "Try a different search or show all topics."}

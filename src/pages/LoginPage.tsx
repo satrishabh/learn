@@ -104,10 +104,10 @@ export default function LoginPage() {
             ],
           ].map(([n, heading, copy]) => (
             <li key={n} className="flex gap-4">
-              <span className="mt-1 font-mono text-sm text-muted">{n}</span>
+              <span className="mt-1 font-mono text-callout text-muted">{n}</span>
               <div>
                 <h2 className="font-semibold">{heading}</h2>
-                <p className="mt-1 text-base text-muted">{copy}</p>
+                <p className="mt-1 text-body text-muted">{copy}</p>
               </div>
             </li>
           ))}
@@ -153,10 +153,10 @@ export default function LoginPage() {
             Create account
           </button>
         </div>
-        <h2 id="login-title" className="text-2xl font-semibold leading-tight">
+        <h2 id="login-title" className="text-title font-semibold leading-tight">
           {title}
         </h2>
-        <p className="mt-2 text-base text-muted">
+        <p className="mt-2 text-body text-muted">
           {mode === "register"
             ? "Create your account, verify your email, then sign in."
             : mode === "login"
@@ -164,7 +164,7 @@ export default function LoginPage() {
               : "We will email you a secure link to continue."}
         </p>
         {business && (
-          <p className="mt-4 rounded-xl bg-accent-soft p-3 text-sm">
+          <p className="mt-4 rounded-xl bg-accent-soft p-3 text-callout">
             Create or sign in to your account, then continue to your business
             application.
           </p>
@@ -224,7 +224,7 @@ export default function LoginPage() {
                     />
                     <button
                       type="button"
-                      className="absolute right-2 top-0 min-h-11 px-2 text-sm text-accent"
+                      className="absolute right-2 top-0 min-h-11 px-2 text-callout text-accent"
                       onClick={() => setShowPassword(!showPassword)}
                       aria-label={
                         showPassword ? "Hide password" : "Show password"
@@ -236,7 +236,7 @@ export default function LoginPage() {
                 </div>
                 {mode === "register" && (
                   <>
-                    <p id="password-help" className="text-sm text-muted">
+                    <p id="password-help" className="text-callout text-muted">
                       Use 12–128 characters. Avoid including your email address.
                     </p>
                     <label className="field">
@@ -270,7 +270,7 @@ export default function LoginPage() {
           {(error || authError) && (
             <p
               role="alert"
-              className="rounded-xl bg-danger/5 p-3 text-base text-danger"
+              className="rounded-xl bg-danger/5 p-3 text-body text-danger"
             >
               {error || authError}
             </p>
@@ -278,7 +278,7 @@ export default function LoginPage() {
           {notice && (
             <div
               role="status"
-              className="rounded-xl bg-accent-soft p-4 text-base"
+              className="rounded-xl bg-accent-soft p-4 text-body"
             >
               <p>{notice}</p>
               <button
@@ -291,7 +291,7 @@ export default function LoginPage() {
             </div>
           )}
         </form>
-        <div className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+        <div className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-callout">
           <button
             className="link min-h-11"
             disabled={busy}
@@ -307,7 +307,7 @@ export default function LoginPage() {
             Resend verification
           </button>
         </div>
-        <p className="mt-5 border-t border-line pt-5 text-sm text-muted">
+        <p className="mt-5 border-t border-line pt-5 text-callout text-muted">
           Your email must be verified before you can sign in.
         </p>
       </section>
@@ -328,19 +328,19 @@ function KeycloakSignIn({ destination, business, failed, message }: {
 }) {
   return (
     <section className="surface order-1 p-6 sm:p-8 lg:order-2" aria-labelledby="login-title">
-      <h2 id="login-title" className="text-2xl font-semibold leading-tight">
+      <h2 id="login-title" className="text-title font-semibold leading-tight">
         Welcome back.
       </h2>
-      <p className="mt-2 text-base text-muted">
+      <p className="mt-2 text-body text-muted">
         You sign in on the secure Sarvaikam account page, then come straight back here.
       </p>
       {business && (
-        <p className="mt-4 rounded-xl bg-accent-soft p-3 text-sm">
+        <p className="mt-4 rounded-xl bg-accent-soft p-3 text-callout">
           Create or sign in to your account, then continue to your business application.
         </p>
       )}
       {(failed || message) && (
-        <p role="alert" className="mt-4 rounded-xl bg-danger/5 p-3 text-base text-danger">
+        <p role="alert" className="mt-4 rounded-xl bg-danger/5 p-3 text-body text-danger">
           {failed
             ? "Sign-in did not finish. Try again. If it keeps failing, check that your email address is verified."
             : message}
@@ -352,7 +352,7 @@ function KeycloakSignIn({ destination, business, failed, message }: {
       <a className="btn-quiet mt-3 w-full" href={keycloakUrl("register", destination)}>
         Create an account
       </a>
-      <p className="mt-5 border-t border-line pt-5 text-sm text-muted">
+      <p className="mt-5 border-t border-line pt-5 text-callout text-muted">
         Forgot your password or need a new verification email? You can do both on the sign-in page.
       </p>
     </section>

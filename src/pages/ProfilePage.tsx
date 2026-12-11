@@ -40,7 +40,7 @@ export function BusinessAccessPage() {
   if (!user)
     return (
       <div className="surface mx-auto max-w-lg p-8">
-        <h1 className="text-3xl font-semibold">Your learning starts here.</h1>
+        <h1 className="text-headline font-semibold">Your learning starts here.</h1>
         <p className="my-4 text-muted">
           Sign in to manage your profile and apply for business access.
         </p>
@@ -86,7 +86,7 @@ export function BusinessAccessPage() {
           Back to your profile
         </Link>
         <p className="eyebrow">BUSINESS ACCESS</p>
-        <h1 className="mt-3 text-4xl font-semibold tracking-tightest">
+        <h1 className="mt-3 text-display font-semibold tracking-tightest">
           Business access.
         </h1>
         <p className="mt-2 text-muted">
@@ -110,23 +110,23 @@ export function BusinessAccessPage() {
                 : user.businessStatus.toLowerCase()}
             </span>
           </div>
-          <h2 id="business-heading" className="mt-4 text-2xl font-semibold">
+          <h2 id="business-heading" className="mt-4 text-title font-semibold">
             {heading}
           </h2>
-          <p className="mt-2 text-base text-muted">{description}</p>
+          <p className="mt-2 text-body text-muted">{description}</p>
           {user.reviewNote && (
-            <div className="mt-5 rounded-xl bg-track p-4 text-base">
+            <div className="mt-5 rounded-xl bg-track p-4 text-body">
               <p className="font-medium">Review feedback</p>
               <p className="mt-1 whitespace-pre-wrap">{user.reviewNote}</p>
             </div>
           )}
           {error && (
-            <p role="alert" className="mt-4 text-base text-danger">
+            <p role="alert" className="mt-4 text-body text-danger">
               {error}
             </p>
           )}
           {notice && (
-            <p role="status" className="mt-4 text-base text-accent">
+            <p role="status" className="mt-4 text-body text-accent">
               {notice}
             </p>
           )}
@@ -181,7 +181,7 @@ export function BusinessAccessPage() {
                     characters.
                   </span>
                 </label>
-                <p className="text-sm text-muted">
+                <p className="text-callout text-muted">
                   An administrator will review these details. Business access is
                   free after approval. Your current access continues while your
                   application is pending.
@@ -197,7 +197,7 @@ export function BusinessAccessPage() {
             </form>
           ) : (
             <div className="mt-6 border-t border-line pt-5">
-              <p className="text-base">
+              <p className="text-body">
                 {user.role === "ADMIN"
                   ? "You have full administrator access."
                   : user.organization || "Your application details are saved."}
@@ -251,24 +251,24 @@ function SavedLessons() {
   }, []);
   return (
     <section className="soft-panel rounded-2xl p-6 sm:p-8" aria-labelledby="saved-heading">
-      <h2 id="saved-heading" className="text-2xl font-semibold">
+      <h2 id="saved-heading" className="text-title font-semibold">
         Saved lessons
       </h2>
       {error ? (
-        <p role="alert" className="mt-4 text-sm text-accent-strong">
+        <p role="alert" className="mt-4 text-callout text-accent-strong">
           Saved lessons could not be loaded: {error}
         </p>
       ) : lessons === null ? (
-        <p className="mt-4 text-sm text-muted">Loading saved lessons…</p>
+        <p className="mt-4 text-callout text-muted">Loading saved lessons…</p>
       ) : lessons.length === 0 ? (
-        <p className="mt-4 text-sm text-muted">
+        <p className="mt-4 text-callout text-muted">
           Use “Save for later” on any lesson to find it here.
         </p>
       ) : (
         <ul className="mt-4 divide-y divide-line">
           {lessons.map((lesson) => (
             <li key={lesson.href}>
-              <Link to={lesson.href} className="link block py-3 text-base">
+              <Link to={lesson.href} className="link block py-3 text-body">
                 {lesson.title}
               </Link>
             </li>
@@ -285,7 +285,7 @@ export default function ProfilePage() {
   if (!user)
     return (
       <div className="surface mx-auto max-w-lg p-8">
-        <h1 className="text-3xl font-semibold">Your learning starts here.</h1>
+        <h1 className="text-headline font-semibold">Your learning starts here.</h1>
         <p className="my-4 text-muted">
           Sign in to see your account and learning access.
         </p>
@@ -298,7 +298,7 @@ export default function ProfilePage() {
     <div className="space-y-8">
       <header>
         <p className="eyebrow">YOUR ACCOUNT</p>
-        <h1 className="mt-3 text-4xl font-semibold tracking-tightest">
+        <h1 className="mt-3 text-display font-semibold tracking-tightest">
           Hello, {user.name.split(" ")[0]}.
         </h1>
         <p className="mt-2 text-muted">
@@ -311,7 +311,7 @@ export default function ProfilePage() {
         <div className="space-y-6">
           <SavedLessons />
           <section className="soft-panel rounded-2xl p-6 sm:p-8">
-            <h2 className="text-2xl font-semibold">
+            <h2 className="text-title font-semibold">
               Make time for your next skill.
             </h2>
             <p className="mt-3 text-muted">
@@ -333,7 +333,7 @@ export default function ProfilePage() {
               aria-labelledby="optional-business"
             >
               <p className="eyebrow">OPTIONAL BUSINESS ACCESS</p>
-              <h2 id="optional-business" className="mt-3 text-xl font-semibold">
+              <h2 id="optional-business" className="mt-3 text-title font-semibold">
                 Learning with your business?
               </h2>
               <p className="mt-2 text-muted">
@@ -362,12 +362,12 @@ function AccountSummary({ user }: { user: User }) {
     <aside className="surface p-6">
       <div
         aria-hidden="true"
-        className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-accent-soft text-2xl font-semibold"
+        className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-accent-soft text-title font-semibold"
       >
         {user.name.charAt(0).toUpperCase()}
       </div>
-      <h2 className="break-words text-xl font-semibold">{user.name}</h2>
-      <p className="break-all text-base text-muted">{user.email}</p>
+      <h2 className="break-words text-title font-semibold">{user.name}</h2>
+      <p className="break-all text-body text-muted">{user.email}</p>
       <div className="mt-4 flex flex-wrap gap-2">
         <span className="badge">
           {user.role === "USER"
@@ -378,7 +378,7 @@ function AccountSummary({ user }: { user: User }) {
         </span>
         <span className="badge">Email verified</span>
       </div>
-      <dl className="mt-6 border-t border-line pt-4 text-base">
+      <dl className="mt-6 border-t border-line pt-4 text-body">
         <dt className="text-muted">Member since</dt>
         <dd>
           {new Date(user.createdAt).toLocaleDateString(undefined, {
@@ -388,8 +388,8 @@ function AccountSummary({ user }: { user: User }) {
           })}
         </dd>
       </dl>
-      <h3 className="mt-6 text-sm font-semibold">Your access</h3>
-      <ul className="mt-2 space-y-2 text-sm text-muted">
+      <h3 className="mt-6 text-callout font-semibold">Your access</h3>
+      <ul className="mt-2 space-y-2 text-callout text-muted">
         <li>Standard learning library</li>
         {can(user, "content.exclusive") && (
           <li>Exclusive content · no payment</li>

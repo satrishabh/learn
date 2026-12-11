@@ -87,22 +87,22 @@ function Session({
         <div className="flex flex-wrap items-center gap-2">
           <span className="topic-tag">{question.category}</span>
           <span className="topic-tag">{question.difficulty}</span>
-          <span className="ml-auto text-xs text-muted">
+          <span className="ml-auto text-caption text-muted">
             {question.minutes}-minute suggestion
           </span>
         </div>
-        <h2 className="mt-6 text-3xl font-semibold leading-tight tracking-tightest">
+        <h2 className="mt-6 text-headline font-semibold leading-tight tracking-tightest">
           {question.title}
         </h2>
-        <p className="mt-5 text-base leading-relaxed text-muted">
+        <p className="mt-5 text-body leading-relaxed text-muted">
           {question.prompt}
         </p>
-        <h3 className="mt-7 text-xs font-semibold uppercase tracking-widest text-muted">
+        <h3 className="mt-7 text-caption font-semibold uppercase tracking-widest text-muted">
           Clarify before you solve
         </h3>
         <ul className="mt-4 space-y-3">
           {question.constraints.map((item) => (
-            <li key={item} className="flex gap-3 text-sm">
+            <li key={item} className="flex gap-3 text-callout">
               <span
                 aria-hidden
                 className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
@@ -113,9 +113,9 @@ function Session({
         </ul>
         <div className="mt-7 border-t border-line pt-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-sm font-semibold">Need a nudge?</h3>
+            <h3 className="text-callout font-semibold">Need a nudge?</h3>
             <button
-              className="outline-btn text-xs"
+              className="outline-btn text-caption"
               onClick={() =>
                 setHint((n) => Math.min(n + 1, question.hints.length))
               }
@@ -130,7 +130,7 @@ function Session({
             {question.hints.slice(0, hint).map((item, i) => (
               <p
                 key={item}
-                className="mt-3 rounded-xl bg-accent-soft p-4 text-sm"
+                className="mt-3 rounded-xl bg-accent-soft p-4 text-callout"
               >
                 <span className="font-semibold">Hint {i + 1}. </span>
                 {item}
@@ -139,7 +139,7 @@ function Session({
           </div>
         </div>
         <Link
-          className="link mt-6 inline-flex min-h-11 items-center gap-2 text-sm"
+          className="link mt-6 inline-flex min-h-11 items-center gap-2 text-callout"
           to={`/topics/${question.topic}`}
         >
           Review the related lessons
@@ -166,13 +166,13 @@ function Session({
         <section className="surface overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line bg-canvas p-5">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-muted">
+              <p className="text-caption font-semibold uppercase tracking-widest text-muted">
                 YOUR PRACTICE TIMER
               </p>
               <p
                 role="timer"
                 aria-label="Time remaining"
-                className={`mt-1 font-mono text-3xl font-medium tabular-nums ${remaining === 0 ? "text-danger" : ""}`}
+                className={`mt-1 font-mono text-headline font-medium tabular-nums ${remaining === 0 ? "text-danger" : ""}`}
               >
                 {clock}
               </p>
@@ -181,7 +181,7 @@ function Session({
               <label>
                 <span className="sr-only">Session length</span>
                 <select
-                  className="input w-24 text-sm"
+                  className="input w-24 text-callout"
                   value={minutes}
                   disabled={started}
                   onChange={(e) => {
@@ -204,7 +204,7 @@ function Session({
                 {deadline ? "Pause" : started ? "Resume" : "Start session"}
               </button>
               <button
-                className="btn-quiet px-3 text-xs"
+                className="btn-quiet px-3 text-caption"
                 onClick={() => {
                   setDeadline(null);
                   setRemaining(minutes * 60);
@@ -218,23 +218,23 @@ function Session({
           {remaining === 0 && (
             <p
               role="status"
-              className="border-b border-line bg-gold-soft px-5 py-3 text-sm"
+              className="border-b border-line bg-gold-soft px-5 py-3 text-callout"
             >
               Time is up. You can keep writing or move to self-review.
             </p>
           )}
           <div className="p-5">
-            <label htmlFor="practice-notes" className="text-sm font-semibold">
+            <label htmlFor="practice-notes" className="text-callout font-semibold">
               Your reasoning, code, or answer
             </label>
-            <p id="draft-help" className="mt-1 text-xs text-muted">
+            <p id="draft-help" className="mt-1 text-caption text-muted">
               Write notes here, or practise out loud. Avoid passwords and
               confidential information.
             </p>
             <textarea
               id="practice-notes"
               aria-describedby="draft-help draft-status"
-              className="input mt-4 min-h-[300px] resize-y py-4 font-mono text-sm leading-relaxed"
+              className="input mt-4 min-h-[300px] resize-y py-4 font-mono text-callout leading-relaxed"
               placeholder="Start with the questions you would ask. Then work through your approach…"
               value={notes}
               maxLength={40000}
@@ -245,14 +245,14 @@ function Session({
               }}
             />
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-              <p id="draft-status" className="text-[11px] text-muted">
+              <p id="draft-status" className="text-caption text-muted">
                 {saved
                   ? "Draft saved in this browser · not uploaded"
                   : "Draft is not saved yet"}{" "}
                 · {notes.length.toLocaleString()}/40,000
               </p>
               <button
-                className="min-h-11 px-2 text-xs text-muted hover:text-danger"
+                className="min-h-11 px-2 text-caption text-muted hover:text-danger"
                 onClick={() => {
                   if (
                     notes &&
@@ -280,10 +280,10 @@ function Session({
         {review && (
           <section className="surface p-6" aria-labelledby="review-heading">
             <p className="eyebrow">REFLECT, THEN REFINE</p>
-            <h2 id="review-heading" className="mt-2 text-2xl font-semibold">
+            <h2 id="review-heading" className="mt-2 text-title font-semibold">
               How did your approach hold up?
             </h2>
-            <p className="mt-2 text-sm text-muted">
+            <p className="mt-2 text-callout text-muted">
               This is self-review, not an automated grade. Tick only what you
               can demonstrate in your answer.
             </p>
@@ -292,7 +292,7 @@ function Session({
               {question.criteria.map((criterion, i) => (
                 <label
                   key={criterion}
-                  className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl bg-canvas p-3 text-sm"
+                  className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl bg-canvas p-3 text-callout"
                 >
                   <input
                     className="mt-0.5 h-5 w-5 shrink-0 accent-accent"
@@ -312,10 +312,10 @@ function Session({
               ))}
             </fieldset>
             <details className="mt-5 rounded-xl border border-line p-4">
-              <summary className="cursor-pointer text-sm font-semibold text-accent">
+              <summary className="cursor-pointer text-callout font-semibold text-accent">
                 Compare with an approach outline
               </summary>
-              <ol className="mt-4 list-decimal space-y-3 pl-5 text-sm text-muted">
+              <ol className="mt-4 list-decimal space-y-3 pl-5 text-callout text-muted">
                 {question.outline.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
@@ -331,7 +331,7 @@ function Session({
                 placeholder="For example: test the empty-input case first"
               />
             </label>
-            <p className="mt-2 text-xs text-muted">
+            <p className="mt-2 text-caption text-muted">
               This reflection stays on this page. Your answer draft is saved
               separately in this browser.
             </p>
@@ -341,7 +341,7 @@ function Session({
             {summary && (
               <div
                 role="status"
-                className="mt-5 rounded-xl bg-accent-soft p-4 text-sm"
+                className="mt-5 rounded-xl bg-accent-soft p-4 text-callout"
               >
                 <p className="font-semibold">
                   A useful session, with a next step.
@@ -353,7 +353,7 @@ function Session({
                     ? `Your next focus: ${reflection}`
                     : "Choose one unchecked point to work on next."}
                 </p>
-                <p className="mt-2 text-xs text-muted">
+                <p className="mt-2 text-caption text-muted">
                   Practice reviews do not change lesson completion or certify
                   interview readiness.
                 </p>
@@ -387,7 +387,7 @@ function PracticeRoom({ practiceQuestions }: { practiceQuestions: PracticeQuesti
     <div className="practice-page space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-5">
         <div>
-          <Link to="/interview-prep" className="link inline-flex items-center gap-1 text-xs">
+          <Link to="/interview-prep" className="link inline-flex items-center gap-1 text-caption">
             <Icon name="chevron" className="h-3 w-3 rotate-180" />
             Back to interview prep
           </Link>
@@ -395,7 +395,7 @@ function PracticeRoom({ practiceQuestions }: { practiceQuestions: PracticeQuesti
             A little practice.
             <br />A clearer next attempt.
           </h1>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight lg:hidden">
+          <h1 className="mt-2 text-headline font-semibold tracking-tight lg:hidden">
             Practice room
           </h1>
           <p className="mt-4 hidden max-w-2xl text-muted lg:block">
@@ -415,14 +415,14 @@ function PracticeRoom({ practiceQuestions }: { practiceQuestions: PracticeQuesti
           aria-controls="exercise-picker"
         >
           <span>
-            <span className="block text-xs text-muted">
+            <span className="block text-caption text-muted">
               {question.category}
             </span>
-            <span className="mt-1 block text-sm font-semibold">
+            <span className="mt-1 block text-callout font-semibold">
               {question.title}
             </span>
           </span>
-          <span className="ml-auto flex items-center gap-1 text-xs text-accent">
+          <span className="ml-auto flex items-center gap-1 text-caption text-accent">
             Change
             <Icon name="chevron" className="h-4 w-4 rotate-90" />
           </span>

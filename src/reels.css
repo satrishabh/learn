@@ -34,14 +34,14 @@
 }
 
 .reel-kicker {
-  font-size: 12px;
+  font-size: var(--text-caption);
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--color-chrome-subtle);
 }
 .reel-title {
-  font-size: 1.75rem;
+  font-size: var(--text-headline);
   line-height: 1.2;
   font-weight: 600;
   color: var(--color-brand);
@@ -52,7 +52,7 @@
   margin: 24px 0 0;
   padding: 0;
   list-style: none;
-  font-size: 1.125rem;
+  font-size: var(--text-body);
   line-height: 1.55;
   color: var(--color-reel-ink);
 }
@@ -72,7 +72,7 @@
 .reel-source {
   flex: 1 1 140px;
   min-width: 0;
-  font-size: 13px;
+  font-size: var(--text-caption);
   color: var(--color-chrome-subtle);
   overflow-wrap: anywhere;
 }
@@ -89,7 +89,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 14px;
+  font-size: var(--text-callout);
   font-weight: 600;
   color: var(--color-brand);
 }
@@ -159,7 +159,7 @@
     border-radius: 999px;
     background: rgb(var(--color-brand-rgb) / 0.78);
     color: var(--color-on-brand);
-    font-size: 12px;
+    font-size: var(--text-caption);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;

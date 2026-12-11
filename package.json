@@ -6,13 +6,14 @@
   "scripts": {
     "tokens": "node scripts/build-tokens.mjs",
     "lint:colors": "node scripts/check-raw-colors.mjs",
+    "lint:type": "node scripts/check-type-scale.mjs",
     "predev": "npm run tokens",
     "dev": "vite",
-    "prebuild": "npm run tokens && npm run lint:colors",
+    "prebuild": "npm run tokens && npm run lint:colors && npm run lint:type",
     "build": "tsc -b && vite build",
     "content": "node scripts/build-content.mjs",
     "dev:static": "npm run content && npm run tokens && vite --mode static",
-    "build:static": "npm run content && npm run tokens && npm run lint:colors && tsc -b && vite build --mode static && node scripts/build-pages.mjs",
+    "build:static": "npm run content && npm run tokens && npm run lint:colors && npm run lint:type && tsc -b && vite build --mode static && node scripts/build-pages.mjs",
     "preview": "vite preview",
     "check:mermaid": "node scripts/check-mermaid.mjs",
     "test:learning": "tsc -p tsconfig.learning-tests.json && node scripts/mark-tests-commonjs.mjs && node --test tests/learning.test.cjs tests/reading.test.cjs tests/authoring.test.cjs tests/session.test.cjs tests/seo.test.cjs"
