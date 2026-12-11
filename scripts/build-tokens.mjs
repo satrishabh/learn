@@ -92,6 +92,7 @@ function scalarDecls() {
   for (const [name, t] of entries(base.font?.family)) out.push(`--font-${kebab(name)}: ${t.$value.join(", ")};`);
   for (const [name, t] of entries(base.font?.size)) out.push(`--text-${kebab(name)}: ${t.$value};`);
   for (const [name, t] of entries(base.font?.lineHeight)) out.push(`--leading-${kebab(name)}: ${t.$value};`);
+  for (const [name, t] of entries(base.font?.letterSpacing)) out.push(`--tracking-${kebab(name)}: ${t.$value};`);
   for (const [name, t] of entries(base.space)) out.push(`--space-${kebab(name)}: ${t.$value};`);
   for (const [name, t] of entries(base.radius)) out.push(`--radius-${kebab(name)}: ${t.$value};`);
   for (const [name, t] of entries(base.motion?.duration)) out.push(`--duration-${kebab(name)}: ${t.$value};`);
@@ -165,6 +166,8 @@ function buildPreset() {
             [`var(--text-${kebab(name)})`, { lineHeight: `var(--leading-${sizeLeading(name, t)})` }],
           ]),
         ),
+        lineHeight: map(base.font?.lineHeight, "leading"),
+        letterSpacing: map(base.font?.letterSpacing, "tracking"),
         borderRadius: map(base.radius, "radius"),
         transitionDuration: map(base.motion?.duration, "duration"),
         transitionTimingFunction: map(base.motion?.easing, "ease"),

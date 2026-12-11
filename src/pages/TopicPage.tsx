@@ -76,11 +76,11 @@ export default function TopicPage() {
           aria-label="Breadcrumb"
           className="flex flex-wrap items-center gap-2 text-caption text-muted"
         >
-          <Link to="/paths" className="hover:text-accent">
+          <Link to="/paths" className="-my-3 inline-flex min-h-11 items-center hover:text-accent">
             Learning paths
           </Link>
           <Icon name="chevron" className="h-3 w-3" />
-          <Link to={`/#topics`} className="hover:text-accent">
+          <Link to={`/#topics`} className="-my-3 inline-flex min-h-11 items-center hover:text-accent">
             {topic.categoryName}
           </Link>
         </nav>
@@ -90,7 +90,7 @@ export default function TopicPage() {
             {topic.lessons.length} guided lessons
           </span>
         </div>
-        <h1 className="mt-4 max-w-3xl text-page-title font-semibold tracking-tightest">
+        <h1 className="mt-4 max-w-3xl text-page-title font-semibold tracking-display">
           {topic.name}
         </h1>
         <p className="page-lead mt-4 max-w-2xl text-body text-muted">{topic.summary}</p>

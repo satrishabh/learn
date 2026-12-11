@@ -230,13 +230,13 @@ export default function App() {
           <Link
             to="/"
             aria-label="Sarvaikam home"
-            className="mr-auto flex shrink-0 items-center gap-2.5 lg:mr-3"
+            className="mr-auto flex min-h-11 shrink-0 items-center gap-3 lg:mr-3"
           >
             <svg viewBox="0 0 40 40" fill="none" aria-hidden="true" className="h-8 w-8 text-brand">
               <path d="M7 25 17 7l5 9-7 12H7Zm13 6 9-15 5 9-4 6H20Z" fill="currentColor" />
               <circle cx="30" cy="8" r="3" fill="currentColor" />
             </svg>
-            <span className="flex items-baseline gap-1.5 text-title font-semibold tracking-tight">
+            <span className="flex items-baseline gap-2 text-title font-semibold tracking-heading">
               Sarvaikam
               <span className="text-caption font-medium text-muted">Learn</span>
             </span>

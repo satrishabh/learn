@@ -77,7 +77,7 @@ function CodeBlock({ children }: { children?: ReactNode }) {
         tabIndex={0}
         role="region"
         aria-label="Scrollable code example"
-        className="!m-0 overflow-x-auto !rounded-none !bg-transparent !p-5 text-caption leading-relaxed text-code-ink"
+        className="!m-0 overflow-x-auto !rounded-none !bg-transparent !p-5 text-caption leading-reading text-code-ink"
       >
         {children}
       </pre>
@@ -351,7 +351,7 @@ export default function LessonPage() {
           key={item.id}
           to={`/topics/${topicSlug}/${item.slug}`}
           aria-current={item.id === lesson.id ? "page" : undefined}
-          className={`flex min-h-11 items-start gap-2 rounded-control p-2.5 text-caption ${item.id === lesson.id ? "bg-accent-soft font-semibold text-accent-strong" : "text-muted hover:bg-track"}`}
+          className={`flex min-h-11 items-start gap-2 rounded-control p-3 text-caption ${item.id === lesson.id ? "bg-accent-soft font-semibold text-accent-strong" : "text-muted hover:bg-track"}`}
         >
           <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center font-mono text-caption">
             {completedIds.includes(item.id) ? (
@@ -420,7 +420,7 @@ export default function LessonPage() {
           <Icon name="chevron" className="h-3 w-3 rotate-180" />
           Back to {lesson.topicName}
         </Link>
-        <p className="mt-6 text-caption font-semibold uppercase tracking-widest text-muted">
+        <p className="mt-6 text-caption font-semibold uppercase tracking-label text-muted">
           In this topic
         </p>
         {sequence}
@@ -453,14 +453,14 @@ export default function LessonPage() {
             Lesson {lesson.stepNumber} / {lesson.totalSteps}
           </span>
           <span className="h-1 w-1 rounded-full bg-line" />
-          <span className="flex items-center gap-1.5">
+          <span className="flex items-center gap-2">
             <Icon name="clock" className="h-3.5 w-3.5" />
             About {readingMinutes(lesson.contentMd)} min reading
           </span>
           <span className="badge">{stageName(lesson.stage)}{lesson.stage === "DEEP_DIVE" ? " · Optional" : ""}</span>
           {lesson.exclusive && <span className="badge">Exclusive</span>}
         </div>
-        <h1 className="mt-5 text-section-title font-semibold tracking-tightest">
+        <h1 className="mt-5 text-section-title font-semibold tracking-display">
           {lesson.title}
         </h1>
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-y border-line py-3">
@@ -538,7 +538,7 @@ export default function LessonPage() {
                 ? '"Playfair Display", Georgia, "Times New Roman", serif'
                 : "inherit",
           }}
-          className="reader-copy prose mt-8 max-w-none leading-[1.85] prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-ink prose-p:text-ink/90 prose-a:text-accent prose-strong:text-ink prose-code:rounded-control prose-code:bg-track prose-code:px-1 prose-code:font-normal prose-code:text-ink prose-code:before:content-none prose-code:after:content-none prose-pre:rounded-card prose-li:text-ink/90 prose-blockquote:border-accent prose-blockquote:font-normal prose-blockquote:text-muted prose-table:text-callout [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-code-ink [&_img]:max-w-full"
+          className="reader-copy prose mt-8 max-w-none prose-headings:font-semibold prose-headings:tracking-heading prose-headings:text-ink prose-p:text-ink/90 prose-a:text-accent prose-strong:text-ink prose-code:rounded-control prose-code:bg-track prose-code:px-1 prose-code:font-normal prose-code:text-ink prose-code:before:content-none prose-code:after:content-none prose-pre:rounded-card prose-li:text-ink/90 prose-blockquote:border-accent prose-blockquote:font-normal prose-blockquote:text-muted prose-table:text-callout [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-code-ink [&_img]:max-w-full"
         >
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}

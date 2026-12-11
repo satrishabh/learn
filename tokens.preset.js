@@ -131,6 +131,17 @@ export default {
           }
         ]
       },
+      "lineHeight": {
+        "body": "var(--leading-body)",
+        "heading": "var(--leading-heading)",
+        "display": "var(--leading-display)",
+        "reading": "var(--leading-reading)"
+      },
+      "letterSpacing": {
+        "display": "var(--tracking-display)",
+        "heading": "var(--tracking-heading)",
+        "label": "var(--tracking-label)"
+      },
       "borderRadius": {
         "control": "var(--radius-control)",
         "card": "var(--radius-card)",

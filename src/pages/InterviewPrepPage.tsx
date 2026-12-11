@@ -199,12 +199,12 @@ export default function InterviewPrepPage() {
       <section className="interview-intro grid overflow-hidden rounded-card border border-line bg-surface lg:grid-cols-[1.1fr_.9fr]">
         <div className="p-7 sm:p-12">
           <p className="eyebrow">THE INTERVIEW WORKSHOP</p>
-          <h1 className="mt-5 text-page-title font-semibold tracking-tightest">
+          <h1 className="mt-5 text-page-title font-semibold tracking-display">
             Know your stuff.
             <br />
             <span className="text-accent">Show your thinking.</span>
           </h1>
-          <p className="page-lead mt-5 max-w-lg text-body leading-relaxed text-muted">
+          <p className="page-lead mt-5 max-w-lg text-body leading-reading text-muted">
             Build the understanding behind a strong answer. Then practise saying
             it, solving it, and defending your choices.
           </p>
@@ -226,7 +226,7 @@ export default function InterviewPrepPage() {
           </p>
         </div>
         <div className="soft-panel hidden p-7 text-ink sm:p-10 lg:block">
-          <p className="text-caption font-semibold uppercase tracking-[.18em] text-accent">
+          <p className="text-caption font-semibold uppercase tracking-label text-accent">
             A USEFUL PRACTICE LOOP
           </p>
           <ol className="mt-7 space-y-6">
@@ -256,7 +256,7 @@ export default function InterviewPrepPage() {
               </li>
             ))}
           </ol>
-          <p className="mt-8 border-t border-line pt-5 text-caption leading-relaxed text-muted">
+          <p className="mt-8 border-t border-line pt-5 text-caption leading-reading text-muted">
             Practice is a place to find your gaps. Lesson completion and
             self-review are not an interview score.
           </p>
@@ -305,11 +305,11 @@ export default function InterviewPrepPage() {
                         {topic.lessonCount} lessons
                       </span>
                     </div>
-                    <p className="mt-6 text-caption font-semibold tracking-[.16em] text-muted">
+                    <p className="mt-6 text-caption font-semibold tracking-label text-muted">
                       {detail.area}
                     </p>
                     <h3 className="mt-2 text-title font-semibold">{topic.name}</h3>
-                    <p className="mt-3 flex-1 text-callout leading-relaxed text-muted">
+                    <p className="mt-3 flex-1 text-callout leading-reading text-muted">
                       {detail.outcome}
                     </p>
                     {signedIn && !progressLoading && !progressError && (
@@ -415,7 +415,7 @@ export default function InterviewPrepPage() {
             aria-live="polite"
           >
             <span className="eyebrow">SESSION 0{day + 1}</span>
-            <h3 className="mt-4 text-headline font-semibold tracking-tightest">
+            <h3 className="mt-4 text-headline font-semibold tracking-display">
               {selected.title}
             </h3>
             <p className="mt-4 max-w-lg text-muted">{selected.detail}</p>

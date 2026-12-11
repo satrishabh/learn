@@ -66,7 +66,7 @@ const copy: Record<Kind, { title: string; body: ReactNode }> = {
 export default function LegalPage({ kind }: { kind: Kind }) {
   const { title, body } = copy[kind];
   return (
-    <main id="main" tabIndex={-1} className="mx-auto max-w-[720px] px-5 py-12 leading-relaxed sm:px-8">
+    <main id="main" tabIndex={-1} className="mx-auto max-w-[720px] px-5 py-12 leading-reading sm:px-8">
       <h1 className="text-headline font-semibold">{title}</h1>
       <div className="mt-6 space-y-4 text-body">{body}</div>
     </main>

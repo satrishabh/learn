@@ -9,7 +9,6 @@ export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
-      letterSpacing: { tightest: "-0.035em" },
       maxWidth: { read: "68ch" },
       keyframes: {
         pop: {

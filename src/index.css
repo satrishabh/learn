@@ -10,7 +10,7 @@
     text-rendering: optimizeLegibility;
   }
   body {
-    @apply bg-canvas font-sans text-body leading-[1.65] text-ink;
+    @apply bg-canvas font-sans text-body leading-reading text-ink;
   }
   html {
     scroll-padding-top: 100px;
@@ -18,20 +18,20 @@
   h1,
   h2,
   h3 {
-    @apply font-display tracking-tight text-ink;
+    @apply font-display tracking-heading text-ink;
   }
   /* Tracking and leading follow size: large display text tightens, body-size headings stay open. */
   h1 {
-    letter-spacing: -0.03em;
-    line-height: 1.1;
+    letter-spacing: var(--tracking-display);
+    line-height: var(--leading-display);
   }
   h2 {
-    letter-spacing: -0.02em;
-    line-height: 1.2;
+    letter-spacing: var(--tracking-heading);
+    line-height: var(--leading-heading);
   }
   h3 {
-    letter-spacing: -0.01em;
-    line-height: 1.3;
+    letter-spacing: var(--tracking-heading);
+    line-height: var(--leading-heading);
   }
   :focus-visible {
     @apply rounded-control outline outline-2 outline-offset-2 outline-accent;
@@ -49,15 +49,15 @@
     @apply rounded-card border border-line bg-surface;
   }
   .btn {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-accent px-5 text-callout font-medium text-on-accent
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-accent px-5 text-callout font-medium text-on-accent
            transition-colors duration-200 hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-quiet {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4 text-callout font-medium text-ink
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-callout font-medium text-ink
            transition-colors duration-200 hover:bg-track;
   }
   .input {
-    @apply min-h-[44px] w-full rounded-control border border-line bg-surface px-4 text-body text-ink placeholder:text-muted/70
+    @apply min-h-11 w-full rounded-control border border-line bg-surface px-4 text-body text-ink placeholder:text-muted/70
            transition-shadow focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15;
   }
   .link {
@@ -70,10 +70,10 @@
     @apply text-callout font-normal text-muted;
   }
   .eyebrow {
-    @apply text-caption font-semibold tracking-[0.16em] text-muted;
+    @apply text-caption font-semibold tracking-label text-muted;
   }
   .badge {
-    @apply inline-flex items-center rounded-full border border-line bg-canvas px-2.5 py-1 text-caption font-medium;
+    @apply inline-flex items-center rounded-full border border-line bg-canvas px-3 py-1 text-caption font-medium;
   }
   .skeleton {
     @apply animate-pulse rounded-control bg-track;
@@ -189,7 +189,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: max(16px, env(safe-area-inset-top)) 16px 12px 22px;
+  padding: max(16px, env(safe-area-inset-top)) 16px 12px 24px;
   border-bottom: 1px solid var(--color-line);
 }
 .sheet-heading h2 {
@@ -208,7 +208,7 @@
 .sheet-content {
   min-height: 0;
   overflow-y: auto;
-  padding: 22px 22px max(24px, env(safe-area-inset-bottom));
+  padding: 24px 24px max(24px, env(safe-area-inset-bottom));
 }
 .reader-option {
   min-height: 48px;
@@ -233,7 +233,7 @@
   height: auto;
   flex-direction: column;
   align-items: stretch;
-  gap: 6px;
+  gap: 8px;
   text-align: left;
 }
 .theme-swatch:disabled {
@@ -316,7 +316,7 @@
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-control);
   background: white;
-  padding: 12px 14px;
+  padding: 12px 16px;
   color: var(--color-ink-muted);
   font-size: var(--text-callout);
 }
@@ -432,7 +432,7 @@ html[data-reader-theme] .reading-controls .outline-btn {
     font-size: var(--text-body);
   }
   .app-header-inner .workspace-nav {
-    padding-inline: 6px;
+    padding-inline: 8px;
   }
   .app-header-inner .workspace-nav > span:last-child:not(:first-child) {
     display: none;
@@ -444,7 +444,7 @@ html[data-reader-theme] .reading-controls .outline-btn {
   .page-stack {
     display: flex;
     flex-direction: column;
-    gap: 34px;
+    gap: 36px;
   }
   .page-stack > :not([hidden]) ~ :not([hidden]) {
     margin-top: 0;
@@ -460,7 +460,7 @@ html[data-reader-theme] .reading-controls .outline-btn {
     z-index: 40;
     max-width: 480px;
     margin: 0 auto;
-    padding: 6px;
+    padding: 8px;
     border: 1px solid rgb(16 35 30 / 0.08);
     border-radius: 999px;
     background: rgb(255 255 255 / 0.92);
@@ -477,7 +477,7 @@ html[data-reader-theme] .reading-controls .outline-btn {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
+    gap: 4px;
     border-radius: 999px;
     font-size: var(--text-caption);
     font-weight: 500;
@@ -527,20 +527,20 @@ html[data-reader-theme] .reading-controls .outline-btn {
     display: none;
   }
   .section-heading {
-    margin-bottom: 18px;
+    margin-bottom: 20px;
     gap: 12px;
     align-items: flex-start;
   }
   .section-heading h2 {
     font-size: var(--text-title);
-    line-height: 1.25;
+    line-height: var(--leading-heading);
   }
   .section-heading .eyebrow {
     display: none;
   }
   .section-heading > div > p:last-child {
     font-size: var(--text-callout);
-    line-height: 1.65;
+    line-height: var(--leading-reading);
   }
   .section-heading > .outline-btn {
     width: 100%;
@@ -574,7 +574,7 @@ html[data-reader-theme] .reading-controls .outline-btn {
   }
   .topic-card {
     border-radius: var(--radius-card);
-    padding: 18px;
+    padding: 20px;
   }
   .topic-card h3 {
     font-size: var(--text-body);
@@ -588,7 +588,7 @@ html[data-reader-theme] .reading-controls .outline-btn {
   }
   .reader-layout {
     gap: 0;
-    padding-bottom: calc(90px + env(safe-area-inset-bottom));
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
   }
   .reader-article {
     max-width: 100%;
@@ -629,18 +629,18 @@ html[data-reader-theme] .reading-controls .outline-btn {
     padding-bottom: env(safe-area-inset-bottom);
   }
   .reading-controls > div {
-    padding: 10px max(12px, env(safe-area-inset-right)) 10px
+    padding: 12px max(12px, env(safe-area-inset-right)) 12px
       max(12px, env(safe-area-inset-left));
   }
   .reading-controls .btn,
   .reading-controls .btn-quiet,
   .reading-controls .outline-btn {
     font-size: var(--text-caption);
-    padding-inline: 10px;
+    padding-inline: 12px;
     min-height: 48px;
   }
   .reading-controls .btn-quiet {
-    gap: 3px;
+    gap: 4px;
   }
   .practice-answer {
     scroll-margin-top: 85px;
@@ -652,7 +652,7 @@ html[data-reader-theme] .reading-controls .outline-btn {
   }
   .practice-prompt h2 {
     font-size: var(--text-headline);
-    line-height: 1.25;
+    line-height: var(--leading-heading);
   }
   .practice-prompt {
     padding: 20px;
@@ -686,7 +686,7 @@ html[data-reader-theme] .app-header .btn-quiet {
   width: 100%;
   align-items: center;
   gap: 12px;
-  padding: 14px 16px;
+  padding: 16px 16px;
   text-align: left;
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-control);
@@ -728,12 +728,12 @@ html[data-reader-theme] :focus-visible {
   min-width: 44px;
 }
 .sheet-heading {
-  padding-left: max(22px, env(safe-area-inset-left));
+  padding-left: max(24px, env(safe-area-inset-left));
   padding-right: max(16px, env(safe-area-inset-right));
 }
 .sheet-content {
-  padding-left: max(22px, env(safe-area-inset-left));
-  padding-right: max(22px, env(safe-area-inset-right));
+  padding-left: max(24px, env(safe-area-inset-left));
+  padding-right: max(24px, env(safe-area-inset-right));
 }
 @media (max-width: 1023px) {
   .practice-switch {
@@ -790,7 +790,7 @@ html[data-reader-theme] :focus-visible {
 }
 .reader-copy > p:first-child {
   font-size: 1.1em;
-  line-height: 1.7;
+  line-height: var(--leading-reading);
   color: var(--reader-text);
 }
 .reader-copy h2[id] {
@@ -809,7 +809,7 @@ html[data-reader-theme] :focus-visible {
   background: var(--reader-accent);
 }
 .reader-copy blockquote {
-  padding: 0.9rem 1.25rem;
+  padding: 1rem 1.25rem;
   border-left-width: 3px;
   border-radius: 0 var(--radius-card) var(--radius-card) 0;
   background: var(--reader-fill);
@@ -883,7 +883,7 @@ html[data-reader-theme] :focus-visible {
 .lesson-deck-dots {
   display: flex;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
 }
 .lesson-deck-dots span {
   width: 6px;

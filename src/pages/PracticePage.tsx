@@ -91,13 +91,13 @@ function Session({
             {question.minutes}-minute suggestion
           </span>
         </div>
-        <h2 className="mt-6 text-headline font-semibold leading-tight tracking-tightest">
+        <h2 className="mt-6 text-headline font-semibold leading-heading tracking-display">
           {question.title}
         </h2>
-        <p className="mt-5 text-body leading-relaxed text-muted">
+        <p className="mt-5 text-body leading-reading text-muted">
           {question.prompt}
         </p>
-        <h3 className="mt-7 text-caption font-semibold uppercase tracking-widest text-muted">
+        <h3 className="mt-7 text-caption font-semibold uppercase tracking-label text-muted">
           Clarify before you solve
         </h3>
         <ul className="mt-4 space-y-3">
@@ -166,7 +166,7 @@ function Session({
         <section className="surface overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line bg-canvas p-5">
             <div>
-              <p className="text-caption font-semibold uppercase tracking-widest text-muted">
+              <p className="text-caption font-semibold uppercase tracking-label text-muted">
                 YOUR PRACTICE TIMER
               </p>
               <p
@@ -234,7 +234,7 @@ function Session({
             <textarea
               id="practice-notes"
               aria-describedby="draft-help draft-status"
-              className="input mt-4 min-h-[300px] resize-y py-4 font-mono text-callout leading-relaxed"
+              className="input mt-4 min-h-[300px] resize-y py-4 font-mono text-callout leading-reading"
               placeholder="Start with the questions you would ask. Then work through your approach…"
               value={notes}
               maxLength={40000}
@@ -387,15 +387,15 @@ function PracticeRoom({ practiceQuestions }: { practiceQuestions: PracticeQuesti
     <div className="practice-page space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-5">
         <div>
-          <Link to="/interview-prep" className="link inline-flex items-center gap-1 text-caption">
+          <Link to="/interview-prep" className="link -my-3 inline-flex min-h-11 items-center gap-1 text-caption">
             <Icon name="chevron" className="h-3 w-3 rotate-180" />
             Back to interview prep
           </Link>
-          <h1 className="mt-3 hidden text-page-title font-semibold tracking-tightest lg:block">
+          <h1 className="mt-3 hidden text-page-title font-semibold tracking-display lg:block">
             A little practice.
             <br />A clearer next attempt.
           </h1>
-          <h1 className="mt-2 text-headline font-semibold tracking-tight lg:hidden">
+          <h1 className="mt-2 text-headline font-semibold tracking-heading lg:hidden">
             Practice room
           </h1>
           <p className="mt-4 hidden max-w-2xl text-muted lg:block">

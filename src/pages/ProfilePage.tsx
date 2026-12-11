@@ -86,7 +86,7 @@ export function BusinessAccessPage() {
           Back to your profile
         </Link>
         <p className="eyebrow">BUSINESS ACCESS</p>
-        <h1 className="mt-3 text-display font-semibold tracking-tightest">
+        <h1 className="mt-3 text-display font-semibold tracking-display">
           Business access.
         </h1>
         <p className="mt-2 text-muted">
@@ -298,7 +298,7 @@ export default function ProfilePage() {
     <div className="space-y-8">
       <header>
         <p className="eyebrow">YOUR ACCOUNT</p>
-        <h1 className="mt-3 text-display font-semibold tracking-tightest">
+        <h1 className="mt-3 text-display font-semibold tracking-display">
           Hello, {user.name.split(" ")[0]}.
         </h1>
         <p className="mt-2 text-muted">

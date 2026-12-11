@@ -25,7 +25,7 @@ export function SectionHeading({
     <div className="section-heading">
       <div>
         {kicker && <p className="eyebrow">{kicker}</p>}
-        <h2 className="mt-2 text-section-title font-semibold tracking-tightest">
+        <h2 className="mt-2 text-section-title font-semibold tracking-display">
           {title}
         </h2>
         {description && (
@@ -117,7 +117,7 @@ export function PathCard({
           className="h-5 w-5 text-muted transition-transform group-hover:translate-x-1"
         />
       </div>
-      <p className="path-card-label mt-7 text-caption font-semibold uppercase tracking-widest text-muted">
+      <p className="path-card-label mt-7 text-caption font-semibold uppercase tracking-label text-muted">
         PATH {String(path.priority).padStart(2, "0")}
       </p>
       <h3 className="mt-2 text-title font-semibold">{path.name}</h3>
@@ -154,10 +154,10 @@ export function TopicCard({
           className="h-4 w-4 text-muted transition-transform group-hover:translate-x-1"
         />
       </div>
-      <h3 className="mt-5 text-body font-semibold leading-snug group-hover:text-accent">
+      <h3 className="mt-5 text-body font-semibold leading-heading group-hover:text-accent">
         {topic.name}
       </h3>
-      <p className="mt-2 flex-1 text-callout leading-relaxed text-muted">
+      <p className="mt-2 flex-1 text-callout leading-reading text-muted">
         {topic.summary}
       </p>
       <div className="mt-6 flex items-center justify-between gap-2 border-t border-line pt-4 text-caption font-medium">

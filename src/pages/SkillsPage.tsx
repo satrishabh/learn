@@ -63,7 +63,7 @@ export default function SkillsPage() {
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div className="max-w-2xl">
           <p className="eyebrow">YOUR SKILL WORKSPACE</p>
-          <h1 className="mt-4 text-page-title font-semibold tracking-tightest">
+          <h1 className="mt-4 text-page-title font-semibold tracking-display">
             Progress you can
             <br />
             actually use.
@@ -129,7 +129,7 @@ export default function SkillsPage() {
           ].map((stat) => (
             <div key={stat.label} className="surface p-5">
               <p className="text-caption font-medium text-muted">{stat.label}</p>
-              <p className="mt-3 text-headline font-semibold tabular-nums tracking-tight">
+              <p className="mt-3 text-headline font-semibold tabular-nums tracking-heading">
                 {stat.value}
               </p>
               <p className="mt-2 text-caption text-muted">{stat.detail}</p>

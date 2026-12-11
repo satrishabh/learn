@@ -93,6 +93,10 @@
   --leading-body: 1.5;
   --leading-heading: 1.2;
   --leading-display: 1.08;
+  --leading-reading: 1.7;
+  --tracking-display: -0.035em;
+  --tracking-heading: -0.02em;
+  --tracking-label: 0.16em;
   --space-0: 0px;
   --space-1: 4px;
   --space-2: 8px;

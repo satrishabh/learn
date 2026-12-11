@@ -17,6 +17,12 @@ const CSS_FILES = new Set([".css"]);
 // Tailwind's own size steps, and hand-typed sizes such as text-[11px] or text-[clamp(2rem,5vw,3rem)].
 const RAW_CLASS = /(?<![\w-])text-(?:xs|sm|base|lg|xl|[2-9]xl|\[(?:[\d.]+(?:px|rem)|clamp\([^\]]*\))\])(?![\w-])/g;
 const RAW_FONT_SIZE = /font-size:\s*(?:[\d.]+(?:px|rem)|clamp\([^;]*\))\s*(?:!important\s*)?(?:;|$)/g;
+// Line height and letter spacing have roles too: leading-display/heading/body/reading and
+// tracking-display/heading/label (var(--leading-*) and var(--tracking-*) in CSS).
+const RAW_LEADING_CLASS = /(?<![\w-])leading-(?:none|tight|snug|normal|relaxed|loose|\d+|\[[^\]]+\])(?![\w-])/g;
+const RAW_TRACKING_CLASS = /(?<![\w-])tracking-(?:tighter|tightest|tight|normal|wide|wider|widest|\[[^\]]+\])(?![\w-])/g;
+const RAW_LINE_HEIGHT = /line-height:\s*[\d.]+(?:px|rem|em|%)?\s*(?:!important\s*)?(?:;|$)/g;
+const RAW_LETTER_SPACING = /letter-spacing:\s*-?(?:0?\.\d+|[1-9][\d.]*)(?:em|px|rem)\s*(?:!important\s*)?(?:;|$)/g;
 
 function* walk(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -39,17 +45,18 @@ for (const file of walk(SRC)) {
       inApply = applying && !line.includes(";");
       if (line.includes("allow-raw-type")) return;
       const report = (match) => problems.push(`${rel}:${index + 1}:${match.index + 1}  ${match[0].trim()}`);
-      if (!css || applying) for (const match of line.matchAll(RAW_CLASS)) report(match);
-      if (css) for (const match of line.matchAll(RAW_FONT_SIZE)) report(match);
+      if (!css || applying) for (const re of [RAW_CLASS, RAW_LEADING_CLASS, RAW_TRACKING_CLASS]) for (const match of line.matchAll(re)) report(match);
+      if (css) for (const re of [RAW_FONT_SIZE, RAW_LINE_HEIGHT, RAW_LETTER_SPACING]) for (const match of line.matchAll(re)) report(match);
     });
 }
 
 if (problems.length) {
-  console.error(`lint:type: ${problems.length} font size(s) outside the type scale:`);
+  console.error(`lint:type: ${problems.length} font size, line height or letter spacing value(s) outside the type roles:`);
   for (const problem of problems) console.error(`  ${problem}`);
   console.error(
-    "Use text-caption (13), text-callout (15), text-body (17), text-title (22), text-headline (28), text-display (40), or the fluid text-hero, text-page-title and text-section-title; var(--text-*) in CSS.",
+    "Sizes: text-caption (13), text-callout (15), text-body (17), text-title (22), text-headline (28), text-display (40), or the fluid text-hero, text-page-title and text-section-title. " +
+      "Line height: leading-display, leading-heading, leading-body, leading-reading. Letter spacing: tracking-display, tracking-heading, tracking-label. In CSS use var(--text-*), var(--leading-*), var(--tracking-*).",
   );
   process.exit(1);
 }
-console.log("lint:type: every font size in src/ uses the type scale");
+console.log("lint:type: every font size, line height and letter spacing in src/ uses a type role");

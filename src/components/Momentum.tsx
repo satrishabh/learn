@@ -104,7 +104,7 @@ export default function Momentum({
         <div className="flex items-center gap-5">
           <GoalRing done={today} goal={goal} />
           <div className="min-w-0">
-            <h2 className="text-title font-semibold leading-snug">
+            <h2 className="text-title font-semibold leading-heading">
               {today === 0
                 ? `Ready when you are, ${name.split(" ")[0]}`
                 : left === 0
@@ -129,13 +129,13 @@ export default function Momentum({
         </div>
 
         <div
-          className="flex items-end justify-between gap-1.5"
+          className="flex items-end justify-between gap-2"
           aria-label="Steps per day, last 7 days"
         >
           {week.map((d, i) => (
             <div
               key={d.key}
-              className="flex flex-1 flex-col items-center gap-1.5"
+              className="flex flex-1 flex-col items-center gap-2"
             >
               <div
                 title={`${d.count} ${d.count === 1 ? "step" : "steps"}`}
@@ -160,7 +160,7 @@ export default function Momentum({
               key={g}
               onClick={() => chooseGoal(g)}
               aria-pressed={goal === g}
-              className={`min-h-[44px] rounded-full px-3.5 font-medium transition-colors ${goal === g ? "bg-brand text-on-brand" : "bg-track text-ink hover:bg-line"}`}
+              className={`min-h-11 rounded-full px-4 font-medium transition-colors ${goal === g ? "bg-brand text-on-brand" : "bg-track text-ink hover:bg-line"}`}
             >
               {g} {g === 1 ? "step" : "steps"}
             </button>
@@ -175,7 +175,7 @@ export default function Momentum({
               <p className="text-callout text-muted">
                 Continue {resume.topic.name}
               </p>
-              <h3 className="mt-1 text-title font-semibold leading-snug">
+              <h3 className="mt-1 text-title font-semibold leading-heading">
                 {next.title}
               </h3>
               <p className="mt-1 text-callout text-muted">
@@ -205,7 +205,7 @@ export default function Momentum({
                   ? `You finished ${resume.topic.name}`
                   : "Choose your next topic"}
               </p>
-              <h3 className="mt-1 text-title font-semibold leading-snug">
+              <h3 className="mt-1 text-title font-semibold leading-heading">
                 Pick something new below
               </h3>
               <p className="mt-1 text-callout text-muted">

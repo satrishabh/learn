@@ -209,7 +209,7 @@ export default function LessonCards({
           <div ref={bodyRef} className="lesson-card-body">
             <p className="eyebrow">{sectionLabel}</p>
             <h2 className="mt-3 text-section-title font-semibold">{card.title}</h2>
-            <div className="reader-copy prose mt-6 max-w-none leading-[1.75]">
+            <div className="reader-copy prose mt-6 max-w-none leading-reading">
               <ReactMarkdown remarkPlugins={[remarkGfm]}>{card.markdown}</ReactMarkdown>
             </div>
           </div>

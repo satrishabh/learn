@@ -30,7 +30,7 @@ export default function PathsPage() {
     <div className="page-stack">
       <header className="max-w-3xl">
         <p className="eyebrow">LEARNING PATHS / SOFTWARE ENGINEERING</p>
-        <h1 className="mt-4 text-page-title font-semibold tracking-tightest">
+        <h1 className="mt-4 text-page-title font-semibold tracking-display">
           Give your learning
           <br />a direction.
         </h1>
@@ -84,13 +84,13 @@ export default function PathsPage() {
                     </span>
                     <p className="eyebrow">PATH {String(path.priority).padStart(2, "0")}</p>
                   </div>
-                  <h2 className="mt-6 text-headline font-semibold leading-tight">
+                  <h2 className="mt-6 text-headline font-semibold leading-heading">
                     {path.name}
                   </h2>
-                  <p className="mt-4 text-callout leading-relaxed text-muted">
+                  <p className="mt-4 text-callout leading-reading text-muted">
                     {path.description}
                   </p>
-                  <h3 className="mt-7 text-caption font-semibold uppercase tracking-widest text-muted">
+                  <h3 className="mt-7 text-caption font-semibold uppercase tracking-label text-muted">
                     What you’ll work towards
                   </h3>
                   <ul className="mt-4 space-y-3">
@@ -203,7 +203,7 @@ export default function PathsPage() {
                       name="target"
                       className="mt-0.5 h-5 w-5 shrink-0 text-accent"
                     />
-                    <p className="text-caption leading-relaxed">
+                    <p className="text-caption leading-reading">
                       After each topic, explain one idea without your notes.
                       Then{" "}
                       <Link className="link" to="/practice">

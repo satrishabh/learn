@@ -77,7 +77,7 @@ export default function LoginPage() {
     <div className="grid gap-12 lg:grid-cols-[1fr_440px] lg:items-start">
       <section className="order-2 pt-4 lg:sticky lg:top-28 lg:order-1">
         <p className="eyebrow">YOUR NEXT CHAPTER</p>
-        <h1 className="mt-4 max-w-lg text-hero font-semibold tracking-tightest">
+        <h1 className="mt-4 max-w-lg text-hero font-semibold tracking-display">
           One account.
           <br />A world to learn.
         </h1>
@@ -153,7 +153,7 @@ export default function LoginPage() {
             Create account
           </button>
         </div>
-        <h2 id="login-title" className="text-title font-semibold leading-tight">
+        <h2 id="login-title" className="text-title font-semibold leading-heading">
           {title}
         </h2>
         <p className="mt-2 text-body text-muted">
@@ -328,7 +328,7 @@ function KeycloakSignIn({ destination, business, failed, message }: {
 }) {
   return (
     <section className="surface order-1 p-6 sm:p-8 lg:order-2" aria-labelledby="login-title">
-      <h2 id="login-title" className="text-title font-semibold leading-tight">
+      <h2 id="login-title" className="text-title font-semibold leading-heading">
         Welcome back.
       </h2>
       <p className="mt-2 text-body text-muted">
