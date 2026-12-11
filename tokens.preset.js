@@ -39,6 +39,7 @@ export default {
         "tone-blue": "rgb(var(--color-tone-blue-rgb) / <alpha-value>)",
         "tone-blue-soft": "rgb(var(--color-tone-blue-soft-rgb) / <alpha-value>)",
         "code-surface": "rgb(var(--color-code-surface-rgb) / <alpha-value>)",
+        "code-ink": "rgb(var(--color-code-ink-rgb) / <alpha-value>)",
         "code-muted": "rgb(var(--color-code-muted-rgb) / <alpha-value>)",
         "code-accent": "rgb(var(--color-code-accent-rgb) / <alpha-value>)",
         "code-keyword": "rgb(var(--color-code-keyword-rgb) / <alpha-value>)",

@@ -71,6 +71,8 @@
   --color-tone-blue-soft-rgb: 234 240 252;
   --color-code-surface: #102c43;
   --color-code-surface-rgb: 16 44 67;
+  --color-code-ink: #ffffff;
+  --color-code-ink-rgb: 255 255 255;
   --color-code-muted: #c2cfdb;
   --color-code-muted-rgb: 194 207 219;
   --color-code-accent: #a4ded2;

@@ -60,7 +60,7 @@ function CodeBlock({ children }: { children?: ReactNode }) {
   };
   return (
     <div className="not-prose my-6 overflow-hidden rounded-xl border border-line bg-code-surface">
-      <div className="flex min-h-11 items-center justify-between gap-3 border-b border-white/10 px-4 text-[11px] text-code-muted">
+      <div className="flex min-h-11 items-center justify-between gap-3 border-b border-code-ink/10 px-4 text-[11px] text-code-muted">
         <span>Code example</span>
         <button
           className="min-h-11 px-2 font-medium text-code-accent"
@@ -77,7 +77,7 @@ function CodeBlock({ children }: { children?: ReactNode }) {
         tabIndex={0}
         role="region"
         aria-label="Scrollable code example"
-        className="!m-0 overflow-x-auto !rounded-none !bg-transparent !p-5 text-[13px] leading-relaxed text-white"
+        className="!m-0 overflow-x-auto !rounded-none !bg-transparent !p-5 text-[13px] leading-relaxed text-code-ink"
       >
         {children}
       </pre>
@@ -538,7 +538,7 @@ export default function LessonPage() {
                 ? '"Playfair Display", Georgia, "Times New Roman", serif'
                 : "inherit",
           }}
-          className="reader-copy prose mt-8 max-w-none leading-[1.85] prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-ink prose-p:text-ink/90 prose-a:text-accent prose-strong:text-ink prose-code:rounded prose-code:bg-track prose-code:px-1 prose-code:font-normal prose-code:text-ink prose-code:before:content-none prose-code:after:content-none prose-pre:rounded-xl prose-li:text-ink/90 prose-blockquote:border-accent prose-blockquote:font-normal prose-blockquote:text-muted prose-table:text-sm [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-white [&_img]:max-w-full"
+          className="reader-copy prose mt-8 max-w-none leading-[1.85] prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-ink prose-p:text-ink/90 prose-a:text-accent prose-strong:text-ink prose-code:rounded prose-code:bg-track prose-code:px-1 prose-code:font-normal prose-code:text-ink prose-code:before:content-none prose-code:after:content-none prose-pre:rounded-xl prose-li:text-ink/90 prose-blockquote:border-accent prose-blockquote:font-normal prose-blockquote:text-muted prose-table:text-sm [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-code-ink [&_img]:max-w-full"
         >
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}

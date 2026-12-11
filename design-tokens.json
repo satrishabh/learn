@@ -39,6 +39,7 @@
       "tone-blue": { "$type": "color", "$value": "#3563B1", "$description": "Path icon tone." },
       "tone-blue-soft": { "$type": "color", "$value": "#EAF0FC" },
       "code-surface": { "$type": "color", "$value": "#102C43", "$description": "Runnable code panel; dark in every theme." },
+      "code-ink": { "$type": "color", "$value": "#FFFFFF", "$description": "Plain code text on code-surface; the same in every theme." },
       "code-muted": { "$type": "color", "$value": "#C2CFDB" },
       "code-accent": { "$type": "color", "$value": "#A4DED2" },
       "code-keyword": { "$type": "color", "$value": "#F5A9C9", "$description": "Syntax highlighting on code-surface; every code-* colour keeps >= 4.5:1 contrast on it." },
