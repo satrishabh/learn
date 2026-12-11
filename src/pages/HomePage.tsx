@@ -114,7 +114,7 @@ export default function HomePage() {
                 <Icon name="arrow" className="h-4 w-4" />
               </Link>
               <Link
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-5 text-sm font-medium text-ink hover:bg-white/70"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-5 text-sm font-medium text-ink hover:bg-track"
                 to="/practice"
               >
                 Try a practice session
@@ -140,14 +140,14 @@ export default function HomePage() {
           </div>
           <div className="relative mx-auto w-full max-w-[420px]">
             <div
-              className="reveal rounded-2xl border border-line bg-white/90 p-5 shadow-lg shadow-ink/5 sm:p-7"
+              className="reveal rounded-2xl border border-line bg-surface/90 p-5 shadow-lg shadow-ink/5 sm:p-7"
               style={{ animationDelay: "160ms" }}
             >
               <div className="flex items-center justify-between border-b border-line pb-5">
                 <span className="text-xs font-medium text-muted">
                   YOUR ENGINEERING JOURNEY
                 </span>
-                <span className="rounded-full bg-white/70 px-2 py-1 text-[10px] text-muted">
+                <span className="rounded-full bg-track px-2 py-1 text-[10px] text-muted">
                   A suggested approach
                 </span>
               </div>
@@ -183,7 +183,7 @@ export default function HomePage() {
                       />
                     )}
                     <span
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${i === 2 ? "bg-accent text-on-accent" : "border border-line bg-white/70 text-accent"}`}
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${i === 2 ? "bg-accent text-on-accent" : "border border-line bg-surface text-accent"}`}
                     >
                       <Icon name={item.icon} className="h-5 w-5" />
                     </span>
@@ -201,7 +201,7 @@ export default function HomePage() {
                   </li>
                 ))}
               </ol>
-              <div className="mt-7 flex items-center gap-3 rounded-xl border border-line bg-white/70 p-3">
+              <div className="mt-7 flex items-center gap-3 rounded-xl border border-line bg-surface p-3">
                 <Icon name="spark" className="h-5 w-5 text-accent" />
                 <p className="text-xs text-muted">
                   You choose the pace. We make the next step clear.
@@ -209,7 +209,7 @@ export default function HomePage() {
               </div>
             </div>
             <div
-              className="reveal mt-5 rounded-2xl border border-line bg-white/90 p-5 shadow-lg shadow-ink/5"
+              className="reveal mt-5 rounded-2xl border border-line bg-surface/90 p-5 shadow-lg shadow-ink/5"
               style={{ animationDelay: "320ms" }}
             >
               <p className="text-xs font-medium text-muted">TRY IT · SWIPE A LESSON</p>
