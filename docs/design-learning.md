@@ -3,6 +3,10 @@
 Updated 2026-12-12. This file lets anyone, the owner or a new Claude session, pick up the design work without the
 original conversation.
 
+> **Where things are.** This file is on `main` and on the branch `design/core-principles`. Until that branch is merged,
+> the code, the lint rules, `scripts/design-audit/` and `docs/design-lab.html` are only on the branch, so start with
+> `git checkout design/core-principles`.
+
 **The arrangement.** The owner is learning design principles from the basics up to research level, using this site
 as the textbook. Each lesson finds a real problem on Learn, explains the principle, fixes the code on a branch,
 measures the result before and after, and adds the lesson to a live reference page. The owner learns, and Claude
