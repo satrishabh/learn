@@ -76,6 +76,9 @@ for (const [key, questions] of Object.entries(quickChecks)) {
     if (!Array.isArray(q.options) || !Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.options.length)
       problem(`quick-checks.json "${key}"`, `bad answer index: ${q.question}`);
 }
+// Every path names the goal it serves; onboarding groups paths by goal so a newcomer picks one of a few goals,
+// not one of every path at once (Hick's law).
+for (const p of paths) if (typeof p.goal !== "string" || !p.goal.trim()) problem(`paths.json ${p.slug}`, "missing goal");
 for (const p of paths) for (const slug of p.topics ?? [])
   if (!topicSlugs.has(slug)) problem(`paths.json ${p.slug}`, `unknown topic "${slug}"`);
 const livePages = new Set(catalog.flatMap((c) => c.topics.flatMap((t) => [`/topics/${t.slug}`, ...t.lessons.map((l) => `/topics/${t.slug}/${l.slug}`)])));
