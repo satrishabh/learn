@@ -120,7 +120,7 @@
   .workspace-nav {
     @apply inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-callout font-medium text-muted transition-colors hover:bg-track hover:text-ink;
   }
-  .workspace-nav[aria-current="page"] {
+  .workspace-nav[aria-current] {
     @apply bg-accent-soft text-accent-strong;
   }
   .filter-chip {
@@ -497,7 +497,7 @@ html[data-reader-theme] .reading-controls .outline-btn {
     outline-offset: 2px;
   }
   /* The active tab is a dark pill, matching the logo colour. */
-  .mobile-tabs [aria-current="page"] {
+  .mobile-tabs [aria-current] {
     color: var(--color-on-brand);
     background: var(--color-brand);
     font-weight: 600;
