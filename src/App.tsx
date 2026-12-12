@@ -338,7 +338,7 @@ export default function App() {
         id="main-content"
         ref={mainRef}
         tabIndex={-1}
-        className="app-main outline-none mx-auto w-full max-w-[1240px] flex-1 px-5 py-9 sm:px-8 sm:py-12"
+        className={"app-main outline-none mx-auto w-full max-w-[1240px] flex-1 px-5 py-9 sm:px-8 sm:py-12" /* allow-no-outline: the skip link focuses main from code; it is never a Tab stop */}
       >
         <Suspense
           fallback={

@@ -59,7 +59,7 @@ function CodeBlock({ children }: { children?: ReactNode }) {
     }
   };
   return (
-    <div className="not-prose my-6 overflow-hidden rounded-card border border-line bg-code-surface">
+    <div className="code-panel not-prose my-6 overflow-hidden rounded-card border border-line bg-code-surface">
       <div className="flex min-h-11 items-center justify-between gap-3 border-b border-code-ink/10 px-4 text-caption text-code-muted">
         <span>Code example</span>
         <button
