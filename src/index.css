@@ -58,7 +58,7 @@
   }
   .input {
     @apply min-h-11 w-full rounded-control border border-line bg-surface px-4 text-body text-ink placeholder:text-ink-muted
-           transition-shadow focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15;
+           focus:border-accent;
   }
   .link {
     @apply font-medium text-accent hover:text-accent-strong;
@@ -722,6 +722,11 @@ html[data-reader-theme] .app-header .btn-quiet {
 }
 html[data-reader-theme] :focus-visible {
   outline-color: var(--reader-accent);
+}
+/* The code panel is dark in every theme, so focus rings inside it use the code accent (WCAG 1.4.11: 3:1). */
+.code-panel :focus-visible,
+html[data-reader-theme] .code-panel :focus-visible {
+  outline-color: var(--color-code-accent);
 }
 .app-header-inner > div > button {
   min-width: 44px;
