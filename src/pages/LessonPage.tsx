@@ -324,15 +324,23 @@ export default function LessonPage() {
     );
   if (!lesson)
     return (
+      // The loaded lesson's grid (outline column + article), so the text lands where the placeholder was.
       <div
-        className="mx-auto max-w-read space-y-5"
+        className="reader-layout grid items-start gap-9 pb-24 lg:grid-cols-[230px_1fr] xl:gap-14"
         role="status"
         aria-label="Loading lesson"
       >
-        <div className="skeleton h-10 w-3/4" />
-        {[0, 1, 2, 3].map((n) => (
-          <div key={n} className="skeleton h-5" />
-        ))}
+        <div className="hidden space-y-3 lg:block">
+          {[0, 1, 2, 3, 4].map((n) => (
+            <div key={n} className="skeleton h-4" />
+          ))}
+        </div>
+        <div className="min-w-0 max-w-[68ch] space-y-5">
+          <div className="skeleton h-10 w-3/4" />
+          {[0, 1, 2, 3].map((n) => (
+            <div key={n} className="skeleton h-5" />
+          ))}
+        </div>
       </div>
     );
   const outline = outlineFromMarkdown(lesson.contentMd);

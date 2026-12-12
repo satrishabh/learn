@@ -36,13 +36,25 @@ export function SectionHeading({
     </div>
   );
 }
+/**
+ * The library's loading and error states. Pass a `skeleton` shaped like the page it stands in for, built from the
+ * page's own layout classes, so content lands where the placeholder was instead of jumping (layout shift).
+ */
 export function LoadState({
   error,
   retry,
+  skeleton,
 }: {
   error?: string;
   retry?: () => void;
+  skeleton?: ReactNode;
 }) {
+  if (!error && skeleton)
+    return (
+      <div aria-label="Loading the learning library" role="status">
+        {skeleton}
+      </div>
+    );
   return error ? (
     <div role="alert" className="surface p-7">
       <h2 className="text-title font-semibold">
