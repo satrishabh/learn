@@ -50,11 +50,11 @@
   }
   .btn {
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-accent px-5 text-callout font-medium text-on-accent
-           transition-colors duration-200 hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-50;
+           transition-colors duration-fast hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-quiet {
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-callout font-medium text-ink
-           transition-colors duration-200 hover:bg-track;
+           transition-colors duration-fast hover:bg-track;
   }
   .input {
     @apply min-h-11 w-full rounded-control border border-line bg-surface px-4 text-body text-ink placeholder:text-ink-muted
@@ -108,7 +108,7 @@
     @apply h-1.5 overflow-hidden rounded-full bg-track;
   }
   .progress-track > div {
-    @apply h-full rounded-full transition-[width] duration-300;
+    @apply h-full rounded-full transition-[width] duration-slow;
   }
   .soft-panel {
     border: 1px solid var(--color-line);
@@ -483,9 +483,9 @@ html[data-reader-theme] .reading-controls .outline-btn {
     font-weight: 500;
     color: var(--color-ink-muted);
     transition:
-      background-color 180ms ease,
-      color 180ms ease,
-      transform 120ms ease;
+      background-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard),
+      transform var(--duration-instant) var(--ease-standard);
   }
   .mobile-tabs a:active,
   .mobile-tabs button:active {
@@ -764,7 +764,7 @@ html[data-reader-theme] .code-panel :focus-visible {
 .path-card:active,
 .topic-card:active {
   transform: scale(0.97);
-  transition-duration: 100ms;
+  transition-duration: var(--duration-instant);
 }
 .app-header::after {
   content: "";
@@ -775,7 +775,7 @@ html[data-reader-theme] .code-panel :focus-visible {
   pointer-events: none;
 }
 .mobile-sheet[open] {
-  animation: sheet-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: sheet-in var(--duration-base) var(--ease-standard);
 }
 @keyframes sheet-in {
   from {
@@ -894,7 +894,7 @@ html[data-reader-theme] .code-panel :focus-visible {
   height: 6px;
   border-radius: 999px;
   background: var(--reader-line, var(--color-line-strong));
-  transition: width 240ms ease, background-color 240ms ease;
+  transition: width var(--duration-base) var(--ease-standard), background-color var(--duration-base) var(--ease-standard);
 }
 .lesson-deck-dots span.is-active {
   width: 20px;
@@ -934,7 +934,7 @@ html[data-reader-theme] .code-panel :focus-visible {
 }
 
 .reveal {
-  animation: reveal-up 640ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: reveal-up var(--duration-emphasis) var(--ease-standard) both;
 }
 
 .swipe-demo {
@@ -959,7 +959,7 @@ html[data-reader-theme] .code-panel :focus-visible {
 }
 
 .swipe-card {
-  animation: swipe-cycle 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: swipe-cycle 6s var(--ease-standard) infinite; /* allow-raw-motion: an ambient 6s demo loop, not feedback */
 }
 
 @media (prefers-reduced-motion: reduce) {
