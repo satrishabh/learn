@@ -57,7 +57,7 @@
            transition-colors duration-200 hover:bg-track;
   }
   .input {
-    @apply min-h-11 w-full rounded-control border border-line bg-surface px-4 text-body text-ink placeholder:text-muted/70
+    @apply min-h-11 w-full rounded-control border border-line bg-surface px-4 text-body text-ink placeholder:text-ink-muted
            transition-shadow focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15;
   }
   .link {
