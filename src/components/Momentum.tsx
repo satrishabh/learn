@@ -38,7 +38,7 @@ function GoalRing({ done, goal }: { done: number; goal: number }) {
         strokeLinecap="round"
         strokeDasharray={c}
         strokeDashoffset={c * (1 - p)}
-        className={`transition-[stroke-dashoffset] duration-700 ${met ? "stroke-gold" : "stroke-accent"}`}
+        className={`transition-[stroke-dashoffset] duration-emphasis ${met ? "stroke-gold" : "stroke-accent"}`}
       />
       <text
         x="36"

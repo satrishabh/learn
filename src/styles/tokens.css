@@ -111,9 +111,11 @@
   --radius-control: 8px;
   --radius-card: 14px;
   --radius-sheet: 20px;
+  --duration-instant: 100ms;
   --duration-fast: 180ms;
   --duration-base: 220ms;
   --duration-slow: 260ms;
+  --duration-emphasis: 600ms;
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-spring: cubic-bezier(0.2, 0.9, 0.3, 1.4);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
@@ -308,9 +310,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   :root {
+    --duration-instant: 0.01ms;
     --duration-fast: 0.01ms;
     --duration-base: 0.01ms;
     --duration-slow: 0.01ms;
+    --duration-emphasis: 0.01ms;
   }
 }
 

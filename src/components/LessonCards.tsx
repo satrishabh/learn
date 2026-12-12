@@ -17,8 +17,8 @@ type Drag = {
 };
 type Settling = { axis: Axis; direction: 1 | -1 | 0; committed: number | null };
 
-const SETTLE = "transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1)";
-const EXIT = "transform 240ms ease-out";
+const SETTLE = "transform var(--duration-slow) var(--ease-standard)";
+const EXIT = "transform var(--duration-base) var(--ease-exit)";
 
 /**
  * Swipe right or up for the next card; left or down for the previous one.

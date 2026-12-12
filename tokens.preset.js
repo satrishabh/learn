@@ -148,9 +148,11 @@ export default {
         "sheet": "var(--radius-sheet)"
       },
       "transitionDuration": {
+        "instant": "var(--duration-instant)",
         "fast": "var(--duration-fast)",
         "base": "var(--duration-base)",
-        "slow": "var(--duration-slow)"
+        "slow": "var(--duration-slow)",
+        "emphasis": "var(--duration-emphasis)"
       },
       "transitionTimingFunction": {
         "standard": "var(--ease-standard)",
