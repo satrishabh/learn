@@ -130,7 +130,7 @@ export function PathCard({
         ))}
       </div>
       <p className="path-card-count mt-6 border-t border-line pt-4 text-callout font-medium">
-        {topics.length} {topics.length === 1 ? "topic" : "topics"} <span className="mx-2 text-line">/</span>{" "}
+        {topics.length} {topics.length === 1 ? "topic" : "topics"} <span aria-hidden="true" className="mx-2">/</span>{" "}
         {topics.reduce((n, t) => n + t.lessonCount, 0)} {topics.reduce((n, t) => n + t.lessonCount, 0) === 1 ? "lesson" : "lessons"}
       </p>
     </Link>
