@@ -33,11 +33,11 @@ export default function QuickCheck({ topicSlug, lessonSlug }: { topicSlug: strin
       return next;
     });
   return (
-    <section aria-labelledby="quick-check" className="mt-10 rounded-2xl border border-line bg-surface p-6">
-      <p className="text-sm font-medium text-muted">
+    <section aria-labelledby="quick-check" className="mt-10 rounded-card border border-line bg-surface p-6">
+      <p className="text-callout font-medium text-muted">
         {questions.length} questions · about a minute
       </p>
-      <h2 id="quick-check" className="mt-2 text-xl font-semibold">
+      <h2 id="quick-check" className="mt-2 text-title font-semibold">
         Quick check
       </h2>
       <form
@@ -58,7 +58,7 @@ export default function QuickCheck({ topicSlug, lessonSlug }: { topicSlug: strin
               return (
                 <label
                   key={option}
-                  className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm ${right ? "border-accent bg-accent-soft" : wrong ? "border-danger/40 bg-danger/5" : "border-line"}`}
+                  className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-card border p-3 text-callout ${right ? "border-accent bg-accent-soft" : wrong ? "border-danger/40 bg-danger/5" : "border-line"}`}
                 >
                   <input
                     type="radio"
@@ -76,10 +76,10 @@ export default function QuickCheck({ topicSlug, lessonSlug }: { topicSlug: strin
                 </label>
               );
             })}
-            {checked && <p className="text-sm text-muted">{q.explain}</p>}
+            {checked && <p className="text-callout text-muted">{q.explain}</p>}
           </fieldset>
         ))}
-        <p role="status" className="text-sm font-medium">
+        <p role="status" className="text-callout font-medium">
           {checked
             ? score === questions.length
               ? `All ${score} right. Mark the lesson complete when you’re ready.`

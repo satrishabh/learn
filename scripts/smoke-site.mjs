@@ -1,6 +1,7 @@
 // Opens every page of the built site (dist/, after `npm run build:static`) in a real browser before it is deployed,
 // and fails if any page doesn't render: no h1, the 404 page, the "couldn't load" panel, or a JavaScript error.
 // Lesson and topic pages must show their catalog title as the h1, so a page that renders the wrong data fails too.
+// Each page is also measured at phone width: every tap target must be at least 44px (design-tokens dimension.control).
 //   npm i --no-save playwright && npx playwright install chromium && node scripts/smoke-site.mjs
 // The routes come from dist/sitemap.xml; BASE_PATH (default "/") is where the site is served, as in the build.
 import { createServer } from "node:http";
@@ -47,12 +48,51 @@ const watchdog = setTimeout(() => {
   process.exit(1);
 }, LIMIT_MINUTES * 60_000);
 
+// Tap targets on a phone must be at least 44px in both directions. Exempt: links inside running text (WCAG 2.5.8
+// allows inline targets), elements that are visually hidden until focused (the skip link), and anything marked
+// data-small-target-ok with a reason. Lesson pages share one template, so only the first lesson of each topic is
+// measured; every other page is measured. Checking all 400+ pages at phone width doubled the run time.
+const PHONE = { width: 390, height: 844 };
+const DESKTOP = { width: 1280, height: 720 };
+const isLesson = (route) => /^topics\/[^/]+\/[^/]+$/.test(route);
+const measured = new Set();
+const topicsSeen = new Set();
+for (const route of routes) {
+  if (!isLesson(route)) measured.add(route);
+  else if (!topicsSeen.has(route.split("/")[1])) {
+    topicsSeen.add(route.split("/")[1]);
+    measured.add(route);
+  }
+}
+console.log(`measuring tap targets at phone width on ${measured.size} of them`);
+async function smallTargets(phone, url) {
+  await phone.goto(url, { waitUntil: "domcontentloaded" });
+  await phone.locator("h1").first().waitFor({ state: "attached", timeout: 20_000 }); // the page's data has loaded
+  return phone.evaluate(() => {
+    const out = [];
+    for (const el of document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab]')) {
+      const cs = getComputedStyle(el);
+      if (cs.display === "none" || cs.visibility === "hidden" || el.closest("[data-small-target-ok], [aria-hidden=true], [inert]")) continue;
+      const target = (el.type === "radio" || el.type === "checkbox") && el.closest("label") ? el.closest("label") : el;
+      const box = target.getBoundingClientRect();
+      if (box.width <= 1 || box.height <= 1) continue; // hidden until focused
+      if (el.tagName === "A" && cs.display === "inline" && el.closest("p, li, td, figcaption, blockquote")) continue;
+      if (box.width >= 44 && box.height >= 44) continue;
+      const name = (target.getAttribute("aria-label") || target.textContent || target.tagName).trim().replace(/\s+/g, " ").slice(0, 40);
+      out.push(`"${name}" ${Math.round(box.width)}x${Math.round(box.height)}`);
+    }
+    return out;
+  });
+}
+
 // PW_CHANNEL=chrome uses an installed Chrome instead of the downloaded Chromium (handy locally).
 const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
 const failures = [];
 let next = 0;
 async function worker() {
-  const page = await browser.newPage();
+  const page = await browser.newPage({ viewport: DESKTOP });
+  const phone = await browser.newPage({ viewport: PHONE, isMobile: true, hasTouch: true });
+  await phone.context().route("**/sw.js", (r) => r.abort());
   // Don't let the offline service worker or analytics affect the check.
   await page.context().route("**/sw.js", (r) => r.abort());
   while (next < routes.length) {
@@ -70,6 +110,10 @@ async function worker() {
       if (/couldn.t load/.test(body)) errors.push("showed the couldn't-load panel");
       if (want && h1 !== want.replace(/\s+/g, " ")) errors.push(`h1 is "${h1}", expected "${want}"`);
       if (!h1) errors.push("no h1");
+      if (measured.has(route)) {
+        const small = await smallTargets(phone, `${origin}${base}${route ? route + "/" : ""}`);
+        if (small.length) errors.push(`tap targets under 44px on a phone: ${small.join(", ")}`);
+      }
     } catch (e) {
       errors.push(String(e.message ?? e).split("\n")[0]);
     }
@@ -78,6 +122,7 @@ async function worker() {
     if (++done % 100 === 0) console.log(`${done} checked`);
   }
   await page.close();
+  await phone.close();
 }
 await Promise.all(Array.from({ length: 6 }, worker));
 clearTimeout(watchdog);

@@ -31,10 +31,10 @@ export default function LessonResults({ query }: { query: string }) {
   if (q.length < 2) return null;
   return (
     <section aria-labelledby="lesson-results" className="mt-10">
-      <h3 id="lesson-results" className="text-lg font-semibold">
+      <h3 id="lesson-results" className="text-body font-semibold">
         Lessons
       </h3>
-      <p role="status" className="mt-1 text-xs text-muted">
+      <p role="status" className="mt-1 text-caption text-muted">
         {error
           ? error
           : hits === null
@@ -42,14 +42,14 @@ export default function LessonResults({ query }: { query: string }) {
             : `${hits.length} ${hits.length === 1 ? "lesson mentions" : "lessons mention"} “${q}”`}
       </p>
       {hits && hits.length > 0 && (
-        <ul className="mt-4 divide-y divide-line rounded-2xl border border-line bg-surface">
+        <ul className="mt-4 divide-y divide-line rounded-card border border-line bg-surface">
           {hits.map((hit) => (
             <li key={hit.id}>
               <Link
                 to={`/topics/${hit.topicSlug}/${hit.slug}`}
                 className="group block p-5"
               >
-                <span className="flex flex-wrap items-center gap-2 text-xs text-muted">
+                <span className="flex flex-wrap items-center gap-2 text-caption text-muted">
                   {hit.topicName}
                   {hit.exclusive && <span className="badge">Exclusive</span>}
                 </span>
@@ -57,11 +57,11 @@ export default function LessonResults({ query }: { query: string }) {
                   {hit.title}
                 </span>
                 {hit.snippet && (
-                  <span className="mt-2 block text-sm text-muted">
+                  <span className="mt-2 block text-callout text-muted">
                     …
                     {snippetParts(hit.snippet).map((part, i) =>
                       part.match ? (
-                        <mark key={i} className="rounded bg-accent-soft px-0.5 text-ink">
+                        <mark key={i} className="rounded-control bg-accent-soft px-0.5 text-ink">
                           {part.text}
                         </mark>
                       ) : (

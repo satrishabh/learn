@@ -92,6 +92,7 @@ function scalarDecls() {
   for (const [name, t] of entries(base.font?.family)) out.push(`--font-${kebab(name)}: ${t.$value.join(", ")};`);
   for (const [name, t] of entries(base.font?.size)) out.push(`--text-${kebab(name)}: ${t.$value};`);
   for (const [name, t] of entries(base.font?.lineHeight)) out.push(`--leading-${kebab(name)}: ${t.$value};`);
+  for (const [name, t] of entries(base.font?.letterSpacing)) out.push(`--tracking-${kebab(name)}: ${t.$value};`);
   for (const [name, t] of entries(base.space)) out.push(`--space-${kebab(name)}: ${t.$value};`);
   for (const [name, t] of entries(base.radius)) out.push(`--radius-${kebab(name)}: ${t.$value};`);
   for (const [name, t] of entries(base.motion?.duration)) out.push(`--duration-${kebab(name)}: ${t.$value};`);
@@ -102,6 +103,9 @@ function scalarDecls() {
 
 // Reader themes: a palette per theme on :root (Reader settings swatches use it), then the
 // data-reader-theme blocks that point --reader-* at one palette. The first theme is the default.
+// Each block also sets the app palette that matches its colour scheme, so the header, logo and buttons around
+// the page agree with it: a reader who picks White on a dark device gets a light page, not dark chrome on white.
+// The :root selector (0,2,0) comes after the data-theme blocks, so it wins over the device's setting.
 function readerCss() {
   const readerThemes = entries(base.reader);
   if (!readerThemes.length) return { palette: [], blocks: [] };
@@ -109,15 +113,15 @@ function readerCss() {
   const blocks = [];
   readerThemes.forEach(([theme, group], index) => {
     const decls = [];
-    const scheme = group.$extensions?.["com.sarvaikam"]?.colorScheme;
-    if (scheme) decls.push(`color-scheme: ${scheme};`);
+    const scheme = group.$extensions?.["com.sarvaikam"]?.colorScheme ?? "light";
+    decls.push(`color-scheme: ${scheme};`, ...colorDecls(scheme === "dark" ? themes.dark : baseColors));
     for (const [role, token] of entries(group)) {
       const value = String(token.$value).toLowerCase();
       if (!HEX.test(value)) fail(`reader.${theme}.${role}: "${value}" is not a #rgb or #rrggbb colour`);
       palette.push(`--reader-${kebab(theme)}-${kebab(role)}: ${value};`);
       decls.push(`--reader-${kebab(role)}: var(--reader-${kebab(theme)}-${kebab(role)});`);
     }
-    blocks.push(block(index === 0 ? "html[data-reader-theme]" : `html[data-reader-theme="${theme}"]`, decls));
+    blocks.push(block(index === 0 ? ":root[data-reader-theme]" : `:root[data-reader-theme="${theme}"]`, decls));
   });
   return { palette, blocks };
 }
@@ -142,6 +146,10 @@ function buildCss({ withReader }) {
   return parts.join("\n\n") + "\n";
 }
 
+// A size names its line height in $extensions; otherwise headline and display use heading, the rest body.
+const sizeLeading = (name, t) =>
+  t.$extensions?.["com.sarvaikam"]?.lineHeight ?? (["display", "headline"].includes(kebab(name)) ? "heading" : "body");
+
 function buildPreset() {
   const colors = {};
   for (const name of Object.keys(baseColors)) {
@@ -156,11 +164,13 @@ function buildPreset() {
         colors,
         fontFamily: Object.fromEntries(entries(base.font?.family).map(([name, t]) => [kebab(name), t.$value])),
         fontSize: Object.fromEntries(
-          entries(base.font?.size).map(([name]) => [
+          entries(base.font?.size).map(([name, t]) => [
             kebab(name),
-            [`var(--text-${kebab(name)})`, { lineHeight: kebab(name) === "display" || kebab(name) === "headline" ? "var(--leading-heading)" : "var(--leading-body)" }],
+            [`var(--text-${kebab(name)})`, { lineHeight: `var(--leading-${sizeLeading(name, t)})` }],
           ]),
         ),
+        lineHeight: map(base.font?.lineHeight, "leading"),
+        letterSpacing: map(base.font?.letterSpacing, "tracking"),
         borderRadius: map(base.radius, "radius"),
         transitionDuration: map(base.motion?.duration, "duration"),
         transitionTimingFunction: map(base.motion?.easing, "ease"),

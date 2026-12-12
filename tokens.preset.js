@@ -26,12 +26,7 @@ export default {
         "muted": "rgb(var(--color-muted-rgb) / <alpha-value>)",
         "brand": "rgb(var(--color-brand-rgb) / <alpha-value>)",
         "on-brand": "rgb(var(--color-on-brand-rgb) / <alpha-value>)",
-        "chrome-ink": "rgb(var(--color-chrome-ink-rgb) / <alpha-value>)",
-        "chrome-muted": "rgb(var(--color-chrome-muted-rgb) / <alpha-value>)",
-        "chrome-subtle": "rgb(var(--color-chrome-subtle-rgb) / <alpha-value>)",
-        "chrome-line": "rgb(var(--color-chrome-line-rgb) / <alpha-value>)",
-        "chrome-line-strong": "rgb(var(--color-chrome-line-strong-rgb) / <alpha-value>)",
-        "chrome-fill": "rgb(var(--color-chrome-fill-rgb) / <alpha-value>)",
+        "line-strong": "rgb(var(--color-line-strong-rgb) / <alpha-value>)",
         "reel-ink": "rgb(var(--color-reel-ink-rgb) / <alpha-value>)",
         "reel-wash": "rgb(var(--color-reel-wash-rgb) / <alpha-value>)",
         "tone-violet": "rgb(var(--color-tone-violet-rgb) / <alpha-value>)",
@@ -39,6 +34,7 @@ export default {
         "tone-blue": "rgb(var(--color-tone-blue-rgb) / <alpha-value>)",
         "tone-blue-soft": "rgb(var(--color-tone-blue-soft-rgb) / <alpha-value>)",
         "code-surface": "rgb(var(--color-code-surface-rgb) / <alpha-value>)",
+        "code-ink": "rgb(var(--color-code-ink-rgb) / <alpha-value>)",
         "code-muted": "rgb(var(--color-code-muted-rgb) / <alpha-value>)",
         "code-accent": "rgb(var(--color-code-accent-rgb) / <alpha-value>)",
         "code-keyword": "rgb(var(--color-code-keyword-rgb) / <alpha-value>)",
@@ -115,7 +111,36 @@ export default {
           {
             "lineHeight": "var(--leading-heading)"
           }
+        ],
+        "hero": [
+          "var(--text-hero)",
+          {
+            "lineHeight": "var(--leading-display)"
+          }
+        ],
+        "page-title": [
+          "var(--text-page-title)",
+          {
+            "lineHeight": "var(--leading-display)"
+          }
+        ],
+        "section-title": [
+          "var(--text-section-title)",
+          {
+            "lineHeight": "var(--leading-heading)"
+          }
         ]
+      },
+      "lineHeight": {
+        "body": "var(--leading-body)",
+        "heading": "var(--leading-heading)",
+        "display": "var(--leading-display)",
+        "reading": "var(--leading-reading)"
+      },
+      "letterSpacing": {
+        "display": "var(--tracking-display)",
+        "heading": "var(--tracking-heading)",
+        "label": "var(--tracking-label)"
       },
       "borderRadius": {
         "control": "var(--radius-control)",

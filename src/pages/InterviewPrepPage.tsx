@@ -196,15 +196,15 @@ export default function InterviewPrepPage() {
   const selected = sessions[day];
   return (
     <div className="page-stack">
-      <section className="interview-intro grid overflow-hidden rounded-[24px] border border-line bg-surface lg:grid-cols-[1.1fr_.9fr]">
+      <section className="interview-intro grid overflow-hidden rounded-card border border-line bg-surface lg:grid-cols-[1.1fr_.9fr]">
         <div className="p-7 sm:p-12">
           <p className="eyebrow">THE INTERVIEW WORKSHOP</p>
-          <h1 className="mt-5 text-[clamp(2.4rem,5vw,3.8rem)] font-semibold leading-[1.08] tracking-tightest">
+          <h1 className="mt-5 text-page-title font-semibold tracking-display">
             Know your stuff.
             <br />
             <span className="text-accent">Show your thinking.</span>
           </h1>
-          <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted">
+          <p className="page-lead mt-5 max-w-lg text-body leading-reading text-muted">
             Build the understanding behind a strong answer. Then practise saying
             it, solving it, and defending your choices.
           </p>
@@ -217,7 +217,7 @@ export default function InterviewPrepPage() {
               Explore prep tracks
             </a>
           </div>
-          <p className="mt-6 text-xs text-muted">
+          <p className="mt-6 text-caption text-muted">
             {practiceQuestions.length} practice exercises ·{" "}
             {categories
               ? `${total} published prep lessons`
@@ -226,7 +226,7 @@ export default function InterviewPrepPage() {
           </p>
         </div>
         <div className="soft-panel hidden p-7 text-ink sm:p-10 lg:block">
-          <p className="text-[10px] font-semibold uppercase tracking-[.18em] text-accent">
+          <p className="text-caption font-semibold uppercase tracking-label text-accent">
             A USEFUL PRACTICE LOOP
           </p>
           <ol className="mt-7 space-y-6">
@@ -248,15 +248,15 @@ export default function InterviewPrepPage() {
               ],
             ].map(([n, title, copy]) => (
               <li className="flex gap-4" key={n}>
-                <span className="font-mono text-xs text-accent">{n}</span>
+                <span className="font-mono text-caption text-accent">{n}</span>
                 <div>
-                  <h2 className="text-lg font-semibold text-ink">{title}</h2>
-                  <p className="mt-1 text-sm text-muted">{copy}</p>
+                  <h2 className="text-body font-semibold text-ink">{title}</h2>
+                  <p className="mt-1 text-callout text-muted">{copy}</p>
                 </div>
               </li>
             ))}
           </ol>
-          <p className="mt-8 border-t border-line pt-5 text-xs leading-relaxed text-muted">
+          <p className="mt-8 border-t border-line pt-5 text-caption leading-reading text-muted">
             Practice is a place to find your gaps. Lesson completion and
             self-review are not an interview score.
           </p>
@@ -272,7 +272,7 @@ export default function InterviewPrepPage() {
           <LoadState error={error} retry={retry} />
         ) : !category ? (
           <div className="surface p-7">
-            <h3 className="text-xl font-semibold">
+            <h3 className="text-title font-semibold">
               Prep lessons haven’t been published yet.
             </h3>
             <p className="mt-2 text-muted">
@@ -301,20 +301,20 @@ export default function InterviewPrepPage() {
                       <span className="icon-tile">
                         <Icon name={detail.icon} className="h-6 w-6" />
                       </span>
-                      <span className="text-xs text-muted">
+                      <span className="text-caption text-muted">
                         {topic.lessonCount} lessons
                       </span>
                     </div>
-                    <p className="mt-6 text-[10px] font-semibold tracking-[.16em] text-muted">
+                    <p className="mt-6 text-caption font-semibold tracking-label text-muted">
                       {detail.area}
                     </p>
-                    <h3 className="mt-2 text-xl font-semibold">{topic.name}</h3>
-                    <p className="mt-3 flex-1 text-sm leading-relaxed text-muted">
+                    <h3 className="mt-2 text-title font-semibold">{topic.name}</h3>
+                    <p className="mt-3 flex-1 text-callout leading-reading text-muted">
                       {detail.outcome}
                     </p>
                     {signedIn && !progressLoading && !progressError && (
                       <div className="mt-5">
-                        <p className="mb-2 text-xs text-muted">
+                        <p className="mb-2 text-caption text-muted">
                           {done}/{topic.lessonCount} lessons complete
                         </p>
                         <ProgressBar
@@ -326,14 +326,14 @@ export default function InterviewPrepPage() {
                     )}
                     <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
                       <Link
-                        className="link inline-flex min-h-11 items-center gap-2 text-sm"
+                        className="link inline-flex min-h-11 items-center gap-2 text-callout"
                         to={`/topics/${topic.slug}`}
                       >
                         Study this track
                         <Icon name="arrow" className="h-4 w-4" />
                       </Link>
                       <Link
-                        className="btn-quiet px-3 text-xs"
+                        className="btn-quiet px-3 text-caption"
                         to={`/practice?question=${detail.question}`}
                       >
                         Try an exercise
@@ -344,21 +344,21 @@ export default function InterviewPrepPage() {
               })}
             <Link
               to="/practice"
-              className="soft-panel flex flex-col items-start justify-between rounded-2xl p-7 text-ink"
+              className="soft-panel flex flex-col items-start justify-between rounded-card p-7 text-ink"
             >
               <Icon name="target" className="h-8 w-8 text-accent" />
               <div className="mt-8">
-                <h3 className="text-2xl font-semibold text-ink">
+                <h3 className="text-title font-semibold text-ink">
                   Less scrolling.
                   <br />
                   More deliberate practice.
                 </h3>
-                <p className="mt-3 text-sm text-muted">
+                <p className="mt-3 text-callout text-muted">
                   Pick a prompt, set a timer, and see how your reasoning holds
                   up.
                 </p>
               </div>
-              <span className="mt-7 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent">
+              <span className="mt-7 inline-flex min-h-11 items-center gap-2 text-callout font-semibold text-accent">
                 Enter the practice room
                 <Icon name="arrow" className="h-4 w-4" />
               </span>
@@ -372,7 +372,7 @@ export default function InterviewPrepPage() {
           title="Build a rhythm that fits your week."
           description="Use these as seven sessions, not a deadline. Repeat or skip a session to match your goals."
         />
-        <div className="grid overflow-hidden rounded-2xl border border-line bg-surface md:grid-cols-[300px_1fr]">
+        <div className="grid overflow-hidden rounded-card border border-line bg-surface md:grid-cols-[300px_1fr]">
           <div
             className="border-b border-line p-4 md:border-b-0 md:border-r"
             role="group"
@@ -388,7 +388,7 @@ export default function InterviewPrepPage() {
                 <button
                   key={key}
                   aria-pressed={plan === key}
-                  className={`min-h-11 flex-1 rounded-xl px-3 text-sm ${plan === key ? "bg-accent-soft font-semibold text-accent-strong" : "text-muted hover:bg-canvas"}`}
+                  className={`min-h-11 flex-1 rounded-control px-3 text-callout ${plan === key ? "bg-accent-soft font-semibold text-accent-strong" : "text-muted hover:bg-canvas"}`}
                   onClick={() => {
                     setPlan(key);
                     setDay(0);
@@ -402,10 +402,10 @@ export default function InterviewPrepPage() {
               <button
                 key={item.title}
                 aria-pressed={day === i}
-                className={`flex min-h-14 w-full items-center gap-4 rounded-xl px-4 py-3 text-left text-sm ${day === i ? "bg-accent-soft font-semibold text-accent-strong" : "text-muted hover:bg-canvas"}`}
+                className={`flex min-h-14 w-full items-center gap-4 rounded-control px-4 py-3 text-left text-callout ${day === i ? "bg-accent-soft font-semibold text-accent-strong" : "text-muted hover:bg-canvas"}`}
                 onClick={() => setDay(i)}
               >
-                <span className="font-mono text-xs">0{i + 1}</span>
+                <span className="font-mono text-caption">0{i + 1}</span>
                 {item.title}
               </button>
             ))}
@@ -415,11 +415,11 @@ export default function InterviewPrepPage() {
             aria-live="polite"
           >
             <span className="eyebrow">SESSION 0{day + 1}</span>
-            <h3 className="mt-4 text-3xl font-semibold tracking-tightest">
+            <h3 className="mt-4 text-headline font-semibold tracking-display">
               {selected.title}
             </h3>
             <p className="mt-4 max-w-lg text-muted">{selected.detail}</p>
-            <ul className="mt-6 space-y-3 text-sm">
+            <ul className="mt-6 space-y-3 text-callout">
               {[
                 "State your assumptions before answering.",
                 "Work through one concrete example.",
@@ -441,13 +441,13 @@ export default function InterviewPrepPage() {
           </div>
         </div>
       </section>
-      <section className="flex flex-wrap items-center justify-between gap-7 rounded-2xl bg-accent-soft p-7 sm:p-9">
+      <section className="flex flex-wrap items-center justify-between gap-7 rounded-card bg-accent-soft p-7 sm:p-9">
         <div className="max-w-2xl">
           <p className="eyebrow">BUILD THE KNOWLEDGE BEHIND THE ANSWER</p>
-          <h2 className="mt-3 text-2xl font-semibold">
+          <h2 className="mt-3 text-title font-semibold">
             Need to revisit the foundations?
           </h2>
-          <p className="mt-2 text-sm text-muted">
+          <p className="mt-2 text-callout text-muted">
             Follow a backend, full-stack, or cloud path before returning to
             interview practice.
           </p>

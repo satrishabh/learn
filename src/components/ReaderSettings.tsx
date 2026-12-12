@@ -103,7 +103,7 @@ export default function ReaderSettings({
           ))}
         </div>
       </fieldset>
-      <p role="status" className="text-sm text-muted">
+      <p role="status" className="text-callout text-muted">
         {!saved
           ? "Preferences apply for this visit. This browser could not save them."
           : !signedIn
