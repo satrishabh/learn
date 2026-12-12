@@ -7,6 +7,7 @@ import {
   followPath,
   LearningPath,
   needsOnboarding,
+  pathsByGoal,
   pathTopics,
   readOnboardingSkipped,
   skipOnboarding,
@@ -64,27 +65,35 @@ export default function Onboarding({
       >
         <fieldset>
           <legend className="font-medium">1. What do you want to learn?</legend>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {paths.map((p) => (
-              <label
-                key={p.slug}
-                className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-card border bg-surface p-4 text-callout ${path === p.slug ? "border-accent" : "border-line"}`}
-              >
-                <input
-                  type="radio"
-                  name="onboarding-path"
-                  className="mt-1"
-                  checked={path === p.slug}
-                  onChange={() => setPath(p.slug)}
-                />
-                <span>
-                  <span className="flex items-center gap-2 font-semibold">
-                    <Icon name={p.icon} className="h-4 w-4" />
-                    {p.name}
-                  </span>
-                  <span className="mt-1 block text-muted">{p.subtitle}</span>
-                </span>
-              </label>
+          {/* Grouped by goal so a newcomer chooses one of a few goals, then one of two or three paths (Hick's law). */}
+          <div className="mt-3 space-y-5">
+            {pathsByGoal(paths).map(([goal, group]) => (
+              <div key={goal} role="group" aria-label={goal}>
+                <p className="text-caption font-semibold uppercase tracking-label text-muted">{goal}</p>
+                <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {group.map((p) => (
+                    <label
+                      key={p.slug}
+                      className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-card border bg-surface p-4 text-callout ${path === p.slug ? "border-accent" : "border-line"}`}
+                    >
+                      <input
+                        type="radio"
+                        name="onboarding-path"
+                        className="mt-1"
+                        checked={path === p.slug}
+                        onChange={() => setPath(p.slug)}
+                      />
+                      <span>
+                        <span className="flex items-center gap-2 font-semibold">
+                          <Icon name={p.icon} className="h-4 w-4" />
+                          {p.name}
+                        </span>
+                        <span className="mt-1 block text-muted">{p.subtitle}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         </fieldset>

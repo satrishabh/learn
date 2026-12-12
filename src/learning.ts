@@ -3,6 +3,14 @@ import { Category, TopicSummary, LessonSummary, LearningStage } from "./api";
 export interface LearningPath {
   slug: string; name: string; subtitle: string; icon: string; tone: string;
   description: string; topics: string[]; outcomes: string[]; priority: number;
+  /** The goal this path serves ("Prepare for interviews"); onboarding groups paths by it. */
+  goal: string;
+}
+/** Paths grouped by goal, goals in the order their first path appears (paths are already sorted by priority). */
+export function pathsByGoal(paths: LearningPath[]): [string, LearningPath[]][] {
+  const groups = new Map<string, LearningPath[]>();
+  for (const p of paths) groups.set(p.goal, [...(groups.get(p.goal) ?? []), p]);
+  return [...groups];
 }
 export function pathTopics(
   path: LearningPath,
