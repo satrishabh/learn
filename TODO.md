@@ -4,8 +4,8 @@ Updated 2026-11-30. Learn is a static site with no server, like Beltaly. The con
 [Pages workflow](.github/workflows/pages.yml) builds and deploys every push to `main`. The repo is public
 (`satrishabh/learn`). **you** = needs your hands or DNS; **Claude** = I do it.
 
-Design work (lessons, what the build enforces, what is next) is tracked in
-[docs/design-learning.md](docs/design-learning.md), on the `design/core-principles` branch.
+Design work (lessons, what the build enforces, what is next, which branch to use) is tracked in
+[docs/design-learning.md](docs/design-learning.md).
 
 ## Done
 
