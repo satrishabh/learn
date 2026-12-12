@@ -3,9 +3,11 @@
 Updated 2026-12-12. This file lets anyone, the owner or a new Claude session, pick up the design work without the
 original conversation.
 
-> **Where things are.** This file is on `main` and on the branch `design/core-principles`. Until that branch is merged,
-> the code, the lint rules, `scripts/design-audit/` and `docs/design-lab.html` are only on the branch, so start with
-> `git checkout design/core-principles`.
+> **Where things are (2026-12-12).** Lessons 7–16 are **live**: PR #4 squash-merged `design/core-principles` up to
+> `773a75a` (dark mode included). Lessons 17–25, `scripts/design-audit/` and `docs/design-lab.html` are on the branch
+> **`design/core-principles-2`**, made from `main` after that merge, and not merged yet. This file is on `main` and
+> on that branch. Continue there. Don't reuse `design/core-principles`: after the squash merge, a new PR from it
+> would conflict.
 
 **The arrangement.** The owner is learning design principles from the basics up to research level, using this site
 as the textbook. Each lesson finds a real problem on Learn, explains the principle, fixes the code on a branch,
@@ -16,13 +18,13 @@ makes the fixes, tests them and pushes.
 
 | What | Where |
 |---|---|
-| Branch | `design/core-principles`. Never commit to `main`: a push to `main` deploys learn.sarvaikam.com |
-| Open a PR | https://github.com/satrishabh/learn/pull/new/design/core-principles (not opened yet) |
+| Branch | `design/core-principles-2`. Never commit code to `main`: a push to `main` deploys learn.sarvaikam.com |
+| Open a PR | https://github.com/satrishabh/learn/pull/new/design/core-principles-2 (lessons 17–25, not opened yet) |
 | Reference page (lessons) | https://claude.ai/artifact/QkHtsfo2UagmE3tErkdGUf. Its source is [design-lab.html](design-lab.html); republish that file to update it |
 | Audit scripts | [scripts/design-audit/](../scripts/design-audit/) |
 
 ```sh
-git checkout design/core-principles && npm ci
+git checkout design/core-principles-2 && npm ci
 npm run dev:static                       # http://localhost:5173
 npm run build:static                     # content, tokens, 6 design lints, type check, build
 npm run test:learning                    # 55 tests
@@ -64,28 +66,28 @@ All take `<dist> <repo root>` and use `PW_CHANNEL` like the smoke test. Build fi
 
 ## Done: 25 lessons
 
-| # | Lesson | Level | Commit |
+| # | Lesson | Level | Status and commit |
 |---|---|---|---|
-| 1–6 | Hierarchy, proximity, alignment, contrast, repetition, whitespace (taught on the reference page) | 1 Foundations | none |
-| 7 | Colour by role: `text-white` on the accent became `text-on-accent` | 2 Craft | `e907da0`, `1f631e0` |
-| 8 | Reuse a role, add a role, enforce it with a lint | 5 Systems | `5e56ecf`, `77ff286`, `6cb2934` |
-| 9 | One type scale: 412 sizes onto six tokens | 2 Craft | `631185e` |
-| 10 | Fluid type roles: `hero`, `page-title`, `section-title` | 2 Craft | `1dcfed7` |
-| 11 | Radius by role and concentric corners | 2 Craft | `1dcfed7` |
-| 12 | Fold legacy `chrome-*` colours into the main roles | 5 Systems | `1dcfed7` |
-| 13 | Line-height and letter-spacing roles | 2 Craft | `72ea94c` |
-| 14 | Spacing on the 4px grid | 2 Craft | `72ea94c` |
-| 15 | 44px touch targets (Fitts's law), checked in the smoke test | 4 Interaction | `72ea94c` |
-| 16 | Dark mode that follows the device; reader themes set the app palette | 5 Systems | `773a75a` |
-| 17 | Measure contrast as rendered; placeholders 3.20 to 6.26:1 | 3 Perception | `5bfe8a9` |
-| 18 | Visible focus on fields and code panels | 4 Interaction | `f567c09` |
-| 19 | Motion tokens (`instant` to `emphasis`) and reduced motion | 4 Interaction | `fdf0674` |
-| 20 | Hick's law: onboarding paths grouped by goal | 4 Interaction | `6efe77c` |
-| 21 | Page-shaped skeletons: desktop layout shift 0.16 to 0.02–0.05 | 4 Interaction | `ea835d9` |
-| 22 | Forms and feedback: skill map search result announced | 4 Interaction | `784fea6` |
-| 23 | Navigation: current section on every page, one name per place | 4 Interaction | `4d60544` |
-| 24 | Cognitive load: onboarding's next step kept in view | 4 Interaction | `870a668` |
-| 25 | Gestalt similarity: static labels no longer look pressable | 3 Perception | `96da28f` |
+| 1–6 | Hierarchy, proximity, alignment, contrast, repetition, whitespace (taught on the reference page) | 1 Foundations | no code |
+| 7 | Colour by role: `text-white` on the accent became `text-on-accent` | 2 Craft | live (PR #4) |
+| 8 | Reuse a role, add a role, enforce it with a lint | 5 Systems | live (PR #4) |
+| 9 | One type scale: 412 sizes onto six tokens | 2 Craft | live (PR #4) |
+| 10 | Fluid type roles: `hero`, `page-title`, `section-title` | 2 Craft | live (PR #4) |
+| 11 | Radius by role and concentric corners | 2 Craft | live (PR #4) |
+| 12 | Fold legacy `chrome-*` colours into the main roles | 5 Systems | live (PR #4) |
+| 13 | Line-height and letter-spacing roles | 2 Craft | live (PR #4) |
+| 14 | Spacing on the 4px grid | 2 Craft | live (PR #4) |
+| 15 | 44px touch targets (Fitts's law), checked in the smoke test | 4 Interaction | live (PR #4) |
+| 16 | Dark mode that follows the device; reader themes set the app palette | 5 Systems | live (PR #4) |
+| 17 | Measure contrast as rendered; placeholders 3.20 to 6.26:1 | 3 Perception | branch, `92189cd` |
+| 18 | Visible focus on fields and code panels | 4 Interaction | branch, `61e2259` |
+| 19 | Motion tokens (`instant` to `emphasis`) and reduced motion | 4 Interaction | branch, `1f1800b` |
+| 20 | Hick's law: onboarding paths grouped by goal | 4 Interaction | branch, `5ee68ba` |
+| 21 | Page-shaped skeletons: desktop layout shift 0.16 to 0.02–0.05 | 4 Interaction | branch, `b575ef4` |
+| 22 | Forms and feedback: skill map search result announced | 4 Interaction | branch, `0a034de` |
+| 23 | Navigation: current section on every page, one name per place | 4 Interaction | branch, `d8b33e0` |
+| 24 | Cognitive load: onboarding's next step kept in view | 4 Interaction | branch, `0dd6180` |
+| 25 | Gestalt similarity: static labels no longer look pressable | 3 Perception | branch, `b91dbf6` |
 
 Levels 1, 2 and 4 are complete.
 
@@ -93,8 +95,9 @@ Levels 1, 2 and 4 are complete.
 
 ### Decisions for the owner
 
-- [ ] **Merge the branch.** It turns on dark mode for every visitor whose device is set to dark. Before merging, open
-      `npm run dev:static` with the computer in dark mode and look at home, a topic, a lesson and practice.
+- [x] **PR #4 merged** (2026-12-12): lessons 7–16 are live, including dark mode that follows the device.
+- [ ] **Merge lessons 17–25**: open a PR from `design/core-principles-2`. The live site still has the problems
+      lessons 17–18 fix: placeholder text at 3.20:1 and a text-field focus ring that keyboard users can't see.
 - [ ] **High-contrast theme.** The tokens define `Sarvaikam-contrast`, but nothing can switch it on. Offer it in
       Settings, or remove it.
 - [ ] **Dark onboarding panel.** In dark mode the onboarding card is a large brown `accent-soft` area. It passes
