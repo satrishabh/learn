@@ -47,6 +47,8 @@ export default function SkillsPage() {
         })),
     [skills, query, filter],
   );
+  // shown is grouped by subject; the announcement counts the topics inside.
+  const shownTopics = shown.reduce((n, subject) => n + subject.topics.length, 0);
   const done = skills.reduce((n, s) => n + s.done, 0);
   const total = skills.reduce((n, s) => n + s.total, 0);
   const active = skills
@@ -193,6 +195,13 @@ export default function SkillsPage() {
               </button>
             ))}
           </div>
+        )}
+        {/* Announced as the list filters, so screen reader users hear what the search found (as on the home page). */}
+        {categories && !progressLoading && !progressError && (
+          <p role="status" className="mb-5 text-caption text-muted">
+            {shownTopics} {shownTopics === 1 ? "topic" : "topics"}
+            {query.trim() ? ` matching “${query.trim()}”` : " on your map"}
+          </p>
         )}
         {!categories ? (
           <LoadState error={error} retry={retry} />
