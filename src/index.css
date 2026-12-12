@@ -72,8 +72,10 @@
   .eyebrow {
     @apply text-caption font-semibold tracking-label text-muted;
   }
+  /* Static labels are flat filled rectangles with no outline. On this site an outlined or fully rounded pill means
+     "you can press this" (filter chips, quiet buttons), so a label must never share that look (Gestalt similarity). */
   .badge {
-    @apply inline-flex items-center rounded-full border border-line bg-canvas px-3 py-1 text-caption font-medium;
+    @apply inline-flex items-center rounded-control bg-track px-3 py-1 text-caption font-medium;
   }
   .skeleton {
     @apply animate-pulse rounded-control bg-track;
@@ -91,7 +93,7 @@
     @apply flex min-w-0 flex-col rounded-card border border-line bg-surface p-5 transition-colors hover:border-accent/40 sm:p-6;
   }
   .topic-tag {
-    @apply inline-flex items-center rounded-control border border-line bg-canvas px-2 py-1 text-caption font-medium text-muted;
+    @apply inline-flex items-center rounded-control bg-track px-2 py-1 text-caption font-medium text-muted;
   }
   .icon-tile {
     @apply inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-card bg-accent-soft text-accent;
@@ -337,6 +339,11 @@ html[data-reader-theme] .reading-controls {
 }
 .reader-layout .text-muted {
   color: var(--reader-muted);
+}
+/* Labels in the reader sit on the reader theme's own fill, so their muted text keeps 4.5:1 in every page theme. */
+.reader-layout .badge,
+.reader-layout .topic-tag {
+  background: var(--reader-fill);
 }
 .reader-layout .link,
 .reader-desktop-settings,

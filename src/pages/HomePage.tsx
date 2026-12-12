@@ -147,7 +147,7 @@ export default function HomePage() {
                 <span className="text-caption font-medium text-muted">
                   YOUR ENGINEERING JOURNEY
                 </span>
-                <span className="rounded-full bg-track px-2 py-1 text-caption text-muted">
+                <span className="rounded-control bg-track px-2 py-1 text-caption text-muted">
                   A suggested approach
                 </span>
               </div>
