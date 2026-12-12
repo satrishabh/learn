@@ -18,6 +18,7 @@
     "src/search.ts",
     "src/quickCheck.ts",
     "src/seo.ts",
-    "src/redirects.ts"
+    "src/redirects.ts",
+    "src/navigation.ts"
   ]
 }

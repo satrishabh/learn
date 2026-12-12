@@ -1,6 +1,7 @@
 [
   {
     "slug": "java-spring",
+    "goal": "Learn Java and backend",
     "name": "Java and Spring: zero to senior",
     "subtitle": "One ordered path from your first Java program to senior backend work.",
     "description": "Start with a JDK and your first program, then classes, collections, streams and the modern language features. Go on to concurrency and virtual threads, the JVM and garbage collection, Spring Boot services, and a full-stack project, and finish with the Java and Spring interview topics.",
@@ -31,6 +32,7 @@
   },
   {
     "slug": "java-ai-interview",
+    "goal": "Prepare for interviews",
     "name": "Crack the Java AI Interview",
     "subtitle": "Java, Spring and generative AI, interview-ready.",
     "description": "Prepare for loops that mix Java, Spring and language models. Revise Java from 8 to 25 and Spring in depth, learn retrieval, evaluation and Spring AI, design an AI system, build a tested capstone, and finish with a full mock loop.",
@@ -63,6 +65,7 @@
   },
   {
     "slug": "java-interviews",
+    "goal": "Prepare for interviews",
     "name": "Java interviews",
     "subtitle": "Every round of a Java developer interview.",
     "description": "Prepare for the rounds a Java developer meets: core Java, collections, concurrency and the JVM, what changed from Java 8 to 25, system design, Spring and Spring AI, and behavioural questions, then finish with a full mock loop.",
@@ -87,6 +90,7 @@
   },
   {
     "slug": "gen-ai",
+    "goal": "Build with AI",
     "name": "Gen AI Engineering",
     "subtitle": "Build useful generative AI applications.",
     "description": "Learn language model foundations, retrieval, evaluation, and production delivery. Build applications whose outputs you can inspect and improve.",
@@ -108,6 +112,7 @@
   },
   {
     "slug": "ai-ml",
+    "goal": "Build with AI",
     "name": "AI / ML Engineering",
     "subtitle": "Turn data into dependable models.",
     "description": "Connect Python, machine learning, deep learning, and MLOps. Practise building models, measuring errors, and operating the full model lifecycle.",
@@ -130,6 +135,7 @@
   },
   {
     "slug": "cloud",
+    "goal": "Ship and run systems",
     "name": "Cloud Platform Engineering",
     "subtitle": "Make reliable delivery a skill.",
     "description": "Follow infrastructure from containers to orchestration, cloud, automation, and operating production systems.",
@@ -156,6 +162,7 @@
   },
   {
     "slug": "backend",
+    "goal": "Learn Java and backend",
     "name": "Backend Engineering",
     "subtitle": "Build services that hold up.",
     "description": "Connect language fundamentals, APIs, data, and distributed systems. Practise explaining your decisions and handling failure.",
@@ -183,6 +190,7 @@
   },
   {
     "slug": "full-stack",
+    "goal": "Learn Java and backend",
     "name": "Full-stack Foundations",
     "subtitle": "Connect the application from interface to data.",
     "description": "Connect typed application code, APIs, persistence, and deployment. Use the Java full-stack guides and Node.js topics to build and explain a working application.",
@@ -211,6 +219,7 @@
   },
   {
     "slug": "forward-deployed",
+    "goal": "Ship and run systems",
     "name": "Forward Deployed Engineering",
     "subtitle": "Turn customer problems into deployed solutions.",
     "description": "Work from discovery and integration to deployment, evaluation, and handoff. Combine software, cloud, and AI foundations with customer-facing engineering.",

@@ -3,7 +3,7 @@ import { api, Category } from '../api';
 import type { LearningPath } from '../learning';
 import { authoringSlug } from '../authoring';
 
-const empty: LearningPath = { slug: '', name: '', subtitle: '', description: '', priority: 1, icon: 'layers', tone: 'teal', topics: [], outcomes: [] };
+const empty: LearningPath = { slug: '', name: '', subtitle: '', goal: '', description: '', priority: 1, icon: 'layers', tone: 'teal', topics: [], outcomes: [] };
 export default function PathEditor({ categories }: { categories: Category[] }) {
   const [paths, setPaths] = useState<LearningPath[]>([]);
   const [selected, setSelected] = useState('');
@@ -35,6 +35,7 @@ export default function PathEditor({ categories }: { categories: Category[] }) {
     <form onSubmit={save}><fieldset disabled={busy} className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-[1fr_120px]"><label className="field">Path name<input className="input" required maxLength={200} value={form.name} onChange={e => setForm({ ...form, name: e.target.value, slug: selected ? form.slug : authoringSlug(e.target.value) })} /></label><label className="field">Priority<input className="input" type="number" min={1} max={10000} required value={form.priority} onChange={e => setForm({ ...form, priority: Number(e.target.value) })} /></label></div>
       <label className="field">Short introduction<input className="input" required maxLength={1000} value={form.subtitle} onChange={e => setForm({ ...form, subtitle: e.target.value })} /></label>
+      <label className="field">Goal (paths are grouped by it in onboarding)<input className="input" required list="path-goals" value={form.goal} onChange={e => setForm({ ...form, goal: e.target.value })} /><datalist id="path-goals">{[...new Set(paths.map(p => p.goal).filter(Boolean))].map(g => <option key={g} value={g} />)}</datalist></label>
       <label className="field">Description<textarea className="input min-h-28" required maxLength={10000} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} /></label>
       <div><h3 className="font-semibold">Course sequence</h3><p className="mt-1 text-callout text-muted">Add courses, then move them into the order learners should follow. Courses without lessons appear after you add their first step.</p>
         <div className="mt-3 flex flex-wrap gap-3"><select aria-label="Course to add" className="input min-w-0 flex-1" value={course} onChange={e => setCourse(e.target.value)}><option value="">Choose a course</option>{courses.filter(c => !form.topics.includes(c.slug)).map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}</select><button type="button" className="outline-btn" disabled={!course || form.topics.length >= 200} onClick={() => { setForm({ ...form, topics: [...form.topics, course] }); setCourse(''); }}>Add course</button></div>

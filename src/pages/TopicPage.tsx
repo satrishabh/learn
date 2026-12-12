@@ -59,7 +59,29 @@ export default function TopicPage() {
   }, [topicSlug, user?.id, ready, attempt]);
   if (error)
     return <LoadState error={error} retry={() => setAttempt((n) => n + 1)} />;
-  if (!topic) return <LoadState />;
+  if (!topic)
+    return (
+      <LoadState
+        skeleton={
+          // Same structure and classes as the loaded page below: header, then lesson list and side panel.
+          <div className="page-stack">
+            <header>
+              <div className="skeleton h-4 w-56" />
+              <div className="mt-6 flex gap-2">
+                <div className="skeleton h-8 w-48" />
+                <div className="skeleton h-8 w-32" />
+              </div>
+              <div className="skeleton mt-4 h-14 w-2/3 max-w-3xl" />
+              <div className="skeleton mt-4 h-6 max-w-2xl" />
+            </header>
+            <div className="grid items-start gap-7 lg:grid-cols-[1fr_300px]">
+              <div className="skeleton h-96" />
+              <div className="skeleton order-first h-64 lg:order-none" />
+            </div>
+          </div>
+        }
+      />
+    );
   const completed = topic.lessons.filter((l) => done.has(l.id)).length;
   const sequence = orderedLessons(topic.lessons);
   const groups = groupedLessons(topic.lessons);
@@ -76,8 +98,8 @@ export default function TopicPage() {
           aria-label="Breadcrumb"
           className="flex flex-wrap items-center gap-2 text-caption text-muted"
         >
-          <Link to="/paths" className="-my-3 inline-flex min-h-11 items-center hover:text-accent">
-            Learning paths
+          <Link to="/" className="-my-3 inline-flex min-h-11 items-center hover:text-accent">
+            Home
           </Link>
           <Icon name="chevron" className="h-3 w-3" />
           <Link to={`/#topics`} className="-my-3 inline-flex min-h-11 items-center hover:text-accent">

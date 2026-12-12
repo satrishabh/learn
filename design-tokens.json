@@ -132,9 +132,11 @@
     },
     "motion": {
       "duration": {
-        "fast": { "$type": "duration", "$value": "180ms" },
-        "base": { "$type": "duration", "$value": "220ms" },
-        "slow": { "$type": "duration", "$value": "260ms" }
+        "instant": { "$type": "duration", "$value": "100ms", "$description": "Press feedback: the scale-down when something is tapped." },
+        "fast": { "$type": "duration", "$value": "180ms", "$description": "Hover and colour changes." },
+        "base": { "$type": "duration", "$value": "220ms", "$description": "Small moves: a sheet opening, a bar resizing." },
+        "slow": { "$type": "duration", "$value": "260ms", "$description": "Larger moves: a card settling, a progress fill." },
+        "emphasis": { "$type": "duration", "$value": "600ms", "$description": "One-off moments: page reveals, the progress ring, a celebration." }
       },
       "easing": {
         "standard": { "$type": "cubicBezier", "$value": [0.2, 0.8, 0.2, 1] },

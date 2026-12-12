@@ -50,15 +50,15 @@
   }
   .btn {
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-accent px-5 text-callout font-medium text-on-accent
-           transition-colors duration-200 hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-50;
+           transition-colors duration-fast hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-quiet {
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-callout font-medium text-ink
-           transition-colors duration-200 hover:bg-track;
+           transition-colors duration-fast hover:bg-track;
   }
   .input {
-    @apply min-h-11 w-full rounded-control border border-line bg-surface px-4 text-body text-ink placeholder:text-muted/70
-           transition-shadow focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15;
+    @apply min-h-11 w-full rounded-control border border-line bg-surface px-4 text-body text-ink placeholder:text-ink-muted
+           focus:border-accent;
   }
   .link {
     @apply font-medium text-accent hover:text-accent-strong;
@@ -72,8 +72,10 @@
   .eyebrow {
     @apply text-caption font-semibold tracking-label text-muted;
   }
+  /* Static labels are flat filled rectangles with no outline. On this site an outlined or fully rounded pill means
+     "you can press this" (filter chips, quiet buttons), so a label must never share that look (Gestalt similarity). */
   .badge {
-    @apply inline-flex items-center rounded-full border border-line bg-canvas px-3 py-1 text-caption font-medium;
+    @apply inline-flex items-center rounded-control bg-track px-3 py-1 text-caption font-medium;
   }
   .skeleton {
     @apply animate-pulse rounded-control bg-track;
@@ -91,7 +93,7 @@
     @apply flex min-w-0 flex-col rounded-card border border-line bg-surface p-5 transition-colors hover:border-accent/40 sm:p-6;
   }
   .topic-tag {
-    @apply inline-flex items-center rounded-control border border-line bg-canvas px-2 py-1 text-caption font-medium text-muted;
+    @apply inline-flex items-center rounded-control bg-track px-2 py-1 text-caption font-medium text-muted;
   }
   .icon-tile {
     @apply inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-card bg-accent-soft text-accent;
@@ -108,7 +110,7 @@
     @apply h-1.5 overflow-hidden rounded-full bg-track;
   }
   .progress-track > div {
-    @apply h-full rounded-full transition-[width] duration-300;
+    @apply h-full rounded-full transition-[width] duration-slow;
   }
   .soft-panel {
     border: 1px solid var(--color-line);
@@ -120,7 +122,7 @@
   .workspace-nav {
     @apply inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-callout font-medium text-muted transition-colors hover:bg-track hover:text-ink;
   }
-  .workspace-nav[aria-current="page"] {
+  .workspace-nav[aria-current] {
     @apply bg-accent-soft text-accent-strong;
   }
   .filter-chip {
@@ -338,6 +340,11 @@ html[data-reader-theme] .reading-controls {
 .reader-layout .text-muted {
   color: var(--reader-muted);
 }
+/* Labels in the reader sit on the reader theme's own fill, so their muted text keeps 4.5:1 in every page theme. */
+.reader-layout .badge,
+.reader-layout .topic-tag {
+  background: var(--reader-fill);
+}
 .reader-layout .link,
 .reader-desktop-settings,
 .reader-mobile-tools {
@@ -483,9 +490,9 @@ html[data-reader-theme] .reading-controls .outline-btn {
     font-weight: 500;
     color: var(--color-ink-muted);
     transition:
-      background-color 180ms ease,
-      color 180ms ease,
-      transform 120ms ease;
+      background-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard),
+      transform var(--duration-instant) var(--ease-standard);
   }
   .mobile-tabs a:active,
   .mobile-tabs button:active {
@@ -497,7 +504,7 @@ html[data-reader-theme] .reading-controls .outline-btn {
     outline-offset: 2px;
   }
   /* The active tab is a dark pill, matching the logo colour. */
-  .mobile-tabs [aria-current="page"] {
+  .mobile-tabs [aria-current] {
     color: var(--color-on-brand);
     background: var(--color-brand);
     font-weight: 600;
@@ -723,6 +730,11 @@ html[data-reader-theme] .app-header .btn-quiet {
 html[data-reader-theme] :focus-visible {
   outline-color: var(--reader-accent);
 }
+/* The code panel is dark in every theme, so focus rings inside it use the code accent (WCAG 1.4.11: 3:1). */
+.code-panel :focus-visible,
+html[data-reader-theme] .code-panel :focus-visible {
+  outline-color: var(--color-code-accent);
+}
 .app-header-inner > div > button {
   min-width: 44px;
 }
@@ -759,7 +771,7 @@ html[data-reader-theme] :focus-visible {
 .path-card:active,
 .topic-card:active {
   transform: scale(0.97);
-  transition-duration: 100ms;
+  transition-duration: var(--duration-instant);
 }
 .app-header::after {
   content: "";
@@ -770,7 +782,7 @@ html[data-reader-theme] :focus-visible {
   pointer-events: none;
 }
 .mobile-sheet[open] {
-  animation: sheet-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: sheet-in var(--duration-base) var(--ease-standard);
 }
 @keyframes sheet-in {
   from {
@@ -889,7 +901,7 @@ html[data-reader-theme] :focus-visible {
   height: 6px;
   border-radius: 999px;
   background: var(--reader-line, var(--color-line-strong));
-  transition: width 240ms ease, background-color 240ms ease;
+  transition: width var(--duration-base) var(--ease-standard), background-color var(--duration-base) var(--ease-standard);
 }
 .lesson-deck-dots span.is-active {
   width: 20px;
@@ -929,7 +941,7 @@ html[data-reader-theme] :focus-visible {
 }
 
 .reveal {
-  animation: reveal-up 640ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: reveal-up var(--duration-emphasis) var(--ease-standard) both;
 }
 
 .swipe-demo {
@@ -954,7 +966,7 @@ html[data-reader-theme] :focus-visible {
 }
 
 .swipe-card {
-  animation: swipe-cycle 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: swipe-cycle 6s var(--ease-standard) infinite; /* allow-raw-motion: an ambient 6s demo loop, not feedback */
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -8,6 +8,7 @@ import { followPath } from "./learning";
 import { redirectTarget, type Redirect } from "./redirects";
 import movedPages from "../content/redirects.json";
 import { applyPageMeta, defaultDescription } from "./seo";
+import { inMoreSheet, navCurrent } from "./navigation";
 import Icon from "./components/Icon";
 import MobileSheet from "./components/MobileSheet";
 import HomePage from "./pages/HomePage";
@@ -34,7 +35,7 @@ const ReelsPage = lazy(() => import("./pages/ReelsPage"));
 const SITE_DESCRIPTION = defaultDescription();
 
 const navigation = [
-  { to: "/", name: "Overview", icon: "book" },
+  { to: "/", name: "Home", icon: "book" },
   { to: "/paths", name: "Learning paths", icon: "layers" },
   { to: "/reels", name: "Reels", icon: "play" },
   { to: "/interview-prep", name: "Interview prep", icon: "target" },
@@ -193,15 +194,15 @@ export default function App() {
   const links = (
     <>
       {navigation.map((item) => (
-        <NavLink
+        <Link
           key={item.to}
-          end={item.to === "/"}
           to={item.to}
+          aria-current={navCurrent(location.pathname, item.to)}
           className="workspace-nav"
         >
           <Icon name={item.icon} className="h-4 w-4" />
           {item.name}
-        </NavLink>
+        </Link>
       ))}
       {can(user, "content.manage") && (
         <NavLink to="/admin" end className="workspace-nav">
@@ -338,7 +339,7 @@ export default function App() {
         id="main-content"
         ref={mainRef}
         tabIndex={-1}
-        className="app-main outline-none mx-auto w-full max-w-[1240px] flex-1 px-5 py-9 sm:px-8 sm:py-12"
+        className={"app-main outline-none mx-auto w-full max-w-[1240px] flex-1 px-5 py-9 sm:px-8 sm:py-12" /* allow-no-outline: the skip link focuses main from code; it is never a Tab stop */}
       >
         <Suspense
           fallback={
@@ -398,16 +399,7 @@ export default function App() {
             <Link
               key={item.to}
               to={item.to}
-              aria-current={
-                (
-                  item.to === "/interview-prep"
-                    ? location.pathname === item.to ||
-                      location.pathname === "/practice"
-                    : location.pathname === item.to
-                )
-                  ? "page"
-                  : undefined
-              }
+              aria-current={navCurrent(location.pathname, item.to)}
             >
               <Icon name={item.icon} className="h-5 w-5" />
               <span>{item.label}</span>
@@ -417,6 +409,7 @@ export default function App() {
             onClick={() => setOpen(true)}
             aria-label="More workspace options"
             aria-haspopup="dialog"
+            aria-current={inMoreSheet(location.pathname) ? "true" : undefined}
           >
             <Icon name="menu" className="h-5 w-5" />
             <span>More</span>

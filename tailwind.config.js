@@ -26,9 +26,9 @@ export default {
         },
       },
       animation: {
-        pop: "pop .45s cubic-bezier(.2,.9,.3,1.4)",
-        rise: "rise .3s cubic-bezier(.2,.8,.2,1)",
-        burst: "burst .6s ease-out forwards",
+        pop: "pop var(--duration-emphasis) var(--ease-spring)",
+        rise: "rise var(--duration-slow) var(--ease-standard)",
+        burst: "burst var(--duration-emphasis) var(--ease-standard) forwards",
       },
     },
   },
