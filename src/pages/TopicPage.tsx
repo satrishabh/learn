@@ -98,8 +98,8 @@ export default function TopicPage() {
           aria-label="Breadcrumb"
           className="flex flex-wrap items-center gap-2 text-caption text-muted"
         >
-          <Link to="/paths" className="-my-3 inline-flex min-h-11 items-center hover:text-accent">
-            Learning paths
+          <Link to="/" className="-my-3 inline-flex min-h-11 items-center hover:text-accent">
+            Home
           </Link>
           <Icon name="chevron" className="h-3 w-3" />
           <Link to={`/#topics`} className="-my-3 inline-flex min-h-11 items-center hover:text-accent">
