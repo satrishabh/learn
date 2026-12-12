@@ -428,6 +428,15 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 #cl:not(.fixed) .cl-side { margin-top: 70px; }
 #cl.fixed .cl-side { width: 30%; }
 
+/* 25 Gestalt: similarity */
+.gs-wrap { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 18px; }
+.gs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gs-cap { flex-basis: 100%; font-size: 12px; color: var(--ink-muted); font-weight: 600; }
+.gs-label, .gs-chip { display: inline-flex; align-items: center; font-size: 13px; font-weight: 500; color: var(--ink); transition: all .25s ease; }
+.gs-chip { font: inherit; font-size: 13px; font-weight: 500; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+#gs:not(.fixed) .gs-label { min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
+#gs.fixed .gs-label { min-height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid transparent; background: var(--track); color: var(--ink-muted); }
+
 /* Summary */
 .summary { display: flex; flex-direction: column; gap: 16px; padding-top: 40px; border-top: 1px solid var(--line); }
 .summary h2 { font-size: var(--fs-headline); }
@@ -478,14 +487,15 @@ td:first-child { font-weight: 600; white-space: nowrap; }
       <li><a href="#s-forms"><span>22</span>Forms &amp; feedback</a></li>
       <li><a href="#s-nav"><span>23</span>Where am I?</a></li>
       <li><a href="#s-load"><span>24</span>Cognitive load</a></li>
+      <li><a href="#s-gestalt"><span>25</span>Look alike, act alike</a></li>
     </ul>
   </header>
 
   <section class="lp" id="path" aria-labelledby="lp-title">
     <div class="lp-head">
       <h2 id="lp-title">Your learning path</h2>
-      <p>Six levels, from basic principles to research. Every lesson was learned on Sarvaikam Learn and fixed in the repo. <strong>24 lessons done</strong>. Levels 1, 2 and 4 are complete, and Level 3 (Perception) is next.</p>
-      <div class="lp-bar" role="img" aria-label="24 of 41 planned lessons done"><i style="width: 59%"></i></div>
+      <p>Six levels, from basic principles to research. Every lesson was learned on Sarvaikam Learn and fixed in the repo. <strong>25 lessons done</strong>. Levels 1, 2 and 4 are complete, and you're in Level 3 (Perception). If this conversation ends, the full plan is in the repo at <code>docs/design-learning.md</code>.</p>
+      <div class="lp-bar" role="img" aria-label="25 of 41 planned lessons done"><i style="width: 61%"></i></div>
     </div>
     <ol class="lp-levels">
       <li class="lp-level done">
@@ -498,7 +508,7 @@ td:first-child { font-weight: 600; white-space: nowrap; }
       </li>
       <li class="lp-level now">
         <div class="lp-top"><span class="lp-n">3</span><div><h3>Perception</h3><p>Why the rules work: how eyes and brains read a page</p></div><span class="lp-state">You are here</span></div>
-        <div class="lp-chips"><a href="#s-audit">17 Measure what renders</a><span>Gestalt in depth</span><span>Visual weight &amp; scan paths (F, Z)</span><span>Preattentive attributes</span><span>Colour perception (OKLCH)</span></div>
+        <div class="lp-chips"><a href="#s-audit">17 Measure what renders</a><a href="#s-gestalt">25 Gestalt: similarity</a><span>Visual weight &amp; scan paths (F, Z)</span><span>Preattentive attributes</span><span>Colour perception (OKLCH)</span></div>
       </li>
       <li class="lp-level done">
         <div class="lp-top"><span class="lp-n">4</span><div><h3>Interaction &amp; UX</h3><p>Whether people can actually use it</p></div><span class="lp-state">Done</span></div>
@@ -1119,6 +1129,29 @@ td:first-child { font-weight: 600; white-space: nowrap; }
     </div>
   </section>
 
+  <!-- 25 Gestalt: similarity -->
+  <section class="lesson" id="s-gestalt">
+    <div class="text">
+      <span class="num">25 / Gestalt: similarity · fixed in your repo</span>
+      <h2>Look alike, act alike</h2>
+      <p class="rule">People assume that things that look the same behave the same. Pressable things need one look, and nothing else should borrow it.</p>
+      <p><strong>Similarity</strong> is the Gestalt principle next to proximity (Lesson 02). The eye groups things by shape, color and outline as well as by distance, and people then predict behavior from the group. That cuts both ways. A <strong>hidden affordance</strong> is clickable but looks like text. A <strong>false affordance</strong> looks pressable but does nothing, so people tap it and lose trust.</p>
+      <p>Your site's language is clear: <strong>an outlined or fully rounded pill means "press me"</strong> (filter chips, quiet buttons). An audit of 8 pages found no hidden affordances, but three static labels borrowed the pressable look: the lesson's "Starter" badge (an outlined pill), topic tags (outlined), and "A suggested approach" (a full pill). Switch between Before and After and try to guess which items you could tap.</p>
+      <div class="yours"><b>Fixed in your repo</b>Commit <code>96da28f</code>: labels are now flat filled rectangles with no outline, and the audit finds zero false affordances. The new fill dropped the Slate reader theme's label text to 4.29:1. The rendered contrast audit caught that, so inside the reader labels use the reader theme's own fill (4.55–7.05:1).</div>
+      <div class="try"><b>Try it:</b> In Before, could you tell "Starter" from "In progress" without tapping? What single visual property now separates the two groups?</div>
+    </div>
+    <div class="stage-wrap">
+      <div class="seg" role="group" aria-label="Similarity demo state"><button type="button" data-for="gs" data-v="0" aria-pressed="true">Before</button><button type="button" data-for="gs" data-v="1" aria-pressed="false">After</button></div>
+      <div class="stage" id="gs">
+        <div class="gs-wrap">
+          <div class="gs-row"><span class="gs-cap">Labels (not pressable)</span><span class="gs-label">Starter</span><span class="gs-label">8 guided lessons</span><span class="gs-label">System design</span></div>
+          <div class="gs-row"><span class="gs-cap">Filters (pressable)</span><button type="button" class="gs-chip">All topics</button><button type="button" class="gs-chip">In progress</button><button type="button" class="gs-chip">Completed</button></div>
+        </div>
+      </div>
+      <p class="caption" data-cap="gs" data-c0="Before: labels and filters share the outlined pill, so you can't tell them apart." data-c1="After: labels are flat filled rectangles. The outlined pill means pressable, and only buttons have it."></p>
+    </div>
+  </section>
+
   <section class="summary">
     <h2>Cheat sheet</h2>
     <div class="tbl">
@@ -1149,6 +1182,7 @@ td:first-child { font-weight: 600; white-space: nowrap; }
           <tr><td>Forms &amp; feedback</td><td>Is the label still there while I type? Does a blind user hear the result?</td><td>Real labels, placeholders as hints, counts in a role="status" line</td></tr>
           <tr><td>Navigation &amp; IA</td><td>Does every page say where I am? Does each place have one name?</td><td>One section rule for all nav; aria-current page/true; breadcrumbs follow the one real parent</td></tr>
           <tr><td>Cognitive load</td><td>What must people remember or search for that the screen could show?</td><td>One primary action per screen; keep the next step in view; re-measure after every fix</td></tr>
+          <tr><td>Gestalt similarity</td><td>Does anything look pressable that isn't, or pressable things look like text?</td><td>One look for pressable (outlined pill); labels flat and filled</td></tr>
         </tbody>
       </table>
     </div>
@@ -1169,7 +1203,7 @@ td:first-child { font-weight: 600; white-space: nowrap; }
   document.querySelectorAll('.seg button').forEach(function (b) {
     b.addEventListener('click', function () { setState(b.dataset.for, b.dataset.v === '1'); });
   });
-  ['hier', 'prox', 'align', 'emph', 'rep', 'role', 'sys', 'scale', 'fluid', 'radius', 'debt', 'lt', 'grid', 'tap', 'dm', 'ph', 'fc', 'mo', 'hk', 'st', 'fm', 'nv', 'cl'].forEach(function (id) { setState(id, false); });
+  ['hier', 'prox', 'align', 'emph', 'rep', 'role', 'sys', 'scale', 'fluid', 'radius', 'debt', 'lt', 'grid', 'tap', 'dm', 'ph', 'fc', 'mo', 'hk', 'st', 'fm', 'nv', 'cl', 'gs'].forEach(function (id) { setState(id, false); });
 
   // Lesson 23: the phone tab bar for a chosen address, with the old exact-match rule or the new section rule.
   var NV_TABS = [['/', 'Home'], ['/paths', 'Paths'], ['/reels', 'Reels'], ['/interview-prep', 'Prep'], ['more', 'More']];
